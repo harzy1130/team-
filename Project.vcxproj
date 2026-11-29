@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build" ToolsVersion="15.0">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -325,5 +325,11 @@
     <ClInclude Include="Src\Enemy\EnemyManager.h" />
     <ClCompile Include="Src\Enemy\EnemyManager.cpp" />
     <None Include="Src\Enemy\EnemySpawns.csv" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Src\Particle\PoisonSwampParticles.h" />
+    <ClInclude Include="Src\SE\SE.h" />
+    <ClCompile Include="Src\Particle\PoisonSwampParticles.cpp" />
+    <ClCompile Include="Src\SE\SE.cpp" />
   </ItemGroup>
 </Project>
