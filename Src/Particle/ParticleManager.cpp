@@ -21,218 +21,377 @@ void C_ParticleManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_Camera* a
 	m_pEffect = m_pPlayer->GetEffect();
 
 	S_Config DUST;
+	DUST.size = 9;
 	DUST.type = ParticleType::dust;
-	DUST.move = { 0,0 };
+	DUST.draw.tex = m_pChipTex;
+	DUST.draw.color = { 1,1,1,1 };
+	DUST.draw.rect = { 0,0,0,9 };
+	DUST.draw.scale = { 1,1 };
+	DUST.draw.rotate = true;
+	DUST.draw.blend = BlendMode::Alpha;
+	DUST.initialSpeed = 1;
+	DUST.launchAngle = 180;
 	DUST.randomOffsetX = { 10,-10 };
 	DUST.randomOffsetY = { 0,0 };
-	DUST.randomOffsetMoveX = { 1.0,-0.5 };
-	DUST.randomOffsetMoveY = { 1,0 };
-	DUST.size = 9;
-	DUST.angle = 3;
-	DUST.alpha = 0;
+	DUST.randomOffsetSpeed = { -0.5,1 };
+	DUST.randomOffsetAngle = { 0,0 };
+	DUST.randomOffsetRiseSpeed = { 0,1 };
+	DUST.acceleration = { 0,0 };
+	DUST.amplitude = 3;
+	DUST.amplitudeSpeed = 6;
+	DUST.drawInitialAngle = 0.0f;
+	DUST.rotateSpeed = 2.0f;
+	DUST.alphaStart = 0.8f;
+	DUST.alphaEnd = 0.0f;
+	DUST.scaleStart = 1.0f;
+	DUST.scaleEnd = 0.0f;
+	DUST.randomScale = { 0.8f,1.2f };
 	DUST.lifeSpan = 30;
 	DUST.IsRepeat = true;
-	DUST.generateNum = 1;
+	DUST.generateNum = 2;
 	DUST.generateTime = 0;
 	DUST.generateInterval = 3;
-	DUST.IsFollowPlayer = true;
+	DUST.IsFollow = true;
 	m_config.push_back(DUST);
 
 	S_Config ATKUP;
 	ATKUP.type = ParticleType::atkUp;
-	ATKUP.move = { m_pPlayer->GetMove().x,3 };
+	ATKUP.draw.tex = m_pAtkUpTex;
+	ATKUP.draw.color = { 1,1,1,1 };
+	ATKUP.draw.rect = { 0,0,32,32 };
+	ATKUP.draw.scale = { 1,2 };
+	ATKUP.draw.rotate = false;
+	ATKUP.draw.blend = BlendMode::Add;
+	ATKUP.initialSpeed = 3;
+	ATKUP.launchAngle = 90;
 	ATKUP.randomOffsetX = { 32,-32 };
 	ATKUP.randomOffsetY = { 10,-30 };
-	ATKUP.randomOffsetMoveX = { 0,0 };
-	ATKUP.randomOffsetMoveY = { 0,0 };
+	ATKUP.randomOffsetSpeed = { 0,0 };
+	ATKUP.randomOffsetAngle = { 0,0 };
+	ATKUP.randomOffsetRiseSpeed = { 0,0 };
+	ATKUP.acceleration = { 0,0 };
 	ATKUP.size = 32;
-	ATKUP.angle = 0;
-	ATKUP.alpha = 0;
+	ATKUP.amplitude = 0;
+	ATKUP.amplitudeSpeed = 0;
+	ATKUP.drawInitialAngle = 0.0f;
+	ATKUP.rotateSpeed = 0.0f;
+	ATKUP.randomScale = { 0.0f,0.0f };
+	ATKUP.alphaStart = 0.0f;
+	ATKUP.alphaEnd = 1.0f;
+	ATKUP.scaleStart = 1.0f;
+	ATKUP.scaleEnd = 0.0f;
 	ATKUP.lifeSpan = 45;
 	ATKUP.IsRepeat = true;
 	ATKUP.generateNum = 1;
 	ATKUP.generateTime = 50;
 	ATKUP.generateInterval = 5;
-	ATKUP.IsFollowPlayer = true;
+	ATKUP.IsFollow = true;
 	m_config.push_back(ATKUP);
 
 	S_Config ATKUP2;
 	ATKUP2.type = ParticleType::atkUp2;
-	ATKUP2.move = { 0,0.3 };
+	ATKUP2.draw.tex = m_pAtkUpTex;
+	ATKUP2.draw.color = { 1,1,1,1 };
+	ATKUP2.draw.rect = { 32,0,32,32 };
+	ATKUP2.draw.scale = { 2.5f,4.0f };
+	ATKUP2.draw.rotate = false;
+	ATKUP2.draw.blend = BlendMode::Add;
+	ATKUP2.initialSpeed = 0.3;
+	ATKUP2.launchAngle = 90;
 	ATKUP2.randomOffsetX = { 0,0 };
 	ATKUP2.randomOffsetY = { 0,0 };
-	ATKUP2.randomOffsetMoveX = { 0,0 };
-	ATKUP2.randomOffsetMoveY = { 0,0 };
+	ATKUP2.randomOffsetSpeed = { 0,0 };
+	ATKUP2.randomOffsetAngle = { 0,0 };
+	ATKUP2.randomOffsetRiseSpeed = { 0,0 };
+	ATKUP2.acceleration = { 0,0 };
 	ATKUP2.size = 32;
-	ATKUP2.angle = 0;
-	ATKUP2.alpha = 0;
+	ATKUP2.amplitude = 0;
+	ATKUP2.amplitudeSpeed = 0;
+	ATKUP2.drawInitialAngle = 0.0f;
+	ATKUP2.rotateSpeed = 0.0f;
+	ATKUP2.randomScale = { 0.0f,0.0f };
+	ATKUP2.alphaStart = 0.333333f;
+	ATKUP2.alphaEnd = 0.0f;
+	ATKUP2.scaleStart = 1.0f;
+	ATKUP2.scaleEnd = 1.0f;
 	ATKUP2.lifeSpan = 60;
 	ATKUP2.IsRepeat = false;
 	ATKUP2.generateNum = 1;
 	ATKUP2.generateTime = 1;
 	ATKUP2.generateInterval = 0;
-	ATKUP2.IsFollowPlayer = true;
+	ATKUP2.IsFollow = true;
 	m_config.push_back(ATKUP2);
 
 	S_Config DEFUP;
 	DEFUP.type = ParticleType::defUp1;
-	DEFUP.move = { m_pPlayer->GetMove().x,3 };
+	DEFUP.draw.tex = m_pDefUpTex;
+	DEFUP.draw.color = { 1,1,0.7,1 };
+	DEFUP.draw.rect = { 0,0,32,32 };
+	DEFUP.draw.scale = { 1,2 };
+	DEFUP.draw.rotate = false;
+	DEFUP.draw.blend = BlendMode::Add;
+	DEFUP.initialSpeed = 3;
+	DEFUP.launchAngle = 90;
 	DEFUP.randomOffsetX = { 32,-32 };
 	DEFUP.randomOffsetY = { 10,-30 };
-	DEFUP.randomOffsetMoveX = { 0,0 };
-	DEFUP.randomOffsetMoveY = { 0,0 };
+	DEFUP.randomOffsetSpeed = { 0,0 };
+	DEFUP.randomOffsetAngle = { 0,0 };
+	DEFUP.randomOffsetRiseSpeed = { 0,0 };
+	DEFUP.acceleration = { 0,0 };
 	DEFUP.size = 32;
-	DEFUP.angle = 0;
-	DEFUP.alpha = 0;
+	DEFUP.amplitude = 0;
+	DEFUP.amplitudeSpeed = 0;
+	DEFUP.drawInitialAngle = 0.0f;
+	DEFUP.rotateSpeed = 0.0f;
+	DEFUP.randomScale = { 0.0f,0.0f };
+	DEFUP.alphaStart = 0.8f;
+	DEFUP.alphaEnd = 0.0f;
+	DEFUP.scaleStart = 1.0f;
+	DEFUP.scaleEnd = 0.0f;
 	DEFUP.lifeSpan = 45;
 	DEFUP.IsRepeat = true;
 	DEFUP.generateNum = 1;
 	DEFUP.generateTime = 60;
 	DEFUP.generateInterval = 5;
-	DEFUP.IsFollowPlayer = true;
+	DEFUP.IsFollow = true;
 	m_config.push_back(DEFUP);
 
 	S_Config DEFUP2;
 	DEFUP2.type = ParticleType::defUp2;
-	DEFUP2.move = { m_pPlayer->GetMove().x,3 };
+	DEFUP2.draw.tex = m_pDefUpTex;
+	DEFUP2.draw.color = { 1,1,1,1 };
+	DEFUP2.draw.rect = { 32,0,32,32 };
+	DEFUP2.draw.scale = { 1,1 };
+	DEFUP2.draw.rotate = true;
+	DEFUP2.draw.blend = BlendMode::Add;
+	DEFUP2.initialSpeed = 3;
+	DEFUP2.launchAngle = 90;
 	DEFUP2.randomOffsetX = { 32,-32 };
 	DEFUP2.randomOffsetY = { 10,-30 };
-	DEFUP2.randomOffsetMoveX = { 0,0 };
-	DEFUP2.randomOffsetMoveY = { 0,0 };
+	DEFUP2.randomOffsetSpeed = { 0,0 };
+	DEFUP2.randomOffsetAngle = { 0,0 };
+	DEFUP2.randomOffsetRiseSpeed = { 0,0 };
+	DEFUP2.acceleration = { 0,0 };
 	DEFUP2.size = 32;
-	DEFUP2.angle = 5;
-	DEFUP2.alpha = 0;
+	DEFUP2.amplitude = 0;
+	DEFUP2.amplitudeSpeed = 0;
+	DEFUP2.drawInitialAngle = 0.0f;
+	DEFUP2.rotateSpeed = 5.0f;
+	DEFUP2.randomScale = { 0.0f,0.0f };
+	DEFUP2.alphaStart = 0.833333f;
+	DEFUP2.alphaEnd = 0.0f;
+	DEFUP2.scaleStart = 1.0f;
+	DEFUP2.scaleEnd = 0.0f;
 	DEFUP2.lifeSpan = 45;
 	DEFUP2.IsRepeat = true;
 	DEFUP2.generateNum = 1;
 	DEFUP2.generateTime = 60;
 	DEFUP2.generateInterval = 5;
-	DEFUP2.IsFollowPlayer = true;
+	DEFUP2.IsFollow = true;
 	m_config.push_back(DEFUP2);
 
 	S_Config POISON;
 	POISON.type = ParticleType::poison;
-	POISON.move = { m_pPlayer->GetMove().x,0 };
+	POISON.draw.tex = m_pGrainTex;
+	POISON.draw.color = { 0.27f, 0.94f, 0.00f,1 };
+	POISON.draw.rect = { 0,0,16,16 };
+	POISON.draw.scale = { 1,1 };
+	POISON.draw.rotate = false;
+	POISON.draw.blend = BlendMode::Add;
+	POISON.initialSpeed = 2;
+	POISON.launchAngle = 90;
 	POISON.randomOffsetX = { 24,-24 };
 	POISON.randomOffsetY = { -20,-30 };
-	POISON.randomOffsetMoveX = { 0,0 };
-	POISON.randomOffsetMoveY = { 2,1 };
+	POISON.randomOffsetSpeed = { 0,0 };
+	POISON.randomOffsetAngle = { 0,0 };
+	POISON.randomOffsetRiseSpeed = { 0,0 };
+	POISON.acceleration = { 0,0 };
 	POISON.size = 16;
-	POISON.angle = 10;
-	POISON.alpha = 0;
+	POISON.amplitude = 4;
+	POISON.amplitudeSpeed = 10.0f;
+	POISON.drawInitialAngle = 0.0f;
+	POISON.rotateSpeed = 0.0f;
+	POISON.randomScale = { 0.0f,0.0f };
+	POISON.alphaStart = 0.8f;
+	POISON.alphaEnd = 0.0f;
+	POISON.scaleStart = 1.0f;
+	POISON.scaleEnd = 0.0f;
 	POISON.lifeSpan = 60;
 	POISON.IsRepeat = true;
 	POISON.generateNum = 2;
 	POISON.generateTime = 60;
 	POISON.generateInterval = 20;
-	POISON.IsFollowPlayer = true;
+	POISON.IsFollow = true;
 	m_config.push_back(POISON);
 
 	S_Config POISON2;
 	POISON2.type = ParticleType::poison2;
-	POISON2.move = { 0,0 };
+	POISON2.draw.tex = m_pSmokeTex;
+	POISON2.draw.color = { 0.27f, 0.50f, 0.00f,1 };
+	POISON2.draw.rect = { 0,0,64,64 };
+	POISON2.draw.scale = { 1.5f,1.5f };
+	POISON2.draw.rotate = true;
+	POISON2.draw.blend = BlendMode::Alpha;
+	POISON2.initialSpeed = 1.0f;
+	POISON2.launchAngle = 90;
 	POISON2.randomOffsetX = { 24,-24 };
 	POISON2.randomOffsetY = { 5,-20 };
-	POISON2.randomOffsetMoveX = { 2.0f,-1.0f };
-	POISON2.randomOffsetMoveY = { 1.5,0 };
+	POISON2.randomOffsetSpeed = { 0,1.5f };
+	POISON2.randomOffsetAngle = { 0,0 };
+	POISON2.randomOffsetRiseSpeed = { 0,0 };
+	POISON2.acceleration = { 0,0 };
 	POISON2.size = 64;
-	POISON2.angle = 3;
-	POISON2.alpha = 0;
+	POISON2.amplitude = 0;
+	POISON2.amplitudeSpeed = 0;
+	POISON2.drawInitialAngle = 0.0f;
+	POISON2.rotateSpeed = 3.0f;
+	POISON2.randomScale = { 0.8f,1.3f };
+	POISON2.alphaStart = 0.5f;
+	POISON2.alphaEnd = 0.0f;
+	POISON2.scaleStart = 1.0f;
+	POISON2.scaleEnd = 0.0f;
 	POISON2.lifeSpan = 45;
 	POISON2.IsRepeat = false;
 	POISON2.generateNum = 4;
 	POISON2.generateTime = 0;
 	POISON2.generateInterval = 0;
-	POISON2.IsFollowPlayer = true;
+	POISON2.IsFollow = true;
 	m_config.push_back(POISON2);
 
 	S_Config HEAL;
 	HEAL.type = ParticleType::heal;
-	HEAL.move = { 0,2 };
+	HEAL.draw.tex = m_pHealTex;
+	HEAL.draw.color = { 1,1,1,1 };
+	HEAL.draw.rect = { 0,0,32,32 };
+	HEAL.draw.scale = { 1,1 };
+	HEAL.draw.rotate = false;
+	HEAL.draw.blend = BlendMode::Add;
+	HEAL.initialSpeed = 2;
+	HEAL.launchAngle = 90;
 	HEAL.randomOffsetX = { 10,-10 };
 	HEAL.randomOffsetY = { -20,-40 };
-	HEAL.randomOffsetMoveX = { 0,0 };
-	HEAL.randomOffsetMoveY = { 0,0 };
+	HEAL.randomOffsetSpeed = { 0,0 };
+	HEAL.randomOffsetAngle = { 0,0 };
+	HEAL.randomOffsetRiseSpeed = { 0,0 };
+	HEAL.acceleration = { 0,0 };
 	HEAL.size = 32;
-	HEAL.angle = 10;
-	HEAL.alpha = 0;
+	HEAL.amplitude = 30;
+	HEAL.amplitudeSpeed = 10.0f;
+	HEAL.drawInitialAngle = 0.0f;
+	HEAL.rotateSpeed = 0;
+	HEAL.randomScale = { 0.0f,0.0f };
+	HEAL.alphaStart = 0.8f;
+	HEAL.alphaEnd = 0.0f;
+	HEAL.scaleStart = 1.0f;
+	HEAL.scaleEnd = 0.0f;
 	HEAL.lifeSpan = 60;
 	HEAL.IsRepeat = true;
 	HEAL.generateNum = 1;
 	HEAL.generateTime = 45;
 	HEAL.generateInterval = 5;
-	HEAL.IsFollowPlayer = true;
+	HEAL.IsFollow = true;
 	m_config.push_back(HEAL);
-	S_Config HEAL2;
-	HEAL2.type = ParticleType::heal2;
-	HEAL2.move = { 0,0 };
-	HEAL2.randomOffsetX = { 0,0 };
-	HEAL2.randomOffsetY = { 0,0 };
-	HEAL2.randomOffsetMoveX = { 0,0 };
-	HEAL2.randomOffsetMoveY = { 0,0 };
-	HEAL2.size = 32;
-	HEAL2.angle = 0;
-	HEAL2.alpha = 1.0;
-	HEAL2.lifeSpan = 90;
-	HEAL2.IsRepeat = false;
-	HEAL2.generateNum = 1;
-	HEAL2.generateTime = 0;
-	HEAL2.generateInterval = 0;
-	HEAL2.IsFollowPlayer = true;
-	m_config.push_back(HEAL2);
 
 	S_Config BURN;
 	BURN.type = ParticleType::burn;
-	BURN.move = { m_pPlayer->GetMove().x,2 };
+	BURN.draw.tex = m_pBurnTex;
+	BURN.draw.color = { 1,1,1,1 };
+	BURN.draw.rect = { 0,0,16,16 };
+	BURN.draw.scale = { 2.0f,2.5f };
+	BURN.draw.rotate = false;
+	BURN.draw.blend = BlendMode::Add;
+	BURN.initialSpeed = 2.0f;
+	BURN.launchAngle = 90;
 	BURN.randomOffsetX = { 20,-20 };
 	BURN.randomOffsetY = { 0,-40 };
-	BURN.randomOffsetMoveX = { 0,0 };
-	BURN.randomOffsetMoveY = { 0,0 };
+	BURN.randomOffsetSpeed = { 0,0 };
+	BURN.randomOffsetAngle = { 0,0 };
+	BURN.randomOffsetRiseSpeed = { 0,0 };
+	BURN.acceleration = { 0,0.02 };
 	BURN.size = 16;
-	BURN.angle = 5;
-	BURN.alpha = 0;
+	BURN.amplitude = 8.0f;
+	BURN.amplitudeSpeed = 5.0f;
+	BURN.drawInitialAngle = 0.0f;
+	BURN.rotateSpeed = 0.0f;
+	BURN.randomScale = { 25.0f,0.0f };
+	BURN.alphaStart = 0.20f;
+	BURN.alphaEnd = 0.0f;
+	BURN.scaleStart = 1.0f;
+	BURN.scaleEnd = 0.0f;
 	BURN.lifeSpan = 60;
 	BURN.IsRepeat = true;
 	BURN.generateNum = 1;
 	BURN.generateTime = 60;
 	BURN.generateInterval = 0;
-	BURN.IsFollowPlayer = true;
+	BURN.IsFollow = true;
 	m_config.push_back(BURN);
 
 	S_Config ATKDOWN;
 	ATKDOWN.type = ParticleType::atkDown;
-	ATKDOWN.move = { m_pPlayer->GetMove().x,-3 };
+	ATKDOWN.draw.tex = m_pAtkUpTex;
+	ATKDOWN.draw.color = { 0.5f,0.6f,0.6f,1 };
+	ATKDOWN.draw.rect = { 0,0,32,32 };
+	ATKDOWN.draw.scale = { 1,2 };
+	ATKDOWN.draw.rotate = false;
+	ATKDOWN.draw.blend = BlendMode::Add;
+	ATKDOWN.initialSpeed = 3;
+	ATKDOWN.launchAngle = 270;
 	ATKDOWN.randomOffsetX = { 32,-32 };
 	ATKDOWN.randomOffsetY = { 30,-10 };
-	ATKDOWN.randomOffsetMoveX = { 0,0 };
-	ATKDOWN.randomOffsetMoveY = { 0,0 };
+	ATKDOWN.randomOffsetSpeed = { 0,0 };
+	ATKDOWN.randomOffsetAngle = { 0,0 };
+	ATKDOWN.randomOffsetRiseSpeed = { 0,0 };
+	ATKDOWN.acceleration = { 0,0 };
 	ATKDOWN.size = 32;
-	ATKDOWN.angle = 0;
-	ATKDOWN.alpha = 0;
+	ATKDOWN.amplitude = 0;
+	ATKDOWN.amplitudeSpeed = 0;
+	ATKDOWN.drawInitialAngle = 0.0f;
+	ATKDOWN.rotateSpeed = 0.0f;
+	ATKDOWN.randomScale = { 0.0f,0.0f };
+	ATKDOWN.alphaStart = 0.833333f;
+	ATKDOWN.alphaEnd = 0.0f;
+	ATKDOWN.scaleStart = 1.0f;
+	ATKDOWN.scaleEnd = 0.0f;
 	ATKDOWN.lifeSpan = 45;
 	ATKDOWN.IsRepeat = true;
 	ATKDOWN.generateNum = 1;
 	ATKDOWN.generateTime = 50;
 	ATKDOWN.generateInterval = 5;
-	ATKDOWN.IsFollowPlayer = true;
+	ATKDOWN.IsFollow = true;
 	m_config.push_back(ATKDOWN);
 
 	S_Config ATKDOWN2;
 	ATKDOWN2.type = ParticleType::atkDown2;
-	ATKDOWN2.move = { 0,-0.3 };
+	ATKDOWN2.draw.tex = m_pAtkUpTex;
+	ATKDOWN2.draw.color = { 0.5f,0.6f,0.6f,1 };
+	ATKDOWN2.draw.rect = { 32,0,32,32 };
+	ATKDOWN2.draw.scale = { 2.5f, 4.0f };
+	ATKDOWN2.draw.rotate = false;
+	ATKDOWN2.draw.blend = BlendMode::Add;
+	ATKDOWN2.initialSpeed = 0.3;
+	ATKDOWN2.launchAngle = 270;
 	ATKDOWN2.randomOffsetX = { 0,0 };
 	ATKDOWN2.randomOffsetY = { 0,0 };
-	ATKDOWN2.randomOffsetMoveX = { 0,0 };
-	ATKDOWN2.randomOffsetMoveY = { 0,0 };
+	ATKDOWN2.randomOffsetSpeed = { 0,0 };
+	ATKDOWN2.randomOffsetAngle = { 0,0 };
+	ATKDOWN2.randomOffsetRiseSpeed = { 0,0 };
+	ATKDOWN2.acceleration = { 0,0 };
 	ATKDOWN2.size = 32;
-	ATKDOWN2.angle = 0;
-	ATKDOWN2.alpha = 0;
+	ATKDOWN2.amplitude = 0;
+	ATKDOWN2.amplitudeSpeed = 0;
+	ATKDOWN2.drawInitialAngle = 0.0f;
+	ATKDOWN2.rotateSpeed = 0.0f;
+	ATKDOWN2.randomScale = { 0.0f,0.0f };
+	ATKDOWN2.alphaStart = 0.3f;
+	ATKDOWN2.alphaEnd = 0.0f;
+	ATKDOWN2.scaleStart = 1.0f;
+	ATKDOWN2.scaleEnd = 1.0f;
 	ATKDOWN2.lifeSpan = 60;
 	ATKDOWN2.IsRepeat = false;
 	ATKDOWN2.generateNum = 1;
 	ATKDOWN2.generateTime = 1;
 	ATKDOWN2.generateInterval = 0;
-	ATKDOWN2.IsFollowPlayer = true;
+	ATKDOWN2.IsFollow = true;
 	m_config.push_back(ATKDOWN2);
 }
 
@@ -245,7 +404,10 @@ void C_ParticleManager::Update()
 
 void C_ParticleManager::Draw()
 {
-	DrawPlayer();
+	for (auto& particle : m_particles)
+	{
+		DrawParticle(particle);
+	}
 }
 
 void C_ParticleManager::SetTexture(KdTexture* a_pChipTex, KdTexture* a_pGrainTex, KdTexture* a_pAtkUpTex, KdTexture* a_pDefUpTex, KdTexture* a_pSmokeTex, KdTexture* a_pHealTex, KdTexture* a_pBurnTex)
@@ -279,22 +441,21 @@ void C_ParticleManager::UpdatePlayer()
 
 
 	//着地のときのパーティクル
-	UpdateEmitterRequest(ParticleType::dust, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f });
-	UpdateEmitterRequest(ParticleType::atkUp, AtkUp, m_pPlayer->GetPos());
-	UpdateEmitterRequest(ParticleType::atkUp2, AtkUp, m_pPlayer->GetPos());
+	UpdateEmitterRequest(ParticleType::dust, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
+	UpdateEmitterRequest(ParticleType::atkUp, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::atkUp2, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::defUp1, DefUp, m_pPlayer->GetPos());
-	UpdateEmitterRequest(ParticleType::defUp2, DefUp, m_pPlayer->GetPos());
+	UpdateEmitterRequest(ParticleType::defUp1, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::defUp2, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::poison, poisning, m_pPlayer->GetPos());
-	UpdateEmitterRequest(ParticleType::poison2, poisning2, m_pPlayer->GetPos());
+	UpdateEmitterRequest(ParticleType::poison, poisning, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::poison2, poisning2, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::heal, debug, m_pPlayer->GetPos());
-	UpdateEmitterRequest(ParticleType::heal2, debug, m_pPlayer->GetPos());
-	UpdateEmitterRequest(ParticleType::burn, burn, m_pPlayer->GetPos());
+	UpdateEmitterRequest(ParticleType::heal, debug, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::burn, burn, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::atkDown, AtkDown, m_pPlayer->GetPos());
-	UpdateEmitterRequest(ParticleType::atkDown2, AtkDown, m_pPlayer->GetPos());
+	UpdateEmitterRequest(ParticleType::atkDown, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::atkDown2, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
 
 	if (heal)
 	{
@@ -311,56 +472,8 @@ void C_ParticleManager::UpdatePlayer()
 	}
 
 }
-void C_ParticleManager::DrawPlayer()
-{
-	for (auto& p : m_particles)
-	{
-		switch (p.type)
-		{
-		case ParticleType::dust:
-			DrawDust(p);
-			break;
-		case ParticleType::atkUp:
-			DrawAtk(p);
-			break;
-		case ParticleType::atkUp2:
-			DrawAtk2(p);
-			break;
-		case ParticleType::defUp1:
-			DrawDef(p);
-			break;
-		case ParticleType::defUp2:
-			DrawDef2(p);
-			break;
-		case ParticleType::poison:
-			DrawPoison(p);
-			break;
-		case ParticleType::poison2:
-			DrawPoison2(p);
-			break;
-		case ParticleType::heal:
-			DrawHeal(p);
-			break;
-		case ParticleType::heal2:
-			DrawHeal2(p);
-			break;
-		case ParticleType::burn:
-			DrawBurn(p);
-			break;
-		case ParticleType::atkDown:
-			DrawAtkDown(p);
-			break;
-		case ParticleType::atkDown2:
-			DrawAtkDown2(p);
-			break;
-		default:
-			break;
-		}
 
-	}
-}
-
-void C_ParticleManager::startEmitter(ParticleType a_type, Math::Vector2 a_pos)
+void C_ParticleManager::startEmitter(ParticleType a_type, Math::Vector2 a_pos, float direction)
 {
 	const auto* config = GetConfig(a_type);
 	if (config == nullptr)return;
@@ -369,34 +482,42 @@ void C_ParticleManager::startEmitter(ParticleType a_type, Math::Vector2 a_pos)
 	emitter.type = config->type;
 	emitter.pos = a_pos;
 	emitter.elapsedTime = 0;
+	emitter.sourceAngle = direction;
 	emitter.generateIntervalTime = 0;
 	emitter.IsActive = true;
 	emitter.IsRepeat = config->IsRepeat;
-	emitter.IsFollowPlayer = config->IsFollowPlayer;
+	emitter.IsFollowPlayer = config->IsFollow;
 	m_emitter.push_back(emitter);
 }
 
-void C_ParticleManager::spawnParticle(ParticleType a_type, Math::Vector2 a_pos)
+void C_ParticleManager::spawnParticle(ParticleType a_type, Math::Vector2 a_pos, float direction)
 {
 	const auto* config = GetConfig(a_type);
 
 	float randomOffsetX = (config->randomOffsetX.second + Rnd() * (config->randomOffsetX.first - config->randomOffsetX.second));
 	float randomOffsetY = (config->randomOffsetY.second + Rnd() * (config->randomOffsetY.first - config->randomOffsetY.second));
-	float randomOffsetMoveX = (config->randomOffsetMoveX.second + Rnd() * (config->randomOffsetMoveX.first - config->randomOffsetMoveX.second));
-	float randomOffsetMoveY = (config->randomOffsetMoveY.second + Rnd() * (config->randomOffsetMoveY.first - config->randomOffsetMoveY.second));
+	float randomOffsetSpeed = (config->randomOffsetSpeed.first + Rnd() * (config->randomOffsetSpeed.second - config->randomOffsetSpeed.first));
+	float randomOffsetAngle = (config->randomOffsetAngle.first + Rnd() * (config->randomOffsetAngle.second - config->randomOffsetAngle.first));
+	float randomOffsetRiseSpeed = (config->randomOffsetRiseSpeed.first + Rnd() * (config->randomOffsetRiseSpeed.second - config->randomOffsetRiseSpeed.first));
+	float speed = config->initialSpeed + randomOffsetSpeed;
+	float angle = config->launchAngle + randomOffsetAngle + direction;
 
 	S_Particle particle;
 	particle.type = a_type;
 	particle.pos = { a_pos.x + randomOffsetX,   a_pos.y + randomOffsetY };
-	particle.move = { config->move.x + randomOffsetMoveX,config->move.y + randomOffsetMoveY };
+	particle.BasePos = particle.pos;
+	particle.move = { speed * cos(DirectX::XMConvertToRadians(angle)),speed * sin(DirectX::XMConvertToRadians(angle)) + randomOffsetRiseSpeed };
 	particle.size = config->size;
-	particle.angle = config->angle;
-	particle.alpha = config->alpha;
+	particle.currentAcceleration = config->acceleration;
+	particle.angle = config->drawInitialAngle;
+	particle.angleSpeed = config->rotateSpeed;
+	particle.alpha = config->alphaStart;
 	particle.lifeSpan = config->lifeSpan;
+	particle.scale = config->scaleStart;
 	particle.IsActive = true;
 	particle.data = 0;
-	particle.alphaCalc = 0;
-	particle.InitialPos = particle.pos;
+	particle.age = 0;
+	particle.startPhase = Rnd() * 360;
 
 	m_particles.push_back(particle);
 }
@@ -412,17 +533,9 @@ void C_ParticleManager::UpdateEmitter()
 		emitter.generateIntervalTime--;
 		if (emitter.generateIntervalTime <= 0)
 		{
-			if (emitter.IsFollowPlayer)emitter.pos = m_pPlayer->GetPos();
-			if (emitter.type == ParticleType::dust)
-				if (emitter.type == ParticleType::dust)
-				{
-					emitter.pos.y -= 60.0f;
-					if (m_pPlayer->GetMove().x > 0)emitter.pos.x -= PTEX_RADIUS;
-					else if (m_pPlayer->GetMove().x < 0)emitter.pos.x += PTEX_RADIUS;
-				}
 			for (int i = 0;i < config->generateNum;i++)
 			{
-				spawnParticle(emitter.type, emitter.pos);
+				spawnParticle(emitter.type, emitter.pos, emitter.sourceAngle);
 			}
 			emitter.generateIntervalTime = config->generateInterval;
 		}
@@ -430,18 +543,12 @@ void C_ParticleManager::UpdateEmitter()
 		emitter.elapsedTime++;
 		if (emitter.elapsedTime >= config->generateTime)
 		{
-			FinishEmitter(emitter);
+			if (!emitter.IsRepeat)emitter.IsActive = false;
 		}
 	}
 }
 
-void C_ParticleManager::FinishEmitter(S_Emitter& emitter)
-{
-	if (emitter.IsRepeat);
-	else emitter.IsActive = false;
-}
-
-void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, bool IsRequested, Math::Vector2 a_pos)
+void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction)
 {
 	const auto config = GetConfig(a_type);
 	if (config == nullptr)return;
@@ -451,15 +558,28 @@ void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, bool IsRequest
 	// 逆に、IsRepeatがfalseの場合は再生中のエミッターがある場合は何もしない
 	if (IsRequested)
 	{
+		for (auto& emitter : m_emitter)
+		{
+			if (emitter.type == a_type)
+			{
+				if (config->IsFollow)emitter.pos = a_pos;
+				emitter.sourceAngle = direction;
+				if (a_type == ParticleType::dust)
+				{
+					if (a_move.x > 0)emitter.pos.x -= PTEX_RADIUS;
+					else if (a_move.x < 0)emitter.pos.x += PTEX_RADIUS;
+				}
+			}
+		}
 		if (config->IsRepeat)
 		{
-			if (!IsPlaying(a_type))startEmitter(a_type, a_pos);
+			if (!IsPlaying(a_type))startEmitter(a_type, a_pos, direction);
 		}
 		else
 		{
 			if (std::find(m_playedTypes.begin(), m_playedTypes.end(), a_type) == m_playedTypes.end())
 			{
-				startEmitter(a_type, a_pos);
+				startEmitter(a_type, a_pos, direction);
 				m_playedTypes.push_back(a_type);
 			}
 		}
@@ -491,379 +611,65 @@ void C_ParticleManager::UpdateParticle()
 
 		if (particle.lifeSpan >= 0)
 		{
+			particle.age++;
 			if (particle.type == ParticleType::dust)particle.data = GetUnderChip(particle.pos);
+			particle.move += particle.currentAcceleration;
 			particle.pos += particle.move;
-			particle.angle += config->angle;
+			particle.BasePos += particle.move;
+			particle.angle += particle.angleSpeed;
 			particle.size = config->size;
-			particle.alpha = particle.lifeSpan / config->lifeSpan;
-			particle.scale = particle.lifeSpan / config->lifeSpan;
+			float progress = 1.0f - particle.lifeSpan / config->lifeSpan;
+			progress = Clamp(progress, 1.0f, 0.0f);
+			particle.alpha = config->alphaStart + (config->alphaEnd - config->alphaStart) * progress;
+			particle.scale = config->scaleStart + (config->scaleEnd - config->scaleStart) * progress;
 			particle.lifeSpan--;
+			if (particle.type == ParticleType::dust)
+			{
+				ToAmplitudeY(particle);
+			}
 
 			if (particle.type == ParticleType::poison)
 			{
-				if (particle.angle >= 360)particle.angle = 0;
-				particle.pos.x = particle.InitialPos.x + sin(DirectX::XMConvertToRadians(particle.angle)) * 4;
+				ToAmplitudeX(particle);
 			}
 			if (particle.type == ParticleType::burn)
 			{
-				if (particle.angle >= 360)particle.angle = 0;
-				particle.pos.x = particle.InitialPos.x + sin(DirectX::XMConvertToRadians(particle.angle)) * 10;
+				ToAmplitudeX(particle);
+
 			}
 			if (particle.type == ParticleType::heal)
 			{
-				if (particle.angle >= 360)particle.angle = 0;
-				particle.pos.x = particle.InitialPos.x + sin(DirectX::XMConvertToRadians(particle.angle)) * 40;
-			}
-			if (particle.type == ParticleType::heal2)
-			{
-				particle.alpha = 0;
-				particle.alphaCalc = 0;
-				if (particle.alpha <= 1.0f)particle.alpha = particle.lifeSpan / config->lifeSpan;
+				ToAmplitudeX(particle);
 			}
 		}
 	}
 	EraseParticle(m_particles);
 }
 
-void C_ParticleManager::DrawDust(S_Particle particle)
+void C_ParticleManager::DrawParticle(S_Particle particle)
 {
-	if (particle.data == 0)return;
+	const auto config = GetConfig(particle.type);
+	if (config == nullptr)return;
+
 	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix rMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-	float alpha = 0;
-	alpha = particle.alpha / 1.2f;
-	rect = { CHIP_SIZE * particle.data, 0, particle.size, particle.size };
-	color = { 1, 1, 1, alpha };
-	sMat = Math::Matrix::CreateScale(alpha, alpha, 1);
-	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * rMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pChipTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-}
-void C_ParticleManager::DrawAtk(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-
-	float alpha = 0;
-
-	alpha = particle.alpha / 1.2f;
-
-	rect = { 0, 0, particle.size, particle.size };
-	color = { 1, 1, 1, alpha };
-
-	sMat = Math::Matrix::CreateScale(alpha, alpha * 2.0f, 1);
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pAtkUpTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-
-}
-
-void C_ParticleManager::DrawAtk2(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-
-	float alpha = 0;
-
-	alpha = particle.alpha / 3.0f;
-
-	rect = { 32, 0, particle.size, particle.size };
-	color = { 1, 1, 1, alpha };
-
-	sMat = Math::Matrix::CreateScale(2.5f, 4.0f, 1);
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pAtkUpTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-}
-
-void C_ParticleManager::DrawDef(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Vector2 move = { Rnd() * 2 - 1,3 };
-	draw += move;
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-
-	float alpha = 0;
-
-	alpha = particle.alpha / 1.2f;
-
-	rect = { 0, 0, particle.size, particle.size };
-	color = { 1, 1, 0.7f, alpha };
-
-	sMat = Math::Matrix::CreateScale(alpha, alpha * 2.0f, 1);
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pDefUpTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-}
-
-void C_ParticleManager::DrawDef2(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Vector2 move = { Rnd() * 2 - 1,3 };
-	draw += move;
-	Math::Color color;
-	Math::Rectangle rect;
+	float alpha = config->draw.color.A() * particle.alpha;
+	Math::Color color = { config->draw.color.R(),config->draw.color.G(),config->draw.color.B(),alpha };
+	Math::Rectangle rect = config->draw.rect;
+	if (particle.type == ParticleType::dust)rect = { CHIP_SIZE * particle.data,0,particle.size,particle.size };
 	Math::Matrix sMat;
 	Math::Matrix rMat;
 	Math::Matrix tMat;
 	Math::Matrix mat;
 
-	float alpha = 0;
-
-	alpha = particle.alpha / 1.2f;
-
-	rect = { 32, 0, particle.size, particle.size };
-	color = { 1, 1, 1, alpha };
-
-	sMat = Math::Matrix::CreateScale(alpha, alpha, 1);
-	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
+	sMat = Math::Matrix::CreateScale(particle.scale * config->draw.scale.x, particle.scale * config->draw.scale.y, 1);
+	if (config->draw.rotate)rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
 	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * rMat * tMat;
+	if (config->draw.rotate)mat = sMat * rMat * tMat;
+	else mat = sMat * tMat;
 
-	D3D.SetBlendState(BlendMode::Add);
+	D3D.SetBlendState(config->draw.blend);
 	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pDefUpTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-}
-
-void C_ParticleManager::DrawHeal(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	//Math::Vector2 move = { Rnd() * 2 - 1,3 };
-	//draw += move;
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix rMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-
-	float alpha = 0;
-	float scale = 0;
-
-	alpha = particle.alpha / 1.2f;
-	scale = particle.scale;
-
-	rect = { 0, 0, particle.size, particle.size };
-	color = { 1, 1, 1, alpha };
-
-	sMat = Math::Matrix::CreateScale(scale, scale, 1);
-	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	//mat = sMat * rMat * tMat;
-	mat = sMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pHealTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-}
-
-void C_ParticleManager::DrawHeal2(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix rMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-
-	float alpha = 0;
-
-	alpha = particle.alpha / 1.5f;
-	rect = { 32, 0, particle.size, particle.size };
-	color = { 1, 1, 1, alpha };
-
-	sMat = Math::Matrix::CreateScale(3, 6, 1);
-	//rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	//mat = sMat * rMat * tMat;
-	mat = sMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pHealTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-}
-
-void C_ParticleManager::DrawPoison(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix rMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-	float alpha = 0;
-	float scale = 0;
-
-
-	alpha = particle.alpha / 1.2f;
-	scale = particle.scale;
-	rect = { 0, 0, particle.size, particle.size };
-	color = { 0.27f, 0.94f, 0.00f, alpha };
-
-	sMat = Math::Matrix::CreateScale(scale, scale, 1);
-	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * rMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pGrainTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-
-	color = { 0.25f, 0.38f, 0.13f, alpha };
-	sMat = Math::Matrix::CreateScale(alpha / 2.0f, alpha / 2.0f, 1);
-	mat = sMat * rMat * tMat;
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pGrainTex, 0, 0, &rect, &color);
-}
-
-void C_ParticleManager::DrawPoison2(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix rMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-	float alpha = 0;
-	float scale = 0;
-
-
-	alpha = particle.alpha / 2.5f;
-	scale = particle.scale;
-	rect = { 0, 0, particle.size, particle.size };
-	color = { 0.27f, 0.50f, 0.00f, alpha };
-
-	sMat = Math::Matrix::CreateScale(scale * 1.5f, scale * 1.5f, 1);
-	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * rMat * tMat;
-
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pSmokeTex, 0, 0, &rect, &color);
-}
-
-void C_ParticleManager::DrawBurn(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix rMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-	float alpha = 0;
-	float scale = 0;
-
-
-	alpha = particle.alpha / 5.5f;
-	scale = particle.scale;
-	rect = { 0, 0, particle.size, particle.size };
-	color = { 1,1,1, alpha };
-
-	sMat = Math::Matrix::CreateScale(scale * 2.0f, scale * 2.5f, 1);
-	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	//mat = sMat * rMat * tMat;
-	mat = sMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pBurnTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-}
-
-void C_ParticleManager::DrawAtkDown(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-
-	float alpha = 0;
-
-	alpha = particle.alpha / 1.2f;
-
-	rect = { 0, 0, particle.size, particle.size };
-	color = { 0.5f,0.6f,0.6f, alpha };
-
-	sMat = Math::Matrix::CreateScale(alpha, alpha * 2.0f, 1);
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pAtkUpTex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
-}
-
-void C_ParticleManager::DrawAtkDown2(S_Particle particle)
-{
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
-	Math::Color color;
-	Math::Rectangle rect;
-	Math::Matrix sMat;
-	Math::Matrix rMat;
-	Math::Matrix tMat;
-	Math::Matrix mat;
-
-	float alpha = 0;
-
-	alpha = particle.alpha / 3.0f;
-
-	rect = { 32, 0, particle.size, particle.size };
-	color = { 0.5f,0.6f,0.6f, alpha };
-
-	sMat = Math::Matrix::CreateScale(2.5f, 4.0f, 1);
-	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(180));
-	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
-	mat = sMat * rMat * tMat;
-
-	D3D.SetBlendState(BlendMode::Add);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(m_pAtkUpTex, 0, 0, &rect, &color);
+	SHADER.m_spriteShader.DrawTex(config->draw.tex, 0, 0, &rect, &color);
 	D3D.SetBlendState(BlendMode::Alpha);
 }
 
@@ -889,13 +695,33 @@ int C_ParticleManager::GetUnderChip(Math::Vector2 a_pos)
 	return 0;
 }
 
-//bool C_ParticleManager::GetLandingFlg(C_PlayerBase* player)
-//{
-//	//bool landing;
-//	//if(player->GetJumpFlg() == true)
-//
-//	//return ;
-//}
+float C_ParticleManager::GetPlayerDirection()
+{
+	float directionAngle = 0;
+	if (m_pPlayer->GetMove().x > 1)directionAngle = 0;
+	else if (m_pPlayer->GetMove().x < 0)directionAngle = 180;
+	return directionAngle;
+}
+
+void C_ParticleManager::ToAmplitudeX(S_Particle& particle)
+{
+	const auto* config = GetConfig(particle.type);
+	if (config == nullptr)return;
+
+	float deg = particle.age * config->amplitudeSpeed + particle.startPhase;
+	float rad = DirectX::XMConvertToRadians(deg);
+	particle.pos.x = particle.BasePos.x + cos(rad) * config->amplitude;
+}
+
+void C_ParticleManager::ToAmplitudeY(S_Particle& particle)
+{
+	const auto* config = GetConfig(particle.type);
+	if (config == nullptr)return;
+
+	float deg = particle.age * config->amplitudeSpeed + particle.startPhase;
+	float rad = DirectX::XMConvertToRadians(deg);
+	particle.pos.y = particle.BasePos.y + sin(rad) * config->amplitude;
+}
 
 bool C_ParticleManager::IsPlaying(ParticleType a_type)
 {

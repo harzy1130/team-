@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Pch.h"
 #include "Constants/Constants.h"
 #include "Map/Map.h"
 #include "Player/PlayerBase.h"
@@ -16,7 +16,6 @@ enum ParticleType
     defUp1 = 3,
     defUp2 = 4,
     heal = 5,
-    heal2 = 6,
     poison = 7,
     poison2 = 8,
     burn = 9,
@@ -24,43 +23,48 @@ enum ParticleType
     atkDown2 = 11,
 };
 
+struct S_Draw
+{
+    KdTexture* tex;
+    Math::Color color;
+    Math::Rectangle rect;
+    Math::Vector2 scale;
+    bool rotate;
+    BlendMode blend;
+};
+
 struct S_Config
 {
     ParticleType type;
-    Math::Vector2 move;
+    long size;
+    S_Draw draw;
     std::pair<float, float> randomOffsetX;
     std::pair<float, float> randomOffsetY;
-    std::pair<float, float> randomOffsetMoveX;
-    std::pair<float, float> randomOffsetMoveY;
-    long size;
-    float angle;
-    float alpha;
+    std::pair<float, float> randomOffsetRiseSpeed;
+    std::pair<float, float> randomOffsetSpeed;
+    std::pair<float, float> randomOffsetAngle;
+    Math::Vector2 acceleration;
+    float initialSpeed;
+    float launchAngle;
+    float drawInitialAngle;
+    float rotateSpeed;
+    float amplitude;
+    float amplitudeSpeed;
+    float alphaStart;
+    float alphaEnd;
+    float scaleStart;
+    float scaleEnd;
+    std::pair<float, float> randomScale;
     float lifeSpan;
-    bool IsRepeat;
     //生成数
     int generateNum;
     //連続生成時間
     int generateTime;
     //生成間隔
     int generateInterval;
-    //プレイヤーに追従するか
-    bool IsFollowPlayer;
-};
-
-struct S_Particle
-{
-    ParticleType type;
-    Math::Vector2 pos;
-    Math::Vector2 InitialPos;
-    Math::Vector2 move;
-    long size;
-    float angle;
-    float scale;
-    float alpha;
-    float alphaCalc;
-    float lifeSpan;
-    bool IsActive;
-    int data;
+    //追従するか
+    bool IsFollow;
+    bool IsRepeat;
 };
 
 struct S_Emitter
@@ -71,9 +75,32 @@ struct S_Emitter
     int elapsedTime;
     //生成間隔時間
     int generateIntervalTime;
+    float sourceAngle;
     bool IsActive;
     bool IsRepeat;
     bool IsFollowPlayer;
+};
+
+struct S_Particle
+{
+    ParticleType type;
+    Math::Color color;
+    Math::Vector2 pos;
+    Math::Vector2 BasePos;
+    Math::Vector2 move;
+    Math::Vector2 currentAcceleration;
+    long size;
+    int age;
+    int data;
+    float startPhase;
+    float angle;
+    float angleSpeed;
+    float scale;
+    float randomScale;
+    float alpha;
+    float lifeSpan;
+    bool IsActive;
+    bool flipX;
 };
 
 class C_Map;
@@ -109,47 +136,32 @@ private:
     KdTexture* m_pHealTex;
     KdTexture* m_pBurnTex;
 
-
-
     std::vector< S_Config> m_config;
     std::vector< S_Emitter> m_emitter;
     std::vector< S_Particle> m_particles;
     std::vector< ParticleType> m_playedTypes;
 
     void UpdatePlayer();
-    void DrawPlayer();
 
-    void startEmitter(ParticleType a_type, Math::Vector2 a_pos);
-    void spawnParticle(ParticleType a_type, Math::Vector2 a_pos);
+    void startEmitter(ParticleType a_type, Math::Vector2 a_pos, float direction);
+    void spawnParticle(ParticleType a_type, Math::Vector2 a_pos, float direction);
     void UpdateParticle();
     void UpdateEmitter();
-    void FinishEmitter(S_Emitter& emitter);
     //Emitterの生成要求を受け取る関数
-    void UpdateEmitterRequest(ParticleType a_type, bool IsRequested, Math::Vector2 a_pos);
+    void UpdateEmitterRequest(ParticleType a_type, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction);
 
-    void DrawDust(S_Particle particle);
-    void DrawAtk(S_Particle particle);
-    void DrawAtk2(S_Particle particle);
-    void DrawDef(S_Particle particle);
-    void DrawDef2(S_Particle particle);
-    void DrawHeal(S_Particle particle);
-    void DrawHeal2(S_Particle particle);
+    void DrawParticle(S_Particle particle);
 
-    void DrawPoison(S_Particle particle);
-    void DrawPoison2(S_Particle particle);
-    void DrawBurn(S_Particle particle);
-
-    void DrawAtkDown(S_Particle particle);
-    void DrawAtkDown2(S_Particle particle);
-
-    const S_Config* GetConfig(ParticleType a_type);
     int GetUnderChip(Math::Vector2 a_pos);
     bool GetLandingFlg(C_PlayerBase* player);
+    float GetPlayerDirection();
+
+    void ToAmplitudeX(S_Particle& particle);
+    void ToAmplitudeY(S_Particle& particle);
     bool IsPlaying(ParticleType a_type);
-    float Rnd();
-
+    const S_Config* GetConfig(ParticleType a_type);
     void EraseParticle(std::vector<S_Particle>& a_grain);
-
+    float Rnd();
 
     //デバッグ用　　　消す
     const int Dtime = 60;
