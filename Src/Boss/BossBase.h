@@ -40,6 +40,9 @@ private:
 	void SetPlayerClass(C_PlayerBase* a_pPlayer);
 
 protected:
+	// 生存状態から死亡状態へ変化したときだけ呼び出す。
+	virtual void OnDeath() {}
+
 	//必須仮想関数
 	virtual void MatrixUpdate() final;
 	virtual void Gravity() final;

@@ -22,7 +22,7 @@ public:
 	void Release();
 
 	//ダメージUI生成
-	void CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical);
+	void CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical, bool a_backstab = false);
 	//敵ダメージUI生成
 	void CreateEnemyDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical);
 	//装備追加のダメージUI生成

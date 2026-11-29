@@ -1,4 +1,4 @@
-#include "Sword.h"
+ï»¿#include "Sword.h"
 #include "Player1.h"
 #include"Boss/BossBase.h"
 #include"Enemy/EnemyBase.h"
@@ -22,7 +22,7 @@ void C_Sword::Update()
 	m_draw = m_pos - m_pCamera->GetPos();
 	if(m_pPlayer->GetAtkFlg()&&!m_bAtkHit)
 	{
-		// UŒ‚Žž‚Ìˆ—
+		// æ”»æ’ƒæ™‚ã®å‡¦ç†
 		ResetAlreadyHit();
 		m_hitRange = 60;
 		NewCircleObjects({0,0}, 50.0f);
@@ -63,10 +63,10 @@ void C_Sword::Draw(KdTexture* a_pTex)
 
 void C_Sword::IfHitBoss(C_BossBase* a_pBoss)
 {
-	//ƒNƒŠƒeƒBƒJƒ‹‚©‚Ç‚¤‚©”»’è
+	//ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«ã‹ã©ã†ã‹åˆ¤å®š
 	bool isCritical = m_pPlayer->isCritical();
 
-	//UI‚ª”ò‚Ô•ûŒü‚ð”»’è
+	//UIãŒé£›ã¶æ–¹å‘ã‚’åˆ¤å®š
 	bool direction=a_pBoss->GetPos().x > m_pPlayer->GetPos().x;
 
 	a_pBoss->TakeDamage((int)m_pPlayer->DmageCalc(isCritical));
@@ -84,6 +84,6 @@ void C_Sword::IfHitEnemy(EnemyBase* a_pEnemy)
 
 	if (!a_pEnemy->TakeDamage(damage, playerPos.x)) return;
 
-	m_pUIManager->CreateDamageUI(damage, (enemyPos + playerPos) * 0.5f, enemyPos.x > playerPos.x, isCritical);
+	m_pUIManager->CreateDamageUI(damage, (enemyPos + playerPos) * 0.5f, enemyPos.x > playerPos.x, isCritical ,backstab);
 	m_pPlayer->GearOnHitEnemy(a_pEnemy);
 }

@@ -1,8 +1,10 @@
-#include "DamageUI.h"
+Ôªø#include "DamageUI.h"
 void C_DamageUI::Init(KdTexture* a_pNumberTex, KdTexture* a_pFrameTex, C_Camera* a_pCamera)
 {
 	std::string path = "Src/UI/Texture/DamageUI/";
 	m_criticalTex.Load(path+ "Critical.png");
+	if (!m_backstabTex.Load(path + "Backstab.png"))
+		OutputDebugStringA("Failed to load Src/UI/Texture/DamageUI/Backstab.png\n");
 	m_numberTex = a_pNumberTex;
 	m_numberFrameTex = a_pFrameTex;
 	m_pCamera = a_pCamera;
@@ -12,6 +14,7 @@ void C_DamageUI::Init(KdTexture* a_pNumberTex, KdTexture* a_pFrameTex, C_Camera*
 		m_damageUIs[i].SetNumberTexture(m_numberTex);
 		m_damageUIs[i].SetFrameTexture(m_numberFrameTex);
 		m_criticalFlg[i] = false;
+		m_backstabFlg[i] = false;
 		m_criticalUiPos[i] = { 0,0 };
 		m_drawUiSize[i] = { 0,0 };
 	}
@@ -47,14 +50,27 @@ void C_DamageUI::Draw()
 {
 	for (int i = 0; i < m_maxDamageUI; i++)
 	{
-		if (!m_damageUIs[i].GetDrawFlg())continue;
+		if (!m_damageUIs[i].GetDrawFlg()) continue;
 		m_damageUIs[i].Draw();
-		
-		if(m_damageUIs[i].GetDrawFlg() && m_criticalFlg[i])
+
+		if (m_backstabFlg[i])
 		{
-			// ÉNÉäÉeÉBÉJÉãUIÇÃèÍçáÇÃï`âÊ
+			const auto& info = m_backstabTex.GetInfo();
+			if (info.Width == 0 || info.Height == 0) continue;
+
+			const Math::Rectangle source(
+				0, 0, static_cast<int>(info.Width), static_cast<int>(info.Height));
+			const Math::Color color(1.0f, 1.0f, 1.0f, m_damageUIs[i].GetAlpha());
+
 			SHADER.m_spriteShader.SetMatrix(m_criticalUiMat[i]);
-			Math::Rectangle srcRect = { 0,0,37,34 };	//ÉeÉNÉXÉ`ÉÉç¿ïW
+			SHADER.m_spriteShader.DrawTex(
+				&m_backstabTex, -24, 0, 74, 80, &source, &color, {0.5f, 0.5f});
+		}
+		else if (m_criticalFlg[i])
+		{
+			// „ÇØ„É™„ÉÜ„Ç£„Ç´„É´UI„ÅÆÂ†¥Âêà„ÅÆÊèèÁîª
+			SHADER.m_spriteShader.SetMatrix(m_criticalUiMat[i]);
+			Math::Rectangle srcRect = { 0,0,37,34 };	//„ÉÜ„ÇØ„Çπ„ÉÅ„É£Â∫ßÊ®ô
 			SHADER.m_spriteShader.DrawTex(&m_criticalTex, 0, 0, &srcRect, &m_color[i]);
 		}
 	}
@@ -67,23 +83,25 @@ void C_DamageUI::Release()
 		m_damageUIs[i].Release();
 	}
 	m_criticalTex.Release();
+	m_backstabTex.Release();
 }
 
-void C_DamageUI::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos,bool a_movingDirectionX , bool a_critical)
+void C_DamageUI::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical, bool a_backstab)
 {
 	for (int i = 0; i < m_maxDamageUI; i++)
 	{
 		if (!m_damageUIs[i].GetDrawFlg())
 		{
-			if (a_critical)
+			m_backstabFlg[i] = a_backstab;
+			if (a_critical && !a_backstab)
 			{
-				// ÉNÉäÉeÉBÉJÉãÇÃèÍçáÇÃèàóù
+				// „ÇØ„É™„ÉÜ„Ç£„Ç´„É´„ÅÆÂ†¥Âêà„ÅÆÂá¶ÁêÜ
 				m_criticalFlg[i] = true;
 				m_damageUIs[i].Generate(a_Damage, a_Pos, m_moveSpeed, m_cUIsize, 0.0f, m_criticalColor, m_frameColor, m_cUiTime, a_movingDirectionX);
 			}
 			else
 			{
-				// í èÌÇÃÉ_ÉÅÅ[ÉWUIÇÃê∂ê¨
+				// ÈÄöÂ∏∏„ÅÆ„ÉÄ„É°„Éº„Ç∏UI„ÅÆÁîüÊàê
 				m_criticalFlg[i] = false;
 				m_damageUIs[i].Generate(a_Damage, a_Pos, m_moveSpeed, m_UIsize, 0.0f, m_dmgColor, m_frameColor, m_UiTime, a_movingDirectionX);
 			}
@@ -92,15 +110,16 @@ void C_DamageUI::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos,bool a_movin
 	}
 }
 
-// ìGÇÃÉ_ÉÅÅ[ÉWUIê∂ê¨
+// Êïµ„ÅÆ„ÉÄ„É°„Éº„Ç∏UIÁîüÊàê
 void C_DamageUI::CreateEnemyDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical)
 {
 	for (int i = 0; i < m_maxDamageUI; i++)
 	{
 		if (!m_damageUIs[i].GetDrawFlg())
 		{
-			// í èÌÇÃÉ_ÉÅÅ[ÉWUIÇÃê∂ê¨(ìG)
+			// ÈÄöÂ∏∏„ÅÆ„ÉÄ„É°„Éº„Ç∏UI„ÅÆÁîüÊàê(Êïµ)
 			m_criticalFlg[i] = false;
+			m_backstabFlg[i] = false;
 			m_damageUIs[i].Generate(a_Damage, a_Pos, m_moveSpeed, m_UIsize, 0.0f,m_enemyDmgColor,m_frameColor, m_UiTime, a_movingDirectionX);
 			return;
 		}
@@ -113,8 +132,9 @@ void C_DamageUI::CreateGearDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_
 	{
 		if (!m_damageUIs[i].GetDrawFlg())
 		{
-			// í èÌÇÃÉ_ÉÅÅ[ÉWUIÇÃê∂ê¨(ëïîı)
+			// ÈÄöÂ∏∏„ÅÆ„ÉÄ„É°„Éº„Ç∏UI„ÅÆÁîüÊàê(Ë£ÖÂÇô)
 			m_criticalFlg[i] = false;
+			m_backstabFlg[i] = false;
 			m_damageUIs[i].Generate(a_Damage, a_Pos, m_moveSpeed, m_UIsize*0.9f, 0.0f, m_gearDmgColor, m_frameColor, m_UiTime, a_movingDirectionX);
 			return;
 		}

@@ -1,4 +1,10 @@
-#include"Boss.h"
+ï»¿#include"Boss.h"
+#include "SE/SE.h"
+
+void C_Boss::OnDeath()
+{
+	SE.PlayBoss1Defeat();
+}
 
 void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 {
@@ -18,6 +24,7 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 	m_angle = 0;
 	m_moveCnt = 0;
 	m_backStep = 1;
+	MatrixUpdate();
 }
 
 void C_Boss::Update()
@@ -26,7 +33,7 @@ void C_Boss::Update()
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();
-	//ƒfƒoƒbƒO—p
+	//ãƒ‡ãƒãƒƒã‚°ç”¨
 	//m_pos = { 400, 0 };
 	//m_move = { 0, 0 };
 	//if (GetAsyncKeyState('J')) 

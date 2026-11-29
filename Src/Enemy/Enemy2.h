@@ -21,6 +21,7 @@ public:
     {
         float range = 480.0f;
         float projectileSpeed = 10.0f;
+        float poisonSeconds = 3.0f; // 毒針が命中したときの毒の持続時間（秒）。
         int windupFrames = 24;
         int releaseFrames = 6;
         int recoveryFrames = 12;
@@ -38,10 +39,16 @@ public:
     void SetRetreatSettings(const C_EnemyBackstepSkill::Settings& settings) { m_retreat.Init(settings); }
     bool HasUsedRetreat() const { return m_retreat.HasUsed(); }
     bool IsRetreating() const { return m_retreat.IsActive(); }
+    bool IsPoisonSwampActive() const { return m_poisonSwamp.IsActive(); }
+    bool IsCastingPoisonSwamp() const { return m_poisonThrowFrames > 0; }
+    bool IsPoisonBallFlying() const { return m_poisonSwamp.IsBallFlying(); }
+    void SetPoisonSwampSettings(const C_EnemyPoisonSwampSkill::Settings& settings)
+    { m_poisonSwamp.Init(settings); }
     bool IsShooting() const { return m_shotState != ShotState::Ready; }
     bool IsAttackWarningActive() const override
     {
-        return m_shotState == ShotState::Windup || m_shotState == ShotState::Release;
+        return m_poisonThrowFrames > 0
+            || m_shotState == ShotState::Windup || m_shotState == ShotState::Release;
     }
     std::size_t GetProjectileCount() const { return m_projectiles.size(); }
 
@@ -55,6 +62,8 @@ private:
     void UpdateAnimation(const Math::Vector2& previousPos);
     AttackSettings m_attack;
     C_EnemyBackstepSkill m_retreat;
+    C_EnemyPoisonSwampSkill m_poisonSwamp;
+    int m_poisonThrowFrames = 0;
     C_PlayerBase* m_player = nullptr;
     C_Map* m_map = nullptr;
     KdTexture m_needleTexture;

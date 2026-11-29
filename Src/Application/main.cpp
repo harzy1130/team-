@@ -1,6 +1,7 @@
 #include "main.h"
 
 #include "Scene.h"
+#include "SE/SE.h"
 
 //===================================================================
 // メイン
@@ -81,6 +82,11 @@ bool Application::Init(int w, int h)
 		return false;
 	}
 
+	if (!SE.Init())
+	{
+		OutputDebugStringA("Boss1 defeat voice load failed: Sound/Boss1Defeat.wav\n");
+	}
+
 	//===================================================================
 	// imgui初期設定
 	//===================================================================
@@ -123,6 +129,7 @@ void Application::Release()
 	D3D.Release();
 
 	// XAudio2解放
+	SE.Release();
 	AUDIO.Release();
 
 	// ウィンドウ削除

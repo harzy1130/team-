@@ -1,4 +1,4 @@
-#include "Pch.h"
+ï»¿#include "Pch.h"
 #include "Enemy2.h"
 #include "Hit/Hit.h"
 #include "Map/Map.h"
@@ -19,7 +19,7 @@ namespace
         std::vector<unsigned char> rgba;
     };
 
-    // “§–¾‚È¶¬ƒmƒCƒY‚ğœ‹‚µAŠeƒRƒ}‚Ì–{‘Ì‚¾‚¯‚ğ’Šo‚·‚éB
+    // é€æ˜ãªç”Ÿæˆãƒã‚¤ã‚ºã‚’é™¤å»ã—ã€å„ã‚³ãƒã®æœ¬ä½“ã ã‘ã‚’æŠ½å‡ºã™ã‚‹ã€‚
     bool ReadSpriteFrames(const wchar_t* path, std::vector<SpritePixels>& frames, int columns = 2, int rows = 2)
     {
         DirectX::ScratchImage original, converted;
@@ -50,7 +50,7 @@ namespace
                     mask[y * width + x] = image->pixels[(originY + y) * image->rowPitch
                         + (originX + x) * 4 + 3] >= 128 ? 1 : 0;
 
-            // Å‘å‚Ì˜AŒ‹—Ìˆæ‚ğc‚µA”wŒi‚É•‚‚¢‚½“_‚ğ•`‰æ‚µ‚È‚¢B
+            // æœ€å¤§ã®é€£çµé ˜åŸŸã‚’æ®‹ã—ã€èƒŒæ™¯ã«æµ®ã„ãŸç‚¹ã‚’æç”»ã—ãªã„ã€‚
             std::vector<int> largest, pending;
             for (int start = 0; start < width * height; ++start)
             {
@@ -82,7 +82,7 @@ namespace
         return true;
     }
 
-    // •às‚Æ“Ëi‚Ì‘SƒRƒ}‚ğ“¯‚¶”{—¦E‘«Œ³‚Å”z’u‚µAÅ‹ß–T‚Åk¬‚·‚éB
+    // æ­©è¡Œã¨çªé€²ã®å…¨ã‚³ãƒã‚’åŒã˜å€ç‡ãƒ»è¶³å…ƒã§é…ç½®ã—ã€æœ€è¿‘å‚ã§ç¸®å°ã™ã‚‹ã€‚
     bool BuildEnemy2Atlas(std::vector<unsigned char>& pixels)
     {
         std::vector<SpritePixels> frames;
@@ -118,7 +118,7 @@ namespace
         return true;
     }
 
-    // CPU ‘¤‚ÌŠ®¬Ï‚İƒAƒgƒ‰ƒX‚ğ‹¤—L‚µAŒÂ‘Ì‚Ì‰ğ•ú‚Å‚Í”jŠü‚µ‚È‚¢B
+    // CPU å´ã®å®Œæˆæ¸ˆã¿ã‚¢ãƒˆãƒ©ã‚¹ã‚’å…±æœ‰ã—ã€å€‹ä½“ã®è§£æ”¾ã§ã¯ç ´æ£„ã—ãªã„ã€‚
     const std::vector<unsigned char>& CachedEnemy2Atlas()
     {
         static std::vector<unsigned char> cached;
@@ -139,7 +139,7 @@ namespace
         return texture.Create(SpriteWidth * 4, SpriteHeight * 2,
             DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
     }
-    // “Åj‚àÅ‰‚Éˆê“x‚¾‚¯’Šo‚µA32x12 ‚Ì•`‰æ—pƒf[ƒ^‚ğ•Û‚·‚éB
+    // æ¯’é‡ã‚‚æœ€åˆã«ä¸€åº¦ã ã‘æŠ½å‡ºã—ã€32x12 ã®æç”»ç”¨ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒã™ã‚‹ã€‚
     const std::vector<unsigned char>& CachedNeedlePixels()
     {
         static std::vector<unsigned char> cached;
@@ -176,7 +176,8 @@ namespace
 
 bool Enemy2::PreloadSprites()
 {
-    return !CachedEnemy2Atlas().empty() && !CachedNeedlePixels().empty();
+    return !CachedEnemy2Atlas().empty() && !CachedNeedlePixels().empty()
+        && C_EnemyPoisonSwampSkill::PreloadTextures();
 }
 
 bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map)
@@ -189,14 +190,16 @@ bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings&
     if (!EnemyBase::Init(hit, camera, spawn.x, spawn.y, spawn.leftX, spawn.rightX,
         1.5f, "Texture/Chara.png")) return false;
     SetRect(32, 24);
-    NewObbObjects({0.0f, 0.0f}, GetRect().top, GetRect().left, 0.0f);
+    NewObbObjects({0.0f, 0.0f}, GetRect().right, GetRect().top, 0.0f);
     m_hitRange = 40.0f;
-    if (!LoadEnemy2Atlas(GetSpriteTexture()) || !LoadNeedleTexture(m_needleTexture))
+    if (!LoadEnemy2Atlas(GetSpriteTexture()) || !LoadNeedleTexture(m_needleTexture)
+        || !C_EnemyPoisonSwampSkill::PreloadTextures())
     { Release(); return false; }
     SetHp(80); SetAtk(12); SetMoveSpeed(1.5f); SetChaseSpeed(3.0f);
     SetVision(520.0f, 100.0f, 760.0f); SetVisionMap(map);
     m_map = map;
     m_retreat.Init(C_EnemyBackstepSkill::Settings{});
+    m_poisonSwamp.Init(C_EnemyPoisonSwampSkill::Settings{});
     SetAttackSettings(AttackSettings{});
     return true;
 }
@@ -219,7 +222,7 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
     if (!active)
     {
         ResetAwareness(); m_retreat.ResetEncounter(); CancelShot();
-        m_projectiles.clear(); m_player = nullptr; return;
+        m_projectiles.clear(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; m_player = nullptr; return;
     }
     m_player = player != nullptr && player->GetAFlg() ? player : nullptr;
     SetTarget(m_player);
@@ -227,14 +230,22 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
     const bool hitDown = focused && (GetAsyncKeyState('H') & 0x8000) != 0;
     if (m_damageTestEnabled && hitDown && !m_testHitWasDown) TakeDamage(25, GetPos().x - 100.0f);
     m_testHitWasDown = hitDown;
-    if (!GetAlive()) { m_projectiles.clear(); return; }
+    if (!GetAlive()) { m_projectiles.clear(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; return; }
+    m_poisonSwamp.Update(m_map, m_player);
     if (m_cooldown > 0) --m_cooldown;
-    if (IsHurt()) { m_retreat.Cancel(); CancelShot(); }
+    if (IsHurt()) { m_retreat.Cancel(); m_poisonThrowFrames = 0; CancelShot(); }
     const auto previousPos = GetPos();
     EnemyBase::Update();
+    if (m_poisonThrowFrames > 0)
+    {
+        if (!IsChasing() || m_player == nullptr || IsHurt() || IsGrounded())
+            m_poisonThrowFrames = 0;
+        else if (--m_poisonThrowFrames == 0)
+            m_poisonSwamp.ThrowBall(*this, *m_player);
+    }
     if (!IsChasing() || m_player == nullptr)
     {
-        m_retreat.ResetEncounter(); CancelShot(); m_projectiles.clear();
+        m_retreat.ResetEncounter(); m_poisonThrowFrames = 0; CancelShot(); m_projectiles.clear();
     }
     else
     {
@@ -254,13 +265,17 @@ bool Enemy2::GetActionMove(float& horizontalMove)
     {
         CancelShot();
         if (m_player != nullptr) FaceDirection(m_player->GetPos().x < GetPos().x ? -1 : 1);
-        if (jumpSpeed > 0.0f) StartJump(jumpSpeed);
+        if (jumpSpeed > 0.0f)
+        {
+            StartJump(jumpSpeed);
+            m_poisonThrowFrames = 6;
+        }
         return true;
     }
     if (!IsChasing() || m_player == nullptr) { CancelShot(); return false; }
     if (m_shotState == ShotState::Ready)
     {
-        // ËŒ‚ŠÔŠu’†‚àÚ‹ß‚µ‚·‚¬‚¸AË’öŠO‚Å‚Í‹¤’Ê‚Ì’ÇÕˆÚ“®‚É–ß‚éB
+        // å°„æ’ƒé–“éš”ä¸­ã‚‚æ¥è¿‘ã—ã™ããšã€å°„ç¨‹å¤–ã§ã¯å…±é€šã®è¿½è·¡ç§»å‹•ã«æˆ»ã‚‹ã€‚
         if (!IsGrounded() || !HasLineOfSight(*m_player, m_attack.range)) return false;
         horizontalMove = 0.0f;
         FaceDirection(m_player->GetPos().x < GetPos().x ? -1 : 1);
@@ -301,14 +316,17 @@ void Enemy2::FireNeedle()
     if (m_projectiles.size() >= 8) return;
     const auto muzzle = GetPos() + Math::Vector2(m_shotDirection * 40.0f, 24.0f);
     C_EnemyProjectile projectile;
-    // €”õŠJn‚ÌˆÊ’u‚Ö‘_‚¢‚ğŒÅ’è‚µAƒvƒŒƒCƒ„[‚ª‰ñ”ğ‚Å‚«‚é‚æ‚¤‚É‚·‚éB
-    if (projectile.Init(muzzle, m_aimPoint - muzzle, m_attack.projectileSpeed, static_cast<float>(GetAtk())))
+    // æº–å‚™é–‹å§‹æ™‚ã®ä½ç½®ã¸ç‹™ã„ã‚’å›ºå®šã—ã€ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒå›é¿ã§ãã‚‹ã‚ˆã†ã«ã™ã‚‹ã€‚
+    if (projectile.Init(muzzle, m_aimPoint - muzzle, m_attack.projectileSpeed,
+        static_cast<float>(GetAtk()), 120, m_attack.poisonSeconds))
         m_projectiles.push_back(std::move(projectile));
 }
 
 void Enemy2::UpdateAnimation(const Math::Vector2& previousPos)
 {
-    if (m_shotState == ShotState::Windup)
+    if (m_poisonThrowFrames > 0) m_spriteFrame = 5;
+    else if (m_poisonSwamp.IsBallFlying() && IsRetreating()) m_spriteFrame = 6;
+    else if (m_shotState == ShotState::Windup)
         m_spriteFrame = m_shotFrames > m_attack.windupFrames / 2 ? 4 : 5;
     else if (m_shotState == ShotState::Release) m_spriteFrame = 6;
     else if (m_shotState == ShotState::Recovery) m_spriteFrame = 7;
@@ -319,6 +337,8 @@ void Enemy2::UpdateAnimation(const Math::Vector2& previousPos)
 
 void Enemy2::Draw()
 {
+    if (!GetAlive()) return;
+    m_poisonSwamp.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0.0f, 0.0f));
     const Math::Rectangle source((m_spriteFrame % 4) * SpriteWidth,
         (m_spriteFrame / 4) * SpriteHeight, SpriteWidth, SpriteHeight);
     DrawSpriteFrame(source, SpriteWidth, SpriteHeight, true, FootPadding);
@@ -328,7 +348,7 @@ void Enemy2::Draw()
 
 void Enemy2::Release()
 {
-    m_retreat.ResetEncounter(); CancelShot(); m_cooldown = 0;
+    m_retreat.ResetEncounter(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; CancelShot(); m_cooldown = 0;
     m_projectiles.clear(); m_needleTexture.Release(); m_player = nullptr; m_map = nullptr;
     m_spriteFrame = 0; m_animationTicks = 0; m_testHitWasDown = false;
     EnemyBase::Release();

@@ -1,11 +1,13 @@
-#include "Pch.h"
+﻿#include "Pch.h"
 #include "EnemySkill.h"
 #include <cmath>
+#include "Map/Map.h"
+#include "Player/PlayerBase.h"
 
 void C_EnemySkill::Init(const DashSettings& settings)
 {
     m_settings = settings;
-    // �����̒n�`�Փ˂ŕ␳�ł���悤�A�ːi�̈ړ��ʂ��}�b�v�`�b�v�����ȉ��ɐ�������B
+    // 既存の地形衝突で補正できるよう、突進の移動量をマップチップ半分以下に制限する。
     m_settings.speed = std::max(0.0f, std::min(settings.speed, static_cast<float>(CHIP_RADIUS)));
     m_settings.windupFrames = std::max(0, settings.windupFrames);
     m_settings.dashFrames = std::max(1, settings.dashFrames);
@@ -73,8 +75,8 @@ bool C_EnemySkill::Update(const HitBase& owner, const HitBase* target,
 
 namespace
 {
-    // �n�`�Փ˂ŕ␳���ꂽ���ۂ̈ړ��o�H���g���A�^�[�Q�b�g�Ƃ̐ڐG�𔻒肷��B
-    // �␳�O�̈ړ��ʂł͔��肹���A�ǂ̌������ɂ���^�[�Q�b�g�ւ̖�����h���B
+    // 地形衝突で補正された実際の移動経路を使い、ターゲットとの接触を判定する。
+    // 補正前の移動量では判定せず、壁の向こうにいるターゲットへの命中を防ぐ。
     bool SweepAxis(float startMin, float startMax, float targetMin, float targetMax,
         float movement, float& entry, float& exit)
     {
@@ -115,7 +117,7 @@ void C_EnemyBackstepSkill::Init(const Settings& settings)
     m_settings = settings;
     m_settings.triggerRange = std::isfinite(settings.triggerRange) ? std::max(0.0f, settings.triggerRange) : 160.0f;
     m_settings.horizontalSpeed = std::isfinite(settings.horizontalSpeed)
-        ? std::max(0.0f, std::min(settings.horizontalSpeed, static_cast<float>(CHIP_RADIUS))) : 8.0f;
+        ? std::max(0.0f, std::min(settings.horizontalSpeed, static_cast<float>(CHIP_RADIUS))) : 16.0f;
     m_settings.jumpSpeed = std::isfinite(settings.jumpSpeed)
         ? std::max(1.0f, std::min(settings.jumpSpeed, static_cast<float>(CHIP_RADIUS))) : 12.0f;
     m_settings.windupFrames = std::max(0, settings.windupFrames);
@@ -162,4 +164,158 @@ bool C_EnemyBackstepSkill::Update(const HitBase& owner, const HitBase* target,
     horizontalMove = m_frames < m_settings.horizontalFrames ? m_direction * m_settings.horizontalSpeed : 0.0f;
     ++m_frames;
     return true;
+}
+
+
+namespace
+{
+    KdTexture& PoisonSwampTexture()
+    {
+        static KdTexture texture;
+        return texture;
+    }
+
+    KdTexture& PoisonBubbleTexture()
+    {
+        static KdTexture texture;
+        return texture;
+    }
+}
+
+bool C_EnemyPoisonSwampSkill::PreloadTextures()
+{
+    auto& pool = PoisonSwampTexture();
+    auto& bubble = PoisonBubbleTexture();
+    return (pool.GetInfo().Width > 0 || pool.Load("Src/Enemy/Texture/Enemy2_PoisonSwamp.png"))
+        && (bubble.GetInfo().Width > 0 || bubble.Load("Src/Enemy/Texture/Enemy2_PoisonBubble.png"));
+}
+
+void C_EnemyPoisonSwampSkill::Init(const Settings& settings)
+{
+    m_settings = settings;
+    m_settings.durationFrames = std::max(1, settings.durationFrames);
+    m_settings.poisonSeconds = std::isfinite(settings.poisonSeconds)
+        ? std::max(0.1f, settings.poisonSeconds) : 2.0f;
+    Reset();
+}
+
+void C_EnemyPoisonSwampSkill::Reset()
+{
+    m_ball = C_EnemyProjectile{};
+    m_ballPoolWidth = 0.0f;
+    m_lifetime = 0;
+    m_position = {0.0f, 0.0f};
+    m_width = 0.0f;
+    m_particles.Reset();
+}
+
+bool C_EnemyPoisonSwampSkill::ThrowBall(const HitBase& owner, const HitBase& target)
+{
+    if (m_ball.GetAlive()) return false;
+
+    const float direction = target.GetPos().x < owner.GetPos().x ? -1.0f : 1.0f;
+    const auto start = owner.GetPos() + Math::Vector2(direction * 36.0f, 20.0f);
+    constexpr float Gravity = 0.4f;
+    constexpr float UpwardSpeed = 3.0f;
+    const float height = std::max(0.0f, start.y - target.GetHitBottom());
+    const float flightTime = (UpwardSpeed + std::sqrt(
+        UpwardSpeed * UpwardSpeed + 2.0f * Gravity * height)) / Gravity;
+    const float horizontalSpeed = std::max(-8.0f, std::min(
+        (target.GetPos().x - start.x) / flightTime, 8.0f));
+
+    // 発射時の位置へ狙いを固定し、以後は重力と地形の当たり判定だけで飛ばす。
+    if (!m_ball.InitLob(start, {horizontalSpeed, UpwardSpeed}, Gravity)) return false;
+    m_ballPoolWidth = std::max(1.0f, target.GetHitRight() - target.GetHitLeft()) * 2.0f;
+    return true;
+}
+
+void C_EnemyPoisonSwampSkill::Update(C_Map* map, C_PlayerBase* player)
+{
+    if (m_lifetime > 0) --m_lifetime;
+    if (m_ball.GetAlive())
+    {
+        m_ball.Update(map, nullptr);
+        if (m_ball.HasLanded())
+            PlacePool({m_ball.GetPos().x, m_ball.GetHitBottom()}, map);
+    }
+    m_particles.Update(IsActive(), m_position, m_width);
+    if (!IsActive() || player == nullptr || !player->GetAFlg()) return;
+
+    // 足が液面に触れたときだけ既存の中毒を更新し、上を飛び越えた場合は適用しない。
+    const float feet = player->GetHitBottom();
+    if (player->GetHitRight() > m_position.x - m_width * 0.5f
+        && player->GetHitLeft() < m_position.x + m_width * 0.5f
+        && feet >= m_position.y - 4.0f && feet <= m_position.y + 8.0f
+        && player->GetHitTop() > m_position.y)
+    {
+        player->GetEffect()->SetPoison(m_settings.poisonSeconds);
+    }
+}
+
+bool C_EnemyPoisonSwampSkill::PlacePool(const Math::Vector2& impact, C_Map* map)
+{
+    if (map == nullptr) return false;
+
+    const float feet = impact.y;
+    const int column = static_cast<int>(std::floor(
+        (impact.x - LEFT_EDGE + CHIP_RADIUS) / CHIP_SIZE));
+    const int row = static_cast<int>(std::floor(
+        (TOP_EDGE + CHIP_RADIUS - feet + 1.0f) / CHIP_SIZE));
+    const int columns = static_cast<int>(map->GetWidth());
+    const int rows = static_cast<int>(map->GetHeight());
+    if (row < 0 || row >= rows || column < 0 || column >= columns) return false;
+
+    const auto supported = [map, row](int col)
+    {
+        return map->GetCollisionFlg(row, col)
+            && (row == 0 || !map->GetCollisionFlg(row - 1, col));
+    };
+    const float surface = map->GetPosition(row, column).y + CHIP_RADIUS;
+    if (!supported(column) || std::abs(surface - feet) > 2.0f) return false;
+
+    // 全幅はプレイヤーの当たり判定幅の2倍。足場の端や壁を越えて広がらない。
+    const float halfWidth = m_ballPoolWidth * 0.5f;
+    const float desiredLeft = impact.x - halfWidth;
+    const float desiredRight = impact.x + halfWidth;
+    int leftColumn = column;
+    int rightColumn = column;
+    while (leftColumn > 0 && map->GetPosition(row, leftColumn).x - CHIP_RADIUS > desiredLeft
+        && supported(leftColumn - 1)) --leftColumn;
+    while (rightColumn + 1 < columns && map->GetPosition(row, rightColumn).x + CHIP_RADIUS < desiredRight
+        && supported(rightColumn + 1)) ++rightColumn;
+    const float left = std::max(desiredLeft, map->GetPosition(row, leftColumn).x - CHIP_RADIUS);
+    const float right = std::min(desiredRight, map->GetPosition(row, rightColumn).x + CHIP_RADIUS);
+    m_position = {(left + right) * 0.5f, surface};
+    m_width = right - left;
+    m_lifetime = m_settings.durationFrames;
+    m_particles.Reset();
+    return true;
+}
+
+void C_EnemyPoisonSwampSkill::Draw(const Math::Vector2& cameraPosition) const
+{
+    if (IsActive())
+    {
+        // 透明な余白を除いた液面を足場に重ね、消える直前にフェードする。
+        const Math::Rectangle source(66, 267, 2041, 260);
+        const Math::Color color(1.0f, 1.0f, 1.0f, std::min(1.0f, m_lifetime / 30.0f));
+        const auto position = m_position - cameraPosition;
+        SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
+        SHADER.m_spriteShader.DrawTex(&PoisonSwampTexture(),
+            static_cast<int>(std::lround(position.x)),
+            static_cast<int>(std::lround(position.y - 2.0f)),
+            static_cast<int>(std::lround(m_width)), 24, &source, &color, {0.5f, 0.5f});
+    }
+    m_particles.Draw(cameraPosition, PoisonBubbleTexture());
+    if (m_ball.GetAlive())
+    {
+        const auto position = m_ball.GetPos() - cameraPosition;
+        const Math::Rectangle source(560, 342, 416, 390);
+        const Math::Color color(1.0f, 1.0f, 1.0f, 1.0f);
+        SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
+        SHADER.m_spriteShader.DrawTex(&PoisonBubbleTexture(),
+            static_cast<int>(std::lround(position.x)),
+            static_cast<int>(std::lround(position.y)),
+            22, 22, &source, &color, {0.5f, 0.5f});
+    }
 }

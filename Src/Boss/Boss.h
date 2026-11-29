@@ -12,6 +12,7 @@ public:
 	void IfHitPlayer(C_PlayerBase* a_pPlayer)override;
 
 private:
+	void OnDeath() override;
 	void ChangeChargeStance();
 	void ChargeStance();
 

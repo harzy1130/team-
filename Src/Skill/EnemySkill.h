@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include "hit/HitBase.h"
+#include "Particle/PoisonSwampParticles.h"
+#include "projectile/enemyprojectile.h"
 
 // 敵専用の開幕攻撃。使用状態は敵ごとに個別に保持する。
 // プレイヤー用の SkillBase とは独立して管理する。
@@ -49,7 +51,7 @@ public:
     struct Settings
     {
         float triggerRange = 160.0f;
-        float horizontalSpeed = 8.0f;
+        float horizontalSpeed = 16.0f;
         float jumpSpeed = 12.0f;
         int windupFrames = 6;
         int horizontalFrames = 18;
@@ -68,4 +70,41 @@ private:
     int m_frames = 0;
     int m_direction = 1;
     bool m_used = false;
+};
+
+
+class C_Map;
+class C_PlayerBase;
+
+// 後方跳躍中に毒弾を放ち、着地地点に毒沼を作る。中毒処理はプレイヤーに任せる。
+class C_EnemyPoisonSwampSkill
+{
+public:
+    struct Settings
+    {
+        int durationFrames = 300;
+        float poisonSeconds = 2.0f;
+    };
+
+    static bool PreloadTextures();
+    void Init(const Settings& settings);
+    bool ThrowBall(const HitBase& owner, const HitBase& target);
+    void Update(C_Map* map, C_PlayerBase* player);
+    void Draw(const Math::Vector2& cameraPosition) const;
+    void Reset();
+
+    bool IsBallFlying() const { return m_ball.GetAlive(); }
+    bool IsActive() const { return m_lifetime > 0; }
+    float GetWidth() const { return m_width; }
+    Math::Vector2 GetPosition() const { return m_position; }
+
+private:
+    bool PlacePool(const Math::Vector2& impact, C_Map* map);
+    Settings m_settings;
+    C_EnemyProjectile m_ball;
+    float m_ballPoolWidth = 0.0f;
+    int m_lifetime = 0;
+    Math::Vector2 m_position{0.0f, 0.0f};
+    float m_width = 0.0f;
+    C_PoisonSwampParticles m_particles;
 };

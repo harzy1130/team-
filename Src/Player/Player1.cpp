@@ -1,19 +1,19 @@
-#include "Player1.h"
+ï»¿#include "Player1.h"
 #include"Cursor/Cursor.h"
 #include <cmath>
 
 void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_UIManager* a_pUIManager)
 {
 	C_PlayerBase::Init(a_pHit, a_pCamera, a_pCursor, a_pUIManager);
-	//‘•”õ
+	//è£…å‚™
 	m_pGearA = std::make_unique<C_Gear1>();
 	m_pGearA->Init(this, a_pUIManager);
 	m_pGearB = std::make_unique<C_Gear2>();
 	m_pGearB->Init(this, a_pUIManager);
-	//ƒXƒLƒ‹
+	//ã‚¹ã‚­ãƒ«
 	m_pSkillA = std::make_unique<C_DashSkill>();
 	m_pSkillA->Init(this);
-	//ˆÚ“®
+	//ç§»å‹•
 	m_bAlive = true;
 	m_pos = { 0,0 };
 	m_move = { 0,0 };
@@ -21,25 +21,26 @@ void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_U
 	m_skillMove = { 0,0 };
 	m_speed = 10;
 	m_bJump = false;
-	//Šî–{ƒXƒe[ƒ^ƒX
+	//åŸºæœ¬ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	m_playerStatus.maxHp = 100;
 	m_playerStatus.def = 50;
 	m_playerStatus.atk = 80;
 	m_atkSpeed = 1.2;
-	//‘•”õƒXƒe[ƒ^ƒX
+	//è£…å‚™ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	CalcGearStatus();
 	m_status = m_playerStatus + m_gearStatus;
 	m_Hp = m_status.maxHp;
-	//’ÊíUŒ‚
+	//é€šå¸¸æ”»æ’ƒ
 	InitAtk();
 	InitDef();
-	//‹éŒ`‚Ìİ’è
+	//çŸ©å½¢ã®è¨­å®š
 	SetRect(PTEX_RADIUS, 60);
 	SetRadius(PTEX_RADIUS);
 	//NewRectObjects({ 0, -6 }, { -16, 54,16,-54});
+	m_ObbObjects.clear();
 	NewObbObjects({ 0, -6 }, 6, 54, 0);
 	m_hitRange = PTEX_SIZE;
-	//•Ší
+	//æ­¦å™¨
 	m_sword.Init(this, a_pHit, a_pCamera, a_pUIManager);
 }
 
@@ -65,17 +66,17 @@ void C_Player1::Update()
 	//}
 
 	m_move += m_skillMove;
-	//“–‚½‚è”»’è
+	//å½“ãŸã‚Šåˆ¤å®š
 	m_pHit->MapHitCheck(this);
 	m_bJump = !m_bHitRect.bottom;
 	m_pHit->EnemyHitCheck(this);
 	m_pHit->BossHitCheck(this);
 
-	//ŒoŒ±’l‚ÆƒXƒe[ƒ^ƒXXV
+	//çµŒé¨“å€¤ã¨ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹æ›´æ–°
 	ExpUpdate();
 	StatusUpdate();
 
-	//À•WŠm’è
+	//åº§æ¨™ç¢ºå®š
 	m_pos += m_move;
 	m_AtkPos = { m_pos.x + (m_scale.x * 55),m_pos.y };
 
@@ -88,13 +89,13 @@ void C_Player1::Draw()
 	
 	if (!m_bAlive)return;
 	//if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
-	//ƒJƒƒ‰À•WC³
+	//ã‚«ãƒ¡ãƒ©åº§æ¨™ä¿®æ­£
 	SHADER.m_spriteShader.SetMatrix(m_mat);
 	//SHADER.m_spriteShader.DrawTex(
 	//	m_pTex, Math::Rectangle(600*(int)m_moveAnimCount, 600*m_moveMode, 600, 600), 1.0f);
 	Math::Color color= { 1,1,1,1 };
 	if (m_damageInvincibleFrames > 0 )color = { 0.5,0.5,0.9,1 };
-	Math::Rectangle srcRect = { 600 * (int)m_moveAnimCount,600 * m_moveMode,600,600 };	//ƒeƒNƒXƒ`ƒƒÀ•W
+	Math::Rectangle srcRect = { 600 * (int)m_moveAnimCount,600 * m_moveMode,600,600 };	//ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™
 	SHADER.m_spriteShader.DrawTex(m_pTex, 0, 0, &srcRect, &color);
 
 	//DrawAtk();
