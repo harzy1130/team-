@@ -46,9 +46,9 @@ void C_UIManager::Release()
 }
 
 //ダメージUI生成(値を渡すだけ)
-void C_UIManager::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical)
+void C_UIManager::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical, bool a_backstab)
 {
-	m_damageUI.CreateDamageUI(a_Damage, a_Pos, a_movingDirectionX, a_critical);
+	m_damageUI.CreateDamageUI(a_Damage, a_Pos, a_movingDirectionX, a_critical, a_backstab);
 }
 
 void C_UIManager::CreateEnemyDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical)

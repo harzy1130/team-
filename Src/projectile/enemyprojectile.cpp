@@ -1,4 +1,4 @@
-#include "Pch.h"
+ï»¿#include "Pch.h"
 #include "enemyprojectile.h"
 #include "Map/Map.h"
 #include "Player/PlayerBase.h"
@@ -6,7 +6,7 @@
 
 namespace
 {
-    // ’e‚Ì•E‚‚³‚ğŠÜ‚ß‚½ü•ª”»’è‚ÅA‚‘¬ˆÚ“®‚Ì‚·‚è”²‚¯‚ğ–h‚®B
+    // å¼¾ã®å¹…ãƒ»é«˜ã•ã‚’å«ã‚ãŸç·šåˆ†åˆ¤å®šã§ã€é«˜é€Ÿç§»å‹•æ™‚ã®ã™ã‚ŠæŠœã‘ã‚’é˜²ãã€‚
     bool Sweep(const Math::Vector2& start, const Math::Vector2& move,
         const RECT& body, float left, float bottom, float right, float top, float& time)
     {
@@ -27,20 +27,38 @@ namespace
 }
 
 bool C_EnemyProjectile::Init(const Math::Vector2& position, const Math::Vector2& direction,
-    float speed, float damage, int lifetimeFrames)
+    float speed, float damage, int lifetimeFrames, float poisonSeconds)
 {
     m_alive = false;
+    m_gravity = 0.0f;
+    m_poisonSeconds = 0.0f;
+    m_landed = false;
     const float length = direction.Length();
     if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(length)
         || length < 0.001f || !std::isfinite(speed) || speed <= 0.0f
-        || !std::isfinite(damage) || damage <= 0.0f || lifetimeFrames <= 0) return false;
+        || !std::isfinite(damage) || damage <= 0.0f || lifetimeFrames <= 0
+        || !std::isfinite(poisonSeconds) || poisonSeconds < 0.0f) return false;
     SetPos(position.x, position.y);
     m_velocity = direction * (speed / length);
     m_angle = std::atan2(m_velocity.y, m_velocity.x);
     const float cosine = std::abs(std::cos(m_angle)), sine = std::abs(std::sin(m_angle));
     SetRect(static_cast<long>(std::ceil(14.0f * cosine + 4.0f * sine)),
         static_cast<long>(std::ceil(14.0f * sine + 4.0f * cosine)));
+    m_poisonSeconds = poisonSeconds;
     m_damage = damage; m_frames = lifetimeFrames; m_alive = true;
+    return true;
+}
+
+bool C_EnemyProjectile::InitLob(const Math::Vector2& position, const Math::Vector2& velocity,
+    float gravity, int lifetimeFrames)
+{
+    m_alive = false;
+    m_landed = false;
+    if (!std::isfinite(gravity) || gravity <= 0.0f) return false;
+    if (!Init(position, velocity, velocity.Length(), 1.0f, lifetimeFrames)) return false;
+    SetRect(6, 6);
+    m_damage = 0.0f;
+    m_gravity = gravity;
     return true;
 }
 
@@ -48,13 +66,16 @@ void C_EnemyProjectile::Update(C_Map* map, C_PlayerBase* player)
 {
     if (!m_alive) return;
     if (map == nullptr || --m_frames < 0) { m_alive = false; return; }
+    if (m_gravity > 0.0f)
+        m_velocity.y = std::max(m_velocity.y - m_gravity, -static_cast<float>(CHIP_RADIUS) * 0.5f);
     float wallTime = 2.0f;
+    bool landsOnFloor = false;
     const auto end = m_pos + m_velocity;
     const int firstCol = static_cast<int>(std::floor((std::min(m_pos.x, end.x) + m_rect.left - LEFT_EDGE + CHIP_RADIUS) / CHIP_SIZE));
     const int lastCol = static_cast<int>(std::floor((std::max(m_pos.x, end.x) + m_rect.right - LEFT_EDGE + CHIP_RADIUS) / CHIP_SIZE));
     const int firstRow = static_cast<int>(std::floor((TOP_EDGE + CHIP_RADIUS - std::max(m_pos.y, end.y) - m_rect.top) / CHIP_SIZE));
     const int lastRow = static_cast<int>(std::floor((TOP_EDGE + CHIP_RADIUS - std::min(m_pos.y, end.y) - m_rect.bottom) / CHIP_SIZE));
-    // ƒ}ƒbƒvŠO‚Éo‚½’e‚ÍA•‰‚Ì“Yš‚ğ“n‚³‚¸”jŠü‚·‚éB
+    // ãƒãƒƒãƒ—å¤–ã«å‡ºãŸå¼¾ã¯ã€è² ã®æ·»å­—ã‚’æ¸¡ã•ãšç ´æ£„ã™ã‚‹ã€‚
     if (firstCol < 0 || lastCol >= map->GetWidth() || firstRow < 0 || lastRow >= map->GetHeight())
     { m_alive = false; return; }
     for (int row = firstRow; row <= lastRow; ++row)
@@ -64,20 +85,40 @@ void C_EnemyProjectile::Update(C_Map* map, C_PlayerBase* player)
             const auto tile = map->GetPosition(row, col);
             float time = 0.0f;
             if (Sweep(m_pos, m_velocity, m_rect, tile.x - CHIP_RADIUS, tile.y - CHIP_RADIUS,
-                tile.x + CHIP_RADIUS, tile.y + CHIP_RADIUS, time)) wallTime = std::min(wallTime, time);
+                tile.x + CHIP_RADIUS, tile.y + CHIP_RADIUS, time))
+            {
+                const bool floor = m_gravity > 0.0f && m_velocity.y < 0.0f
+                    && m_pos.y + m_rect.bottom >= tile.y + CHIP_RADIUS - 0.01f;
+                if (time < wallTime || (std::abs(time - wallTime) < 0.0001f && !floor))
+                {
+                    wallTime = time;
+                    landsOnFloor = floor;
+                }
+            }
         }
     float playerTime = 2.0f;
-    if (player != nullptr && player->GetAFlg())
+    if (m_damage > 0.0f && player != nullptr && player->GetAFlg())
         Sweep(m_pos, m_velocity, m_rect, player->GetHitLeft(), player->GetHitBottom(),
             player->GetHitRight(), player->GetHitTop(), playerTime);
-    // “¯‚Ìê‡‚Í•Ç‚ğ—Dæ‚µA•Ç‰z‚µ‚Éƒ_ƒ[ƒW‚ğ—^‚¦‚È‚¢B
+    // åŒæ™‚åˆ»ã®å ´åˆã¯å£ã‚’å„ªå…ˆã—ã€å£è¶Šã—ã«ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’ä¸ãˆãªã„ã€‚
     if (playerTime <= 1.0f && playerTime < wallTime)
     {
         m_pos += m_velocity * playerTime;
-        player->TakeDamage(m_damage, this);
+        const auto hpBefore = player->GetHP();
+        // å®Ÿéš›ã«ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’å—ã‘ãŸå ´åˆã ã‘æ¯’ã‚’ä»˜ä¸ã—ã€ç„¡æ•µãƒ»ãƒ‘ãƒªã‚£æ™‚ã¯ä»˜ä¸ã—ãªã„ã€‚
+        if (player->TakeDamage(m_damage, this) && player->GetAFlg()
+            && player->GetHP() < hpBefore && m_poisonSeconds > 0.0f)
+        {
+            if (auto* effect = player->GetEffect()) effect->SetPoison(m_poisonSeconds);
+        }
         m_alive = false;
     }
-    else if (wallTime <= 1.0f) { m_pos += m_velocity * wallTime; m_alive = false; }
+    else if (wallTime <= 1.0f)
+    {
+        m_pos += m_velocity * wallTime;
+        m_alive = false;
+        m_landed = landsOnFloor;
+    }
     else m_pos = end;
     if (m_frames == 0) m_alive = false;
 }
@@ -86,7 +127,7 @@ void C_EnemyProjectile::Draw(C_Camera* camera, KdTexture* texture) const
 {
     if (!m_alive || texture == nullptr) return;
     const auto draw = camera != nullptr ? m_pos - camera->GetPos() : m_pos;
-    // Œ³‰æ‘œ‚Í¶Œü‚«‚È‚Ì‚ÅA‰EŒü‚«‚É’¼‚µ‚Ä‚©‚çËoŠp“x‚ğ“K—p‚·‚éB
+    // å…ƒç”»åƒã¯å·¦å‘ããªã®ã§ã€å³å‘ãã«ç›´ã—ã¦ã‹ã‚‰å°„å‡ºè§’åº¦ã‚’é©ç”¨ã™ã‚‹ã€‚
     //const auto matrix = Math::Matrix::CreateScale(-1.0f, 1.0f, 1.0f)
     //    * Math::Matrix::CreateRotationZ(m_angle)
     //    * Math::Matrix::CreateTranslation(draw.x, draw.y, 0.0f);

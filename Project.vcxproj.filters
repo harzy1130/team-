@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
   <ItemGroup>
     <Filter Include="Library">
       <UniqueIdentifier>{d5173dcf-2786-4f98-bd55-d03549637dfe}</UniqueIdentifier>
@@ -531,5 +531,22 @@
     <None Include="Src\Enemy\EnemySpawns.csv">
       <Filter>Src\Enemy</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Src\SE">
+      <UniqueIdentifier>{73f9cbe6-ef20-4960-a878-8d87d5fc95b3}</UniqueIdentifier>
+    </Filter>
+    <ClInclude Include="Src\Particle\PoisonSwampParticles.h">
+      <Filter>Src\Particle</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\SE\SE.h">
+      <Filter>Src\SE</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\Particle\PoisonSwampParticles.cpp">
+      <Filter>Src\Particle</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\SE\SE.cpp">
+      <Filter>Src\SE</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

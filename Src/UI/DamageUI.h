@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include"NumberUI.h"
 
 class C_Camera;
@@ -14,35 +14,37 @@ public:
 	void Draw();
 	void Release();
 
-	//ƒ_ƒ[ƒWUI¶¬
-	void CreateDamageUI(float a_Damage, Math::Vector2 a_Pos,bool a_movingDirectionX , bool a_critical);
-	//“G‚Ìƒ_ƒ[ƒWUI¶¬
+	//ãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
+	void CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical, bool a_backstab = false);
+
+	// æ•µã®ãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
 	void CreateEnemyDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical);
-	//‘•”õ’Ç‰Á‚Ìƒ_ƒ[ƒWUI¶¬
+	//è£…å‚™è¿½åŠ ã®ãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
 	void CreateGearDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical);
 
 private:
 
-	//ƒ_ƒ[ƒWUI‚ÌÅ‘å”
+	//ãƒ€ãƒ¡ãƒ¼ã‚¸UIã®æœ€å¤§æ•°
 	static const int m_maxDamageUI = 10;
 	C_NumberUI m_damageUIs[m_maxDamageUI];
 
-	//ƒ_ƒ[ƒWUI(‘S‘Ì)
-	Math::Vector2 m_UIsize = { 0.6f, 0.6f };//UI‚Ì‘å‚«‚³ƒm[ƒ}ƒ‹i¶¬j
-	Math::Vector2 m_cUIsize = { 0.8f, 0.8f };//UI‚Ì‘å‚«‚³ƒNƒŠƒeƒBƒJƒ‹i¶¬j
-	Math::Vector2 m_drawUiSize[m_maxDamageUI];//UI‚Ì‘å‚«‚³i•`‰æj
-	Math::Vector2 m_moveSpeed = { 4.0f, 3.0f };//ƒ_ƒ[ƒWUI‚ÌˆÚ“®‘¬“x
-	float m_UiTime = 40.0f;//•\¦ŠÔƒm[ƒ}ƒ‹
-	float m_cUiTime = 50.0f;//•\¦ŠÔƒNƒŠƒeƒBƒJƒ‹
+	//ãƒ€ãƒ¡ãƒ¼ã‚¸UI(å…¨ä½“)
+	Math::Vector2 m_UIsize = { 0.6f, 0.6f };//UIã®å¤§ãã•ãƒãƒ¼ãƒãƒ«ï¼ˆç”Ÿæˆæ™‚ï¼‰
+	Math::Vector2 m_cUIsize = { 0.8f, 0.8f };//UIã®å¤§ãã•ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«ï¼ˆç”Ÿæˆæ™‚ï¼‰
+	Math::Vector2 m_drawUiSize[m_maxDamageUI];//UIã®å¤§ãã•ï¼ˆæç”»æ™‚ï¼‰
+	Math::Vector2 m_moveSpeed = { 4.0f, 3.0f };//ãƒ€ãƒ¡ãƒ¼ã‚¸UIã®ç§»å‹•é€Ÿåº¦
+	float m_UiTime = 40.0f;//è¡¨ç¤ºæ™‚é–“ãƒãƒ¼ãƒãƒ«
+	float m_cUiTime = 50.0f;//è¡¨ç¤ºæ™‚é–“ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«
 	Math::Matrix m_transMat;
 	Math::Matrix m_scaleMat;
 
-	//ƒ_ƒ[ƒWUI(ƒNƒŠƒeƒBƒJƒ‹)
+	//ãƒ€ãƒ¡ãƒ¼ã‚¸UI(ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«)
 	bool m_criticalFlg[m_maxDamageUI];
+	bool m_backstabFlg[m_maxDamageUI]{};
 	Math::Vector2 m_criticalUiPos[m_maxDamageUI];
 	Math::Matrix m_criticalUiMat[m_maxDamageUI];
 
-	//ƒ_ƒ[ƒWUI‚ÌF
+	//ãƒ€ãƒ¡ãƒ¼ã‚¸UIã®è‰²
 	Math::Color m_criticalColor={ 1,0.27f,0,1 };
 	Math::Color m_dmgColor = { 1.0f,0.847f,0.0f,1 };
 	Math::Color m_enemyDmgColor = { 0.724f,0,0,1 };
@@ -52,12 +54,12 @@ private:
 	Math::Color m_color[m_maxDamageUI];
 
 
-	//‰æ‘œ
+	//ç”»åƒ
 	KdTexture *m_numberTex;
 	KdTexture* m_numberFrameTex;
 	KdTexture m_criticalTex;
-
-	//QÆ‚·‚éƒNƒ‰ƒX‚Ìƒ|ƒCƒ“ƒ^
+	KdTexture m_backstabTex;
+	//å‚ç…§ã™ã‚‹ã‚¯ãƒ©ã‚¹ã®ãƒã‚¤ãƒ³ã‚¿
 	C_Camera* m_pCamera;
 };
 

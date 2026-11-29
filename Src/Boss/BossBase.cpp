@@ -115,7 +115,9 @@ void C_BossBase::SetHp(int a_hp)
 	m_hp = std::max(0, a_hp);
 	if (m_hp == 0)
 	{
+		const bool wasAlive = m_bAlive;
 		m_bAlive = false;
 		SetMove(0.0f, 0.0f);
+		if (wasAlive) OnDeath();
 	}
 }
