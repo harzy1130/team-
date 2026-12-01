@@ -16,9 +16,17 @@ void C_Map::Update()
 	{
 		for (int w = 0; w < GetWidth(); w++)
 		{
-			m_drawList[h][w] = m_posList[h][w] - m_pCamera->GetPos();
-			m_matList[h][w] = Math::Matrix::CreateTranslation(
-				m_drawList[h][w].x, m_drawList[h][w].y, 0);
+			m_drawList[h][w] = Math::Vector2(
+				int(m_posList[h][w].x - m_pCamera->GetPos().x) * m_pCamera->GetZoomSize(),
+				int(m_posList[h][w].y - m_pCamera->GetPos().y) * m_pCamera->GetZoomSize()
+			);
+			float scale = m_pCamera->GetZoomSize();
+			float compare = scale / (2 / 64.0f);
+			scale = scale - compare > 1.0f ? compare * (2 / 64.0f) : (compare + 2 / 64.0f) * 2 / 64.0f;
+			m_matList[h][w] =
+				Math::Matrix::CreateScale(scale, scale, 1) *
+				Math::Matrix::CreateRotationZ(ToRadians(0)) *
+				Math::Matrix::CreateTranslation(m_drawList[h][w].x, m_drawList[h][w].y, 0);
 		}
 	}
 }
@@ -29,8 +37,10 @@ void C_Map::Draw()
 	{
 		for (int w = 0; w < GetWidth(); w++)
 		{
-			if (m_drawList[h][w].x > RIGHT_EDGE + CHIP_RADIUS || m_drawList[h][w].x < LEFT_EDGE - CHIP_RADIUS)continue;
-			if (m_drawList[h][w].y > TOP_EDGE + CHIP_RADIUS || m_drawList[h][w].y < BOTTOM_EDGE - CHIP_RADIUS)continue;
+			if (m_drawList[h][w].x > RIGHT_EDGE + CHIP_RADIUS * m_pCamera->GetZoomSize() ||
+				m_drawList[h][w].x < LEFT_EDGE - CHIP_RADIUS * m_pCamera->GetZoomSize())continue;
+			if (m_drawList[h][w].y > TOP_EDGE + CHIP_RADIUS * m_pCamera->GetZoomSize() ||
+				m_drawList[h][w].y < BOTTOM_EDGE - CHIP_RADIUS * m_pCamera->GetZoomSize())continue;
 
 			SHADER.m_spriteShader.SetMatrix(m_matList[h][w]);//画像の行列をセット
 			switch (m_dataList[h][w])

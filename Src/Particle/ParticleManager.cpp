@@ -651,7 +651,7 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	const auto config = GetConfig(particle.type);
 	if (config == nullptr)return;
 
-	Math::Vector2 draw = particle.pos - m_pCamera->GetPos();
+	Math::Vector2 draw = (particle.pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
 	float alpha = config->draw.color.A() * particle.alpha;
 	Math::Color color = { config->draw.color.R(),config->draw.color.G(),config->draw.color.B(),alpha };
 	Math::Rectangle rect = config->draw.rect;
@@ -661,7 +661,7 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	Math::Matrix tMat;
 	Math::Matrix mat;
 
-	sMat = Math::Matrix::CreateScale(particle.scale * config->draw.scale.x, particle.scale * config->draw.scale.y, 1);
+	sMat = Math::Matrix::CreateScale(particle.scale * config->draw.scale.x * m_pCamera->GetZoomSize(), particle.scale * config->draw.scale.y * m_pCamera->GetZoomSize(), 1);
 	if (config->draw.rotate)rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
 	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
 	if (config->draw.rotate)mat = sMat * rMat * tMat;

@@ -9,7 +9,6 @@ void C_BossBase::MatrixUpdate()
 {
 	m_pos += m_move;
 	m_move.x = 0;
-	m_draw = m_pos - m_pCamera->GetPos();
 
 	m_mat = CalcDrawMatrix();
 }

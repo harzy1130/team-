@@ -28,38 +28,43 @@ namespace
 
 void HitBase::DrawHitBox()
 {
+	float zoom = 1.0f;
+	if (m_pCamera)zoom = m_pCamera->GetZoomSize();
     Math::Color color = { 1.0, 1.0, 0, 1.0 };
+	//キャラクタの中心点
     SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
-    SHADER.m_spriteShader.DrawCircle(m_draw.x, m_draw.y, 5, &color);
-
-    SHADER.m_spriteShader.DrawBox(m_draw.x, m_draw.y, m_rect.right, m_rect.top, &color, false);
+    SHADER.m_spriteShader.DrawCircle(m_draw.x, m_draw.y, 5 * zoom, &color);
+	//キャラクタの地形判定矩形
+    SHADER.m_spriteShader.DrawBox(m_draw.x, m_draw.y, m_rect.right * zoom, m_rect.top * zoom, &color, false);
     color = { 0,1,1,1 };
-	SHADER.m_spriteShader.DrawCircle(m_draw.x, m_draw.y, m_hitRange, &color, false);
+	//キャラクタの最低判定円
+	SHADER.m_spriteShader.DrawCircle(m_draw.x, m_draw.y, m_hitRange * zoom, &color, false);
     color = { 1.0, 0, 0, 1.0 };
+	//登録されている円形当たり判定
     for (int i = 0; i < m_CircleObjects.size(); i++)
     {
 		S_CircleObjects hitCircle = GetCircleObjects(i);
-		hitCircle.gap = hitCircle.gap - m_pos + m_draw;
+		hitCircle.gap = (hitCircle.gap - m_pos) * zoom + m_draw;
         SHADER.m_spriteShader.DrawCircle(
             hitCircle.gap.x, 
             hitCircle.gap.y, 
-            hitCircle.radius,&color,false);
+            hitCircle.radius * zoom,&color,false);
     }
 	for (auto const hitRect : m_RectObjects)
 	{
 		int lr = GetSign(m_scale.x);
 		Math::Vector2 pos = { m_draw.x + hitRect.gap.x * lr, m_draw.y + hitRect.gap.y };
-		SHADER.m_spriteShader.DrawLine(pos.x + hitRect.rect.left, pos.y + hitRect.rect.top,     pos.x + hitRect.rect.right, pos.y + hitRect.rect.top, &color);
-		SHADER.m_spriteShader.DrawLine(pos.x + hitRect.rect.left, pos.y + hitRect.rect.bottom,  pos.x + hitRect.rect.right, pos.y + hitRect.rect.bottom, &color);
-		SHADER.m_spriteShader.DrawLine(pos.x + hitRect.rect.right, pos.y + hitRect.rect.top,     pos.x + hitRect.rect.right, pos.y + hitRect.rect.bottom, &color);
-		SHADER.m_spriteShader.DrawLine(pos.x + hitRect.rect.left, pos.y + hitRect.rect.top,     pos.x + hitRect.rect.left, pos.y + hitRect.rect.bottom, &color);
+		SHADER.m_spriteShader.DrawLine((pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.top) * zoom, (pos.x + hitRect.rect.right) * zoom, (pos.y + hitRect.rect.top) * zoom, &color);
+		SHADER.m_spriteShader.DrawLine((pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.bottom) * zoom,  (pos.x + hitRect.rect.right) * zoom, (pos.y + hitRect.rect.bottom) * zoom, &color);
+		SHADER.m_spriteShader.DrawLine((pos.x + hitRect.rect.right) * zoom, (pos.y + hitRect.rect.top) * zoom,     (pos.x + hitRect.rect.right) * zoom, (pos.y + hitRect.rect.bottom) * zoom, &color);
+		SHADER.m_spriteShader.DrawLine((pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.top) * zoom,     (pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.bottom) * zoom, &color);
 
 	}
 	for (int i = 0; i < m_ObbObjects.size(); i++)
 	{
 		S_ObbObjects obb = GetObbObjects(i);
-		obb.center = obb.center - m_pos + m_draw;
-		DrawObb(obb.center, obb.halfSize, obb.angle, &color);
+		obb.center = (obb.center - m_pos) * zoom + m_draw;
+		DrawObb(obb.center, obb.halfSize * zoom, obb.angle, &color);
 	}
 }
 
@@ -99,14 +104,22 @@ Math::Matrix HitBase::CalcDrawMatrix()
 	float x, y;
 	x = GetSign(m_scale.x);
 	y = GetSign(m_scale.y);
+	Math::Vector2 scale = m_scale;
 	Math::Vector2 gap = m_gap;
 	gap *= { x, y };
-	sMat = Math::Matrix::CreateScale(m_scale.x, m_scale.y, 1);
+	if (m_pCamera != nullptr)
+	{
+		m_draw = (m_pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
+		gap *= m_pCamera->GetZoomSize();
+		scale *= m_pCamera->GetZoomSize();
+	}
+	sMat = Math::Matrix::CreateScale(scale.x, scale.y, 1);
 	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
 	tMat = Math::Matrix::CreateTranslation(
 		m_draw.x + (cosf(ToRadians(m_angle)) * gap.x) - (sinf(ToRadians(m_angle)) * gap.y),
 		m_draw.y + (sinf(ToRadians(m_angle)) * gap.x) + (cosf(ToRadians(m_angle)) * gap.y), 0);
-	return mat = sMat * rMat * tMat;
+	mat = sMat * rMat * tMat;
+	return mat;
 }
 
 // 中心からの半幅・半高さを指定して、ローカル座標の当たり判定矩形を設定する。

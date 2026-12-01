@@ -51,6 +51,7 @@ public:
 	virtual Math::Vector2 GetSkillMove()final { return m_skillMove; }
 	virtual bool GetJumpFlg()final { return m_bJump; }
 	virtual float GetScaleX()final { return m_scale.x; }
+	virtual int GetDirection()final { return m_scale.x >= 0 ? 1 : -1; }
 	virtual S_HitRect GetHitRect()final { return m_bHitRect; }
 	//基本ステータス
 	virtual float GetHP()final { return m_Hp; }

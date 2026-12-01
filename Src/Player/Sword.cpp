@@ -1,4 +1,4 @@
-ï»¿#include "Sword.h"
+#include "Sword.h"
 #include "Player1.h"
 #include"Boss/BossBase.h"
 #include"Enemy/EnemyBase.h"
@@ -16,13 +16,13 @@ void C_Sword::Init(C_Player1* a_player, C_Hit* a_pHit, C_Camera* a_pCamera, C_UI
 
 void C_Sword::Update()
 {
-	m_gap.x =70 * m_pPlayer->GetScaleX();
+	m_gap.x =70 * m_pPlayer->GetDirection();
 	m_pos = m_pPlayer->GetPos();
 	m_pos += m_gap;
-	m_draw = m_pos - m_pCamera->GetPos();
+	m_draw = (m_pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
 	if(m_pPlayer->GetAtkFlg()&&!m_bAtkHit)
 	{
-		// æ”»æ’ƒæ™‚ã®å‡¦ç†
+		// UŒ‚Žž‚Ìˆ—
 		ResetAlreadyHit();
 		m_hitRange = 60;
 		NewCircleObjects({0,0}, 50.0f);
@@ -63,10 +63,10 @@ void C_Sword::Draw(KdTexture* a_pTex)
 
 void C_Sword::IfHitBoss(C_BossBase* a_pBoss)
 {
-	//ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«ã‹ã©ã†ã‹åˆ¤å®š
+	//ƒNƒŠƒeƒBƒJƒ‹‚©‚Ç‚¤‚©”»’è
 	bool isCritical = m_pPlayer->isCritical();
 
-	//UIãŒé£›ã¶æ–¹å‘ã‚’åˆ¤å®š
+	//UI‚ª”ò‚Ô•ûŒü‚ð”»’è
 	bool direction=a_pBoss->GetPos().x > m_pPlayer->GetPos().x;
 
 	a_pBoss->TakeDamage((int)m_pPlayer->DmageCalc(isCritical));

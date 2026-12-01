@@ -27,7 +27,7 @@ void C_DashSkill::OnceActiveSkill()
 	if (m_bSkillMotion)return;
 	if(m_skillCD > 0)return;
 	C_SkillBase::OnceActiveSkill();
-	m_pPlayer->SetSkillMoveX(40 * m_pPlayer->GetScaleX());
+	m_pPlayer->SetSkillMoveX(40 * m_pPlayer->GetDirection());
 	m_skillCD = SkillHasteCalc(m_skillCDMax, m_pPlayer);
 }
 
