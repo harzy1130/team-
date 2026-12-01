@@ -1,4 +1,4 @@
-ï»¿#include "PlayerBase.h"
+#include "PlayerBase.h"
 #include"Cursor/Cursor.h"
 #include <cmath>
 #include"UI/UIManager.h"
@@ -9,7 +9,7 @@
 
 void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor, C_UIManager* a_pUIManager)
 {
-	//ç§»å‹•
+	//ˆÚ“®
 	m_bAlive = true;
 	m_pos = { 0,0 };
     m_move = { 0,0 };
@@ -17,9 +17,9 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_skillMove = { 0,0 };
 	m_speed = 10;
 	m_bJump = false;
-	//åŸºæœ¬ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
+	//Šî–{ƒXƒe[ƒ^ƒX
 	m_Level = 1;
-	//ç‰¹æ®Šã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
+	//“ÁêƒXƒe[ƒ^ƒX
 	m_playerStatus.lifStl = 0;
 	m_playerStatus.msUP = 0;
 	m_playerStatus.hpRegene = 0;
@@ -29,18 +29,18 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_playerStatus.increasedASP = 0;
 	m_status = { 0,0,0,0,0,0,0,0 };
 	m_gearStatus = { 0,0,0,0,0,0,0,0 };
-	//ã‚¯ãƒ©ã‚¹ãƒã‚¤ãƒ³ãƒˆ
+	//ƒNƒ‰ƒXƒ|ƒCƒ“ƒg
 	SetHitClass(a_pHit);
 	SetCameraClass(a_pCamera);
 	SetCursorClass(a_pCursor);
 	m_angle = 0.0f;
 	SetUIManagerClass(a_pUIManager);
-	//è£…å‚™
+	//‘•”õ
 	m_pGearA=nullptr;
 	m_pGearB=nullptr;
-	//ã‚¹ã‚­ãƒ«
+	//ƒXƒLƒ‹
 	m_pSkillA = nullptr;
-	//çŠ¶æ…‹ç•°å¸¸
+	//ó‘ÔˆÙí
 	m_effect.InitPlayer(this, a_pUIManager);
 }
 
@@ -65,13 +65,13 @@ void C_PlayerBase::Update()
 	}
 	
 	m_move += m_skillMove;
-	//å½“ãŸã‚Šåˆ¤å®š
+	//“–‚½‚è”»’è
 	m_pHit->MapHitCheck(this);
 	m_bJump = !m_bHitRect.bottom;
 	m_pHit->EnemyHitCheck(this);
 	m_pHit->BossHitCheck(this);
 
-	//åº§æ¨™ç¢ºå®š
+	//À•WŠm’è
 	m_pos += m_move;
 	m_AtkPos = { m_pos.x + (m_scale.x * 55),m_pos.y};
 
@@ -86,7 +86,7 @@ void C_PlayerBase::Draw()
 {
 	if (!m_bAlive)return;
     if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
-	//ã‚«ãƒ¡ãƒ©åº§æ¨™ä¿®æ­£
+	//ƒJƒƒ‰À•WC³
 
 	SHADER.m_spriteShader.SetMatrix(m_mat);
 	SHADER.m_spriteShader.DrawTex(
@@ -115,48 +115,37 @@ EndA:;
 EndB:;
 }
 
-//è£…å‚™ãŒæ”»æ’ƒHITæ™‚ã«ç™ºå‹•ã™ã‚‹å‡¦ç†
+//‘•”õ‚ªUŒ‚HIT‚É”­“®‚·‚éˆ—
 void C_PlayerBase::GearOnHitBoss(C_BossBase* a_pBoss)
 {
+	int  dmg = 0;
 	if (m_pGearA != nullptr) {
-		float dmg = m_pGearA->OnBossHitGear(a_pBoss);
-		Math::Vector2 uiPos = (a_pBoss->GetPos() + m_pos) * 0.5f;
-		if (dmg > 0) {
-			bool direction = a_pBoss->GetPos().x > m_pos.x;
-			m_pUIManager->CreateGearDamageUI((int)dmg, {uiPos.x,uiPos.y+30}, direction, false);
-		}
+		dmg += m_pGearA->OnBossHitGear(a_pBoss);
 	}
 	if (m_pGearB != nullptr) {
-		float dmg = m_pGearB->OnBossHitGear(a_pBoss);
-		Math::Vector2 uiPos = (a_pBoss->GetPos() + m_pos) * 0.5f;
-		if (dmg > 0) {
-			bool direction = a_pBoss->GetPos().x > m_pos.x;
-			m_pUIManager->CreateGearDamageUI((int)dmg, {uiPos.x,uiPos.y+30}, direction, false);
-		}
+		dmg += m_pGearB->OnBossHitGear(a_pBoss);
 	}
+	Math::Vector2 uiPos = (a_pBoss->GetPos() + m_pos) * 0.5f;
+	bool direction = a_pBoss->GetPos().x > m_pos.x;
+	m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
 }
 
 void C_PlayerBase::GearOnHitEnemy(EnemyBase* a_pEnemy)
 {
+	int  dmg = 0;
 	if (m_pGearA != nullptr) {
-		Math::Vector2 uiPos = (a_pEnemy->GetPos() + m_pos) * 0.5f;
-		float dmg = m_pGearA->OnEnemyHitGear(a_pEnemy);
-		if (dmg > 0) {
-			bool direction = a_pEnemy->GetPos().x > m_pos.x;
-			m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
-		}
+		dmg += m_pGearA->OnEnemyHitGear(a_pEnemy);
 	}
 	if (m_pGearB != nullptr) {
-		Math::Vector2 uiPos = (a_pEnemy->GetPos() + m_pos) * 0.5f;
-		float dmg = m_pGearB->OnEnemyHitGear(a_pEnemy);
-		if (dmg > 0) {
-			bool direction = a_pEnemy->GetPos().x > m_pos.x;
-			m_pUIManager->CreateDamageUI((int)dmg, { uiPos.x,uiPos.y - 30 }, direction, false);
-		}
+		dmg += m_pGearB->OnEnemyHitGear(a_pEnemy);
 	}
+	Math::Vector2 uiPos = (a_pEnemy->GetPos() + m_pos) * 0.5f;
+	bool direction = a_pEnemy->GetPos().x > m_pos.x;
+	m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
 }
 
-//ã‚¹ã‚­ãƒ«æ›´æ–°
+
+//ƒXƒLƒ‹XV
 void C_PlayerBase::SkillUpdate()
 {
 	if(m_pSkillA==nullptr) return;
@@ -164,16 +153,16 @@ void C_PlayerBase::SkillUpdate()
 	m_pSkillA->UpdateCooldown();
 }
 
-//é˜²å¾¡åŠ›è¨ˆç®—
+//–hŒä—ÍŒvZ
 float C_PlayerBase::DefCalc(float a_DMG, float a_DEF, float a_penet)
 {
 	return a_DMG * (100 / (100 + (a_DEF * ((100 - a_penet) / 100))));
 }
 
-//HPãƒªã‚¸ã‚§ãƒ
+//HPƒŠƒWƒFƒl
 void C_PlayerBase::HPRegeneCalc()
 {
-	//ä¸€ç§’ã«ä¸€å›å›å¾©
+	//ˆê•b‚Éˆê‰ñ‰ñ•œ
 	m_HPRegeneCD--;
 	if (m_HPRegeneCD <= 0) {
 		m_HPRegeneCD = 0;
@@ -190,7 +179,7 @@ void C_PlayerBase::HPRegeneCalc()
 	return;
 }
 
-//ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«ã‹ã©ã†ã‹åˆ¤å®š
+//ƒNƒŠƒeƒBƒJƒ‹‚©‚Ç‚¤‚©”»’è
 bool C_PlayerBase::isCritical()
 {
 	if (rand() % 100 + 1 <= m_status.crtRate) {
@@ -202,7 +191,7 @@ bool C_PlayerBase::isCritical()
 	}
 }
 
-//ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«
+//ƒNƒŠƒeƒBƒJƒ‹
 float C_PlayerBase::CrtDmgCalc()
 {
 	if (rand() % 100 + 1 <= m_status.crtRate) {
@@ -214,7 +203,7 @@ float C_PlayerBase::CrtDmgCalc()
 	}
 }
 
-//æ”»æ’ƒãƒ€ãƒ¡ãƒ¼ã‚¸è¨ˆç®—
+//UŒ‚ƒ_ƒ[ƒWŒvZ
 float C_PlayerBase::DmageCalc(bool a_isCritical)
 {
 	if (a_isCritical)
@@ -224,30 +213,37 @@ float C_PlayerBase::DmageCalc(bool a_isCritical)
 	return m_status.atk;;
 }
 
-//è£…å‚™ã®ãƒã‚¤ãƒ³ã‚¿ã‚’ã‚»ãƒƒãƒˆã™ã‚‹é–¢æ•°
+//‘•”õ‚Ìƒ|ƒCƒ“ƒ^‚ğƒZƒbƒg‚·‚éŠÖ”
 void C_PlayerBase::SetGearA(std::unique_ptr<C_GearBase> a_pGear)
 {
+	m_pGearA.reset();
+	m_pGearA = nullptr;
 	m_pGearA = std::move(a_pGear);
+	m_pGearA->Init(this, m_pUIManager);
 }
 
 void C_PlayerBase::SetGearB(std::unique_ptr<C_GearBase> a_pGear)
 {
+	m_pGearB.reset();
+	m_pGearB = nullptr;
 	m_pGearB = std::move(a_pGear);
+	m_pGearB->Init(this, m_pUIManager);
 }
 
-//ã‚¹ãƒ”ãƒ¼ãƒ‰åŠ é€Ÿ
+
+//ƒXƒs[ƒh‰Á‘¬
 float C_PlayerBase::MoveSpeedCalc(float a_speed, float a_MS)
 {
 	return a_speed*(a_MS/100);
 }
 
-//æ”»æ’ƒé€Ÿåº¦è¨ˆç®—
+//UŒ‚‘¬“xŒvZ
 float C_PlayerBase::AtkSpeedCalc()
 {
 	return 60/(m_atkSpeed + (m_atkSpeed*m_LevelUpAtkSpeedP * (m_Level - 1))) + (m_atkSpeed * m_status.increasedASP/100);
 }
 
-//ã‚­ãƒ¼æ“ä½œ
+//ƒL[‘€ì
 void C_PlayerBase::PlayerInput()
 {
 	if (!m_bAlive)return;
@@ -283,20 +279,20 @@ void C_PlayerBase::PlayerInput()
 	}
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000&& m_AttackDelay==0)
 	{
-		// å·¦ã‚¯ãƒªãƒƒã‚¯æ™‚ã®å‡¦ç†(æ”»æ’ƒ)
+		// ¶ƒNƒŠƒbƒN‚Ìˆ—(UŒ‚)
 		if (m_moveMode == E_MoveMode::defense)return;
 		PlayerAtk();
 	}
 	if (GetAsyncKeyState(VK_RBUTTON) & 0x8000)
 	{
-		// å³ã‚¯ãƒªãƒƒã‚¯æ™‚ã®å‡¦ç†(é˜²å¾¡)
+		// ‰EƒNƒŠƒbƒN‚Ìˆ—(–hŒä)
 		if (m_moveMode == E_MoveMode::attacking)return;
 		PlayerDef();
 		m_moveMode = E_MoveMode::defense;
 	}
 }
 
-//è¡Œåˆ—åˆæˆ
+//s—ñ‡¬
 void C_PlayerBase::CalcMat()
 {
 	m_draw = m_pos - m_pCamera->GetPos();
@@ -321,11 +317,11 @@ void C_PlayerBase::MatrixUpdate()
 	m_mat = m_scaleMat * m_rotMat * m_transMat;
 }
 
-//ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
+//ƒAƒjƒ[ƒVƒ‡ƒ“
 void C_PlayerBase::AnimationUpdate()
 {
 	m_moveAnimCount += 0.2f;
-	//æ”»æ’ƒã¯åˆ¥ã®ã‚«ã‚¦ãƒ³ãƒˆã§ç®¡ç†ã™ã‚‹
+	//UŒ‚‚Í•Ê‚ÌƒJƒEƒ“ƒg‚ÅŠÇ—‚·‚é
 	if (m_moveMode == E_MoveMode::attacking)
 	{
 		m_moveAnimCount = m_atkAnimCount;
@@ -352,7 +348,7 @@ void C_PlayerBase::AnimationUpdate()
 	//}
 }
 
-//é€šå¸¸æ”»æ’ƒ
+//’ÊíUŒ‚
 void C_PlayerBase::PlayerAtk()
 {
 	if (!m_bAlive || m_AttackDelay != 0)return;
@@ -403,7 +399,7 @@ void C_PlayerBase::DrawAtk()
 
 }
 
-//é˜²å¾¡å‡¦ç†
+//–hŒäˆ—
 void C_PlayerBase::PlayerDef()
 {
 	m_bDef = true;
@@ -446,7 +442,7 @@ void C_PlayerBase::UpdateDef()
 
 }
 
-//ãƒ‘ãƒªã‚£å‡¦ç†
+//ƒpƒŠƒBˆ—
 void C_PlayerBase::PlayerParry(HitBase* a_pHit)
 {
 	if (!m_bDef || !m_bParry)return;
@@ -462,7 +458,7 @@ void C_PlayerBase::ExpUpdate()
 	{
 		m_Level++;
 		m_Exp -= m_NextLvExp;
-		//ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ä¸Šæ˜‡
+		//ƒXƒe[ƒ^ƒXã¸
 		m_Hp = m_LevelUpHp;
 	}
 }
@@ -474,7 +470,7 @@ void C_PlayerBase::StatusUpdate()
 	m_playerStatus.atk = m_baseAtk + (m_Level - 1) * m_LevelUpAtk;
 	m_playerStatus.def = m_baseDef + (m_Level - 1) * m_LevelUpDef;
 	m_status = m_playerStatus + m_gearStatus;
-	//HPãƒªã‚¸ã‚§ãƒ
+	//HPƒŠƒWƒFƒl
 	HPRegeneCalc();
 
 	m_status.atk *= m_effect.GetAtkRatio();
