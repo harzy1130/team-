@@ -16,6 +16,7 @@ enum ParticleType
     defUp1 = 3,
     defUp2 = 4,
     heal = 5,
+    heal2 = 6,
     poison = 7,
     poison2 = 8,
     burn = 9,
@@ -23,21 +24,14 @@ enum ParticleType
     atkDown2 = 11,
 };
 
-struct S_Draw
-{
-    KdTexture* tex;
-    Math::Color color;
-    Math::Rectangle rect;
-    Math::Vector2 scale;
-    bool rotate;
-    BlendMode blend;
-};
-
 struct S_Config
 {
     ParticleType type;
-    long size;
-    S_Draw draw;
+    KdTexture* tex;
+    BlendMode blend;
+    Math::Color color;
+    std::pair<long,long> size;
+    Math::Rectangle rect;
     std::pair<float, float> randomOffsetX;
     std::pair<float, float> randomOffsetY;
     std::pair<float, float> randomOffsetRiseSpeed;
@@ -52,9 +46,10 @@ struct S_Config
     float amplitudeSpeed;
     float alphaStart;
     float alphaEnd;
+    Math::Vector2 scale;
+    std::pair<float, float> randomScale;
     float scaleStart;
     float scaleEnd;
-    std::pair<float, float> randomScale;
     float lifeSpan;
     //生成数
     int generateNum;
@@ -64,6 +59,7 @@ struct S_Config
     int generateInterval;
     //追従するか
     bool IsFollow;
+    bool rotate;
     bool IsRepeat;
 };
 
@@ -78,7 +74,7 @@ struct S_Emitter
     float sourceAngle;
     bool IsActive;
     bool IsRepeat;
-    bool IsFollowPlayer;
+    bool IsFollow;
 };
 
 struct S_Particle
@@ -89,7 +85,7 @@ struct S_Particle
     Math::Vector2 BasePos;
     Math::Vector2 move;
     Math::Vector2 currentAcceleration;
-    long size;
+    std::pair<long, long> size;
     int age;
     int data;
     float startPhase;
@@ -141,6 +137,8 @@ private:
     std::vector< S_Particle> m_particles;
     std::vector< ParticleType> m_playedTypes;
 
+    void LoadConfig();
+
     void UpdatePlayer();
 
     void startEmitter(ParticleType a_type, Math::Vector2 a_pos, float direction);
@@ -164,7 +162,7 @@ private:
     float Rnd();
 
     //デバッグ用　　　消す
-    const int Dtime = 60;
+    const int Dtime = 180;
     int count = Dtime;
     bool debug = false;
 };
