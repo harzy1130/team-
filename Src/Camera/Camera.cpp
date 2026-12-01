@@ -5,8 +5,8 @@
 void C_Camera::Update()
 {
 	m_range = {
-			{ m_pMap->GetWidth() * PTEX_SIZE, 0 },	//ç≈ëÂ
-			{ -PTEX_RADIUS, (TOP_EDGE - ((m_pMap->GetHeight() - 1) * PTEX_SIZE) - PTEX_RADIUS) - BOTTOM_EDGE }	//ç≈è≠
+			{ m_pMap->GetWidth() * PTEX_SIZE * m_zoomSize, 0 },	//ç≈ëÂ
+			{ -PTEX_RADIUS * m_zoomSize, ((TOP_EDGE - ((m_pMap->GetHeight() - 1) * (PTEX_SIZE)) - (PTEX_RADIUS)) - BOTTOM_EDGE) * m_zoomSize }	//ç≈è≠
 	};
 	if (m_pTarget != nullptr)
 	{
@@ -16,9 +16,18 @@ void C_Camera::Update()
 		m_pos.y = Clamp(m_pos.y, m_range.first.y, m_range.second.y);
 	}
 	ShakeUpdate();
+	ZoomUpdate();
 	if (GetAsyncKeyState('S'))
 	{
 		Shake(10, 10);
+	}
+	if (GetAsyncKeyState('Z'))
+	{
+		Zoom(1.2f);
+	}
+	if (GetAsyncKeyState('X'))
+	{
+		Zoom(1.0f);
 	}
 }
 
@@ -29,8 +38,8 @@ void C_Camera::Init(C_Map* a_pMap)
 	m_pos = { 0,0 };
 	m_target = { 0,0 };
 	m_range = {
-		{  m_pMap->GetWidth() * PTEX_SIZE, 0 },	//ç≈ëÂ
-		{ -PTEX_RADIUS, (TOP_EDGE - ((m_pMap->GetHeight() - 1) * PTEX_SIZE) - PTEX_RADIUS) - BOTTOM_EDGE }	//ç≈è≠
+			{ m_pMap->GetWidth() * PTEX_SIZE * m_zoomSize, 0 },	//ç≈ëÂ
+			{ -PTEX_RADIUS * m_zoomSize, ((TOP_EDGE - ((m_pMap->GetHeight() - 1) * (PTEX_SIZE)) - (PTEX_RADIUS)) - BOTTOM_EDGE) * m_zoomSize }	//ç≈è≠
 	};
 }
 
@@ -46,5 +55,5 @@ void C_Camera::ShakeUpdate()
 
 void C_Camera::ZoomUpdate()
 {
-
+	m_zoomSize += (m_destZoomSize - m_zoomSize) * 0.1f;
 }

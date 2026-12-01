@@ -13,6 +13,7 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_bAlive = true;
 	m_pos = { 0,0 };
     m_move = { 0,0 };
+	m_scale = { 1 / 5.0f,1 / 5.0f };
     m_damageInvincibleFrames = 0;
 	m_skillMove = { 0,0 };
 	m_speed = 10;
@@ -57,13 +58,13 @@ void C_PlayerBase::Update()
 	UpdateDef();
 	m_effect.UpdatePlayer();
 	if (m_pCursor->GetMousePos().x > 0) {
-		m_scale = { 1,1 };
+		m_scale.x = fabsf(m_scale.x);
 	}
 	else
 	{
-		m_scale = { -1,1 };
+		m_scale.x = -fabsf(m_scale.x);
 	}
-	
+
 	m_move += m_skillMove;
 	//当たり判定
 	m_pHit->MapHitCheck(this);
@@ -254,7 +255,8 @@ void C_PlayerBase::PlayerInput()
 		{
 			m_move.x += m_moveSpeed;
 			m_moveMode = E_MoveMode::run;
-			m_scale = { 1,1 };
+			m_scale.x = fabsf(m_scale.x);
+
 		}
 
 	}
@@ -264,7 +266,7 @@ void C_PlayerBase::PlayerInput()
 		{
 			m_move.x -= m_moveSpeed;
 			m_moveMode = E_MoveMode::run;
-			m_scale = { -1,1 };
+			m_scale.x = -fabsf(m_scale.x);
 		}
 
 	}
@@ -295,11 +297,7 @@ void C_PlayerBase::PlayerInput()
 //行列合成
 void C_PlayerBase::CalcMat()
 {
-	m_draw = m_pos - m_pCamera->GetPos();
-	m_transMat= Math::Matrix::CreateTranslation(
-		m_draw.x, m_draw.y, 0);
-	m_scaleMat= Math::Matrix::CreateScale(m_scale.x, m_scale.y, 1);
-	m_mat = m_scaleMat * m_transMat;
+	m_mat = CalcDrawMatrix();
 
 	m_AtkTransMat = Math::Matrix::CreateTranslation(
 		m_AtkPos.x - m_pCamera->GetPos().x, m_AtkPos.y - m_pCamera->GetPos().y, 0);
@@ -309,13 +307,9 @@ void C_PlayerBase::CalcMat()
 
 void C_PlayerBase::MatrixUpdate()
 {
-	m_draw = m_pos - m_pCamera->GetPos();
-	m_transMat = Math::Matrix::CreateTranslation(
-		m_draw.x, m_draw.y, 0);
-	m_scaleMat = Math::Matrix::CreateScale(m_scale.x * (1 / 5.0f), m_scale.y * (1 / 5.0f), 1);
-	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
-	m_mat = m_scaleMat * m_rotMat * m_transMat;
+	m_mat = CalcDrawMatrix();
 }
+
 
 //アニメーション
 void C_PlayerBase::AnimationUpdate()

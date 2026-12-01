@@ -175,6 +175,7 @@
     <ClInclude Include="Src\Enemy\Enemy2.h" />
     <ClInclude Include="Src\Particle\ParticleManager.h" />
     <ClInclude Include="Src\Player\Gear\Armory.h" />
+    <ClInclude Include="Src\Player\Gear\Gear0.h" />
     <ClInclude Include="Src\Player\Gear\Gear1.h" />
     <ClInclude Include="Src\Player\Gear\Gear2.h" />
     <ClInclude Include="Src\Player\Gear\GearBase.h" />
@@ -237,6 +238,7 @@
     <ClCompile Include="Src\Enemy\Enemy2.cpp" />
     <ClCompile Include="Src\Particle\ParticleManager.cpp" />
     <ClCompile Include="Src\Player\Gear\Armory.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear0.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear1.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear2.cpp" />
     <ClCompile Include="Src\Player\Gear\GearBase.cpp" />

@@ -1,4 +1,4 @@
-ï»¿#include"Boss.h"
+#include"Boss.h"
 #include "SE/SE.h"
 
 void C_Boss::OnDeath()
@@ -33,33 +33,33 @@ void C_Boss::Update()
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();
-	//ãƒ‡ãƒãƒƒã‚°ç”¨
+	//ƒfƒoƒbƒO—p
 	//m_pos = { 400, 0 };
-	//m_move = { 0, 0 };
-	//if (GetAsyncKeyState('J')) 
-	//{
-	//	m_move.x = -5;
-	//}
-	//if (GetAsyncKeyState('I'))
-	//{
-	//	m_move.y = 5;
-	//}
-	//if(GetAsyncKeyState('L'))
-	//{
-	//	m_move.x = 5;
-	//}
-	//if(GetAsyncKeyState('K'))
-	//{
-	//	m_move.y = -5;
-	//}
-	//if(GetAsyncKeyState('U'))
-	//{
-	//	m_angle += 1;
-	//}
-	//if(GetAsyncKeyState('O'))
-	//{
-	//	m_angle -= 1;
-	//}
+	m_move = { 0, 0 };
+	if (GetAsyncKeyState('J')) 
+	{
+		m_move.x = -5;
+	}
+	if (GetAsyncKeyState('I'))
+	{
+		m_move.y = 5;
+	}
+	if(GetAsyncKeyState('L'))
+	{
+		m_move.x = 5;
+	}
+	if(GetAsyncKeyState('K'))
+	{
+		m_move.y = -5;
+	}
+	if(GetAsyncKeyState('U'))
+	{
+		m_angle += 1;
+	}
+	if(GetAsyncKeyState('O'))
+	{
+		m_angle -= 1;
+	}
 	if (m_angle > 360)m_angle -= 360;
 	MapCollision();
 	if (!(m_moveState == State::walk || m_moveState == State::stance))

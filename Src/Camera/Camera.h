@@ -12,12 +12,16 @@ public:
 	void Init(C_Map* a_pMap);
 
 	void Shake(float a_power, int a_time) { m_shakePower = a_power; m_shakeTime = a_time; }
-	void Zoom(float a_zoomSize) {m_zoomSize = a_zoomSize;}
+	void Zoom(float a_destZoomSize) {m_destZoomSize = a_destZoomSize; }
 
 	//セッター
 	void SelectTarget(Math::Vector2* a_targetPos) { m_pTarget = a_targetPos; }
+
 	//ゲッター
 	Math::Vector2 GetPos() { return m_pos; }
+	float GetZoomSize() { return m_zoomSize; }
+	float GetDestZoomSize() { return m_destZoomSize; }
+
 private:
 	void ShakeUpdate();
 	void ZoomUpdate();
@@ -31,4 +35,5 @@ private:
 	float m_shakePower = 0;
 	int m_shakeTime = 0;
 	float m_zoomSize = 1.0f;
+	float m_destZoomSize = 1.0f;
 };
