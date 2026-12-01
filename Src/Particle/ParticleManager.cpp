@@ -125,7 +125,7 @@ void C_ParticleManager::UpdatePlayer()
 	bool moveStop = m_pPlayer->GetMove().x == 0;
 	bool dush = GetAsyncKeyState(VK_SHIFT) & 0x8000;
 	bool landing;
-	bool AtkUp = m_pPlayer->GetGearA()->GetWhileActive() == true;
+	bool AtkUp = m_pEffect->GetAtkUp();
 	//“Åó‘Ô‚©‚Ç‚¤‚©‚Å‚Í‚È‚­A“Å‚É‚©‚©‚Á‚½uŠÔ‚ª—~‚µ‚¢
 	bool poisning = m_pEffect->GetPoison();
 	bool poisning2 = GetAsyncKeyState('P') & 0x8000;
