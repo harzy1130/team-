@@ -89,7 +89,7 @@ void Scene::Init()
 	m_ui.Init(&m_player, &m_camera);
 
 	m_player.Init(&m_hit,&m_camera, &m_cursor, &m_ui);
-	m_armory.Init();
+	m_armory.Init(&m_player, &m_cursor);
 	m_player.SetSceneClass(this);
 	m_bossManager.Init(&m_hit, &m_camera, &m_player, 0);
     m_hit.Init(&m_map, &m_enemies, m_bossManager.GetBoss(), &m_player);
