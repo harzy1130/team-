@@ -1,0 +1,24 @@
+#pragma once
+#include"GearBase.h"
+
+class C_Gear0 : public C_GearBase
+{
+public:
+	C_Gear0() : C_GearBase("Texture/AtkUpGearIcon.png") {};
+	~C_Gear0() {};
+
+	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
+
+	void OnceActiveGear()override {};
+	void WhileActiveGear()override {};
+	void EndActiveGear()override {};
+
+	float OnBossHitGear(C_BossBase* a_pBoss)override { return 0.0f; };
+	float OnEnemyHitGear(EnemyBase* a_pEnemy)override { return 0.0f; };
+
+	float OnHurtEnemyGear(EnemyBase* a_pEnemy)override { return 0.0f; };
+	float OnHurtBossGear(C_BossBase* a_pBoss)override { return 0.0f; };
+
+private:
+
+};
