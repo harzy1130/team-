@@ -8,6 +8,10 @@ Math::Vector2 C_Cursor::GetMousePos()
 	ScreenToClient(APP.m_window.GetWndHandle(), &mouse);
 	mouse.x -= 640;
 	mouse.y -= 360;
+	//mouse.x -= 800;
+	//mouse.y -= 500;
 	mouse.y *= -1;
-	return Math::Vector2() = {(float)mouse.x,(float)mouse.y};
+	Math::Vector2 pos = { static_cast<float>(mouse.x), static_cast<float>(mouse.y) };
+	POINT screenMouse = mouse;
+	return pos;
 }

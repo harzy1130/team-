@@ -74,8 +74,9 @@ public:
 	//状態異常関係
 	virtual C_Effect* GetEffect()const final { return const_cast<C_Effect*>(&m_effect); }
 	//gear関係
-	virtual C_GearBase* GetGearA()const final { return const_cast<C_GearBase*>(m_pGearA.get()); }
-	virtual C_GearBase* GetGearB()const final { return const_cast<C_GearBase*>(m_pGearB.get()); }
+	virtual std::unique_ptr<C_GearBase>* GetGearA() final { return &m_pGearA; }
+	virtual std::unique_ptr<C_GearBase>* GetGearB() final { return &m_pGearB; }
+
 
 	//セッター
 	//生存
