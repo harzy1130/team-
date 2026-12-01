@@ -17,7 +17,7 @@ public:
 	void DrawPlayerHpGauge();
 	void UpdatePlayerHpGauge();
 	void DrawPlayerSkill();
-	void DrawPlayerGear(C_GearBase* a_pGear, Math::Vector2 a_pos);
+	void DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vector2 a_pos);
 	void DrawPlayerStatusBar();
 	void AddStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
 
