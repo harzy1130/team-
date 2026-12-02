@@ -24,7 +24,7 @@ void C_NumberUI::Init(C_Camera* a_pCamera)
 
 void C_NumberUI::Update()
 {
-	m_drawPos = m_pos - m_pCamera->GetPos();
+	m_drawPos = (m_pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
 
 	m_lifespanTimer += 1;
 

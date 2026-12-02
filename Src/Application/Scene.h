@@ -11,6 +11,7 @@
 #include"Cursor/Cursor.h"
 #include"UI/UIManager.h"
 #include"Player/Gear/Armory.h"
+#include"Map/BackgroundManager.h"
 
 class Scene
 {
@@ -41,6 +42,7 @@ private:
 	C_Cursor m_cursor;
 	C_UIManager m_ui;
 	C_Armory m_armory;
+	C_BackgroundManager m_backgroundManager;
 
 	// ƒtƒŒ[ƒ€
 	float m_flame = 0;

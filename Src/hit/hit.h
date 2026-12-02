@@ -75,6 +75,7 @@ public:
 
 	C_Map* GetMapClass() { return m_pMap; }
 private:
+	bool MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vector2* a_pMove, Math::Vector2* a_pVector);
 	RECT CreateRectPos(float a_halfWidth, float a_halfHeight, Math::Vector2 a_pos);
 	bool RectInPos(RECT a_rect, Math::Vector2 a_pos);
 	bool CheckHitBox(HitBase* a_pHitBase, HitBase* a_pTarget);

@@ -41,6 +41,14 @@ public:
     void SetMapHitRight(float a_x);
     // 下が床に触れている
     void SetMapHitBottom(float a_y);
+	// どこが当たっているかをセット
+	void SetHitRect(S_HitRect a_hitRect) { m_bHitRect = a_hitRect; }
+	// 各HitRectの値をセットする
+	void SetHitRectLeft(bool a_bHit) { m_bHitRect.left = a_bHit; }
+	void SetHitRectRight(bool a_bHit) { m_bHitRect.right = a_bHit; }
+	void SetHitRectTop(bool a_bHit) { m_bHitRect.top = a_bHit; }
+	void SetHitRectBottom(bool a_bHit) { m_bHitRect.bottom = a_bHit; }
+	
     // 当たったオブジェクトリストに引数で指定したHitBaseを持つオブジェクトを追加
     void SetAlreadyHit(HitBase* a_pHitBase);
     void SetCircleObjectsGap(Math::Vector2 a_gap, std::size_t index);
@@ -71,6 +79,7 @@ public:
     RECT GetNowRect() const;
     // 移動後の予測位置での当たり判定矩形を返す。RECT の座標は整数に変換される。
     RECT GetFutureRect() const;
+    RECT GetFutureRect(Math::Vector2 a_move) const;
     // 物体を中心とした円の半径を返す
     float GetRadius()const { return m_radius; }
     // 当たり判定用の円を呼び出す
@@ -96,6 +105,8 @@ public:
     float GetHitLeft() const { return m_pos.x + m_rect.left; }
     // 現在の当たり判定の右端をワールド座標で返す。
     float GetHitRight() const { return m_pos.x + m_rect.right; }
+	// どこが当たっているかを返す
+	S_HitRect GetHitRect() const { return m_bHitRect; }
     // カメラへのターゲットセットに用いる
     void SelectCameraTarget();
     // Only positive-area overlap counts as a hit; touching edges do not.

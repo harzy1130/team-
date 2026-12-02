@@ -11,16 +11,14 @@ class C_GameStateManager
 {
 public:
 	C_GameStateManager();
-	~C_GameStateManager() {
-		m_mountainTex.Release();
-	};
+	~C_GameStateManager() {};
 
 	void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager);
 	void Update();
 	void Draw();
 	void SceneTransDraw();
 
-	void SetTexture(KdTexture* a_pBlackTex, KdTexture* a_pBackTex);
+	void SetTexture(KdTexture* a_pBlackTex);
 	void SetGameState(int a_gameState) { m_gameState = a_gameState; }
 
 	int GetGameState() { return m_gameState; }
@@ -35,8 +33,6 @@ private:
 	S_RenderTarget m_ren;//座標や行列計算に使う
 	int m_scaleNum;	     //拡大率・縮小率用
 
-	KdTexture* m_pBackTex;
-	KdTexture m_mountainTex;
 	C_BossManager* m_pBossManager;
 	KdTexture* m_pBlackTex;
 	StageNum m_nextStage{};

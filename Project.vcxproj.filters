@@ -300,6 +300,12 @@
     <ClInclude Include="Src\Player\Gear\Gear0.h">
       <Filter>Src\Player\Gear</Filter>
     </ClInclude>
+    <ClInclude Include="Src\projectile\Earthquake.h">
+      <Filter>Src\projectile</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Map\BackgroundManager.h">
+      <Filter>Src\Map</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -469,6 +475,12 @@
     </ClCompile>
     <ClCompile Include="Src\Player\Gear\Gear0.cpp">
       <Filter>Src\Player\Gear</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\projectile\Earthquake.cpp">
+      <Filter>Src\projectile</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Map\BackgroundManager.cpp">
+      <Filter>Src\Map</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

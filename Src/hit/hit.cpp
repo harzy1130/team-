@@ -1,4 +1,4 @@
-ï»¿#include"Hit.h"
+#include"Hit.h"
 #include"HitBase.h"
 #include"Map/Map.h"
 #include"Pch.h"
@@ -17,63 +17,49 @@ void C_Hit::Init(C_Map* a_pMap, EnemyManager* a_pEnemyManager, C_BossBase* a_pBo
 
 void C_Hit::MapHitCheck(HitBase* a_pHitBase)
 {
-	std::pair<int,int> startChip;
-	std::pair<int,int> endChip;
-	int start_w, end_w, start_h, end_h;
-	Math::Vector2 CorrectionPos = { float(a_pHitBase->GetRect().left + CHIP_RADIUS), float(a_pHitBase->GetRect().top - CHIP_RADIUS) };
-	startChip = m_pMap->GetIndex(a_pHitBase->GetPos() + CorrectionPos);
-	
-	CorrectionPos = { float(a_pHitBase->GetRect().right - CHIP_RADIUS),float(a_pHitBase->GetRect().bottom + CHIP_RADIUS) };
-	endChip = m_pMap->GetIndex(a_pHitBase->GetPos() + CorrectionPos);
 
-	start_w = Clamp(startChip.first - 1, m_pMap->GetIdxMaxMin().first, 0);
-	end_w = Clamp(endChip.first + 2, m_pMap->GetIdxMaxMin().first, 0);
-	start_h = Clamp(startChip.second - 1, m_pMap->GetIdxMaxMin().second, 0);
-	end_h = Clamp(endChip.second + 2, m_pMap->GetIdxMaxMin().second, 0);
+	float maxSpeed = std::min(std::min(a_pHitBase->GetRect().right - a_pHitBase->GetRect().left - 1, a_pHitBase->GetRect().top - a_pHitBase->GetRect().bottom - 1), static_cast<long>(CHIP_SIZE - 1));
+	Math::Vector2 vector = a_pHitBase->GetMove();
+	//if (a_pHitBase->GetHitRect().bottom)vector.y = std::max(vector.y, 0.0f);
+	//if (a_pHitBase->GetHitRect().top)vector.y = std::min(vector.y, 0.0f);
+	//if (a_pHitBase->GetHitRect().left)vector.x = std::max(vector.x, 0.0f);
+	//if (a_pHitBase->GetHitRect().right)vector.x = std::min(vector.x, 0.0f);
+	Math::Vector2 move = vector;
+	a_pHitBase->SetMove(move.x, move.y);
+	vector.Normalize();
 
 	a_pHitBase->ResetHitRect();
-	//å¼•æ•°ã®ã‚­ãƒ£ãƒ©ãƒ™ãƒ¼ã‚¹ã‹ã‚‰ç¾åœ¨ã¨æœªæ¥ã®çŸ©å½¢ã‚’å–å¾—
-	RECT now_Rect = a_pHitBase->GetNowRect();
-	RECT fut_Rect = a_pHitBase->GetFutureRect();
-	for(int h = start_h;h <= end_h;h++)
-	//for(int h = 0;h <= m_pMap->GetIdxMaxMin().second;h++)
+	Math::Vector2 nowStep{0,0};
+	Math::Vector2 nextStep{ 0,0 };
+	while(move != Math::Vector2{0,0} && vector != Math::Vector2{0,0})
 	{
-		for(int w = start_w;w <= end_w;w++)
-		//for(int w = 0; w <= m_pMap->GetIdxMaxMin().first;w++)
+		//ˆÚ“®—Ê‚ªmaxSpeed‚ğ’´‚¦‚Ä‚¢‚éê‡‚ÍAmaxSpeed•ª‚¾‚¯‘«‚µ‚±‚ŞB
+		bool remainingX = fabsf(move.x) > fabsf(maxSpeed * vector.x);
+		bool remainingY = fabsf(move.y) > fabsf(maxSpeed * vector.y);
+		if (remainingX || remainingY)
 		{
-			//å½“ãŸã‚Šåˆ¤å®šãŒãªã„å ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—
-			if (!m_pMap->GetCollisionFlg(h, w))continue;
-			//ãƒãƒƒãƒ—ãƒãƒƒãƒ—ã®çŸ©å½¢ã‚’ç”Ÿæˆ
-			RECT chip_Rect = CreateRectPos(CHIP_RADIUS,CHIP_RADIUS,m_pMap->GetPosition(h,w));
-
-			if (now_Rect.top > chip_Rect.bottom &&
-				now_Rect.bottom < chip_Rect.top) {
-				//å³ã®åˆ¤å®š
-				if (fut_Rect.right > chip_Rect.right &&
-					fut_Rect.left < chip_Rect.right) {
-					a_pHitBase->SetMapHitLeft(chip_Rect.right);
-				}
-				//å·¦ã®åˆ¤å®š
-				else if (fut_Rect.right > chip_Rect.left &&
-					fut_Rect.left < chip_Rect.left) {
-					a_pHitBase->SetMapHitRight(chip_Rect.left);
-				}
-			}
-			else if (now_Rect.right > chip_Rect.left &&
-				now_Rect.left < chip_Rect.right) {
-				//ä¸Šã®åˆ¤å®š
-				if (fut_Rect.top > chip_Rect.top &&
-					fut_Rect.bottom < chip_Rect.top) {
-					a_pHitBase->SetMapHitBottom(chip_Rect.top);
-				}
-				//ä¸‹ã®åˆ¤å®š
-				if (fut_Rect.top > chip_Rect.bottom &&
-					fut_Rect.bottom < chip_Rect.bottom) {
-					a_pHitBase->SetMapHitTop(chip_Rect.bottom);
-				}
-			}
+			nextStep += maxSpeed * vector;
+			move -= vector * maxSpeed;
 		}
+		// ˆÚ“®—Ê‚ªmaxSpeed‚ğ’´‚¦‚Ä‚¢‚È‚¢ê‡‚ÍAc‚è‚ÌˆÚ“®—Ê‚ğ‘«‚µ‚±‚ŞB
+		else 
+		{
+			nextStep += move;
+			move = { 0,0 };
+		}
+
+		bool bHit = MapHitCheck(a_pHitBase, nowStep, &nextStep, &vector);	
+		nowStep = nextStep;
+		if (vector.x == 0)move.x = 0;
+		if (vector.y == 0)move.y = 0;
+		//if (bHit)
+		//{
+		//	a_pHitBase->SetMove(0, 0);
+		//	break;
+		//}
 	}
+	//MapHitCheck(a_pHitBase, Math::Vector2{1,1});
+	//MapHitCheck(a_pHitBase, Math::Vector2{-1,-1});
 	return;
 }
 
@@ -85,7 +71,7 @@ bool C_Hit::EnemyHitCheck(HitBase* a_pHitBase)
 		EnemyBase* enemy = m_pEnemyManager->GetEnemy(en);
 		if ( !enemy->GetAlive())continue;
 		if (a_pHitBase->GetAlreadyHit(enemy))continue;
-		//ã™ã¹ã¦ã®å½“ãŸã‚Šåˆ¤å®šã‚’ãƒã‚§ãƒƒã‚¯
+		//‚·‚×‚Ä‚Ì“–‚½‚è”»’è‚ğƒ`ƒFƒbƒN
 		bool isHit = CheckHitBox(a_pHitBase, enemy);
 		if (isHit)
 		{
@@ -102,7 +88,7 @@ bool C_Hit::BossHitCheck(HitBase* a_pHitBase)
 	if (m_pBoss == nullptr)return false;
 	if (!m_pBoss->GetAlive())return false;
 	if (a_pHitBase->GetAlreadyHit(m_pBoss))return false;
-	//ã™ã¹ã¦ã®å½“ãŸã‚Šåˆ¤å®šã‚’ãƒã‚§ãƒƒã‚¯
+	//‚·‚×‚Ä‚Ì“–‚½‚è”»’è‚ğƒ`ƒFƒbƒN
 	bool isHit = CheckHitBox(a_pHitBase, m_pBoss);
 	if(!isHit)
 	{
@@ -234,6 +220,80 @@ bool C_Hit::CheckSAT(const S_ObbObjects& a_obb1, const S_ObbObjects& a_obb2, Mat
 	return hit;
 }
 
+bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vector2* a_pMove, Math::Vector2* a_pVector)
+{
+	std::pair<int, int> startChip;
+	std::pair<int, int> endChip;
+	int start_w, end_w, start_h, end_h;
+	bool isHit = false;
+	Math::Vector2 CorrectionPos = { float(a_pHitBase->GetRect().left + CHIP_RADIUS), float(a_pHitBase->GetRect().top - CHIP_RADIUS) };
+	startChip = m_pMap->GetIndex(a_pHitBase->GetPos() + *a_pMove + CorrectionPos);
+
+	CorrectionPos = { float(a_pHitBase->GetRect().right - CHIP_RADIUS),float(a_pHitBase->GetRect().bottom + CHIP_RADIUS) };
+	endChip = m_pMap->GetIndex(a_pHitBase->GetPos() + *a_pMove + CorrectionPos);
+
+	start_w = Clamp(startChip.first - 1, m_pMap->GetIdxMaxMin().first, 0);
+	end_w = Clamp(endChip.first + 2, m_pMap->GetIdxMaxMin().first, 0);
+	start_h = Clamp(startChip.second - 1, m_pMap->GetIdxMaxMin().second, 0);
+	end_h = Clamp(endChip.second + 2, m_pMap->GetIdxMaxMin().second, 0);
+
+	//ˆø”‚ÌƒLƒƒƒ‰ƒx[ƒX‚©‚çŒ»İ‚Æ–¢—ˆ‚Ì‹éŒ`‚ğæ“¾
+	RECT now_Rect = a_pHitBase->GetFutureRect(a_nowStep);
+	RECT fut_Rect = a_pHitBase->GetFutureRect(*a_pMove);
+	for (int h = start_h;h <= end_h;h++)
+		//for(int h = 0;h <= m_pMap->GetIdxMaxMin().second;h++)
+	{
+		for (int w = start_w;w <= end_w;w++)
+			//for(int w = 0; w <= m_pMap->GetIdxMaxMin().first;w++)
+		{
+			//“–‚½‚è”»’è‚ª‚È‚¢ê‡‚ÍƒXƒLƒbƒv
+			if (!m_pMap->GetCollisionFlg(h, w))continue;
+			//ƒ}ƒbƒvƒ`ƒbƒv‚Ì‹éŒ`‚ğ¶¬
+			RECT chip_Rect = CreateRectPos(CHIP_RADIUS, CHIP_RADIUS, m_pMap->GetPosition(h, w));
+
+			if (now_Rect.top > chip_Rect.bottom &&
+				now_Rect.bottom < chip_Rect.top) {
+				//‰E‚Ì”»’è
+				if (fut_Rect.right > chip_Rect.right &&
+					fut_Rect.left < chip_Rect.right) {
+					a_pHitBase->SetMapHitLeft(chip_Rect.right);
+					(*a_pMove) = a_pHitBase->GetPos() - a_nowStep;
+					(*a_pVector).x = 0;
+					isHit = true;
+				}
+				//¶‚Ì”»’è
+				else if (fut_Rect.right > chip_Rect.left &&
+					fut_Rect.left < chip_Rect.left) {
+					a_pHitBase->SetMapHitRight(chip_Rect.left);
+					(*a_pMove) = a_pHitBase->GetPos() - a_nowStep;
+					(*a_pVector).x = 0;
+					isHit = true;
+				}
+			}
+			else if (now_Rect.right > chip_Rect.left &&
+					now_Rect.left < chip_Rect.right) {
+				//ã‚Ì”»’è
+				if (fut_Rect.top > chip_Rect.top &&
+					fut_Rect.bottom < chip_Rect.top) {
+					a_pHitBase->SetMapHitBottom(chip_Rect.top);
+					(*a_pMove) = a_pHitBase->GetPos() - a_nowStep;
+					(*a_pVector).y = 0;
+					isHit = true;
+				}
+				//‰º‚Ì”»’è
+				if (fut_Rect.top > chip_Rect.bottom &&
+					fut_Rect.bottom < chip_Rect.bottom) {
+					a_pHitBase->SetMapHitTop(chip_Rect.bottom);
+					(*a_pMove) = a_pHitBase->GetPos() - a_nowStep;
+					(*a_pVector).y = 0;
+					isHit = true;
+				}
+			}
+		}
+	}
+	return isHit;
+}
+
 RECT C_Hit::CreateRectPos(float a_halfWidth, float a_halfHeight, Math::Vector2 a_pos)
 {
 	RECT rect;
@@ -253,10 +313,10 @@ bool C_Hit::RectInPos(RECT a_rect, Math::Vector2 a_pos)
 
 bool C_Hit::CheckHitBox(HitBase* a_pHitBase, HitBase* a_pTarget)
 {
-	//ã™ã§ã«å½“ãŸã£ã¦ã„ãŸå ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—
+	//‚·‚Å‚É“–‚½‚Á‚Ä‚¢‚½ê‡‚ÍƒXƒLƒbƒv
 	bool alreadyHit = a_pHitBase->GetAlreadyHit(a_pTarget);
 	if (a_pTarget == nullptr || alreadyHit)return false;
-	//å½“ãŸã‚Šåˆ¤å®šç¯„å›²å¤–ãªã‚‰ã‚¹ã‚­ãƒƒãƒ—ï¼ˆè»½ãã™ã‚‹ãŸã‚ï¼‰
+	//“–‚½‚è”»’è”ÍˆÍŠO‚È‚çƒXƒLƒbƒviŒy‚­‚·‚é‚½‚ßj
 	bool checkRange = CircleHit(a_pTarget->GetPos(), a_pTarget->GetHitRange(), a_pHitBase->GetPos(), a_pHitBase->GetHitRange());
 	if (!checkRange)return false;
 	bool isHit = false;
@@ -274,7 +334,7 @@ bool C_Hit::CheckHitBox(HitBase* a_pHitBase, HitBase* a_pTarget)
 			isHit = RectCircleHit(rHitobj.gap, rHitobj.rect, hitobj.gap, hitobj.radius);
 			if (isHit)return true;
 		}
-		// æ”»æ’ƒå´ãŒå›è»¢çŸ©å½¢ã§ã€ç›¸æ‰‹å´ãŒå††ã®å ´åˆã‚‚åˆ¤å®šã™ã‚‹ã€‚
+		// UŒ‚‘¤‚ª‰ñ“]‹éŒ`‚ÅA‘Šè‘¤‚ª‰~‚Ìê‡‚à”»’è‚·‚éB
 		for (std::size_t o = 0; o < a_pHitBase->GetObbObjectsCount(); ++o)
 		{
 			if (ObbCircleHit(a_pHitBase->GetObbObjects(o), hitobj.gap, hitobj.radius))
@@ -316,8 +376,8 @@ bool C_Hit::CheckHitBox(HitBase* a_pHitBase, HitBase* a_pTarget)
 	return false;
 }
 
-// ä¸–ç•Œåº§æ¨™ã§çŸ©å½¢åŒå£«ã®æ°´å¹³è·é›¢ãƒ»ä¸Šä¸‹ã®é‡ãªã‚Šãƒ»æŒ‡å®šæ–¹å‘ã‚’èª¿ã¹ã‚‹ã€‚
-// horizontalReach ã®å¢ƒç•Œã¯å«ã¿ã€ä¸Šä¸‹ã®è¾ºãŒè§¦ã‚Œã‚‹ã ã‘ã®å ´åˆã¯å‘½ä¸­ã—ãªã„ã€‚
+// ¢ŠEÀ•W‚Å‹éŒ`“¯m‚Ì…•½‹——£Eã‰º‚Ìd‚È‚èEw’è•ûŒü‚ğ’²‚×‚éB
+// horizontalReach ‚Ì‹«ŠE‚ÍŠÜ‚İAã‰º‚Ì•Ó‚ªG‚ê‚é‚¾‚¯‚Ìê‡‚Í–½’†‚µ‚È‚¢B
 bool C_Hit::CheckAttackHit(const HitBase& attacker, const HitBase& target,
     float horizontalReach, int facingDirection) const
 {

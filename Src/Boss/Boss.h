@@ -1,5 +1,6 @@
 #pragma once
 #include"BossBase.h"
+#include"projectile/Earthquake.h"
 
 class C_Boss : public C_BossBase {
 public:
@@ -9,9 +10,14 @@ public:
 	void Init(C_Hit* a_pHit, C_Camera* a_pCamera,C_PlayerBase* a_pPlayer)override;
 	void Update()override;
 	void Move()override;
+	void Draw()override;
 	void IfHitPlayer(C_PlayerBase* a_pPlayer)override;
 
 private:
+	void BossUpdate();
+
+	void ErthquakeUpdate();
+
 	void OnDeath() override;
 	void ChangeChargeStance();
 	void ChargeStance();
@@ -38,4 +44,5 @@ private:
 	int m_moveCnt;
 	float m_backStep;
 	float m_chargeRange = CHIP_SIZE * 10;
+	C_Earthquake m_earthquake;
 };

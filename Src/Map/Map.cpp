@@ -21,8 +21,6 @@ void C_Map::Update()
 				int(m_posList[h][w].y - m_pCamera->GetPos().y) * m_pCamera->GetZoomSize()
 			);
 			float scale = m_pCamera->GetZoomSize();
-			float compare = scale / (2 / 64.0f);
-			scale = scale - compare > 1.0f ? compare * (2 / 64.0f) : (compare + 2 / 64.0f) * 2 / 64.0f;
 			m_matList[h][w] =
 				Math::Matrix::CreateScale(scale, scale, 1) *
 				Math::Matrix::CreateRotationZ(ToRadians(0)) *
