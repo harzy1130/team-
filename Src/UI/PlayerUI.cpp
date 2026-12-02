@@ -1,14 +1,17 @@
 #include "PlayerUI.h"
+#include "UIManager.h"
 
-void C_PlayerUI::Init(C_PlayerBase* a_pPlayer)
+void C_PlayerUI::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
 	std::string path = "Src/UI/Texture/PlayerUI/";
 	m_pPlayer = a_pPlayer;
+	m_pUIManager = a_pUIManager;
 	m_playerHpBaseTex.Load(path + "PlayerHpBase.png");
 	m_playerHpFrameTex.Load(path + "PlayerHpFrame.png");
 	m_playerHpGaugeTex.Load(path + "PlayerHpGauge.png");
 	m_playerHpTailTex.Load(path + "PlayerHpTail.png");
 	m_playerHpHeadTex.Load(path + "PlayerHpHead.png");
+	m_slashTex.Load(path + "Slash.png");
 
 	m_playerSkillFrameTex.Load(path + "PlayerSkillFrame.png");
 	m_playerSkillBaseTex.Load(path + "PlayerSkillBase.png");
@@ -98,10 +101,19 @@ DrawGaugeEnd:;
 	}
 	//枠の描画
 	DrawTexFromTex(&m_playerHpFrameTex, m_hpGaugePos, { 1.0f, 1.0f }, 0.0f);
-	if (GetAsyncKeyState('B'))
-	{
-		int a = 0;
+	//数字の描画
+	if (m_pPlayer->GetHP() >= 100) {
+		m_pUIManager->CreateNumberUI(m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
 	}
+	else if (m_pPlayer->GetHP() >= 10) {
+		m_pUIManager->CreateNumberUI(m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55 + (28 * 0.6)), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
+
+	}
+	else {
+		m_pUIManager->CreateNumberUI(m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55 + (28 * 0.6 * 2)), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
+	}
+	DrawTexFromTex(&m_slashTex, { m_hpGaugePos.x, m_hpGaugePos.y }, { 0.6f, 0.6f }, 0.0f, gaugeColor);
+	m_pUIManager->CreateNumberUI(m_pPlayer->GetMAXHP(), { m_hpGaugePos.x + 15, m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
 }
 
 void C_PlayerUI::UpdatePlayerHpGauge()
@@ -136,6 +148,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	float gearCDGaugeRatio;
 	Math::Color CDIconColor;
 	float fanRatio;
+	float cdNum;
 	//ギアがパッシブ専用かどうかでゲージの計算を変える
 	if (gear->GetPassiveOnly())
 	{
@@ -145,6 +158,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 		if (!gear->GetHavePassiveCD())CDIconColor = VALID_COLOR;
 		fanRatio = gear->GetPassiveTimer() / gear->GetPassiveTimerMax();
 		if (gear->GetPassiveTimerMax() <= 0 && gear->GetWhilePassive())fanRatio = 1;
+		cdNum = gear->GetPassiveCD() / 60.0;
 	}
 	else
 	{
@@ -152,6 +166,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 		CDIconColor = gear->GetActiveCD() > 0 || gear->GetWhileActive() ? INVALID_COLOR : VALID_COLOR;
 		if (!gear->GetWaitActiveTimer())CDIconColor = gear->GetActiveCD() == 0 ? VALID_COLOR : INVALID_COLOR;
 		fanRatio = gear->GetActiveTimer() / gear->GetActiveTimerMax();
+		cdNum = gear->GetActiveCD() / 60.0;
 	}
 
 	//枠のの色を計算（加算合成で色が飛ばないように）
@@ -182,6 +197,14 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	mat = CreateMat({ a_pos.x, a_pos.y - (cdRect.height * (1 - gearCDGaugeRatio) / 2.0f) }, { 1,1 }, 180.0f);
 	SHADER.m_spriteShader.SetMatrix(mat);
 	SHADER.m_spriteShader.DrawTex(&m_playerSkillCDTex, 0, 0, &Math::Rectangle(0, 0, cdRect.width, cdRect.height * gearCDGaugeRatio), &Math::Color(1.0f, 1.0f, 1.0f, 0.4f));
+	//CDタイマー(数字)の描画
+	if (cdNum > 1) {
+		m_pUIManager->CreateNumberUI(cdNum, a_pos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+	}
+	else if (cdNum > 0)
+	{
+		m_pUIManager->CreateNumberUI(cdNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+	}
 	//枠線の描画
 	DrawTexFromTex(&m_playerSkillFrameTex, a_pos, { 1.0f, 1.0f }, 0.0f, frameColor);
 	//画像の扇形切り取りでアクティブタイマーを表現し、レンダーテクスチャに描画する

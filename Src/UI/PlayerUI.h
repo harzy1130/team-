@@ -10,7 +10,7 @@ class C_PlayerUI
 public:
 	C_PlayerUI() {};
 	~C_PlayerUI() {};
-	void Init(C_PlayerBase* a_pPlayer);
+	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager);
 	void Update();
 	void Draw();
 
@@ -33,6 +33,7 @@ private:
 	KdTexture m_playerHpHeadTex;
 	KdTexture m_playerHpTailTex;
 	KdTexture m_playerHpBaseTex;
+	KdTexture m_slashTex;
 	
 	float m_bufDmg = 0;
 	float m_bufHeal = 0;
@@ -69,4 +70,5 @@ private:
 	//======================================================
 	//参照する別クラスのポインタ
 	C_PlayerBase* m_pPlayer;
+	C_UIManager* m_pUIManager;
 };

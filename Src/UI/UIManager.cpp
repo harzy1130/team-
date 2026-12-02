@@ -9,8 +9,13 @@ void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera)
 	m_damageUI.Init(&m_numberTex, &m_numberFrameTex, a_pCamera);
 	m_effectDmgUI.Init(&m_numberTex, &m_numberFrameTex, a_pCamera);
 	m_recoveryUI.Init(&m_numberTex, &m_numberFrameTex, a_pCamera);
-	m_playerUI.Init(a_pPlayerBase);
-	
+	m_playerUI.Init(a_pPlayerBase, this);
+	for (int i = 0; i < m_maxNumberUI; i++)
+	{
+		m_numberUI[i].Init(a_pCamera);
+		m_numberUI[i].SetNumberTexture(&m_numberTex);
+		m_numberUI[i].SetFrameTexture(&m_numberFrameTex);
+	}
 }
 
 void C_UIManager::Update(GameState gameState, int stage)
@@ -23,6 +28,11 @@ void C_UIManager::Update(GameState gameState, int stage)
 	m_damageUI.Update();
 	m_effectDmgUI.Update();
 	m_recoveryUI.Update();
+	for (int i = 0; i < m_maxNumberUI; i++)
+	{
+		if (!m_numberUI[i].GetDrawFlg()) continue;
+		m_numberUI[i].UpdateDecimal();
+	}
 }
 
 void C_UIManager::Draw()
@@ -32,6 +42,11 @@ void C_UIManager::Draw()
 	m_damageUI.Draw();
 	m_playerUI.Draw();
 	m_hintUI.Draw();
+	for (int i = 0; i < m_maxNumberUI; i++)
+	{
+		if (!m_numberUI[i].GetDrawFlg()) continue;
+		m_numberUI[i].DrawDecimal();
+	}
 }
 
 void C_UIManager::Release()
@@ -74,6 +89,18 @@ void C_UIManager::CreateFlameDamageUI(float a_Damage, Math::Vector2 a_Pos)
 void C_UIManager::CreateRecoveryUI(float a_Recovery, Math::Vector2 a_Pos)
 {
 	m_recoveryUI.CreateRecoveryUI(a_Recovery, a_Pos);
+}
+
+void C_UIManager::CreateNumberUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag)
+{
+	for (int i = 0; i < m_maxNumberUI; i++)
+	{
+		if (!m_numberUI[i].GetDrawFlg())
+		{
+			m_numberUI[i].GenerateDecimal(a_number, a_pos, { 0,0 }, a_size, 0.0f, a_color, a_frameColor, a_lifespan, true, a_floatFlag);
+			return;
+		}
+	}
 }
 
 void C_UIManager::AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time)

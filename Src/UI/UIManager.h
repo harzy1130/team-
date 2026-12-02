@@ -35,6 +35,9 @@ public:
 	//回復UI生成
 	void CreateRecoveryUI(float a_Recovery, Math::Vector2 a_Pos);
 
+	//数字UI生成
+	void CreateNumberUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
+
 	//プレイヤーステータスバーのステータスチップ生成
 	void AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
 private:
@@ -43,6 +46,9 @@ private:
 	C_DamageUI m_damageUI;
 	C_EffectDmgUI m_effectDmgUI;
 	C_RecoveryUI m_recoveryUI;
+	//数字UI用
+	static const int m_maxNumberUI = 10;
+	C_NumberUI m_numberUI[m_maxNumberUI];
 	//画像
 	KdTexture m_numberTex;
 	KdTexture m_numberFrameTex;

@@ -72,41 +72,70 @@ void C_NumberUI::Update()
 		m_oneGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
 	}
 
-	//行列合成
-	//マイナス(記号用)
-	m_transMat = Math::Matrix::CreateTranslation(
-		m_drawPos.x, m_drawPos.y, 0);
-	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
-	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
-	m_minusMat = m_scaleMat * m_rotMat * m_transMat;
+	UpdateMatrix();
+}
 
-	//千の位 
-	m_transMat = Math::Matrix::CreateTranslation(
-		m_drawPos.x + m_thousandGap.x, m_drawPos.y + m_thousandGap.y, 0);
-	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
-	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
-	m_thousandMat = m_scaleMat * m_rotMat * m_transMat;
+void C_NumberUI::UpdateDecimal()
+{
+	m_drawPos = m_pos;
 
-	//百の位
-	m_transMat = Math::Matrix::CreateTranslation(
-		m_drawPos.x + m_hundredGap.x, m_drawPos.y + m_hundredGap.y, 0);
-	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
-	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
-	m_hundredMat = m_scaleMat * m_rotMat * m_transMat;
+	m_lifespanTimer += 1;
 
-	//十の位
-	m_transMat = Math::Matrix::CreateTranslation(
-		m_drawPos.x + m_tenGap.x, m_drawPos.y + m_tenGap.y, 0);
-	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
-	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
-	m_tenMat = m_scaleMat * m_rotMat * m_transMat;
+	if (m_lifespanTimer >= m_lifespan)
+	{
+		//寿命が尽きた場合の処理
+		m_drawFlg = false;
+	}
 
-	//一の位
-	m_transMat = Math::Matrix::CreateTranslation(
-		m_drawPos.x + m_oneGap.x, m_drawPos.y + m_oneGap.y, 0);
-	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
-	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
-	m_oneMat = m_scaleMat * m_rotMat * m_transMat;
+	//数字の間隔計算
+	//千の位がある場合
+	if (m_thousand > 0) {
+		m_thousandGap = { 0,0 };
+		m_hundredGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		m_tenGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 2 * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 2 * m_size.y };
+		m_oneGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 3 * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 3 * m_size.y };
+		m_decimalGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 4 * m_size.x - (3) * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 4 * m_size.y };
+		m_decimalOneGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 5 * m_size.x - (m_numbersTexWidth - 6) * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 5 * m_size.y };
+	}
+
+	//百の位からの場合
+	if (m_thousand <= 0 && m_hundred > 0) {
+		m_hundredGap = { 0,0 };
+		m_tenGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		m_oneGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 2 * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 2 * m_size.y };
+		m_decimalGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 3 * m_size.x - (3) * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 3 * m_size.y };
+		m_decimalOneGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 4 * m_size.x - (m_numbersTexWidth - 6) * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 4 * m_size.y };
+	}
+
+	//十の位からの場合
+	if (m_thousand <= 0 && m_hundred <= 0 && m_ten > 0)
+	{
+		m_tenGap = { 0,0 };
+		m_oneGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		m_decimalGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 2 * m_size.x - (3) * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 2 * m_size.y };
+		m_decimalOneGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 3 * m_size.x - (m_numbersTexWidth - 6) * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 3 * m_size.y };
+	}
+
+	//一の位からの場合
+	if (m_thousand <= 0 && m_hundred <= 0 && m_ten <= 0 && m_one >= 0)
+	{
+		m_oneGap = { 0,0 };
+		m_decimalGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x - (3) * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		m_decimalOneGap = { cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 2 * m_size.x - (m_numbersTexWidth - 6) * m_size.x,sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * 2 * m_size.y };
+
+	}
+
+	//マイナスの場合
+	if (m_minus)
+	{
+		m_thousandGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
+		m_hundredGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
+		m_tenGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
+		m_oneGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
+		m_decimalGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
+	}
+
+	UpdateMatrix();
 }
 
 void C_NumberUI::Draw()
@@ -144,6 +173,63 @@ void C_NumberUI::Draw()
 	}
 	SHADER.m_spriteShader.SetMatrix(m_oneMat);
 	Math::Rectangle srcRect = { 28 * (m_one),0,28,34 };	//テクスチャ座標
+	SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
+	SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
+}
+
+void C_NumberUI::DrawDecimal()
+{
+	if (!m_drawFlg)return;
+	if (m_minus)
+	{
+		//マイナスの描画
+		SHADER.m_spriteShader.SetMatrix(m_minusMat);
+		Math::Rectangle srcRect = { 0,34,28,34 };	//テクスチャ座標
+		SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
+		SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
+	}
+
+	if (m_thousand > 0)
+	{
+		//千の位の描画
+		SHADER.m_spriteShader.SetMatrix(m_thousandMat);
+		Math::Rectangle srcRect = { 28 * (m_thousand),0,28,34 };	//テクスチャ座標
+		SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
+		SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
+	}
+
+	if (m_thousand > 0 || m_hundred > 0)
+	{
+		//百の位の描画
+		SHADER.m_spriteShader.SetMatrix(m_hundredMat);
+		Math::Rectangle srcRect = { 28 * (m_hundred),0,28,34 };	//テクスチャ座標
+		SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
+		SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
+	}
+	if (m_thousand > 0 || m_hundred > 0 || m_ten > 0)
+	{
+		//十の位の描画
+		SHADER.m_spriteShader.SetMatrix(m_tenMat);
+		Math::Rectangle srcRect = { 28 * (m_ten),0,28,34 };	//テクスチャ座標
+		SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
+		SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
+	}
+	//一の位の描画
+	SHADER.m_spriteShader.SetMatrix(m_oneMat);
+	Math::Rectangle srcRect = { 28 * (m_one),0,28,34 };	//テクスチャ座標
+	SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
+	SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
+
+	//小数点の描画
+	if (m_decimal > 1 || !m_floatFlag)return;
+	SHADER.m_spriteShader.SetMatrix(m_decimalMat);
+	srcRect = { 28,34,28,34 };	//テクスチャ座標
+	SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
+	//SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
+
+	//小数点以下の十の位の描画
+	SHADER.m_spriteShader.SetMatrix(m_decimalOneMat);
+	srcRect = { 28 * (m_decimalOne),0,28,34 };	//テクスチャ座標
 	SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
 	SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
 }
@@ -259,4 +345,89 @@ void C_NumberUI::Generate(int a_number, Math::Vector2 a_pos,Math::Vector2 a_move
 	m_movingDirectionX = a_movingDirectionX;
 	m_alpha = 1.0f;
 	m_alphaSpeed = 1.0f / m_lifespan;
+}
+
+void C_NumberUI::GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vector2 a_moveSpeed, Math::Vector2 a_size, float a_angle, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_movingDirectionX, bool a_floatFlag)
+{
+	if (a_number < 0)
+	{
+		m_minus = true;
+		a_number = abs(a_number);
+	}
+	else
+	{
+		m_minus = false;
+	}
+	m_drawFlg = true;
+	m_floatFlag = a_floatFlag;
+	m_decimal = Clamp(a_number, 9999, 0);
+	m_thousand = m_decimal / 1000;
+	m_hundred = (m_decimal - m_thousand * 1000) / 100;
+	m_ten = (m_decimal - m_thousand * 1000 - m_hundred * 100) / 10;
+	m_one = (m_decimal - m_thousand * 1000 - m_hundred * 100 - m_ten * 10) / 1;
+	m_decimalOne = (m_decimal - m_thousand * 1000 - m_hundred * 100 - m_ten * 10 - m_one * 1) / 0.1f;
+	m_pos = a_pos;
+	m_size = a_size;
+	m_angle = a_angle;
+	m_color = a_color;
+	m_frameColor = a_frameColor;
+	m_lifespan = a_lifespan;
+	m_lifespanTimer = 0;
+	m_moveSpeed = a_moveSpeed;
+	m_movingDirectionX = a_movingDirectionX;
+	m_alpha = 1.0f;
+	m_alphaSpeed = 1.0f / m_lifespan;
+}
+
+void C_NumberUI::UpdateMatrix()
+{
+	//行列合成
+	//マイナス(記号用)
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_drawPos.x, m_drawPos.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
+	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
+	m_minusMat = m_scaleMat * m_rotMat * m_transMat;
+
+	//千の位 
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_drawPos.x + m_thousandGap.x, m_drawPos.y + m_thousandGap.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
+	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
+	m_thousandMat = m_scaleMat * m_rotMat * m_transMat;
+
+	//百の位
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_drawPos.x + m_hundredGap.x, m_drawPos.y + m_hundredGap.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
+	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
+	m_hundredMat = m_scaleMat * m_rotMat * m_transMat;
+
+	//十の位
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_drawPos.x + m_tenGap.x, m_drawPos.y + m_tenGap.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
+	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
+	m_tenMat = m_scaleMat * m_rotMat * m_transMat;
+
+	//一の位
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_drawPos.x + m_oneGap.x, m_drawPos.y + m_oneGap.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
+	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
+	m_oneMat = m_scaleMat * m_rotMat * m_transMat;
+
+	//小数点
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_drawPos.x + m_decimalGap.x, m_drawPos.y + m_decimalGap.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
+	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
+	m_decimalMat = m_scaleMat * m_rotMat * m_transMat;
+
+	//小数点以下の十の位
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_drawPos.x + m_decimalOneGap.x, m_drawPos.y + m_decimalOneGap.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
+	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
+	m_decimalOneMat = m_scaleMat * m_rotMat * m_transMat;
 }
