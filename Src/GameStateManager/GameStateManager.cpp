@@ -4,7 +4,6 @@ C_GameStateManager::C_GameStateManager() :
 	m_gameState(GameState::Title),
 	m_pMap(nullptr),
 	m_pPlayer(nullptr),
-	m_pBackTex(nullptr),
 	m_pBlackTex(nullptr),
 	m_pBossManager(nullptr),
 	m_bTransScene(false),
@@ -16,7 +15,6 @@ void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossMana
 	m_renderTex.CreateRenderTarget(SCREEN_WIDTH, SCREEN_HEIGHT);
 	m_renderTex2.CreateRenderTarget(SCREEN_WIDTH, SCREEN_HEIGHT);
 	
-	m_mountainTex.Load("Texture/BackMountain.png");
 	m_pMap = a_pMap;
 	m_pBossManager = a_pBossManager;
 	m_pPlayer = a_pPlayer;
@@ -24,10 +22,6 @@ void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossMana
 
 void C_GameStateManager::Draw()
 {
-	SHADER.m_spriteShader.SetMatrix(Math::Matrix::CreateTranslation(0, 0, 0));
-	SHADER.m_spriteShader.DrawTex(m_pBackTex, Math::Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), 1.0f);
-	DrawTexFromTex(&m_mountainTex, { 0,0 }, { 1.0f, 1.0f }, 0.0f, Math::Color{ 1.0f, 1.0f, 1.0f, 1.0f });
-
 	switch (m_gameState)
 	{
 	case GameState::Title:
@@ -61,10 +55,9 @@ void C_GameStateManager::SceneTransDraw()
 	SHADER.m_spriteShader.DrawTex(m_pBlackTex, Math::Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), m_alpha);
 }
 
-void C_GameStateManager::SetTexture(KdTexture* a_pBlackTex, KdTexture* a_pBackTex)
+void C_GameStateManager::SetTexture(KdTexture* a_pBlackTex)
 {
 	m_pBlackTex = a_pBlackTex;
-	m_pBackTex = a_pBackTex;
 }
 
 bool C_GameStateManager::GetTransScene()
@@ -158,10 +151,6 @@ void C_GameStateManager::DynamicDraw2D()
 {
 	m_renderTex.ClearRenerTarget(Math::Color(0, 0, 0, 1));
 	m_renderTex.SetRenderTarget();
-
-	//”wŒi
-	SHADER.m_spriteShader.SetMatrix(Math::Matrix::CreateTranslation(0, 0, 0));
-	SHADER.m_spriteShader.DrawTex(m_pBackTex, Math::Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), 1.0f);
 
 	m_pMap->Draw();
 	m_pPlayer->Draw();

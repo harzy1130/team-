@@ -25,9 +25,16 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 	m_moveCnt = 0;
 	m_backStep = 1;
 	MatrixUpdate();
+	m_earthquake.Init(m_pCamera, this, m_pHit, CHIP_SIZE * 10, 60, 5.0f);
 }
 
 void C_Boss::Update()
+{
+	BossUpdate();
+	ErthquakeUpdate();
+}
+
+void C_Boss::BossUpdate()
 {
 	if (!m_bAlive)return;
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
@@ -35,37 +42,42 @@ void C_Boss::Update()
 	Gravity();
 	//デバッグ用
 	//m_pos = { 400, 0 };
-	m_move = { 0, 0 };
-	if (GetAsyncKeyState('J')) 
-	{
-		m_move.x = -5;
-	}
-	if (GetAsyncKeyState('I'))
-	{
-		m_move.y = 5;
-	}
-	if(GetAsyncKeyState('L'))
-	{
-		m_move.x = 5;
-	}
-	if(GetAsyncKeyState('K'))
-	{
-		m_move.y = -5;
-	}
-	if(GetAsyncKeyState('U'))
-	{
-		m_angle += 1;
-	}
-	if(GetAsyncKeyState('O'))
-	{
-		m_angle -= 1;
-	}
+	//m_move = { 0, 0 };
+	//if (GetAsyncKeyState('J')) 
+	//{
+	//	m_move.x = -5;
+	//}
+	//if (GetAsyncKeyState('I'))
+	//{
+	//	m_move.y = 5;
+	//}
+	//if(GetAsyncKeyState('L'))
+	//{
+	//	m_move.x = 5;
+	//}
+	//if(GetAsyncKeyState('K'))
+	//{
+	//	m_move.y = -5;
+	//}
+	//if(GetAsyncKeyState('U'))
+	//{
+	//	m_angle += 1;
+	//}
+	//if(GetAsyncKeyState('O'))
+	//{
+	//	m_angle -= 1;
+	//}
 	if (m_angle > 360)m_angle -= 360;
 	MapCollision();
 	if (!(m_moveState == State::walk || m_moveState == State::stance))
 	{
 		m_pHit->PlayerHitCheck(this);
 	}
+}
+
+void C_Boss::ErthquakeUpdate()
+{
+	m_earthquake.Update();
 }
 
 void C_Boss::Move()
@@ -78,6 +90,13 @@ void C_Boss::Move()
 	m_move.x += m_skillMove.x * m_lr;
 
 }
+
+void C_Boss::Draw()
+{
+	C_BossBase::Draw();
+	m_earthquake.Draw();
+}
+
 void C_Boss::ChangeChargeStance()
 {
 	m_moveState = State::stance;
@@ -187,3 +206,4 @@ void C_Boss::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
 	a_pPlayer->TakeDamage(m_atk, this);
 }
+

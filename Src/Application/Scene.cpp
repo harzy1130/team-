@@ -5,7 +5,7 @@ void Scene::Draw2D()
 {
 	const bool inGame = m_game.GetGameState() == GameState::Game;
 	const bool inSelect = m_game.GetGameState() == GameState::Select;
-
+	m_backgroundManager.Draw();
 	m_game.Draw();
 	if (inSelect || inGame)
 	{
@@ -28,7 +28,7 @@ void Scene::Update()
 {
 	const bool inGame   = m_game.GetGameState() == GameState::Game;
 	const bool inSelect = m_game.GetGameState() == GameState::Select;
-
+	m_backgroundManager.Update();
 	if (inSelect)m_armory.Update();
 	if (inSelect || inGame)
 	{
@@ -63,6 +63,7 @@ void Scene::Update()
 
 void Scene::Init()
 {
+	m_backgroundManager.Init(&m_camera);
 	m_game.Init(&m_map, &m_player, &m_bossManager);
 	std::string path = "Texture/";
 	m_backTex.Load(path + "back1.png");
@@ -82,7 +83,7 @@ void Scene::Init()
 	m_player.SetTex(&m_player1Tex);
 	m_player.SetAtkTex(&m_playerAtkTex);
 	m_player.SetSkillIconTex(&m_skillIconTex);
-	m_game.SetTexture(&m_blackTex, &m_backTex);
+	m_game.SetTexture(&m_blackTex);
 	m_particle.SetTexture(&m_chipTex, &m_grainTex, &m_atkUpTex, &m_defUpTex, &m_smokeTex, &m_healTex, &m_burnTex);
 	m_map.Init(&m_camera);
 	m_camera.Init(&m_map);
@@ -115,6 +116,7 @@ void Scene::Release()
 	m_atkUpTex.Release();
 	m_defUpTex.Release();
 	m_smokeTex.Release();
+	m_backgroundManager.Release();
 	m_healTex.Release();
 	m_burnTex.Release();
 	m_armory.Release();

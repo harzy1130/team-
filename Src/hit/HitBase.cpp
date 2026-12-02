@@ -303,6 +303,11 @@ RECT HitBase::GetFutureRect() const
     return WorldRect(m_rect, GetFuturePos());
 }
 
+RECT HitBase::GetFutureRect(Math::Vector2 a_move) const
+{
+	return WorldRect(m_rect, m_pos + a_move);
+}
+
 void HitBase::SelectCameraTarget()
 {
 	if (m_pCamera == nullptr)return;
