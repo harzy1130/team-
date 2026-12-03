@@ -253,7 +253,8 @@ void C_GameStateManager::DebugKey()
 	if (GetAsyncKeyState('R') & 0x8000)
 	{
 		m_pPlayer->SetPos(0, 0);
-
+		m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
+		m_pPlayer->SetAFlg(true);
 		m_bTransScene = false;
 		m_alpha = 0.0f;
 		m_sceneTransCnt = 0;

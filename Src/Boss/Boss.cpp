@@ -25,13 +25,13 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 	m_moveCnt = 0;
 	m_backStep = 1;
 	MatrixUpdate();
-	m_earthquake.Init(m_pCamera, this, m_pHit, CHIP_SIZE * 10, 60, 5.0f);
+	m_Earthquake.Init(m_pCamera, this, m_pHit, CHIP_SIZE * 3, 60, 5);
 }
 
 void C_Boss::Update()
 {
 	BossUpdate();
-	ErthquakeUpdate();
+	EarthquakeUpdate();
 }
 
 void C_Boss::BossUpdate()
@@ -67,6 +67,10 @@ void C_Boss::BossUpdate()
 	//{
 	//	m_angle -= 1;
 	//}
+	if (GetAsyncKeyState('P'))
+	{
+		CauseEarthquake();
+	}
 	if (m_angle > 360)m_angle -= 360;
 	MapCollision();
 	if (!(m_moveState == State::walk || m_moveState == State::stance))
@@ -75,9 +79,26 @@ void C_Boss::BossUpdate()
 	}
 }
 
-void C_Boss::ErthquakeUpdate()
+void C_Boss::EarthquakeUpdate()
 {
-	m_earthquake.Update();
+	for(auto itr = m_quake.begin(); itr != m_quake.end(); )
+	{
+		if (!(*itr)->Update())
+		{
+			itr->reset();
+			itr = m_quake.erase(itr);
+			if (itr == m_quake.end())break;
+		}
+		++itr;
+	}
+	m_Earthquake.Update();
+}
+
+void C_Boss::CauseEarthquake()
+{
+	unique_ptr<C_Earthquake> quake = std::make_unique<C_Earthquake>();
+	quake->Init(m_pCamera, this, m_pHit, CHIP_SIZE * 15, 180, 5 * m_lr);
+	m_quake.push_back(std::move(quake));
 }
 
 void C_Boss::Move()
@@ -94,7 +115,11 @@ void C_Boss::Move()
 void C_Boss::Draw()
 {
 	C_BossBase::Draw();
-	m_earthquake.Draw();
+	for(auto itr = m_quake.begin(); itr != m_quake.end(); ++itr)
+	{
+		(*itr)->Draw();
+	}
+	m_Earthquake.Draw();
 }
 
 void C_Boss::ChangeChargeStance()

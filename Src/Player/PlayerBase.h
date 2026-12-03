@@ -44,6 +44,7 @@ public:
     bool IsDamageInvincible() const { return m_damageInvincibleFrames > 0; }
 	// 外部からも呼び出す固定アクション
 	bool Heal(float a_heal);
+	void KnockBack(const Math::Vector2& a_vec, float a_power);
 	//ゲッター
 	//生存
 	virtual bool GetAFlg()final { return m_bAlive; }
@@ -132,9 +133,8 @@ protected:
 	bool m_bAlive;
 
 	//移動用
-	//Math::Vector2 m_pos;
-	//Math::Vector2 m_move;
 	Math::Vector2 m_skillMove;
+	Math::Vector2 m_knockBackMove = {0,0};
 	float m_moveSpeed=6.5f;
 	float m_speed;
 	bool m_bJump;
@@ -231,7 +231,6 @@ protected:
 	virtual	void UpdateDef();
 	virtual void PlayerParry(HitBase* a_pHit);
 
-
 	//経験値処理
 	virtual void ExpUpdate()final;
 
@@ -239,6 +238,7 @@ protected:
 	virtual void StatusUpdate()final;
 	virtual void CalcGearStatus()final;
 
+	virtual void MoveUpDate();
 	//スキル用
 	KdTexture* m_pSkillTex;
 	KdTexture* m_pSkillIconTex;

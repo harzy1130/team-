@@ -16,8 +16,8 @@ public:
 private:
 	void BossUpdate();
 
-	void ErthquakeUpdate();
-
+	void EarthquakeUpdate();
+	void CauseEarthquake();
 	void OnDeath() override;
 	void ChangeChargeStance();
 	void ChargeStance();
@@ -44,5 +44,6 @@ private:
 	int m_moveCnt;
 	float m_backStep;
 	float m_chargeRange = CHIP_SIZE * 10;
-	C_Earthquake m_earthquake;
+	std::vector<unique_ptr<C_Earthquake>> m_quake;
+	C_Earthquake m_Earthquake;
 };

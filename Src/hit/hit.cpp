@@ -18,7 +18,7 @@ void C_Hit::Init(C_Map* a_pMap, EnemyManager* a_pEnemyManager, C_BossBase* a_pBo
 void C_Hit::MapHitCheck(HitBase* a_pHitBase)
 {
 	//壁に当たっている状態から地面に貫通するとすり抜けるので要修正
-	float maxSpeed = std::min(std::min(a_pHitBase->GetRect().right, a_pHitBase->GetRect().top), static_cast<long>(CHIP_SIZE - 1));
+	float maxSpeed = std::min(std::min(a_pHitBase->GetRect().right - a_pHitBase->GetRect().left - 1, a_pHitBase->GetRect().top - a_pHitBase->GetRect().bottom - 1), static_cast<long>(CHIP_SIZE - 1));
 	Math::Vector2 vector = a_pHitBase->GetMove();
 	//if (a_pHitBase->GetHitRect().bottom)vector.y = std::max(vector.y, 0.0f);
 	//if (a_pHitBase->GetHitRect().top)vector.y = std::min(vector.y, 0.0f);
@@ -28,7 +28,6 @@ void C_Hit::MapHitCheck(HitBase* a_pHitBase)
 	a_pHitBase->SetMove(move.x, move.y);
 	vector.Normalize();
 
-	a_pHitBase->ResetHitRect();
 	Math::Vector2 nowStep{0,0};
 	Math::Vector2 nextStep{ 0,0 };
 	while(move != Math::Vector2{0,0} && vector != Math::Vector2{0,0})
@@ -238,6 +237,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 	start_h = Clamp(startChip.second - 1, m_pMap->GetIdxMaxMin().second, 0);
 	end_h = Clamp(endChip.second + 2, m_pMap->GetIdxMaxMin().second, 0);
 
+	a_pHitBase->ResetHitRect();
 	//引数のキャラベースから現在と未来の矩形を取得
 	RECT now_Rect = a_pHitBase->GetFutureRect(a_nowStep);
 	RECT fut_Rect = a_pHitBase->GetFutureRect(*a_pMove);
@@ -253,41 +253,66 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 			RECT chip_Rect = CreateRectPos(CHIP_RADIUS, CHIP_RADIUS, m_pMap->GetPosition(h, w));
 
 			if (now_Rect.top > chip_Rect.bottom &&
-				now_Rect.bottom < chip_Rect.top) {
+				now_Rect.bottom < chip_Rect.top) 
+			{
 				//右の判定
-				if (fut_Rect.right > chip_Rect.right &&
-					fut_Rect.left < chip_Rect.right) {
-					a_pHitBase->SetMapHitLeft(chip_Rect.right);
-					(*a_pMove) = a_pHitBase->GetPos() - stepPos;
-					(*a_pVector).x = 0;
-					isHit = true;
+				if (fut_Rect.right >= chip_Rect.right &&
+					fut_Rect.left <= chip_Rect.right) 
+				{
+					a_pHitBase->SetHitRectLeft(true);
+					if(fut_Rect.right > chip_Rect.right &&
+						fut_Rect.left < chip_Rect.right)
+					{
+						a_pHitBase->SetMapHitLeft(chip_Rect.right);
+						(*a_pMove) = a_pHitBase->GetPos() - stepPos;
+						(*a_pVector).x = 0;
+						isHit = true;
+					}
 				}
 				//左の判定
-				else if (fut_Rect.right > chip_Rect.left &&
-					fut_Rect.left < chip_Rect.left) {
-					a_pHitBase->SetMapHitRight(chip_Rect.left);
-					(*a_pMove) = a_pHitBase->GetPos() - stepPos;
-					(*a_pVector).x = 0;
-					isHit = true;
+				else if (fut_Rect.right >= chip_Rect.left &&
+					fut_Rect.left <= chip_Rect.left) 
+				{
+					a_pHitBase->SetHitRectRight(true);
+					if(fut_Rect.right > chip_Rect.left &&
+						fut_Rect.left < chip_Rect.left)
+					{
+						a_pHitBase->SetMapHitRight(chip_Rect.left);
+						(*a_pMove) = a_pHitBase->GetPos() - stepPos;
+						(*a_pVector).x = 0;
+						isHit = true;
+					}
 				}
 			}
 			else if (now_Rect.right > chip_Rect.left &&
-					now_Rect.left < chip_Rect.right) {
+				now_Rect.left < chip_Rect.right) {
 				//上の判定
-				if (fut_Rect.top > chip_Rect.top &&
-					fut_Rect.bottom < chip_Rect.top) {
-					a_pHitBase->SetMapHitBottom(chip_Rect.top);
-					(*a_pMove) = a_pHitBase->GetPos() - stepPos;
-					(*a_pVector).y = 0;
-					isHit = true;
-				}
-				//下の判定
-				if (fut_Rect.top > chip_Rect.bottom &&
-					fut_Rect.bottom < chip_Rect.bottom) {
-					a_pHitBase->SetMapHitTop(chip_Rect.bottom);
-					(*a_pMove) = a_pHitBase->GetPos() - stepPos;
-					(*a_pVector).y = 0;
-					isHit = true;
+				if (fut_Rect.top >= chip_Rect.top &&
+					fut_Rect.bottom <= chip_Rect.top) 
+				{
+					a_pHitBase->SetHitRectBottom(true);
+					if (fut_Rect.top > chip_Rect.top &&
+						fut_Rect.bottom < chip_Rect.top) 
+					{
+						a_pHitBase->SetMapHitBottom(chip_Rect.top);
+						(*a_pMove) = a_pHitBase->GetPos() - stepPos;
+						(*a_pVector).y = 0;
+						isHit = true;
+					}
+					//下の判定
+					if (fut_Rect.top >= chip_Rect.bottom &&
+						fut_Rect.bottom <= chip_Rect.bottom) 
+					{
+						a_pHitBase->SetHitRectTop(true);
+						if (fut_Rect.top > chip_Rect.bottom &&
+							fut_Rect.bottom < chip_Rect.bottom) 
+						{
+							a_pHitBase->SetMapHitTop(chip_Rect.bottom);
+							(*a_pMove) = a_pHitBase->GetPos() - stepPos;
+							(*a_pVector).y = 0;
+							isHit = true;
+						}
+					}
 				}
 			}
 		}
