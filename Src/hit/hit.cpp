@@ -17,8 +17,8 @@ void C_Hit::Init(C_Map* a_pMap, EnemyManager* a_pEnemyManager, C_BossBase* a_pBo
 
 void C_Hit::MapHitCheck(HitBase* a_pHitBase)
 {
-
-	float maxSpeed = std::min(std::min(a_pHitBase->GetRect().right - a_pHitBase->GetRect().left - 1, a_pHitBase->GetRect().top - a_pHitBase->GetRect().bottom - 1), static_cast<long>(CHIP_SIZE - 1));
+	//•Ç‚É“–‚½‚Á‚Ä‚¢‚éó‘Ô‚©‚ç’n–Ê‚ÉŠÑ’Ê‚·‚é‚Æ‚·‚è”²‚¯‚é‚Ì‚Å—vC³
+	float maxSpeed = std::min(std::min(a_pHitBase->GetRect().right, a_pHitBase->GetRect().top), static_cast<long>(CHIP_SIZE - 1));
 	Math::Vector2 vector = a_pHitBase->GetMove();
 	//if (a_pHitBase->GetHitRect().bottom)vector.y = std::max(vector.y, 0.0f);
 	//if (a_pHitBase->GetHitRect().top)vector.y = std::min(vector.y, 0.0f);
@@ -226,6 +226,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 	std::pair<int, int> endChip;
 	int start_w, end_w, start_h, end_h;
 	bool isHit = false;
+	Math::Vector2 stepPos = a_pHitBase->GetPos() + a_nowStep;
 	Math::Vector2 CorrectionPos = { float(a_pHitBase->GetRect().left + CHIP_RADIUS), float(a_pHitBase->GetRect().top - CHIP_RADIUS) };
 	startChip = m_pMap->GetIndex(a_pHitBase->GetPos() + *a_pMove + CorrectionPos);
 
@@ -257,7 +258,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 				if (fut_Rect.right > chip_Rect.right &&
 					fut_Rect.left < chip_Rect.right) {
 					a_pHitBase->SetMapHitLeft(chip_Rect.right);
-					(*a_pMove) = a_pHitBase->GetPos() - a_nowStep;
+					(*a_pMove) = a_pHitBase->GetPos() - stepPos;
 					(*a_pVector).x = 0;
 					isHit = true;
 				}
@@ -265,7 +266,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 				else if (fut_Rect.right > chip_Rect.left &&
 					fut_Rect.left < chip_Rect.left) {
 					a_pHitBase->SetMapHitRight(chip_Rect.left);
-					(*a_pMove) = a_pHitBase->GetPos() - a_nowStep;
+					(*a_pMove) = a_pHitBase->GetPos() - stepPos;
 					(*a_pVector).x = 0;
 					isHit = true;
 				}
@@ -276,7 +277,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 				if (fut_Rect.top > chip_Rect.top &&
 					fut_Rect.bottom < chip_Rect.top) {
 					a_pHitBase->SetMapHitBottom(chip_Rect.top);
-					(*a_pMove) = a_pHitBase->GetPos() - a_nowStep;
+					(*a_pMove) = a_pHitBase->GetPos() - stepPos;
 					(*a_pVector).y = 0;
 					isHit = true;
 				}
@@ -284,7 +285,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 				if (fut_Rect.top > chip_Rect.bottom &&
 					fut_Rect.bottom < chip_Rect.bottom) {
 					a_pHitBase->SetMapHitTop(chip_Rect.bottom);
-					(*a_pMove) = a_pHitBase->GetPos() - a_nowStep;
+					(*a_pMove) = a_pHitBase->GetPos() - stepPos;
 					(*a_pVector).y = 0;
 					isHit = true;
 				}
