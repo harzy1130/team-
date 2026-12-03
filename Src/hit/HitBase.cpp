@@ -36,6 +36,12 @@ void HitBase::DrawHitBox()
     SHADER.m_spriteShader.DrawCircle(m_draw.x, m_draw.y, 5 * zoom, &color);
 	//キャラクタの地形判定矩形
     SHADER.m_spriteShader.DrawBox(m_draw.x, m_draw.y, m_rect.right * zoom, m_rect.top * zoom, &color, false);
+	//キャラクタの矩形の当たっている辺の描画
+	color = {0, 1, 0, 1};
+	if (m_bHitRect.bottom)SHADER.m_spriteShader.DrawTriangle(m_draw.x, m_draw.y - 15 * zoom, m_draw.x + 5 * zoom, m_draw.y - 5 * zoom, m_draw.x - 5 * zoom, m_draw.y - 5 * zoom, &color, true);
+	if (m_bHitRect.top)SHADER.m_spriteShader.DrawTriangle(m_draw.x, m_draw.y + 15 * zoom, m_draw.x + 5 * zoom, m_draw.y - 5 * zoom, m_draw.x - 5 * zoom, m_draw.y - 5 * zoom, &color, true);
+	if (m_bHitRect.right)SHADER.m_spriteShader.DrawTriangle(m_draw.x + 15 * zoom, m_draw.y, m_draw.x + 5 * zoom, m_draw.y - 5 * zoom, m_draw.x + 5 * zoom, m_draw.y + 5 * zoom, &color, true);
+	if (m_bHitRect.left)SHADER.m_spriteShader.DrawTriangle(m_draw.x - 15 * zoom, m_draw.y, m_draw.x - 5 * zoom, m_draw.y - 5 * zoom, m_draw.x - 5 * zoom, m_draw.y + 5 * zoom, &color, true);
     color = { 0,1,1,1 };
 	//キャラクタの最低判定円
 	SHADER.m_spriteShader.DrawCircle(m_draw.x, m_draw.y, m_hitRange * zoom, &color, false);

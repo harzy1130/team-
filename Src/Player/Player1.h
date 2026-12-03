@@ -11,7 +11,6 @@ public:
 	void Update()override;
 	void Draw()override;
 
-
 private:
 	C_Sword m_sword;
 };

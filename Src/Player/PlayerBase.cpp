@@ -64,7 +64,9 @@ void C_PlayerBase::Update()
 	{
 		m_scale.x = -fabsf(m_scale.x);
 	}
-
+	
+	m_move += m_knockBackMove;
+	m_knockBackMove = {0,0};
 	m_move += m_skillMove;
 	//“–‚½‚è”»’è
 	m_pHit->MapHitCheck(this);
@@ -483,6 +485,17 @@ EndA:;
 EndB:;
 }
 
+void C_PlayerBase::MoveUpDate()
+{
+	m_knockBackMove = {
+		m_knockBackMove.x * 0.9f,
+		m_knockBackMove.y - GRAVITY,
+	};
+	m_knockBackMove.y = std::max(m_knockBackMove.y, 0.0f);
+	m_move += m_knockBackMove;
+	m_move += m_skillMove;
+}
+
 bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit)
 {
     if (!m_bAlive || m_Hp <= 0 || m_damageInvincibleFrames > 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_status.def)) return false;
@@ -530,4 +543,9 @@ bool C_PlayerBase::Heal(float a_heal)
 	if (m_pUIManager != nullptr)
 		m_pUIManager->CreateRecoveryUI(a_heal, { m_pos.x, m_pos.y + 20 });
 	return false;
+}
+
+void C_PlayerBase::KnockBack(const Math::Vector2& a_vec, float a_power)
+{
+	m_knockBackMove = a_vec * a_power;
 }
