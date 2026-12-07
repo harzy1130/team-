@@ -17,7 +17,7 @@ private:
 	void BossUpdate();
 
 	void EarthquakeUpdate();
-	void CauseEarthquake();
+	void CauseEarthquake(float a_range, float a_time, float a_speed);
 	void OnDeath() override;
 	void ChangeChargeStance();
 	void ChargeStance();
@@ -31,6 +31,12 @@ private:
 	void StartJumpCharge();
 	void JumpCharge();
 
+	void StartEarthquake();
+	void Earthquake();
+
+	void StartLandShake();
+	void LandShake();
+
 	void StartTired();
 	void Tired();
 
@@ -39,11 +45,17 @@ private:
 		walk,
 		jumpCharge,
 		dashCharge,
+		earthquake,
+		landShake,
 		tired,
 	};
 	int m_moveCnt;
+	int m_chargeCD;
+	int m_earthquakeCD;
+	int m_landShakeCD;
 	float m_backStep;
 	float m_chargeRange = CHIP_SIZE * 10;
+	float m_quakeRange = CHIP_SIZE * 15;
+	float m_landShakeRange = CHIP_SIZE * 6;
 	std::vector<unique_ptr<C_Earthquake>> m_quake;
-	C_Earthquake m_Earthquake;
 };

@@ -3,23 +3,25 @@
 #include "Player/PlayerBase.h"
 #include "Boss/BossBase.h"
 
-void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, const float a_maxRange, int a_lifeTime, float a_speed)
+void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed)
 {
-	m_pos = a_pColler->GetPos();
+	m_pos = a_startPos;
 	m_move = { 0,0 };
 	m_draw = { 0,0 };
 	m_scale = { 1,1 };
 	m_pCamera = a_pCamera;
 	m_pColler = a_pColler;
 	m_pHit = a_pHit;
-	m_startPos = m_pColler->GetPos();
 	ResetHitRect();
 	m_hitResetTimer = 0;
+	m_shakeTimer = 0;
 	m_maxRange = a_maxRange;
 	m_lifeTimer = a_lifeTime;
 	m_speed = a_speed;
-	m_rect = CreateRect(2,CHIP_RADIUS);
 	m_hitRange = CHIP_RADIUS;
+	m_rect = CreateRect(2,CHIP_RADIUS);
+	m_pos.y -= m_rect.bottom;
+	m_startPos = m_pos;
 	NewCircleObjects({ 0,0 }, CHIP_RADIUS);
 }
 
@@ -35,7 +37,7 @@ bool C_Earthquake::Update()
 	{
 		m_pos.y += CHIP_SIZE;
 		m_move.y = 0;
-		m_move.x = m_speed;
+		m_move.x = GetSign(m_speed);
 		m_wallCnt++;
 		m_fallCnt = 0;
 		if (m_wallCnt > 1)return false;
@@ -55,8 +57,8 @@ bool C_Earthquake::Update()
 	}
 	if (m_dbg)
 	{
-			m_move.x = 0;
-			m_move.y = 0;
+		m_move.x = 0;
+		m_move.y = 0;
 		if (GetAsyncKeyState('J'))
 		{
 			m_move.x = -5;
@@ -86,6 +88,12 @@ bool C_Earthquake::Update()
 	{
 		ResetAlreadyHit();
 		m_hitResetTimer = 60;
+	}
+	m_shakeTimer--;
+	if(m_shakeTimer <= 0 && m_bHitRect.bottom)
+	{
+		m_pCamera->Shake(3, 5);
+		m_shakeTimer = 20;
 	}
 	if (C_PlayerBase* pPlayer = dynamic_cast<C_PlayerBase*>(m_pColler))
 	{
