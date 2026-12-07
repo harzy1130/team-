@@ -24,14 +24,17 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 	m_angle = 0;
 	m_moveCnt = 0;
 	m_backStep = 1;
+	m_chargeCD = 0;
+	m_earthquakeCD = 0;
+	m_landShakeCD = 0;
 	MatrixUpdate();
-	m_Earthquake.Init(m_pCamera, this, m_pHit, CHIP_SIZE * 3, 60, 5);
 }
 
 void C_Boss::Update()
 {
 	BossUpdate();
 	EarthquakeUpdate();
+	if (GetAsyncKeyState('B'))Init(m_pHit,m_pCamera,m_pPlayer);
 }
 
 void C_Boss::BossUpdate()
@@ -69,7 +72,7 @@ void C_Boss::BossUpdate()
 	//}
 	if (GetAsyncKeyState('P'))
 	{
-		CauseEarthquake();
+		CauseEarthquake(CHIP_SIZE * 15, 180, 8);
 	}
 	if (m_angle > 360)m_angle -= 360;
 	MapCollision();
@@ -91,13 +94,12 @@ void C_Boss::EarthquakeUpdate()
 		}
 		++itr;
 	}
-	m_Earthquake.Update();
 }
 
-void C_Boss::CauseEarthquake()
+void C_Boss::CauseEarthquake(float a_range, float a_time, float a_speed)
 {
 	unique_ptr<C_Earthquake> quake = std::make_unique<C_Earthquake>();
-	quake->Init(m_pCamera, this, m_pHit, CHIP_SIZE * 15, 180, 5 * m_lr);
+	quake->Init(m_pCamera, this, m_pHit, { m_pos.x + m_lr * m_rect.right, m_pos.y + m_rect.bottom }, a_range, a_time, a_speed * m_lr);
 	m_quake.push_back(std::move(quake));
 }
 
@@ -107,9 +109,10 @@ void C_Boss::Move()
 	Walk();
 	JumpCharge();
 	DashCharge();
+	Earthquake();
+	LandShake();
 	Tired();
 	m_move.x += m_skillMove.x * m_lr;
-
 }
 
 void C_Boss::Draw()
@@ -119,17 +122,20 @@ void C_Boss::Draw()
 	{
 		(*itr)->Draw();
 	}
-	m_Earthquake.Draw();
 }
 
 void C_Boss::ChangeChargeStance()
 {
+	if(m_chargeCD > 0)return;
 	m_moveState = State::stance;
+	m_chargeCD = 240;
 	m_moveCnt = 30;
 }
 
 void C_Boss::ChargeStance()
 {
+	m_chargeCD--;
+	if(m_chargeCD < 0)m_chargeCD = 0;
 	if (m_moveState != State::stance)return;
 	m_animationFrame = 3;
 	m_moveCnt--;
@@ -144,7 +150,7 @@ void C_Boss::ChargeStance()
 void C_Boss::StartWalk()
 {
 	m_moveState = State::walk;
-	m_moveCnt = 180;
+	m_moveCnt = 60;
 }
 
 
@@ -155,19 +161,29 @@ void C_Boss::Walk()
 	m_scale = { m_size * m_lr, m_size };
 	m_moveCnt--;
 	if (m_moveCnt < 0)m_moveCnt = 0;
-	bool CheckDist = m_chargeRange > GetDist(m_pos, m_pPlayer->GetPos());
+
+	bool chargeDist = m_chargeRange > GetDist(m_pos, m_pPlayer->GetPos());
+	bool earthquakeDist = m_quakeRange > GetDist(m_pos, m_pPlayer->GetPos());
+	bool landShakeDist = m_landShakeRange > GetDist(m_pos, m_pPlayer->GetPos());
 	if (m_chargeRange * 0.6 > GetDist(m_pos, m_pPlayer->GetPos()) && m_backStep >= 1)
 	{
 		m_backStep = -0.6;
 	}
+	
 	if (m_chargeRange < GetDist(m_pos, m_pPlayer->GetPos()) && m_backStep < 1)
 	{
 		m_backStep = 1;
 	}
-	if (m_moveCnt <= 0 && CheckDist)ChangeChargeStance();
+	
+	if (m_moveCnt <= 0 && chargeDist)ChangeChargeStance();
+	if(m_moveCnt <= 0 && landShakeDist) StartLandShake();
+	if (m_moveCnt <= 0 && earthquakeDist && !chargeDist) StartEarthquake();
+		
 	Animation(m_backStep);
+	
 	m_rawMove.x += (m_moveSpeed / 15) * (m_lr * m_backStep);
 	m_rawMove.x = Clamp(m_rawMove.x, m_moveSpeed * fabsf(m_backStep), -m_moveSpeed * fabsf(m_backStep));
+	
 	m_move += m_rawMove;
 }
 
@@ -208,6 +224,42 @@ void C_Boss::JumpCharge()
 		m_skillMove = {0,0};
 		StartTired();
 	}
+}
+
+void C_Boss::StartEarthquake()
+{
+	if(m_earthquakeCD > 0)return;
+	m_moveState = State::earthquake;
+	m_moveCnt = 40;
+	m_earthquakeCD = 600;
+}
+
+void C_Boss::Earthquake()
+{
+	m_earthquakeCD--;
+	if(m_earthquakeCD < 0)m_earthquakeCD = 0;
+	if(m_moveState != State::earthquake)return;
+	m_moveCnt--;
+	if(m_moveCnt == 10)CauseEarthquake(CHIP_SIZE * 25, 300, 6);
+	if(m_moveCnt < 0)StartWalk();
+}
+
+void C_Boss::StartLandShake()
+{
+	if (m_landShakeCD > 0)return;
+	m_moveState = State::landShake;
+	m_landShakeCD = 480;
+	m_moveCnt = 60;
+}
+
+void C_Boss::LandShake()
+{
+	m_landShakeCD--;
+	if(m_landShakeCD < 0)m_landShakeCD = 0;
+	if(m_moveState != State::landShake)return;
+	m_moveCnt--;
+	if(m_moveCnt % 10 == 0 && m_moveCnt <= 30)CauseEarthquake(CHIP_SIZE * 8, 120, 10);
+	if(m_moveCnt < 0)StartWalk();
 }
 
 void C_Boss::StartTired()

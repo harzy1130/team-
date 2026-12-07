@@ -9,7 +9,7 @@ class C_Earthquake : public HitBase
 public:
 	C_Earthquake() {};
 	~C_Earthquake() {};
-	void Init(C_Camera* a_pCamera,HitBase* a_pColler, C_Hit* a_pHit, const float a_maxRange, int a_lifeTime, float a_speed);
+	void Init(C_Camera* a_pCamera,HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed);
 	bool Update();
 	void Draw();
 
@@ -24,6 +24,7 @@ private:
 	int m_wallCnt = 0;
 	int m_fallCnt = 0;
 	int m_hitResetTimer = 0;
+	int m_shakeTimer = 0;
 	float m_maxRange;
 	bool m_dbg = false;
 

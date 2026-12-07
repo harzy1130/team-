@@ -19,6 +19,8 @@ void C_Hit::MapHitCheck(HitBase* a_pHitBase)
 {
 	//壁に当たっている状態から地面に貫通するとすり抜けるので要修正
 	float maxSpeed = std::min(std::min(a_pHitBase->GetRect().right - a_pHitBase->GetRect().left - 1, a_pHitBase->GetRect().top - a_pHitBase->GetRect().bottom - 1), static_cast<long>(CHIP_SIZE - 1));
+	maxSpeed = std::max(maxSpeed, 1.0f);
+	Math::Vector2 startPos = a_pHitBase->GetPos();
 	Math::Vector2 vector = a_pHitBase->GetMove();
 	//if (a_pHitBase->GetHitRect().bottom)vector.y = std::max(vector.y, 0.0f);
 	//if (a_pHitBase->GetHitRect().top)vector.y = std::min(vector.y, 0.0f);
@@ -27,11 +29,13 @@ void C_Hit::MapHitCheck(HitBase* a_pHitBase)
 	Math::Vector2 move = vector;
 	a_pHitBase->SetMove(move.x, move.y);
 	vector.Normalize();
+	a_pHitBase->ResetHitRect();
 
 	Math::Vector2 nowStep{0,0};
 	Math::Vector2 nextStep{ 0,0 };
 	while(move != Math::Vector2{0,0} && vector != Math::Vector2{0,0})
 	{
+		vector.Normalize();
 		//移動量がmaxSpeedを超えている場合は、maxSpeed分だけ足しこむ。
 		bool remainingX = fabsf(move.x) > fabsf(maxSpeed * vector.x);
 		bool remainingY = fabsf(move.y) > fabsf(maxSpeed * vector.y);
@@ -47,7 +51,11 @@ void C_Hit::MapHitCheck(HitBase* a_pHitBase)
 			move = { 0,0 };
 		}
 
-		bool bHit = MapHitCheck(a_pHitBase, nowStep, &nextStep, &vector);	
+		bool bHit = MapHitCheck(a_pHitBase, nowStep, &nextStep, &vector);
+		if (bHit)
+		{
+			nextStep = a_pHitBase->GetPos() - startPos;
+		}
 		nowStep = nextStep;
 		if (vector.x == 0)move.x = 0;
 		if (vector.y == 0)move.y = 0;
@@ -57,8 +65,7 @@ void C_Hit::MapHitCheck(HitBase* a_pHitBase)
 		//	break;
 		//}
 	}
-	//MapHitCheck(a_pHitBase, Math::Vector2{1,1});
-	//MapHitCheck(a_pHitBase, Math::Vector2{-1,-1});
+
 	return;
 }
 
@@ -225,7 +232,8 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 	std::pair<int, int> endChip;
 	int start_w, end_w, start_h, end_h;
 	bool isHit = false;
-	Math::Vector2 stepPos = a_pHitBase->GetPos() + a_nowStep;
+	Math::Vector2 basePos = a_pHitBase->GetPos();
+	Math::Vector2 stepPos = basePos + a_nowStep;
 	Math::Vector2 CorrectionPos = { float(a_pHitBase->GetRect().left + CHIP_RADIUS), float(a_pHitBase->GetRect().top - CHIP_RADIUS) };
 	startChip = m_pMap->GetIndex(a_pHitBase->GetPos() + *a_pMove + CorrectionPos);
 
@@ -257,28 +265,30 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 			{
 				//右の判定
 				if (fut_Rect.right >= chip_Rect.right &&
-					fut_Rect.left <= chip_Rect.right) 
+					fut_Rect.left <= chip_Rect.right &&
+					!a_pHitBase->GetHitRect().left) 
 				{
 					a_pHitBase->SetHitRectLeft(true);
 					if(fut_Rect.right > chip_Rect.right &&
 						fut_Rect.left < chip_Rect.right)
 					{
 						a_pHitBase->SetMapHitLeft(chip_Rect.right);
-						(*a_pMove) = a_pHitBase->GetPos() - stepPos;
+						(*a_pMove) = a_pHitBase->GetPos() - basePos;
 						(*a_pVector).x = 0;
 						isHit = true;
 					}
 				}
 				//左の判定
 				else if (fut_Rect.right >= chip_Rect.left &&
-					fut_Rect.left <= chip_Rect.left) 
+					fut_Rect.left <= chip_Rect.left &&
+					!a_pHitBase->GetHitRect().right) 
 				{
 					a_pHitBase->SetHitRectRight(true);
 					if(fut_Rect.right > chip_Rect.left &&
 						fut_Rect.left < chip_Rect.left)
 					{
 						a_pHitBase->SetMapHitRight(chip_Rect.left);
-						(*a_pMove) = a_pHitBase->GetPos() - stepPos;
+						(*a_pMove) = a_pHitBase->GetPos() - basePos;
 						(*a_pVector).x = 0;
 						isHit = true;
 					}
@@ -288,30 +298,32 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 				now_Rect.left < chip_Rect.right) {
 				//上の判定
 				if (fut_Rect.top >= chip_Rect.top &&
-					fut_Rect.bottom <= chip_Rect.top) 
+					fut_Rect.bottom <= chip_Rect.top &&
+					!a_pHitBase->GetHitRect().bottom) 
 				{
 					a_pHitBase->SetHitRectBottom(true);
 					if (fut_Rect.top > chip_Rect.top &&
 						fut_Rect.bottom < chip_Rect.top) 
 					{
 						a_pHitBase->SetMapHitBottom(chip_Rect.top);
-						(*a_pMove) = a_pHitBase->GetPos() - stepPos;
+						(*a_pMove) = a_pHitBase->GetPos() - basePos;
 						(*a_pVector).y = 0;
 						isHit = true;
 					}
-					//下の判定
-					if (fut_Rect.top >= chip_Rect.bottom &&
-						fut_Rect.bottom <= chip_Rect.bottom) 
+				}
+				//下の判定
+				if (fut_Rect.top >= chip_Rect.bottom &&
+					fut_Rect.bottom <= chip_Rect.bottom &&
+					!a_pHitBase->GetHitRect().top) 
+				{
+					a_pHitBase->SetHitRectTop(true);
+					if (fut_Rect.top > chip_Rect.bottom &&
+						fut_Rect.bottom < chip_Rect.bottom) 
 					{
-						a_pHitBase->SetHitRectTop(true);
-						if (fut_Rect.top > chip_Rect.bottom &&
-							fut_Rect.bottom < chip_Rect.bottom) 
-						{
-							a_pHitBase->SetMapHitTop(chip_Rect.bottom);
-							(*a_pMove) = a_pHitBase->GetPos() - stepPos;
-							(*a_pVector).y = 0;
-							isHit = true;
-						}
+						a_pHitBase->SetMapHitTop(chip_Rect.bottom);
+						(*a_pMove) = a_pHitBase->GetPos() - basePos;
+						(*a_pVector).y = 0;
+						isHit = true;
 					}
 				}
 			}
