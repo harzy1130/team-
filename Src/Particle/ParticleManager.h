@@ -22,6 +22,7 @@ enum ParticleType
     burn = 9,
     atkDown = 10,
     atkDown2 = 11,
+    rock = 12,
 };
 
 struct S_Config
@@ -30,7 +31,7 @@ struct S_Config
     KdTexture* tex;
     BlendMode blend;
     Math::Color color;
-    std::pair<long,long> size;
+    std::pair<long, long> size;
     Math::Rectangle rect;
     std::pair<float, float> randomOffsetX;
     std::pair<float, float> randomOffsetY;
@@ -57,6 +58,7 @@ struct S_Config
     int generateTime;
     //ê∂ê¨ä‘äu
     int generateInterval;
+    int drawLayer;
     //í«è]Ç∑ÇÈÇ©
     bool IsFollow;
     bool rotate;
@@ -88,6 +90,7 @@ struct S_Particle
     std::pair<long, long> size;
     int age;
     int data;
+    int drawLayer;
     float startPhase;
     float angle;
     float angleSpeed;
@@ -112,7 +115,8 @@ public:
 
     void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_Camera* a_pCamera);
     void Update();
-    void Draw();
+    void FrontDrawParticle();
+    void BackDrawParticle();
 
     int Getparticle() { return m_particles.size(); }
 
