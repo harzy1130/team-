@@ -329,7 +329,7 @@ void C_NumberUI::Generate(int a_number, Math::Vector2 a_pos,Math::Vector2 a_move
 		m_minus = false;
 	}
 	m_drawFlg = true;
-	m_number = Clamp(a_number, 9999, 1);
+	m_number = Clamp(a_number, 9999, 0);
 	m_thousand = m_number / 1000;
 	m_hundred = (m_number - m_thousand * 1000) / 100;
 	m_ten = (m_number - m_thousand * 1000 - m_hundred * 100) / 10;

@@ -6,7 +6,7 @@ void C_Camera::Update()
 {
 	m_range = {
 			{ ((m_pMap->GetWidth() - 2) * PTEX_SIZE - SCREEN_WIDTH) * m_zoomSize, 0 },	//ç≈ëÂ
-			{ 0, ((TOP_EDGE - ((m_pMap->GetHeight() - 1) * (PTEX_SIZE)) - (PTEX_RADIUS)) - BOTTOM_EDGE) * m_zoomSize }	//ç≈è≠
+			{ LEFT_EDGE * m_zoomSize - LEFT_EDGE, ((TOP_EDGE - ((m_pMap->GetHeight() - 1) * (PTEX_SIZE)) - (PTEX_RADIUS)) - BOTTOM_EDGE) * m_zoomSize }	//ç≈è≠
 	};
 	if (m_pTarget != nullptr)
 	{

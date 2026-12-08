@@ -23,20 +23,20 @@ void C_BackgroundManager::Draw()
 		switch (i)
 		{
 		case 7: {
-			DrawTexFromTex(&m_BackArray[i], { 0, -(static_cast<float>(m_pCamera->GetPos().y) * 0.01f) + static_cast<float>(m_pCamera->GetCameraMinPos().y) * 0.01f });
+			DrawTexFromTex(&m_BackArray[i], { 0, -m_pCamera->GetPos().y * 0.01f + m_pCamera->GetCameraMinPos().y * 0.01f });
 			break;
 		}
 		case 8: {
-			DrawTexFromTex(&m_BackArray[i], { 0, -(static_cast<float>(m_pCamera->GetPos().y) * 0.1f) + static_cast<float>(m_pCamera->GetCameraMinPos().y) * 0.1f });
+			DrawTexFromTex(&m_BackArray[i], { 0, -m_pCamera->GetPos().y * 0.1f + m_pCamera->GetCameraMinPos().y * 0.1f });
 			break;
 		}
 		case 9: {
-			DrawTexFromTex(&m_BackArray[i], { 0, -(static_cast<float>(m_pCamera->GetPos().y) * 0.3f) + static_cast<float>(m_pCamera->GetCameraMinPos().y) * 0.3f });
+			DrawTexFromTex(&m_BackArray[i], { 0, -m_pCamera->GetPos().y * 0.3f + m_pCamera->GetCameraMinPos().y * 0.3f });
 			break;
 		}
 		case 10: 
 		case 11:{
-			DrawTexFromTex(&m_BackArray[i], { 0, -m_pCamera->GetPos().y + m_pCamera->GetCameraMinPos().y });
+			DrawTexFromTex(&m_BackArray[i], { 0, -m_pCamera->GetPos().y * 0.8f + m_pCamera->GetCameraMinPos().y * 0.8f });
 			break;
 		}
 		default:

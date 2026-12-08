@@ -40,11 +40,12 @@ public:
 
 
     // 被ダメージの共通処理。防御力・無敵時間・HP 減少・死亡を処理する。
-    bool TakeDamage(float rawDamage, HitBase* a_pHit);
+    //bool TakeDamage(float rawDamage, HitBase* a_pHit);
+    bool TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime = 0, Math::Vector2 a_knockBackVec = {0,0}, float a_knockBackPower = 0);
     bool IsDamageInvincible() const { return m_damageInvincibleFrames > 0; }
 	// 外部からも呼び出す固定アクション
 	bool Heal(float a_heal);
-	void KnockBack(const Math::Vector2& a_vec, float a_power);
+	void KnockBack(Math::Vector2 a_vec, float a_power);
 	//ゲッター
 	//生存
 	virtual bool GetAFlg()final { return m_bAlive; }

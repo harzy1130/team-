@@ -214,7 +214,7 @@ void C_GameStateManager::DynamicDraw2D()
 	m_pMap->Draw();
 	m_pEnemy->Draw();
 	m_pPlayer->Draw();
-	m_pUIManager->Draw();
+	//m_pUIManager->Draw();
 }
 
 void C_GameStateManager::StageTrans()
