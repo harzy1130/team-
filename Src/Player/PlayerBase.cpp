@@ -491,16 +491,25 @@ void C_PlayerBase::MoveUpDate()
 		m_knockBackMove.x * 0.9f,
 		m_knockBackMove.y - GRAVITY,
 	};
+	if (fabsf(m_knockBackMove.x) < 1.0f)m_knockBackMove.x = 0.0f;
 	m_knockBackMove.y = std::max(m_knockBackMove.y, 0.0f);
 	m_move += m_knockBackMove;
 	m_move += m_skillMove;
 }
 
-bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit)
+bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower)
 {
-    if (!m_bAlive || m_Hp <= 0 || m_damageInvincibleFrames > 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_status.def)) return false;
-	if (m_bParry){PlayerParry(a_pHit); m_damageInvincibleFrames = 30; return true;}
-    const float damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
+	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_status.def)) return false;
+	if (m_bParry) { PlayerParry(a_pHit); m_damageInvincibleFrames = 30; return true; }
+ 	if(m_damageInvincibleFrames > 0)
+	{
+		m_damageInvincibleFrames -= a_invincibleTime / 2.0f;
+		m_damageInvincibleFrames -= rawDamage / 2;
+		m_damageInvincibleFrames = std::max(0, m_damageInvincibleFrames);
+		return false;
+	}
+	m_damageInvincibleFrames = std::max(a_invincibleTime, m_damageInvincibleFrames);
+	const float damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
 	const int oldHp = m_Hp;
 	m_Hp = std::max(0, m_Hp - (int)damage);
 	const int actualDamage = oldHp - m_Hp;
@@ -512,24 +521,25 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit)
 			true,
 			false);
 	}
-    m_damageInvincibleFrames = 30;
-	if(EnemyBase* pEnemy = dynamic_cast<EnemyBase*>(a_pHit))
-    {
+	
+	if (EnemyBase* pEnemy = dynamic_cast<EnemyBase*>(a_pHit))
+	{
 		m_pGearA->OnHurtEnemyGear(pEnemy);
 		m_pGearB->OnHurtEnemyGear(pEnemy);
-    }
-	if(C_BossBase* pBoss = dynamic_cast<C_BossBase*>(a_pHit))
-    {
-        m_pGearA->OnHurtBossGear(pBoss);
+	}
+	if (C_BossBase* pBoss = dynamic_cast<C_BossBase*>(a_pHit))
+	{
+		m_pGearA->OnHurtBossGear(pBoss);
 		m_pGearB->OnHurtBossGear(pBoss);
-    }
-    if (m_Hp == 0)
-    {
-        m_bAlive = false;
-        m_move = { 0.0f, 0.0f };
-        m_skillMove = { 0.0f, 0.0f };
-    }
-    return true;
+	}
+	if (m_Hp == 0)
+	{
+		m_bAlive = false;
+		m_move = { 0.0f, 0.0f };
+		m_skillMove = { 0.0f, 0.0f };
+	}
+	KnockBack(a_knockBackVec, a_knockBackPower);
+	return true;
 }
 
 bool C_PlayerBase::Heal(float a_heal)
@@ -545,7 +555,10 @@ bool C_PlayerBase::Heal(float a_heal)
 	return false;
 }
 
-void C_PlayerBase::KnockBack(const Math::Vector2& a_vec, float a_power)
+void C_PlayerBase::KnockBack(Math::Vector2 a_vec, float a_power)
 {
-	m_knockBackMove = a_vec * a_power;
+	Math::Vector2 knockBackMove = a_vec * a_power;
+	if(!m_bAlive || m_Hp <= 0) return;
+	if (m_move.y > knockBackMove.y / 2)knockBackMove.y = knockBackMove.y / 2;
+	m_knockBackMove = knockBackMove;
 }

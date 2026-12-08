@@ -113,8 +113,7 @@ void C_Earthquake::Draw()
 
 void C_Earthquake::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
-	a_pPlayer->TakeDamage(10, this);
-	a_pPlayer->KnockBack(Math::Vector2(GetSign(m_speed) * 2, 0.5), 10);
+	a_pPlayer->TakeDamage(10, this, 0, {2.0f * GetSign(m_speed), 0.5f}, 10);
 }
 
 void C_Earthquake::IfHitBoss(C_BossBase* a_pBoss)

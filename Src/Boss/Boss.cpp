@@ -281,6 +281,6 @@ void C_Boss::Tired()
 
 void C_Boss::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
-	a_pPlayer->TakeDamage(m_atk, this);
+	a_pPlayer->TakeDamage(m_atk, this, 30, {5.0f * m_lr, 0.5f}, 10);
 }
 

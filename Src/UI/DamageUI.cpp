@@ -1,4 +1,4 @@
-ï»¿#include "DamageUI.h"
+#include "DamageUI.h"
 void C_DamageUI::Init(KdTexture* a_pNumberTex, KdTexture* a_pFrameTex, C_Camera* a_pCamera)
 {
 	std::string path = "Src/UI/Texture/DamageUI/";
@@ -68,9 +68,9 @@ void C_DamageUI::Draw()
 		}
 		else if (m_criticalFlg[i])
 		{
-			// ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«UIã®å ´åˆã®æç”»
+			// ƒNƒŠƒeƒBƒJƒ‹UI‚Ìê‡‚Ì•`‰æ
 			SHADER.m_spriteShader.SetMatrix(m_criticalUiMat[i]);
-			Math::Rectangle srcRect = { 0,0,37,34 };	//ãƒ†ã‚¯ã‚¹ãƒãƒ£åº§æ¨™
+			Math::Rectangle srcRect = { 0,0,37,34 };	//ƒeƒNƒXƒ`ƒƒÀ•W
 			SHADER.m_spriteShader.DrawTex(&m_criticalTex, 0, 0, &srcRect, &m_color[i]);
 		}
 	}
@@ -95,13 +95,13 @@ void C_DamageUI::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movi
 			m_backstabFlg[i] = a_backstab;
 			if (a_critical && !a_backstab)
 			{
-				// ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«ã®å ´åˆã®å‡¦ç†
+				// ƒNƒŠƒeƒBƒJƒ‹‚Ìê‡‚Ìˆ—
 				m_criticalFlg[i] = true;
 				m_damageUIs[i].Generate(a_Damage, a_Pos, m_moveSpeed, m_cUIsize, 0.0f, m_criticalColor, m_frameColor, m_cUiTime, a_movingDirectionX);
 			}
 			else
 			{
-				// é€šå¸¸ã®ãƒ€ãƒ¡ãƒ¼ã‚¸UIã®ç”Ÿæˆ
+				// ’Êí‚Ìƒ_ƒ[ƒWUI‚Ì¶¬
 				m_criticalFlg[i] = false;
 				m_damageUIs[i].Generate(a_Damage, a_Pos, m_moveSpeed, m_UIsize, 0.0f, m_dmgColor, m_frameColor, m_UiTime, a_movingDirectionX);
 			}
@@ -110,14 +110,14 @@ void C_DamageUI::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movi
 	}
 }
 
-// æ•µã®ãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
+// “G‚Ìƒ_ƒ[ƒWUI¶¬
 void C_DamageUI::CreateEnemyDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical)
 {
 	for (int i = 0; i < m_maxDamageUI; i++)
 	{
 		if (!m_damageUIs[i].GetDrawFlg())
 		{
-			// é€šå¸¸ã®ãƒ€ãƒ¡ãƒ¼ã‚¸UIã®ç”Ÿæˆ(æ•µ)
+			// ’Êí‚Ìƒ_ƒ[ƒWUI‚Ì¶¬(“G)
 			m_criticalFlg[i] = false;
 			m_backstabFlg[i] = false;
 			m_damageUIs[i].Generate(a_Damage, a_Pos, m_moveSpeed, m_UIsize, 0.0f,m_enemyDmgColor,m_frameColor, m_UiTime, a_movingDirectionX);
@@ -128,11 +128,12 @@ void C_DamageUI::CreateEnemyDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a
 
 void C_DamageUI::CreateGearDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical)
 {
+	if(a_Damage <= 0) return;
 	for (int i = 0; i < m_maxDamageUI; i++)
 	{
 		if (!m_damageUIs[i].GetDrawFlg())
 		{
-			// é€šå¸¸ã®ãƒ€ãƒ¡ãƒ¼ã‚¸UIã®ç”Ÿæˆ(è£…å‚™)
+			// ’Êí‚Ìƒ_ƒ[ƒWUI‚Ì¶¬(‘•”õ)
 			m_criticalFlg[i] = false;
 			m_backstabFlg[i] = false;
 			m_damageUIs[i].Generate(a_Damage, a_Pos, m_moveSpeed, m_UIsize*0.9f, 0.0f, m_gearDmgColor, m_frameColor, m_UiTime, a_movingDirectionX);
