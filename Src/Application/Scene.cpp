@@ -63,7 +63,7 @@ void Scene::Update()
 
 void Scene::Init()
 {
-	m_backgroundManager.Init(&m_camera);
+	m_backgroundManager.Init(&m_camera, &m_map);
 	m_game.Init(&m_map, &m_player, &m_bossManager);
 	std::string path = "Texture/";
 	m_backTex.Load(path + "back1.png");

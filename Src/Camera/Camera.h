@@ -21,6 +21,8 @@ public:
 	Math::Vector2 GetPos() { return m_pos; }
 	float GetZoomSize() { return m_zoomSize; }
 	float GetDestZoomSize() { return m_destZoomSize; }
+	Math::Vector2 GetCameraMaxPos() { return m_range.first; }
+	Math::Vector2 GetCameraMinPos() { return m_range.second; }
 
 private:
 	void ShakeUpdate();
