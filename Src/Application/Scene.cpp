@@ -16,8 +16,9 @@ void Scene::Draw2D()
 			m_enemies.Draw();
 			m_enemies.DrawVision();
 		}
+		m_particle.BackDrawParticle();
 		m_player.Draw();
-		m_particle.Draw();
+		m_particle.FrontDrawParticle();
 		m_ui.Draw();
 		m_armory.Draw();
 	}
@@ -64,7 +65,7 @@ void Scene::Update()
 void Scene::Init()
 {
 	m_backgroundManager.Init(&m_camera, &m_map);
-	m_game.Init(&m_map, &m_player, &m_bossManager);
+	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies);
 	std::string path = "Texture/";
 	m_backTex.Load(path + "back1.png");
 	m_chipTex.Load(path + "MapChip.png");

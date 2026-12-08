@@ -8,8 +8,10 @@ const float RIGHT_EDGE    = SCREEN_WIDTH   / 2;
 const float LEFT_EDGE     = -SCREEN_WIDTH  / 2;
 
 //GameStateíËêî=================================
-const float SCENETRANS_TIME = 60;
-const float LOAD_TIME = 90;
+const float SCENETRANS_TIME = 60.0f;
+const float LOAD_TIME = 60.0f;
+const float tileHeight = 16.0f;
+const float tileWidth = 16.0f;
 
 const enum GameState
 {
@@ -23,12 +25,14 @@ struct S_RenderTarget
 {
 	float x;
 	float y;
-	float scaleX;
-	float scaleY;
 	float scale;
+	float scalePow;
+	float angle;
+	float anglePow;
+	Math::Matrix sMat;
+	Math::Matrix rMat;
+	Math::Matrix tMat;
 	Math::Matrix mat;
-	Math::Matrix transMat;
-	Math::Matrix scaleMat;
 };
 
 //É}ÉbÉvíËêî====================================

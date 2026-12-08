@@ -19,7 +19,7 @@ void C_ParticleManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_Camera* a
 	m_pMap = a_pMap;
 	m_pPlayer = a_pPlayer;
 	m_pEffect = m_pPlayer->GetEffect();
-	
+
 	LoadConfig();
 }
 
@@ -30,10 +30,19 @@ void C_ParticleManager::Update()
 	UpdateParticle();
 }
 
-void C_ParticleManager::Draw()
+void C_ParticleManager::FrontDrawParticle()
 {
 	for (auto& particle : m_particles)
 	{
+		if (particle.drawLayer != 1)continue;
+		DrawParticle(particle);
+	}
+}
+void C_ParticleManager::BackDrawParticle()
+{
+	for (auto& particle : m_particles)
+	{
+		if (particle.drawLayer != 2)continue;
 		DrawParticle(particle);
 	}
 }
@@ -84,33 +93,35 @@ void C_ParticleManager::LoadConfig()
 		config.type = static_cast<ParticleType>(stoi(vec[0]));
 		config.tex = tex;
 		config.color = color;
+		config.size = { stol(vec[8]),stol(vec[9]) };
 		config.rect = rect;
 		config.blend = blend;
 		config.randomOffsetX = { stof(vec[10]),stof(vec[11]) };
 		config.randomOffsetY = { stof(vec[12]),stof(vec[13]) };
 		config.randomOffsetRiseSpeed = { stof(vec[14]),stof(vec[15]) };
-		config.randomOffsetSpeed= { stof(vec[16]),stof(vec[17]) };
-		config.randomOffsetAngle= { stof(vec[18]),stof(vec[19]) };
-		config.acceleration= { stof(vec[20]),stof(vec[21]) };
+		config.randomOffsetSpeed = { stof(vec[16]),stof(vec[17]) };
+		config.randomOffsetAngle = { stof(vec[18]),stof(vec[19]) };
+		config.acceleration = { stof(vec[20]),stof(vec[21]) };
 		config.initialSpeed = stof(vec[22]);
 		config.launchAngle = stof(vec[23]);
 		config.drawInitialAngle = stof(vec[24]);
 		config.rotateSpeed = stof(vec[25]);
-		config.amplitude= stof(vec[26]);
-		config.amplitudeSpeed= stof(vec[27]);
-		config.alphaStart= stof(vec[28]);
-		config.alphaEnd= stof(vec[29]);
+		config.amplitude = stof(vec[26]);
+		config.amplitudeSpeed = stof(vec[27]);
+		config.alphaStart = stof(vec[28]);
+		config.alphaEnd = stof(vec[29]);
 		config.scale = { stof(vec[30]),stof(vec[31]) };
 		config.randomScale = { stof(vec[32]),stof(vec[33]) };
-		config.scaleStart= stof(vec[34]);
-		config.scaleEnd= stof(vec[35]);
+		config.scaleStart = stof(vec[34]);
+		config.scaleEnd = stof(vec[35]);
 		config.lifeSpan = stof(vec[36]);
 		config.generateNum = stoi(vec[37]);
-		config.generateTime= stoi(vec[38]);
-		config.generateInterval= stoi(vec[39]);
-		config.IsFollow = vec[40] == "TRUE" ? true : false;
-		config.rotate = vec[41] == "TRUE" ? true : false;
-		config.IsRepeat = vec[42] == "TRUE" ? true : false;
+		config.generateTime = stoi(vec[38]);
+		config.generateInterval = stoi(vec[39]);
+		config.drawLayer = stoi(vec[40]);
+		config.IsFollow = vec[41] == "TRUE" ? true : false;
+		config.rotate = vec[42] == "TRUE" ? true : false;
+		config.IsRepeat = vec[43] == "TRUE" ? true : false;
 		m_config.push_back(config);
 		vec.clear();
 	}
@@ -145,14 +156,16 @@ void C_ParticleManager::UpdatePlayer()
 	UpdateEmitterRequest(ParticleType::defUp2, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 
 	UpdateEmitterRequest(ParticleType::poison, poisning, m_pPlayer->GetPos(), { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::poison2, poisning2, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::poison2, poisning, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::heal, debug, m_pPlayer->GetPos(), { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::heal2, debug, { m_pPlayer->GetPos() .x,m_pPlayer->GetPos() .y+20}, {0,0}, 0);
+	//UpdateEmitterRequest(ParticleType::heal, debug, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::heal2, debug, { m_pPlayer->GetPos() .x,m_pPlayer->GetPos() .y+20}, {0,0}, 0);
 	UpdateEmitterRequest(ParticleType::burn, burn, m_pPlayer->GetPos(), { 0,0 }, 0);
 
 	UpdateEmitterRequest(ParticleType::atkDown, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::atkDown2, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
+
+	UpdateEmitterRequest(ParticleType::rock, heal, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60 }, { 0,0 }, 145);
 	if (heal)
 	{
 		debug = true;
@@ -214,6 +227,7 @@ void C_ParticleManager::spawnParticle(ParticleType a_type, Math::Vector2 a_pos, 
 	particle.IsActive = true;
 	particle.data = 0;
 	particle.age = 0;
+	particle.drawLayer = config->drawLayer;
 	particle.startPhase = Rnd() * 360;
 
 	m_particles.push_back(particle);
@@ -347,6 +361,10 @@ void C_ParticleManager::UpdateParticle()
 			{
 				ToAmplitudeX(particle);
 			}
+			if (particle.type == ParticleType::rock)
+			{
+				if (particle.age >= 20)particle.move = { 0,0 };
+			}
 			particle.lifeSpan--;
 			particle.age++;
 		}
@@ -363,6 +381,7 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	float alpha = config->color.A() * particle.alpha;
 	Math::Color color = { config->color.R(),config->color.G(),config->color.B(),alpha };
 	Math::Rectangle rect = config->rect;
+	if (particle.type == ParticleType::dust)if (particle.data == 0)return;
 	if (particle.type == ParticleType::dust)rect = { CHIP_SIZE * particle.data,0,particle.size.first,particle.size.second };
 	Math::Matrix sMat;
 	Math::Matrix rMat;

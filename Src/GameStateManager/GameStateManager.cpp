@@ -5,19 +5,26 @@ C_GameStateManager::C_GameStateManager() :
 	m_pMap(nullptr),
 	m_pPlayer(nullptr),
 	m_pBlackTex(nullptr),
-	m_pBossManager(nullptr),
-	m_bTransScene(false),
-	m_scaleNum(1) {
+	m_bTransScene(false) {
 }
 
-void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager)
+void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy)
 {
 	m_renderTex.CreateRenderTarget(SCREEN_WIDTH, SCREEN_HEIGHT);
-	m_renderTex2.CreateRenderTarget(SCREEN_WIDTH, SCREEN_HEIGHT);
-	
+
+	m_pPlayer = a_pPlayer;
 	m_pMap = a_pMap;
 	m_pBossManager = a_pBossManager;
-	m_pPlayer = a_pPlayer;
+	m_pUIManager = a_pUIManager;
+	m_pCamera = a_pCamera;
+	m_pBack = a_pBack;
+	m_pEnemy = a_pEnemy;
+
+	m_spiralPos = { 0,0 };
+	m_ren.scale = 1.0f;
+	m_ren.scalePow = 0.0f;
+	m_ren.angle = 0.0f;
+	m_ren.anglePow = 0.0f;
 }
 
 void C_GameStateManager::Draw()
@@ -43,16 +50,45 @@ void C_GameStateManager::SceneTransDraw()
 	DynamicDraw2D();
 	D3D.SetBackBuffer();
 
-	float scaleX = 1480.0f / (SCREEN_WIDTH * m_ren.scale);
-	float scaleY = 920.0f / (SCREEN_HEIGHT * m_ren.scale);
+	Math::Vector2 centorPos = { 0,0 };
 
-	Math::Matrix scalemat = Math::Matrix::CreateScale(scaleX, scaleY, 0);
+	if (m_bTransScene || m_sceneTransCnt > 0)
+	{
+		for (float y = 0.0f; y < 720.0f; y += tileHeight)
+		{
+			for (float x = 0.0f; x < 1280.0f; x += tileWidth)
+			{
+				//渦の中心座標
+				Math::Vector2 diff = m_spiralPos - centorPos;
+				Math::Vector2 spiralCentorPos = centorPos + diff;
+				//タイルの中心座標
+				Math::Vector2 tilePos = { -640.0f + x + tileWidth / 2.0f,
+										   360.0f - y - tileHeight / 2.0f };
 
-	SHADER.m_spriteShader.SetMatrix(scalemat);
-	SHADER.m_spriteShader.DrawTex(&m_renderTex2, Math::Rectangle(0, 0, SCREEN_WIDTH * m_ren.scale, SCREEN_HEIGHT * m_ren.scale), m_alpha);
+				Math::Vector2 vector = tilePos - spiralCentorPos;
+
+
+				float dist = sqrt(pow(vector.x, 2.0f) + pow(vector.y, 2.0f));
+				float rad = DirectX::XMConvertToRadians(m_ren.angle * (dist * 0.02f));
+
+				float convertX = vector.x * cos(rad) - vector.y * sin(rad);
+				float convertY = vector.x * sin(rad) + vector.y * cos(rad);
+
+				m_ren.sMat = Math::Matrix::CreateScale(1.0f * m_ren.scale, 1.0f * m_ren.scale, 0.0f);
+				m_ren.rMat = Math::Matrix::CreateRotationZ(rad);
+				m_ren.tMat = Math::Matrix::CreateTranslation(spiralCentorPos.x + convertX, spiralCentorPos.y + convertY, 0.0f);
+				//back.mat = back.rMat * back.tMat;
+				m_ren.mat = m_ren.sMat * m_ren.rMat * m_ren.tMat;
+
+				SHADER.m_spriteShader.SetMatrix(m_ren.mat);
+				SHADER.m_spriteShader.DrawTex(&m_renderTex, Math::Rectangle(x, y, tileWidth, tileHeight), 1.0f);
+			}
+		}
+	}
 
 	SHADER.m_spriteShader.SetMatrix(Math::Matrix::CreateTranslation(0, 0, 0));
 	SHADER.m_spriteShader.DrawTex(m_pBlackTex, Math::Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), m_alpha);
+
 }
 
 void C_GameStateManager::SetTexture(KdTexture* a_pBlackTex)
@@ -79,9 +115,6 @@ void C_GameStateManager::Update()
 
 	UpdateState();
 	UpdateSceneTrans();
-
-	//縮小率
-	m_ren.scale = 1.0f / m_scaleNum;
 }
 
 void C_GameStateManager::UpdateSceneTrans()
@@ -91,12 +124,13 @@ void C_GameStateManager::UpdateSceneTrans()
 	case GameState::Select:
 		if (m_bTransScene && m_sceneTransCnt <= SCENETRANS_TIME)
 		{
+			m_spiralPos = m_pPlayer->GetPos() - m_pCamera->GetPos();
+			m_ren.scalePow += 0.05f;
+			m_ren.anglePow += 0.05f;
 			m_sceneTransCnt++;
-			m_scaleNum++;
 		}
 		m_alpha = m_sceneTransCnt / SCENETRANS_TIME;
 
-		if (m_scaleNum >= 200)m_scaleNum = 200;
 		break;
 	case GameState::Game:
 		if (!m_bTransScene)
@@ -105,16 +139,41 @@ void C_GameStateManager::UpdateSceneTrans()
 
 			if (m_sceneTransCnt > 0 && m_loadCnt >= LOAD_TIME)
 			{
+				m_ren.scalePow -= 0.05f;
+				m_ren.anglePow -= 0.5f;
 				m_sceneTransCnt--;
-				m_scaleNum--;
 			}
 		}
 
 		m_alpha = m_sceneTransCnt / SCENETRANS_TIME;
-		if (m_scaleNum < 1)m_scaleNum = 1;
 		break;
 	default:
 		break;
+	}
+
+	m_ren.scale += m_ren.scalePow;
+	m_ren.angle += m_ren.anglePow;
+
+	if (m_ren.angle >= 100)
+	{
+		m_ren.angle = 100;
+		m_ren.anglePow = 0;
+	}
+	if (m_ren.angle <= 0)
+	{
+		m_ren.angle = 0;
+		m_ren.anglePow = 0;
+	}
+
+	if (m_ren.scale >= 10)
+	{
+		m_ren.scale = 10;
+		m_ren.scalePow = 0;
+	}
+	if (m_ren.scale <= 1)
+	{
+		m_ren.scale = 1;
+		m_ren.scalePow = 0;
 	}
 
 	if (m_loadCnt >= LOAD_TIME)m_loadCnt = LOAD_TIME;
@@ -151,22 +210,11 @@ void C_GameStateManager::DynamicDraw2D()
 {
 	m_renderTex.ClearRenerTarget(Math::Color(0, 0, 0, 1));
 	m_renderTex.SetRenderTarget();
-
+	m_pBack->Draw();
 	m_pMap->Draw();
+	m_pEnemy->Draw();
 	m_pPlayer->Draw();
-
-	//tmpTex2にtmpTexを縮小して描画する
-	m_renderTex2.ClearRenerTarget(Math::Color(0, 0, 0, 1));
-	m_renderTex2.SetRenderTarget();
-
-	//座標は縮小画像が左上に配置されるように補正
-	m_ren.transMat = Math::Matrix::CreateTranslation(LEFT_EDGE + (640.0f * m_ren.scale), TOP_EDGE - (360.0f * m_ren.scale), 0);
-	m_ren.scaleMat = Math::Matrix::CreateScale(m_ren.scale, m_ren.scale, 0);
-	m_ren.mat = m_ren.scaleMat * m_ren.transMat;
-
-	//tmpTex2にtmpTexを描画
-	SHADER.m_spriteShader.SetMatrix(m_ren.mat);
-	SHADER.m_spriteShader.DrawTex(&m_renderTex, Math::Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), 1.0f);
+	m_pUIManager->Draw();
 }
 
 void C_GameStateManager::StageTrans()
@@ -220,6 +268,7 @@ void C_GameStateManager::SearchNearStage(int h, int w, StageNum stage, float& ne
 
 	x = m_pPlayer->GetPos().x - m_pMap->GetPosition(h, w).x;
 	y = m_pPlayer->GetPos().y - m_pMap->GetPosition(h, w).y;
+
 	ToStageDist = pow(x, 2) + pow(y, 2);
 
 	if (ToStageDist < nearestStageDist)
@@ -229,6 +278,16 @@ void C_GameStateManager::SearchNearStage(int h, int w, StageNum stage, float& ne
 		foundStage = true;
 	}
 }
+
+//Math::Vector2 C_GameStateManager::GetGatePos()
+//{
+//		const auto underChip = m_pMap->GetIndex(a_pos.x + 32, a_pos.y - 92);
+//		if (underChip.second < m_pMap->GetHeight() && underChip.first < m_pMap->GetWidth() && underChip.second >= 0 && underChip.first >= 0)
+//		{
+//			return m_pMap->GetData(underChip.second, underChip.first);
+//		}
+//	return Math::Vector2();
+//}
 
 void C_GameStateManager::DebugKey()
 {
@@ -258,12 +317,11 @@ void C_GameStateManager::DebugKey()
 		m_bTransScene = false;
 		m_alpha = 0.0f;
 		m_sceneTransCnt = 0;
-		m_scaleNum = 1;
 		if (m_gameState == GameState::Game)
 		{
 			m_gameState = GameState::Result;
 		}
-		m_pBossManager->SetBoss(0);	
+		m_pBossManager->SetBoss(0);
 	}
 	//	テストステージ
 	if (GetAsyncKeyState('1') & 0x8000)
