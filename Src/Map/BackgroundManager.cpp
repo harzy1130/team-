@@ -1,15 +1,14 @@
 #include "BackgroundManager.h"
 
-void C_BackgroundManager::Init(C_Camera* a_pCamera)
+void C_BackgroundManager::Init(C_Camera* a_pCamera, C_Map* a_pMap)
 {
 	m_pCamera = a_pCamera;
+	m_pMap = a_pMap;
 	std::string path = "Src/Map/Background/";
-	m_backLayerTex1.Load(path + "Background1.png");
-	m_backLayerTex2.Load(path + "Background2.png");
-	m_backLayerTex3.Load(path + "Background3.png");
-	m_backLayerTex4.Load(path + "Background4.png");
-	m_backLayerTex5.Load(path + "Background5.png");
-	m_backLayerTex6.Load(path + "Background6.png");
+	for(int i = 0; i < m_BackLayerNum; i++)
+	{
+		m_BackArray[i].Load(path + "Background" + std::to_string(i) + ".png");
+	}
 }
 
 void C_BackgroundManager::Update()
@@ -19,20 +18,38 @@ void C_BackgroundManager::Update()
 
 void C_BackgroundManager::Draw()
 {
-	DrawTexFromTex(&m_backLayerTex1);
-	DrawTexFromTex(&m_backLayerTex2);
-	DrawTexFromTex(&m_backLayerTex3);
-	DrawTexFromTex(&m_backLayerTex4);
-	DrawTexFromTex(&m_backLayerTex5);
-	DrawTexFromTex(&m_backLayerTex6);
+	for(int i = 0; i < m_BackLayerNum; ++i)
+	{
+		switch (i)
+		{
+		case 7: {
+			DrawTexFromTex(&m_BackArray[i], { 0, -(static_cast<float>(m_pCamera->GetPos().y) * 0.01f) + static_cast<float>(m_pCamera->GetCameraMinPos().y) * 0.01f });
+			break;
+		}
+		case 8: {
+			DrawTexFromTex(&m_BackArray[i], { 0, -(static_cast<float>(m_pCamera->GetPos().y) * 0.1f) + static_cast<float>(m_pCamera->GetCameraMinPos().y) * 0.1f });
+			break;
+		}
+		case 9: {
+			DrawTexFromTex(&m_BackArray[i], { 0, -(static_cast<float>(m_pCamera->GetPos().y) * 0.3f) + static_cast<float>(m_pCamera->GetCameraMinPos().y) * 0.3f });
+			break;
+		}
+		case 10: 
+		case 11:{
+			DrawTexFromTex(&m_BackArray[i], { 0, -m_pCamera->GetPos().y + m_pCamera->GetCameraMinPos().y });
+			break;
+		}
+		default:
+			DrawTexFromTex(&m_BackArray[i]);
+			break;
+		}
+	}
 }
 
 void C_BackgroundManager::Release()
 {
-	m_backLayerTex1.Release();
-	m_backLayerTex2.Release();
-	m_backLayerTex3.Release();
-	m_backLayerTex4.Release();
-	m_backLayerTex5.Release();
-	m_backLayerTex6.Release();
+	for(int i = 0; i < m_BackLayerNum; ++i)
+	{
+		m_BackArray[i].Release();
+	}
 }
