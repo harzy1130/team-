@@ -497,42 +497,6 @@ void C_PlayerBase::MoveUpDate()
 	m_move += m_skillMove;
 }
 
-//bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit)
-//{
-//    if (!m_bAlive || m_Hp <= 0 || m_damageInvincibleFrames > 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_status.def)) return false;
-//	if (m_bParry){PlayerParry(a_pHit); m_damageInvincibleFrames = 30; return true;}
-//    const float damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
-//	const int oldHp = m_Hp;
-//	m_Hp = std::max(0, m_Hp - (int)damage);
-//	const int actualDamage = oldHp - m_Hp;
-//	if (actualDamage > 0 && m_pUIManager != nullptr)
-//	{
-//		m_pUIManager->CreateEnemyDamageUI(
-//			actualDamage,
-//			m_pos + Math::Vector2(0.0f, 60.0f),
-//			true,
-//			false);
-//	}
-//    m_damageInvincibleFrames = 30;
-//	if(EnemyBase* pEnemy = dynamic_cast<EnemyBase*>(a_pHit))
-//    {
-//		m_pGearA->OnHurtEnemyGear(pEnemy);
-//		m_pGearB->OnHurtEnemyGear(pEnemy);
-//    }
-//	if(C_BossBase* pBoss = dynamic_cast<C_BossBase*>(a_pHit))
-//    {
-//        m_pGearA->OnHurtBossGear(pBoss);
-//		m_pGearB->OnHurtBossGear(pBoss);
-//    }
-//    if (m_Hp == 0)
-//    {
-//        m_bAlive = false;
-//        m_move = { 0.0f, 0.0f };
-//        m_skillMove = { 0.0f, 0.0f };
-//    }
-//    return true;
-//}
-
 bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower)
 {
 	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_status.def)) return false;
