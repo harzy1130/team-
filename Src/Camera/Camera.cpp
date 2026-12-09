@@ -4,12 +4,16 @@
 
 void C_Camera::Update()
 {
+	Math::Vector2 maxChipPos = m_pMap->GetPosition(0, m_pMap->GetWidth() - 2);
+	Math::Vector2 minChipPos = m_pMap->GetPosition(m_pMap->GetHeight() - 1, 0);
 	m_range = {
-			{ ((m_pMap->GetWidth() - 2) * PTEX_SIZE - SCREEN_WIDTH) * m_zoomSize, 0 },	//ç≈ëÂ
-			{ LEFT_EDGE * m_zoomSize - LEFT_EDGE, ((TOP_EDGE - ((m_pMap->GetHeight() - 1) * (PTEX_SIZE)) - (PTEX_RADIUS)) - BOTTOM_EDGE) * m_zoomSize }	//ç≈è≠
+			{ maxChipPos.x - RIGHT_EDGE * (1.0f/m_zoomSize), maxChipPos.y - TOP_EDGE * (1.0f / m_zoomSize) },	//ç≈ëÂ
+			{ minChipPos.x - LEFT_EDGE * (1.0f/m_zoomSize), minChipPos.y - BOTTOM_EDGE * (1.0f / m_zoomSize) }	//ç≈è≠
 	};
 	if (m_pTarget != nullptr)
 	{
+		if (fabsf((*m_pTarget - m_pos).x) <= 0.001f)m_pos.x = (*m_pTarget).x;
+		if (fabsf((*m_pTarget - m_pos).y) <= 0.001f)m_pos.y = (*m_pTarget).y;
 		m_pos.x += int(((*m_pTarget - m_pos) * CAMERA_SPEED).x);
 		m_pos.y += int(((*m_pTarget - m_pos) * CAMERA_SPEED).y);
 		m_pos.x = Clamp(m_pos.x, m_range.first.x, m_range.second.x);
@@ -23,7 +27,7 @@ void C_Camera::Update()
 	}
 	if (GetAsyncKeyState('Z'))
 	{
-		Zoom(1.5f);
+		Zoom(1.37f);
 	}
 	if (GetAsyncKeyState('X'))
 	{
@@ -55,5 +59,6 @@ void C_Camera::ShakeUpdate()
 
 void C_Camera::ZoomUpdate()
 {
+	if (fabsf(m_destZoomSize - m_zoomSize) <= 0.001f)m_zoomSize = m_destZoomSize;
 	m_zoomSize += (m_destZoomSize - m_zoomSize) * 0.1f;
 }

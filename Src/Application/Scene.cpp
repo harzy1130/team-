@@ -5,7 +5,7 @@ void Scene::Draw2D()
 {
 	const bool inGame = m_game.GetGameState() == GameState::Game;
 	const bool inSelect = m_game.GetGameState() == GameState::Select;
-	m_backgroundManager.Draw();
+	m_backgroundManager.Draw(static_cast<GameState>(m_game.GetGameState()));
 	m_game.Draw();
 	if (inSelect || inGame)
 	{
@@ -19,6 +19,7 @@ void Scene::Draw2D()
 		m_particle.BackDrawParticle();
 		m_player.Draw();
 		m_particle.FrontDrawParticle();
+		m_backgroundManager.DrawOverLayer(static_cast<GameState>(m_game.GetGameState()));
 		m_ui.Draw();
 		m_armory.Draw();
 	}

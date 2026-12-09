@@ -88,6 +88,7 @@ void C_Boss::EarthquakeUpdate()
 	{
 		if (!(*itr)->Update())
 		{
+			(*itr)->Release();
 			itr->reset();
 			itr = m_quake.erase(itr);
 			if (itr == m_quake.end())break;

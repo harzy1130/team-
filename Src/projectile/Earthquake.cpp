@@ -5,6 +5,8 @@
 
 void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed)
 {
+	std::string path = "Src/Projectile/Texture/";
+	m_earthEdgeTex.Load(path + "EarthEdge.png");
 	m_pos = a_startPos;
 	m_move = { 0,0 };
 	m_draw = { 0,0 };
@@ -22,10 +24,11 @@ void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, 
 	m_rect = CreateRect(2,CHIP_RADIUS);
 	m_pos.y -= m_rect.bottom;
 	m_startPos = m_pos;
+	m_emitCnt = 0;
 	NewCircleObjects({ 0,0 }, CHIP_RADIUS);
 }
 
-bool C_Earthquake::Update()
+bool C_Earthquake::HitBoxUpdate()
 {
 	if (m_lifeTimer <= 0)return false;
 	m_lifeTimer--;
@@ -80,21 +83,33 @@ bool C_Earthquake::Update()
 			m_dbg = false;
 		}
 	}
+	
+	m_emitCnt += fabsf(m_move.x);
+	if (m_emitCnt >= m_emitInterval)
+	{
+		m_emitCnt -= m_emitInterval;
+		float gap = m_move.x - m_emitCnt;
+		EmitParticle({ m_pos.x + gap * GetSign(m_speed), m_pos.y + m_rect.bottom});
+	}
+
 	m_drawMatrix = CalcDrawMatrix();
 	m_pHit->MapHitCheck(this);
 	m_pos += m_move;
+
 	m_hitResetTimer--;
 	if(m_hitResetTimer <= 0)
 	{
 		ResetAlreadyHit();
 		m_hitResetTimer = 60;
 	}
+
 	m_shakeTimer--;
 	if(m_shakeTimer <= 0 && m_bHitRect.bottom)
 	{
 		m_pCamera->Shake(3, 5);
 		m_shakeTimer = 20;
 	}
+
 	if (C_PlayerBase* pPlayer = dynamic_cast<C_PlayerBase*>(m_pColler))
 	{
 		m_pHit->BossHitCheck(this);
@@ -106,14 +121,53 @@ bool C_Earthquake::Update()
 	return true;
 }
 
+void C_Earthquake::EmitParticle(Math::Vector2 a_pos)
+{
+	unique_ptr<C_EarthEdgeParticle> particle = std::make_unique<C_EarthEdgeParticle>();
+	particle->Init(&m_earthEdgeTex, m_pCamera, a_pos, GetSign(m_speed));
+	m_earthEdgeParticles.push_back(std::move(particle));
+}
+
+bool C_Earthquake::Update()
+{
+	if (!HitBoxUpdate()) m_bActive = false;
+	for (auto itr = m_earthEdgeParticles.begin(); itr != m_earthEdgeParticles.end();)
+	{
+		if (!(*itr)->Update())
+		{
+			itr = m_earthEdgeParticles.erase(itr);
+		}
+		else
+		{
+			itr++;
+		}
+	}
+	if(!m_bActive && m_earthEdgeParticles.empty()) return false;
+	return true;
+}
+
 void C_Earthquake::Draw()
 {
+	for (auto& particle : m_earthEdgeParticles)
+	{
+		particle->Draw();
+	}
+	//if(m_bActive)
 	DrawHitBox();
+}
+
+void C_Earthquake::Release()
+{
+	for (auto& particle : m_earthEdgeParticles)
+	{
+		particle->Release();
+	}
+	m_earthEdgeParticles.clear();
 }
 
 void C_Earthquake::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
-	a_pPlayer->TakeDamage(10, this, 0, {2.0f * GetSign(m_speed), 0.5f}, 10);
+	a_pPlayer->TakeDamage(10, this, 0, {2.0f * GetSign(m_speed), 0.5f}, m_knockBackPower);
 }
 
 void C_Earthquake::IfHitBoss(C_BossBase* a_pBoss)

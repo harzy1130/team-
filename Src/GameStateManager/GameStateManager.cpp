@@ -210,7 +210,7 @@ void C_GameStateManager::DynamicDraw2D()
 {
 	m_renderTex.ClearRenerTarget(Math::Color(0, 0, 0, 1));
 	m_renderTex.SetRenderTarget();
-	m_pBack->Draw();
+	m_pBack->Draw(static_cast<GameState>(m_gameState));
 	m_pMap->Draw();
 	m_pEnemy->Draw();
 	m_pPlayer->Draw();
