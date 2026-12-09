@@ -34,7 +34,7 @@ public:
 	int GetInvincibleFrames() { return m_invincibleFrames; };
 	int GetLR() { return m_lr; };
 	int GetParentCount() { return m_parents.size(); }
-	C_BossBase* GetParent(int a_index) { if (a_index < 0 || a_index >= m_parents.size()) return nullptr; return m_parents[a_index]; }
+	C_BossBase* GetParent(int a_index) { if (a_index < 0 || a_index > m_parents.size()) return nullptr; return m_parents[a_index]; }
 	
 private:
 	void SetPlayerClass(C_PlayerBase* a_pPlayer);

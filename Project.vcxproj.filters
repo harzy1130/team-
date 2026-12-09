@@ -306,6 +306,9 @@
     <ClInclude Include="Src\Map\BackgroundManager.h">
       <Filter>Src\Map</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Particle\EarthEdgeParticle.h">
+      <Filter>Src\Particle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -481,6 +484,9 @@
     </ClCompile>
     <ClCompile Include="Src\Map\BackgroundManager.cpp">
       <Filter>Src\Map</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Particle\EarthEdgeParticle.cpp">
+      <Filter>Src\Particle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

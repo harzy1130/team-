@@ -12,19 +12,19 @@ public:
 	~C_BackgroundManager() {};
 	void Init(C_Camera* a_pCamera, C_Map* a_pMap);
 	void Update();
-	void Draw();
+	void Draw(GameState a_gameState);
+	void DrawOverLayer(GameState a_gameState);
 	void Release();
 
 private:
-	KdTexture m_backLayerTex1;
-	KdTexture m_backLayerTex2;
-	KdTexture m_backLayerTex3;
-	KdTexture m_backLayerTex4;
-	KdTexture m_backLayerTex5;
-	KdTexture m_backLayerTex6;
+	static const int m_backLayerNum = 12;
+	KdTexture m_backGrounds[m_backLayerNum];
 
-	static const int m_BackLayerNum = 12;
-	KdTexture m_BackArray[m_BackLayerNum];
+	static const int m_stageSelectsLayerNum = 2;
+	KdTexture m_stageSelects[m_stageSelectsLayerNum];
+	static const int m_stageSelectsOverLayerNum = 2;
+	KdTexture m_stageSelectsOverLayer[m_stageSelectsOverLayerNum];
+
 	C_Camera* m_pCamera = nullptr;
 	C_Map* m_pMap = nullptr;
 };

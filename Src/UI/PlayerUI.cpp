@@ -128,6 +128,7 @@ void C_PlayerUI::DrawPlayerSkill()
 {
 	//クールダウンゲージのサイズを計算
 	float skillCDGauge = m_pPlayer->GetSkillCD() / m_pPlayer->GetSkillCalcCD();
+	float cdNum = m_pPlayer->GetSkillCD() / 60.0;
 	//下地を描画
 	DrawTexFromTex(&m_playerSkillBaseTex, m_skillGaugePos);
 	//スキルアイコンの色をアクティブかどうかで変える
@@ -139,6 +140,14 @@ void C_PlayerUI::DrawPlayerSkill()
 	SHADER.m_spriteShader.SetMatrix(mat);
 	SHADER.m_spriteShader.DrawTex(&m_playerSkillCDTex, 0, 0, &Math::Rectangle(0, 0, cdRect.width, cdRect.height * skillCDGauge), &Math::Color(1.0f, 1.0f, 1.0f, 0.4f));
 	DrawTexFromTex(&m_playerSkillFrameTex, m_skillGaugePos);
+	//CDタイマー(数字)の描画
+	if (cdNum > 1 && cdNum < 10) {
+		m_pUIManager->CreateNumberUI(cdNum, m_skillGaugePos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+	}
+	else if (cdNum > 0)
+	{
+		m_pUIManager->CreateNumberUI(cdNum, { m_skillGaugePos.x - 11, m_skillGaugePos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+	}
 }
 
 void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vector2 a_pos)
@@ -198,7 +207,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	SHADER.m_spriteShader.SetMatrix(mat);
 	SHADER.m_spriteShader.DrawTex(&m_playerSkillCDTex, 0, 0, &Math::Rectangle(0, 0, cdRect.width, cdRect.height * gearCDGaugeRatio), &Math::Color(1.0f, 1.0f, 1.0f, 0.4f));
 	//CDタイマー(数字)の描画
-	if (cdNum > 1) {
+	if (cdNum > 1 && cdNum < 10) {
 		m_pUIManager->CreateNumberUI(cdNum, a_pos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
 	else if (cdNum > 0)
