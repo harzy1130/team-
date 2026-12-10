@@ -104,14 +104,7 @@ void C_EnemyProjectile::Update(C_Map* map, C_PlayerBase* player)
     if (playerTime <= 1.0f && playerTime < wallTime)
     {
         m_pos += m_velocity * playerTime;
-        const auto hpBefore = player->GetHP();
-        // 実際にダメージを受けた場合だけ毒を付与し、無敵・パリィ時は付与しない。
-        if (player->TakeDamage(m_damage, this) && player->GetAFlg()
-            && player->GetHP() < hpBefore && m_poisonSeconds > 0.0f)
-        {
-            if (auto* effect = player->GetEffect()) effect->SetPoison(m_poisonSeconds);
-        }
-        m_alive = false;
+        HitPlayer(*player);
     }
     else if (wallTime <= 1.0f)
     {
@@ -123,15 +116,38 @@ void C_EnemyProjectile::Update(C_Map* map, C_PlayerBase* player)
     if (m_frames == 0) m_alive = false;
 }
 
+void C_EnemyProjectile::HitPlayer(C_PlayerBase& player)
+{
+    const auto hpBefore = player.GetHP();
+    if (player.TakeDamage(m_damage, this) && player.GetAFlg()
+        && player.GetHP() < hpBefore && m_poisonSeconds > 0.0f)
+    {
+        if (auto* effect = player.GetEffect()) effect->SetPoison(m_poisonSeconds);
+    }
+    m_alive = false;
+}
+
+void C_EnemyProjectile::CheckPlayerMovement(C_PlayerBase* player,
+    const Math::Vector2& previousPlayerPosition)
+{
+    if (!m_alive || m_damage <= 0.0f || player == nullptr || !player->GetAFlg()) return;
+    auto start = previousPlayerPosition;
+    auto movement = player->GetPos() - start;
+    if (!std::isfinite(movement.x) || !std::isfinite(movement.y)) return;
+    // ステージ移動や落下復帰のワープ経路では接触を判定しない。
+    if (movement.LengthSquared() > 512.0f * 512.0f) { start = player->GetPos(); movement = {0,0}; }
+    float time = 0.0f;
+    if (Sweep(start, movement, player->GetRect(), m_pos.x + m_rect.left, m_pos.y + m_rect.bottom,
+        m_pos.x + m_rect.right, m_pos.y + m_rect.top, time)) HitPlayer(*player);
+}
+
 void C_EnemyProjectile::Draw(C_Camera* camera, KdTexture* texture) const
 {
     if (!m_alive || texture == nullptr) return;
-    const auto draw = camera != nullptr ? m_pos - camera->GetPos() : m_pos;
-    // 元画像は左向きなので、右向きに直してから射出角度を適用する。
-    //const auto matrix = Math::Matrix::CreateScale(-1.0f, 1.0f, 1.0f)
-    //    * Math::Matrix::CreateRotationZ(m_angle)
-    //    * Math::Matrix::CreateTranslation(draw.x, draw.y, 0.0f);
-    //SHADER.m_spriteShader.SetMatrix(matrix);
-    //SHADER.m_spriteShader.DrawTex(texture, Math::Rectangle(0, 0, 32, 12), 1.0f);
-    DrawTexFromTex(texture, draw, { 1.0f, 1.0f }, ToRadians(m_angle), Math::Color(1, 1, 1, 1));
+    const float zoom = camera != nullptr ? camera->GetZoomSize() : 1.0f;
+    const auto draw = (camera != nullptr ? m_pos - camera->GetPos() : m_pos) * zoom;
+    // atan2の結果はラジアン。描画関数が受け取る度数へ変換する。
+    // 元画像の針先は左向きなので、180度を加えて飛行方向へ合わせる。
+    const float drawAngleDegrees = DirectX::XMConvertToDegrees(m_angle) + 180.0f;
+    DrawTexFromTex(texture, draw, { zoom, zoom }, drawAngleDegrees, Math::Color(1, 1, 1, 1));
 }

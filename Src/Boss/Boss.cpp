@@ -1,4 +1,4 @@
-#include"Boss.h"
+ï»¿#include"Boss.h"
 #include "SE/SE.h"
 
 void C_Boss::OnDeath()
@@ -42,7 +42,7 @@ void C_Boss::BossUpdate()
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();
-	//ƒfƒoƒbƒO—p
+	//ãƒ‡ãƒãƒƒã‚°ç”¨
 	//m_pos = { 400, 0 };
 	//m_move = { 0, 0 };
 	//if (GetAsyncKeyState('J')) 
@@ -79,6 +79,12 @@ void C_Boss::BossUpdate()
 	{
 		m_pHit->PlayerHitCheck(this);
 	}
+}
+
+void C_Boss::CheckRealtimePlayerHits(const Math::Vector2&)
+{
+    if (m_bAlive && m_pHit != nullptr && m_pPlayer != nullptr && m_pPlayer->GetAFlg()
+        && !(m_moveState == State::walk || m_moveState == State::stance || m_moveState == State::tired)) m_pHit->PlayerHitCheck(this);
 }
 
 void C_Boss::EarthquakeUpdate()

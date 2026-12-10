@@ -239,6 +239,11 @@ void C_EnemyPoisonSwampSkill::Update(C_Map* map, C_PlayerBase* player)
             PlacePool({m_ball.GetPos().x, m_ball.GetHitBottom()}, map);
     }
     m_particles.Update(IsActive(), m_position, m_width);
+    CheckPlayerContact(player);
+}
+
+void C_EnemyPoisonSwampSkill::CheckPlayerContact(C_PlayerBase* player)
+{
     if (!IsActive() || player == nullptr || !player->GetAFlg()) return;
 
     // 足が液面に触れたときだけ既存の中毒を更新し、上を飛び越えた場合は適用しない。
@@ -292,30 +297,32 @@ bool C_EnemyPoisonSwampSkill::PlacePool(const Math::Vector2& impact, C_Map* map)
     return true;
 }
 
-void C_EnemyPoisonSwampSkill::Draw(const Math::Vector2& cameraPosition) const
+void C_EnemyPoisonSwampSkill::Draw(const Math::Vector2& cameraPosition, float zoom) const
 {
+    if (!std::isfinite(zoom) || zoom <= 0.0f) zoom = 1.0f;
+    auto& sprite = SHADER.m_spriteShader;
+    
+    const auto matrixFor = [&](const Math::Vector2& worldPosition)
+    {
+        const auto position = (worldPosition - cameraPosition) * zoom;
+        return Math::Matrix::CreateScale(zoom, zoom, 1.0f)
+            * Math::Matrix::CreateTranslation(position.x, position.y, 0.0f);
+    };
     if (IsActive())
     {
-        // 透明な余白を除いた液面を足場に重ね、消える直前にフェードする。
         const Math::Rectangle source(66, 267, 2041, 260);
         const Math::Color color(1.0f, 1.0f, 1.0f, std::min(1.0f, m_lifetime / 30.0f));
-        const auto position = m_position - cameraPosition;
-        SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
-        SHADER.m_spriteShader.DrawTex(&PoisonSwampTexture(),
-            static_cast<int>(std::lround(position.x)),
-            static_cast<int>(std::lround(position.y - 2.0f)),
+        sprite.SetMatrix(matrixFor(m_position + Math::Vector2(0.0f, -2.0f)));
+        sprite.DrawTex(&PoisonSwampTexture(), 0, 0,
             static_cast<int>(std::lround(m_width)), 24, &source, &color, {0.5f, 0.5f});
     }
-    m_particles.Draw(cameraPosition, PoisonBubbleTexture());
+    m_particles.Draw(cameraPosition, PoisonBubbleTexture(), zoom);
     if (m_ball.GetAlive())
     {
-        const auto position = m_ball.GetPos() - cameraPosition;
         const Math::Rectangle source(560, 342, 416, 390);
         const Math::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-        SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
-        SHADER.m_spriteShader.DrawTex(&PoisonBubbleTexture(),
-            static_cast<int>(std::lround(position.x)),
-            static_cast<int>(std::lround(position.y)),
-            22, 22, &source, &color, {0.5f, 0.5f});
+        sprite.SetMatrix(matrixFor(m_ball.GetPos()));
+        sprite.DrawTex(&PoisonBubbleTexture(), 0, 0, 22, 22, &source, &color, {0.5f, 0.5f});
     }
+    sprite.SetMatrix(Math::Matrix::Identity);
 }

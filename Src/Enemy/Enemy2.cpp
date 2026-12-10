@@ -177,7 +177,7 @@ namespace
 bool Enemy2::PreloadSprites()
 {
     return !CachedEnemy2Atlas().empty() && !CachedNeedlePixels().empty()
-        && C_EnemyPoisonSwampSkill::PreloadTextures();
+        && C_EnemyPoisonSwampSkill::PreloadTextures() && C_EnemyDustParticles::PreloadTexture();
 }
 
 bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map)
@@ -193,11 +193,12 @@ bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings&
     NewObbObjects({0.0f, 0.0f}, GetRect().right, GetRect().top, 0.0f);
     m_hitRange = 40.0f;
     if (!LoadEnemy2Atlas(GetSpriteTexture()) || !LoadNeedleTexture(m_needleTexture)
-        || !C_EnemyPoisonSwampSkill::PreloadTextures())
+        || !C_EnemyPoisonSwampSkill::PreloadTextures() || !C_EnemyDustParticles::PreloadTexture())
     { Release(); return false; }
     SetHp(80); SetAtk(12); SetMoveSpeed(1.5f); SetChaseSpeed(3.0f);
     SetVision(520.0f, 100.0f, 760.0f); SetVisionMap(map);
     m_map = map;
+    m_dust.Reset(); m_backstepLandingPending = false;
     m_retreat.Init(C_EnemyBackstepSkill::Settings{});
     m_poisonSwamp.Init(C_EnemyPoisonSwampSkill::Settings{});
     SetAttackSettings(AttackSettings{});
@@ -221,6 +222,7 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
 {
     if (!active)
     {
+        m_dust.Reset(); m_backstepLandingPending = false;
         ResetAwareness(); m_retreat.ResetEncounter(); CancelShot();
         m_projectiles.clear(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; m_player = nullptr; return;
     }
@@ -230,12 +232,20 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
     const bool hitDown = focused && (GetAsyncKeyState('H') & 0x8000) != 0;
     if (m_damageTestEnabled && hitDown && !m_testHitWasDown) TakeDamage(25, GetPos().x - 100.0f);
     m_testHitWasDown = hitDown;
-    if (!GetAlive()) { m_projectiles.clear(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; return; }
+    if (!GetAlive()) { m_dust.Reset(); m_backstepLandingPending = false; m_projectiles.clear(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; return; }
+    m_dust.Update();
     m_poisonSwamp.Update(m_map, m_player);
     if (m_cooldown > 0) --m_cooldown;
     if (IsHurt()) { m_retreat.Cancel(); m_poisonThrowFrames = 0; CancelShot(); }
     const auto previousPos = GetPos();
+    const bool wasGrounded = IsGrounded();
     EnemyBase::Update();
+    // 後方跳躍で離陸した後、空中から地面へ戻った瞬間に一度だけ発生させる。
+    if (m_backstepLandingPending && !wasGrounded && IsGrounded())
+    {
+        m_dust.EmitLanding({GetPos().x, GetHitBottom()});
+        m_backstepLandingPending = false;
+    }
     if (m_poisonThrowFrames > 0)
     {
         if (!IsChasing() || m_player == nullptr || IsHurt() || IsGrounded())
@@ -268,6 +278,7 @@ bool Enemy2::GetActionMove(float& horizontalMove)
         if (jumpSpeed > 0.0f)
         {
             StartJump(jumpSpeed);
+            m_backstepLandingPending = true;
             m_poisonThrowFrames = 6;
         }
         return true;
@@ -311,6 +322,13 @@ void Enemy2::CancelShot()
     m_shotState = ShotState::Ready; m_shotFrames = 0; m_firePending = false;
 }
 
+void Enemy2::CheckRealtimePlayerHits(C_PlayerBase* player, const Math::Vector2& previousPlayerPosition)
+{
+    if (!GetAlive() || player == nullptr || !player->GetAFlg()) return;
+    for (auto& projectile : m_projectiles) projectile.CheckPlayerMovement(player, previousPlayerPosition);
+    m_poisonSwamp.CheckPlayerContact(player);
+}
+
 void Enemy2::FireNeedle()
 {
     if (m_projectiles.size() >= 8) return;
@@ -338,7 +356,10 @@ void Enemy2::UpdateAnimation(const Math::Vector2& previousPos)
 void Enemy2::Draw()
 {
     if (!GetAlive()) return;
-    m_poisonSwamp.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0.0f, 0.0f));
+    m_poisonSwamp.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0.0f, 0.0f),
+        m_pCamera != nullptr ? m_pCamera->GetZoomSize() : 1.0f);
+    m_dust.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0,0),
+        m_pCamera != nullptr ? m_pCamera->GetZoomSize() : 1.0f);
     const Math::Rectangle source((m_spriteFrame % 4) * SpriteWidth,
         (m_spriteFrame / 4) * SpriteHeight, SpriteWidth, SpriteHeight);
     DrawSpriteFrame(source, SpriteWidth, SpriteHeight, true, FootPadding);
@@ -348,6 +369,7 @@ void Enemy2::Draw()
 
 void Enemy2::Release()
 {
+    m_dust.Reset(); m_backstepLandingPending = false;
     m_retreat.ResetEncounter(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; CancelShot(); m_cooldown = 0;
     m_projectiles.clear(); m_needleTexture.Release(); m_player = nullptr; m_map = nullptr;
     m_spriteFrame = 0; m_animationTicks = 0; m_testHitWasDown = false;

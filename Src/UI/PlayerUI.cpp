@@ -1,4 +1,4 @@
-#include "PlayerUI.h"
+ï»¿#include "PlayerUI.h"
 #include "UIManager.h"
 
 void C_PlayerUI::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
@@ -45,19 +45,19 @@ void C_PlayerUI::DrawPlayerHpGauge()
 	Math::Rectangle gaugeRect = CreateRectFromTex(&m_playerHpGaugeTex);
 	Math::Rectangle headRect = CreateRectFromTex(&m_playerHpHeadTex);
 	Math::Rectangle tailRect = CreateRectFromTex(&m_playerHpTailTex);
-	//ƒQ[ƒW‚Ì’·‚³‚ğŒvZ
+	//ã‚²ãƒ¼ã‚¸ã®é•·ã•ã‚’è¨ˆç®—
 	float healRatio = m_bufHeal / m_pPlayer->GetMAXHP();
 	float dmgRatio = m_bufDmg / m_pPlayer->GetMAXHP();
 	float gaugeWidth;
 	float gaugeX;
 	Math::Vector2 pos;
 
-	//‰º’n
+	//ä¸‹åœ°
 	DrawTexFromTex(&m_playerHpBaseTex, m_hpGaugePos);
 
 	Math::Color gaugeColor;
-	//ƒ_ƒ[ƒWƒoƒbƒtƒ@•`‰æ
-	//‚±‚ÌƒQ[ƒW‚Í‰ñ•œ‚É‚Í•qŠ´‚É”½‰‚µAƒ_ƒ[ƒW‚É‚Í“İŠ´‚É”½‰‚·‚é
+	//ãƒ€ãƒ¡ãƒ¼ã‚¸ãƒãƒƒãƒ•ã‚¡æç”»
+	//ã“ã®ã‚²ãƒ¼ã‚¸ã¯å›å¾©ã«ã¯æ•æ„Ÿã«åå¿œã—ã€ãƒ€ãƒ¡ãƒ¼ã‚¸ã«ã¯éˆæ„Ÿã«åå¿œã™ã‚‹
 	m_hpOffset = m_bufHeal > 0 ? headRect.width + tailRect.width : m_hpOffset * 0.9f;
 	float gaugeOffset = max(m_hpOffset - tailRect.width, 0.0f);
 	gaugeWidth = gaugeRect.width * dmgRatio + gaugeOffset;
@@ -69,22 +69,22 @@ void C_PlayerUI::DrawPlayerHpGauge()
 	SHADER.m_spriteShader.SetMatrix(CreateMat(pos));
 	SHADER.m_spriteShader.DrawTex(&m_playerHpHeadTex, 0, 0, &Math::Rectangle(headOffset, 0, headRect.width - headOffset, headRect.height), &gaugeColor);
 	SHADER.m_spriteShader.SetMatrix(Math::Matrix::CreateTranslation(m_hpGaugePos.x + gaugeX, m_hpGaugePos.y, 0.0f));
-	//1ƒhƒbƒg‚¸‚ê‚Ä‚µ‚Ü‚¤‚Ì‚Å+1
+	//1ãƒ‰ãƒƒãƒˆãšã‚Œã¦ã—ã¾ã†ã®ã§+1
 	SHADER.m_spriteShader.DrawTex(&m_playerHpGaugeTex, 0, 0, &Math::Rectangle(0, 0, gaugeWidth + 1, gaugeRect.height), &gaugeColor);
 
-	//‰ñ•œƒoƒbƒtƒ@•`‰æ
-	//‚±‚ÌƒQ[ƒW‚Íƒ_ƒ[ƒW‚É‚Í•qŠ´‚É”½‰‚µA‰ñ•œ‚É‚Í“İŠ´‚É”½‰‚·‚é
+	//å›å¾©ãƒãƒƒãƒ•ã‚¡æç”»
+	//ã“ã®ã‚²ãƒ¼ã‚¸ã¯ãƒ€ãƒ¡ãƒ¼ã‚¸ã«ã¯æ•æ„Ÿã«åå¿œã—ã€å›å¾©ã«ã¯éˆæ„Ÿã«åå¿œã™ã‚‹
 	if (m_pPlayer->GetHP() <= 0)goto DrawGaugeEnd;
 	gaugeWidth = gaugeRect.width * healRatio;
 	gaugeX = -gaugeRect.width / 2.0f + gaugeWidth / 2.0f;
-	//F’²®
+	//è‰²èª¿æ•´
 	gaugeColor = { Clamp((1 - healRatio) * 2, 1, 0), Clamp(healRatio * 2, 1, 0), 0, 1 };
 
-	//ƒQ[ƒW‚Ì•`‰æ
+	//ã‚²ãƒ¼ã‚¸ã®æç”»
 	pos = { m_hpGaugePos.x - gaugeRect.width / 2.0f - tailRect.width / 2.0f, m_hpGaugePos.y };
 	DrawTexFromTex(&m_playerHpTailTex, pos, { 1.0f, 1.0f }, 0.0f, gaugeColor);
 	SHADER.m_spriteShader.SetMatrix(Math::Matrix::CreateTranslation(m_hpGaugePos.x + gaugeX, m_hpGaugePos.y, 0.0f));
-	//1ƒhƒbƒg‚¸‚ê‚Ä‚µ‚Ü‚¤‚Ì‚Å+1
+	//1ãƒ‰ãƒƒãƒˆãšã‚Œã¦ã—ã¾ã†ã®ã§+1
 	SHADER.m_spriteShader.DrawTex(&m_playerHpGaugeTex, 0, 0, &Math::Rectangle(0, 0, gaugeWidth + 1, gaugeRect.height), &gaugeColor);
 	pos = { m_hpGaugePos.x - gaugeRect.width / 2.0f + gaugeWidth + headRect.width / 2.0f, m_hpGaugePos.y };
 	DrawTexFromTex(&m_playerHpHeadTex, pos, { 1.0f, 1.0f }, 0.0f, gaugeColor);
@@ -99,9 +99,9 @@ DrawGaugeEnd:;
 		//alpha = i % m_hpBorderLine == 0 && i != 0 ? 0.6f : alpha;
 		SHADER.m_spriteShader.DrawBox(x, m_hpGaugePos.y, thic, gaugeRect.height / 2, &Math::Color{ 0,0,0,alpha });
 	}
-	//˜g‚Ì•`‰æ
+	//æ ã®æç”»
 	DrawTexFromTex(&m_playerHpFrameTex, m_hpGaugePos, { 1.0f, 1.0f }, 0.0f);
-	//”š‚Ì•`‰æ
+	//æ•°å­—ã®æç”»
 	if (m_pPlayer->GetHP() >= 100) {
 		m_pUIManager->CreateNumberUI(m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
 	}
@@ -118,7 +118,7 @@ DrawGaugeEnd:;
 
 void C_PlayerUI::UpdatePlayerHpGauge()
 {
-	//HPƒQ[ƒW‚ÌXV
+	//HPã‚²ãƒ¼ã‚¸ã®æ›´æ–°
 	if (m_bufHeal == m_bufDmg && m_bufDmg == m_pPlayer->GetHP())return;
 		m_bufDmg = max((m_bufDmg - m_pPlayer->GetHP()) * 0.9f, 0.0f) + float(m_pPlayer->GetHP());
 		m_bufHeal = min((m_bufHeal - m_pPlayer->GetHP()) * 0.9f, 0.0f) + float(m_pPlayer->GetHP());
@@ -126,12 +126,12 @@ void C_PlayerUI::UpdatePlayerHpGauge()
 
 void C_PlayerUI::DrawPlayerSkill()
 {
-	//ƒN[ƒ‹ƒ_ƒEƒ“ƒQ[ƒW‚ÌƒTƒCƒY‚ğŒvZ
+	//ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³ã‚²ãƒ¼ã‚¸ã®ã‚µã‚¤ã‚ºã‚’è¨ˆç®—
 	float skillCDGauge = m_pPlayer->GetSkillCD() / m_pPlayer->GetSkillCalcCD();
 	float cdNum = m_pPlayer->GetSkillCD() / 60.0;
-	//‰º’n‚ğ•`‰æ
+	//ä¸‹åœ°ã‚’æç”»
 	DrawTexFromTex(&m_playerSkillBaseTex, m_skillGaugePos);
-	//ƒXƒLƒ‹ƒAƒCƒRƒ“‚ÌF‚ğƒAƒNƒeƒBƒu‚©‚Ç‚¤‚©‚Å•Ï‚¦‚é
+	//ã‚¹ã‚­ãƒ«ã‚¢ã‚¤ã‚³ãƒ³ã®è‰²ã‚’ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‹ã©ã†ã‹ã§å¤‰ãˆã‚‹
 	Math::Color CDColor = skillCDGauge > 0 ? INVALID_COLOR : VALID_COLOR;
 	DrawTexFromTex(m_pPlayerSkillIconTex, m_skillGaugePos, { 1.0f, 1.0f }, 0.0f, CDColor);
 
@@ -140,7 +140,7 @@ void C_PlayerUI::DrawPlayerSkill()
 	SHADER.m_spriteShader.SetMatrix(mat);
 	SHADER.m_spriteShader.DrawTex(&m_playerSkillCDTex, 0, 0, &Math::Rectangle(0, 0, cdRect.width, cdRect.height * skillCDGauge), &Math::Color(1.0f, 1.0f, 1.0f, 0.4f));
 	DrawTexFromTex(&m_playerSkillFrameTex, m_skillGaugePos);
-	//CDƒ^ƒCƒ}[(”š)‚Ì•`‰æ
+	//CDã‚¿ã‚¤ãƒãƒ¼(æ•°å­—)ã®æç”»
 	if (cdNum > 1 && cdNum < 10) {
 		m_pUIManager->CreateNumberUI(cdNum, m_skillGaugePos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
@@ -153,60 +153,64 @@ void C_PlayerUI::DrawPlayerSkill()
 void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vector2 a_pos)
 {
 	C_GearBase* gear = a_pGear.get();
-	//ƒN[ƒ‹ƒ_ƒEƒ“‚ÆƒAƒNƒeƒBƒuƒQ[ƒW‚ÌƒTƒCƒY‚ğŒvZ
+	//ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³ã¨ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‚²ãƒ¼ã‚¸ã®ã‚µã‚¤ã‚ºã‚’è¨ˆç®—
 	float gearCDGaugeRatio;
 	Math::Color CDIconColor;
 	float fanRatio;
 	float cdNum;
-	//ƒMƒA‚ªƒpƒbƒVƒuê—p‚©‚Ç‚¤‚©‚ÅƒQ[ƒW‚ÌŒvZ‚ğ•Ï‚¦‚é
+	//ã‚®ã‚¢ãŒãƒ‘ãƒƒã‚·ãƒ–å°‚ç”¨ã‹ã©ã†ã‹ã§ã‚²ãƒ¼ã‚¸ã®è¨ˆç®—ã‚’å¤‰ãˆã‚‹
 	if (gear->GetPassiveOnly())
 	{
-		gearCDGaugeRatio = gear->GetPassiveCD() / gear->GetCalcPassiveCDMax();
+		const float cooldownMax = gear->GetCalcPassiveCDMax();
+		gearCDGaugeRatio = cooldownMax > 0.0f ? Clamp(gear->GetPassiveCD() / cooldownMax, 1.0f, 0.0f) : 0.0f;
 		if (!gear->GetHavePassiveCD())gearCDGaugeRatio = 0;
 		CDIconColor = gear->GetPassiveCD() == 0 ? VALID_COLOR : INVALID_COLOR;
 		if (!gear->GetHavePassiveCD())CDIconColor = VALID_COLOR;
-		fanRatio = gear->GetPassiveTimer() / gear->GetPassiveTimerMax();
+		const float timerMax = gear->GetPassiveTimerMax();
+		fanRatio = timerMax > 0.0f ? Clamp(gear->GetPassiveTimer() / timerMax, 1.0f, 0.0f) : 0.0f;
 		if (gear->GetPassiveTimerMax() <= 0 && gear->GetWhilePassive())fanRatio = 1;
 		cdNum = gear->GetPassiveCD() / 60.0;
 	}
 	else
 	{
-		gearCDGaugeRatio = gear->GetActiveCD() / gear->GetCalcActiveCDMax();
+		const float cooldownMax = gear->GetCalcActiveCDMax();
+		gearCDGaugeRatio = cooldownMax > 0.0f ? Clamp(gear->GetActiveCD() / cooldownMax, 1.0f, 0.0f) : 0.0f;
 		CDIconColor = gear->GetActiveCD() > 0 || gear->GetWhileActive() ? INVALID_COLOR : VALID_COLOR;
 		if (!gear->GetWaitActiveTimer())CDIconColor = gear->GetActiveCD() == 0 ? VALID_COLOR : INVALID_COLOR;
-		fanRatio = gear->GetActiveTimer() / gear->GetActiveTimerMax();
+		const float timerMax = gear->GetActiveTimerMax();
+		fanRatio = timerMax > 0.0f ? Clamp(gear->GetActiveTimer() / timerMax, 1.0f, 0.0f) : 0.0f;
 		cdNum = gear->GetActiveCD() / 60.0;
 	}
 
-	//˜g‚Ì‚ÌF‚ğŒvZi‰ÁZ‡¬‚ÅF‚ª”ò‚Î‚È‚¢‚æ‚¤‚Éj
+	//æ ã®ã®è‰²ã‚’è¨ˆç®—ï¼ˆåŠ ç®—åˆæˆã§è‰²ãŒé£›ã°ãªã„ã‚ˆã†ã«ï¼‰
 	Math::Color frameColor = fanRatio > 0 ? INVALID_COLOR : VALID_COLOR;
-	//ƒMƒA‚Ì”­ŒõƒGƒtƒFƒNƒg‚Ì§Œä
+	//ã‚®ã‚¢ã®ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®åˆ¶å¾¡
 	int address = reinterpret_cast<std::uintptr_t>(&a_pGear);
 
 	auto itr = m_grow.find(address);
 	if (fanRatio > 0)
 	{
-		//ƒMƒA‚ÌƒAƒhƒŒƒX‚ğæ“¾‚µ‚ÄA”­ŒõƒGƒtƒFƒNƒg‚ÌƒRƒ“ƒeƒi‚É“o˜^‚³‚ê‚Ä‚¢‚é‚©Šm”F‚·‚éB
-		//‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Î“o˜^‚·‚éB‚³‚ê‚Ä‚¢‚ê‚ÎA”­ŒõƒGƒtƒFƒNƒg‚Ì–Ú•WƒTƒCƒY‚ğÅ‘å‚É‚·‚éB	
+		//ã‚®ã‚¢ã®ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’å–å¾—ã—ã¦ã€ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ã‚³ãƒ³ãƒ†ãƒŠã«ç™»éŒ²ã•ã‚Œã¦ã„ã‚‹ã‹ç¢ºèªã™ã‚‹ã€‚
+		//ã•ã‚Œã¦ã„ãªã‘ã‚Œã°ç™»éŒ²ã™ã‚‹ã€‚ã•ã‚Œã¦ã„ã‚Œã°ã€ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ç›®æ¨™ã‚µã‚¤ã‚ºã‚’æœ€å¤§ã«ã™ã‚‹ã€‚	
 		if (itr == m_grow.end()) AddGrowEffect(address, a_pos);
 		else itr->second.destSize = 1.0f;
 	}
 	else
 	{
-		//ƒMƒA‚ÌƒAƒhƒŒƒX‚ªŠù‚É“o˜^‚³‚ê‚Ä‚¢‚ÄAƒAƒNƒeƒBƒuƒ^ƒCƒ}[‚Ì•`‰æ‚ª‚È‚¢‚È‚ç–Ú•WƒTƒCƒY‚ğ0‚É‚µ‚ÄA”­ŒõƒGƒtƒFƒNƒg‚ğÁ‚·
+		//ã‚®ã‚¢ã®ã‚¢ãƒ‰ãƒ¬ã‚¹ãŒæ—¢ã«ç™»éŒ²ã•ã‚Œã¦ã„ã¦ã€ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‚¿ã‚¤ãƒãƒ¼ã®æç”»ãŒãªã„ãªã‚‰ç›®æ¨™ã‚µã‚¤ã‚ºã‚’0ã«ã—ã¦ã€ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’æ¶ˆã™
 		if (itr != m_grow.end())itr->second.destSize = 0.0f;
 	}
-	//‰º’n‚Ì•`‰æ
+	//ä¸‹åœ°ã®æç”»
 	DrawTexFromTex(&m_playerSkillBaseTex, a_pos);
-	//ƒvƒŒƒCƒ„[‚©‚ç‚à‚ç‚Á‚½ƒMƒA‚ÌƒAƒCƒRƒ“‚ğ•`‰æ
+	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‹ã‚‰ã‚‚ã‚‰ã£ãŸã‚®ã‚¢ã®ã‚¢ã‚¤ã‚³ãƒ³ã‚’æç”»
 	DrawTexFromTex(gear->GetGearIconTex(), a_pos, { 1.0f, 1.0f }, 0.0f, CDIconColor);
-	//ƒN[ƒ‹ƒ_ƒEƒ“ƒQ[ƒW‚Ì•`‰æ
+	//ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³ã‚²ãƒ¼ã‚¸ã®æç”»
 	Math::Rectangle cdRect = CreateRectFromTex(&m_playerSkillCDTex);
 	Math::Matrix mat;
 	mat = CreateMat({ a_pos.x, a_pos.y - (cdRect.height * (1 - gearCDGaugeRatio) / 2.0f) }, { 1,1 }, 180.0f);
 	SHADER.m_spriteShader.SetMatrix(mat);
 	SHADER.m_spriteShader.DrawTex(&m_playerSkillCDTex, 0, 0, &Math::Rectangle(0, 0, cdRect.width, cdRect.height * gearCDGaugeRatio), &Math::Color(1.0f, 1.0f, 1.0f, 0.4f));
-	//CDƒ^ƒCƒ}[(”š)‚Ì•`‰æ
+	//CDã‚¿ã‚¤ãƒãƒ¼(æ•°å­—)ã®æç”»
 	if (cdNum > 1 && cdNum < 10) {
 		m_pUIManager->CreateNumberUI(cdNum, a_pos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
@@ -214,11 +218,11 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	{
 		m_pUIManager->CreateNumberUI(cdNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
-	//˜gü‚Ì•`‰æ
+	//æ ç·šã®æç”»
 	DrawTexFromTex(&m_playerSkillFrameTex, a_pos, { 1.0f, 1.0f }, 0.0f, frameColor);
-	//‰æ‘œ‚ÌîŒ`Ø‚èæ‚è‚ÅƒAƒNƒeƒBƒuƒ^ƒCƒ}[‚ğ•\Œ»‚µAƒŒƒ“ƒ_[ƒeƒNƒXƒ`ƒƒ‚É•`‰æ‚·‚é
+	//ç”»åƒã®æ‰‡å½¢åˆ‡ã‚Šå–ã‚Šã§ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‚¿ã‚¤ãƒãƒ¼ã‚’è¡¨ç¾ã—ã€ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒ†ã‚¯ã‚¹ãƒãƒ£ã«æç”»ã™ã‚‹
 	CreateFanTex(&m_playerSkillGaugeTex, &m_renderTex, CreateRectFromTex(&m_playerSkillGaugeTex), 360 * fanRatio);
-	//ƒŒƒ“ƒ_[ƒeƒNƒXƒ`ƒƒ‚ğ‰ÁZ‡¬‚Å•`‰æ‚·‚é
+	//ãƒ¬ãƒ³ãƒ€ãƒ¼ãƒ†ã‚¯ã‚¹ãƒãƒ£ã‚’åŠ ç®—åˆæˆã§æç”»ã™ã‚‹
 	D3D.SetBackBuffer();
 	D3D.SetBlendState(BlendMode::Add);
 	DrawTexFromTex(&m_renderTex, a_pos, { 1.0f, 1.0f }, 0.0f, Math::Color{ 1.0f, 0.5f, 0.0f, 1.0f });
@@ -259,13 +263,13 @@ void C_PlayerUI::AddStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime
 
 void C_PlayerUI::DrawGrowEffect()
 {
-	//”­ŒõƒGƒtƒFƒNƒg‚Ì•`‰æ
+	//ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®æç”»
 	D3D.SetBlendState(BlendMode::Add);
 	for (auto& g : m_grow)
 	{
 		for (int i = 0;i < lightNum;i++)
 		{
-			//ŠeŒõŒ¹‚Ì•`‰æ
+			//å„å…‰æºã®æç”»
 			DrawTexFromTex(&m_growTex, g.second.pos, g.second.light[i].scale * g.second.size, g.second.light[i].deg, g.second.light[i].color);
 		}
 	}
@@ -274,35 +278,35 @@ void C_PlayerUI::DrawGrowEffect()
 
 void C_PlayerUI::UpdateGrowEffect()
 {
-	//”­ŒõƒGƒtƒFƒNƒg‚ÌXV
+	//ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®æ›´æ–°
 	for (auto itr = m_grow.begin(); itr != m_grow.end();)
 	{
-		//”­ŒõƒGƒtƒFƒNƒg‚ÌƒTƒCƒY‚ğ–Ú•WƒTƒCƒY‚É‹ß‚Ã‚¯‚é
+		//ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ã‚µã‚¤ã‚ºã‚’ç›®æ¨™ã‚µã‚¤ã‚ºã«è¿‘ã¥ã‘ã‚‹
 		itr->second.size = itr->second.destSize + (itr->second.size - itr->second.destSize) * 0.98f;
 		if (itr->second.size < 0.5)
 		{
-			//”­ŒõƒGƒtƒFƒNƒg‚ÌƒTƒCƒY‚ª¬‚³‚­‚È‚Á‚½‚çíœ
+			//ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ã‚µã‚¤ã‚ºãŒå°ã•ããªã£ãŸã‚‰å‰Šé™¤
 			itr = m_grow.erase(itr);
 			continue;
 		}
 		for (int i = 0;i < lightNum;i++)
 		{
-			//ŠeŒõŒ¹‚ÌŠp“x‚ğXV
+			//å„å…‰æºã®è§’åº¦ã‚’æ›´æ–°
 			if (i < lightNum / 2)itr->second.light[i].deg += 1.0f;
 			else itr->second.light[i].deg -= i == lightNum - 1 ? 1.0f : 2.0f;
 			if (itr->second.light[i].deg > 360.0f)itr->second.light[i].deg -= 360.0f;
 			itr->second.light[i].scale.x = 1.0f + sinf(ToRadians(itr->second.light[i].deg)) * 0.2f;
 			itr->second.light[i].scale.y = 0.8f;
 		}
-		//ƒ‹[ƒv“à‚ÅƒRƒ“ƒeƒi‚ğíœ‚·‚é‚½‚ßAƒCƒeƒŒ[ƒ^‚ği‚ß‚é‚Ì‚ÍÅŒã‚És‚¤
+		//ãƒ«ãƒ¼ãƒ—å†…ã§ã‚³ãƒ³ãƒ†ãƒŠã‚’å‰Šé™¤ã™ã‚‹ãŸã‚ã€ã‚¤ãƒ†ãƒ¬ãƒ¼ã‚¿ã‚’é€²ã‚ã‚‹ã®ã¯æœ€å¾Œã«è¡Œã†
 		++itr;
 	}
 }
 
 void C_PlayerUI::AddGrowEffect(int a_addres,Math::Vector2 a_pos)
 {
-	//”­ŒõƒGƒtƒFƒNƒg‚ğ’Ç‰Á‚·‚é
-	//‰Šú‰»‚ğ‚µ‚½grow‚ğì¬‚µAƒRƒ“ƒeƒi‚É’Ç‰Á‚·‚é
+	//ç™ºå…‰ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’è¿½åŠ ã™ã‚‹
+	//åˆæœŸåŒ–ã‚’ã—ãŸgrowã‚’ä½œæˆã—ã€ã‚³ãƒ³ãƒ†ãƒŠã«è¿½åŠ ã™ã‚‹
 	S_Grow grow;
 	grow.pos = a_pos;
 	grow.size = 0.7f;

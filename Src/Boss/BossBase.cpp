@@ -1,4 +1,4 @@
-#include "BossBase.h"
+﻿#include "BossBase.h"
 
 void C_BossBase::SetPlayerClass(C_PlayerBase* a_pPlayer)
 {
@@ -49,9 +49,20 @@ void C_BossBase::Draw()
 {
 	if (!m_bAlive)return;
 	if (m_invincibleFrames > 0 && (m_invincibleFrames / 4) % 2 == 0) return;
-	if(m_animationPattern >= m_textureArray.size()) return;
-	if(m_animationFrame >= m_textureArray[m_animationPattern].size()) return;
-	DrawTexFromTex(m_textureArray[m_animationPattern][m_animationFrame].get(), m_mat);
+	m_mat = CalcDrawMatrix();
+	if (m_textureArray.empty())
+	{
+		// 既存のボス・部位は従来の横並び画像をそのまま使用する。
+		SHADER.m_spriteShader.SetMatrix(m_mat);
+		SHADER.m_spriteShader.DrawTex(&m_texture,
+			Math::Rectangle(m_texWidth * m_animationFrame, 0, m_texWidth, m_texHeight), 1.0f);
+	}
+	else
+	{
+		if (m_animationPattern < 0 || m_animationPattern >= static_cast<int>(m_textureArray.size())) return;
+		if (m_animationFrame < 0 || m_animationFrame >= static_cast<int>(m_textureArray[m_animationPattern].size())) return;
+		DrawTexFromTex(m_textureArray[m_animationPattern][m_animationFrame].get(), m_mat);
+	}
 	DrawHitBox();
 }
 
@@ -119,7 +130,13 @@ void C_BossBase::Animation(float a_speed, bool a_loop)
 {
 	float speed = fabsf(a_speed);
 	int sign = GetSign(a_speed);
-	int maxAnimationFrame = static_cast<int>(m_textureArray[m_animationPattern].size());
+	int maxAnimationFrame = m_animationMaxFrame;
+	if (!m_textureArray.empty())
+	{
+		if (m_animationPattern < 0 || m_animationPattern >= static_cast<int>(m_textureArray.size())) return;
+		maxAnimationFrame = static_cast<int>(m_textureArray[m_animationPattern].size());
+	}
+	if (maxAnimationFrame <= 0) return;
 	m_animationCnt += speed;
 	if(m_animationCnt >= m_animationWait)
 	{

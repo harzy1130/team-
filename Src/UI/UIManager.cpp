@@ -1,8 +1,9 @@
-#include"UIManager.h"
+Ôªø#include"UIManager.h"
 
 void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera)
 {
 	m_hintUI.Init(a_pPlayerBase, a_pCamera);
+	m_dialogueManager.Init(a_pPlayerBase, a_pCamera);
 	std::string path = "Src/UI/Texture/NumberUI/";
 	m_numberTex.Load(path + "number.png");
 	m_numberFrameTex.Load(path + "numberFrame.png");
@@ -28,6 +29,7 @@ void C_UIManager::Update(GameState gameState, int stage)
 {
 	const bool inGame = gameState == GameState::Game;
 	m_hintUI.Update(inGame, stage);
+	m_dialogueManager.Update(gameState, stage);
 	if (!inGame && gameState != GameState::Select) return;
 
 	m_playerUI.Update();
@@ -59,6 +61,7 @@ void C_UIManager::Draw()
 		if (!m_numberUI[i].GetDrawFlg()) continue;
 		m_numberUI[i].DrawDecimal();
 	}
+	m_dialogueManager.Draw();
 }
 
 void C_UIManager::ArmoryUIDraw()
@@ -73,6 +76,7 @@ void C_UIManager::ArmoryUIDraw()
 void C_UIManager::Release()
 {
 	m_hintUI.Release();
+	m_dialogueManager.Release();
 	m_numberTex.Release();
 	m_numberFrameTex.Release();
 	m_playerUI.Release();
@@ -81,7 +85,7 @@ void C_UIManager::Release()
 	m_recoveryUI.Release();
 }
 
-//É_ÉÅÅ[ÉWUIê∂ê¨(ílÇìnÇ∑ÇæÇØ)
+//„ÉÄ„É°„Éº„Ç∏UIÁîüÊàê(ÂÄ§„ÇíÊ∏°„Åô„Å†„Åë)
 void C_UIManager::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical, bool a_backstab)
 {
 	m_damageUI.CreateDamageUI(a_Damage, a_Pos, a_movingDirectionX, a_critical, a_backstab);
@@ -139,4 +143,19 @@ void C_UIManager::CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::
 void C_UIManager::AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time)
 {
 	m_playerUI.AddStatusChip(a_tag, a_pTex, a_maxTime, a_time);
+}
+
+void C_UIManager::ShowDialogue(const std::string& message, const std::string& speaker, const KdTexture* portrait)
+{
+	m_dialogueManager.Show(message, speaker, portrait);
+}
+
+void C_UIManager::CloseDialogue()
+{
+	m_dialogueManager.Close();
+}
+
+void C_UIManager::UpdateDialogueCamera()
+{
+	m_dialogueManager.UpdateCamera();
 }

@@ -1,5 +1,6 @@
-#include "main.h"
+﻿#include "main.h"
 #include "Scene.h"
+#include "SE/SE.h"
 
 void Scene::Draw2D()
 {
@@ -31,11 +32,14 @@ void Scene::Update()
 {
 	const bool inGame   = m_game.GetGameState() == GameState::Game;
 	const bool inSelect = m_game.GetGameState() == GameState::Select;
+
+    const bool worldStep = UpdateSlowMotionTest();
+    const auto previousPlayerPosition = m_player.GetPos();
 	m_backgroundManager.Update();
 	if (inSelect)m_armory.Update();
 	if (inSelect || inGame)
 	{
-		m_camera.Update();
+		m_ui.UpdateDialogueCamera();
 		m_map.Update();
 		if (!m_armory.GetArmoryOpen()) {
 			if (!m_bSlowMotion) {
@@ -50,22 +54,50 @@ void Scene::Update()
 		m_particle.Update();
 
 	}
-	if (!m_bSlowMotion)
+    // プレイヤーは通常更新のまま。停止中の敵弾への移動接触を毎フレーム調べる。
+    if (inGame && m_testSlowMotion.IsActive() && m_player.GetAFlg())
+    {
+        m_enemies.CheckRealtimePlayerHits(&m_player, previousPlayerPosition);
+        if (auto* boss = m_bossManager.GetBoss()) boss->CheckRealtimePlayerHits(previousPlayerPosition);
+    }
+	if (worldStep && !m_bSlowMotion)
 	{
 		m_enemies.Update(m_player.GetAFlg() ? &m_player : nullptr, inGame);
 		m_bossManager.Update();
 	}
-	else if ((int)m_flame % 2 == 0)
+	else if (worldStep && (int)m_flame % 2 == 0)
 	{
 		m_enemies.Update(m_player.GetAFlg() ? &m_player : nullptr, inGame);
 		m_bossManager.Update();
 	}
 	m_game.Update();
+    if (m_game.GetGameState() != GameState::Game || !m_player.GetAFlg()
+        || m_slowMotionStage != m_map.GetStageNum()) m_testSlowMotion.Reset();
 	m_ui.Update(static_cast<GameState>(m_game.GetGameState()), m_map.GetStageNum());
+    SE.UpdateBgm(m_game.GetGameState() == GameState::Game
+        && m_player.GetAFlg() && m_enemies.HasEngagedEnemy());
+}
+
+bool Scene::UpdateSlowMotionTest()
+{
+    const bool inGame = m_game.GetGameState() == GameState::Game && m_player.GetAFlg();
+    if (!inGame || m_slowMotionStage != m_map.GetStageNum()) m_testSlowMotion.Reset();
+    m_slowMotionStage = m_map.GetStageNum();
+    const HWND window = GetActiveWindow();
+    const bool focused = window != nullptr && GetForegroundWindow() == window;
+    const bool keyDown = (GetAsyncKeyState('G') & 0x8000) != 0;
+    const bool guiInput = ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().WantCaptureKeyboard;
+    if (inGame && focused && !guiInput && keyDown && !m_slowMotionTestKeyWasDown)
+        m_testSlowMotion.Start(0.25f, 1.2f);
+    m_slowMotionTestKeyWasDown = keyDown;
+    return m_testSlowMotion.Update();
 }
 
 void Scene::Init()
 {
+    m_testSlowMotion.Reset();
+    m_slowMotionTestKeyWasDown = false;
+    m_slowMotionStage = -1;
 	m_backgroundManager.Init(&m_camera, &m_map);
 	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies);
 	std::string path = "Texture/";
@@ -105,6 +137,8 @@ void Scene::Init()
 
 void Scene::Release()
 {
+    m_testSlowMotion.Reset();
+    m_slowMotionTestKeyWasDown = false;
 	m_backTex.Release();
 	m_chipTex.Release();
 	m_playerTex.Release();
@@ -128,4 +162,6 @@ void Scene::Release()
 void Scene::ImGuiUpdate()
 {
 	m_gui.Draw(m_player, m_enemies, m_game, m_map);
-}
+} 
+
+

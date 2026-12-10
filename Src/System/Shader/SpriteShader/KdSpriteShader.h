@@ -1,10 +1,10 @@
-#pragma once
+ï»¿#pragma once
 
 #include "SpriteFont.h"
 
 //===================================================
 //
-// 2D•`‰æƒVƒF[ƒ_
+// 2Dæç”»ã‚·ã‚§ãƒ¼ãƒ€
 //
 //===================================================
 class KdSpriteShader {
@@ -17,13 +17,13 @@ public:
 	};
 
 	//===========================================
-	// ‰Šú‰»E‰ğ•ú
+	// åˆæœŸåŒ–ãƒ»è§£æ”¾
 	//===========================================
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	bool Init();
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	void Release();
 
 	// 
@@ -33,129 +33,139 @@ public:
 
 	//===========================================
 	//
-	// •`‰æŒn
+	// æç”»ç³»
 	//
 	//===========================================
 
-	// •`‰æŠJn
-	// ƒXƒe[ƒg‚Ì‹L‰¯E•ÏX‚âA2D•`‰æ—p‚Ìs—ñ‚Ìİ’èAƒVƒF[ƒ_Ø‚è‘Ö‚¦‚È‚Ç‚ğs‚¤
-	// Elinear			c üŒ`•âŠÔƒ‚[ƒh‚É‚·‚é
-	// EdisableZBuffer	c Zƒoƒbƒtƒ@‚ğg—p‚µ‚È‚¢
+	// æç”»é–‹å§‹
+	// ã‚¹ãƒ†ãƒ¼ãƒˆã®è¨˜æ†¶ãƒ»å¤‰æ›´ã‚„ã€2Dæç”»ç”¨ã®è¡Œåˆ—ã®è¨­å®šã€ã‚·ã‚§ãƒ¼ãƒ€åˆ‡ã‚Šæ›¿ãˆãªã©ã‚’è¡Œã†
+	// ãƒ»linear			â€¦ ç·šå½¢è£œé–“ãƒ¢ãƒ¼ãƒ‰ã«ã™ã‚‹
+	// ãƒ»disableZBuffer	â€¦ Zãƒãƒƒãƒ•ã‚¡ã‚’ä½¿ç”¨ã—ãªã„
 	void Begin(bool linear = false, bool disableZBuffer = true);
 
-	// •`‰æI—¹
-	//  Begin()‚Å‹L‰¯‚µ‚Ä‚¢‚½ƒXƒe[ƒg‚ğ•œŒ³ 
+	// æç”»çµ‚äº†
+	//  Begin()ã§è¨˜æ†¶ã—ã¦ã„ãŸã‚¹ãƒ†ãƒ¼ãƒˆã‚’å¾©å…ƒ 
 	void End();
 
-	// •ÏŠ·s—ñƒZƒbƒg
+	// å¤‰æ›è¡Œåˆ—ã‚»ãƒƒãƒˆ
 	void SetMatrix(const Math::Matrix& m)
 	{
 		m_cb0.Work().mTransform = m;
 	}
 
-	// 2D‰æ‘œ•`‰æ(Begin`EndŠÔ‚ÅÀs‚·‚é‚ÆAˆ—Œø—¦‚ªã‚ª‚é)
-	// Etex			c •`‰æ‚·‚éƒeƒNƒXƒ`ƒƒ(Texture)
-	// Ex				c xÀ•W(ƒsƒNƒZƒ‹)
-	// Ey				c yÀ•W(ƒsƒNƒZƒ‹)
-	// Ew				c wÀ•W(ƒsƒNƒZƒ‹)
-	// Eh				c hÀ•W(ƒsƒNƒZƒ‹)
-	// EsrcRect		c Œ³‰æ‘œ‚ÌRECT nullptr‚Å‘S‘Ì
-	// Ecolor			c F(RGBA) nullptr‚ÅF‚ÍƒZƒbƒg‚µ‚È‚¢(‘O‰ñ‚Ì•`‰æ‚ÌF‚ªg—p‚³‚ê‚é)
-	// Epivot			c Šî€“_ 0.0`1.0‚Ì”ÍˆÍ‚Åw’è‚·‚é
+	// 2Dç”»åƒæç”»(Beginï½Endé–“ã§å®Ÿè¡Œã™ã‚‹ã¨ã€å‡¦ç†åŠ¹ç‡ãŒä¸ŠãŒã‚‹)
+	// ãƒ»tex			â€¦ æç”»ã™ã‚‹ãƒ†ã‚¯ã‚¹ãƒãƒ£(Texture)
+	// ãƒ»x				â€¦ xåº§æ¨™(ãƒ”ã‚¯ã‚»ãƒ«)
+	// ãƒ»y				â€¦ yåº§æ¨™(ãƒ”ã‚¯ã‚»ãƒ«)
+	// ãƒ»w				â€¦ wåº§æ¨™(ãƒ”ã‚¯ã‚»ãƒ«)
+	// ãƒ»h				â€¦ håº§æ¨™(ãƒ”ã‚¯ã‚»ãƒ«)
+	// ãƒ»srcRect		â€¦ å…ƒç”»åƒã®RECT nullptrã§å…¨ä½“
+	// ãƒ»color			â€¦ è‰²(RGBA) nullptrã§è‰²ã¯ã‚»ãƒƒãƒˆã—ãªã„(å‰å›ã®æç”»æ™‚ã®è‰²ãŒä½¿ç”¨ã•ã‚Œã‚‹)
+	// ãƒ»pivot			â€¦ åŸºæº–ç‚¹ 0.0ï½1.0ã®ç¯„å›²ã§æŒ‡å®šã™ã‚‹
 	void DrawTex(const KdTexture* tex, int x, int y, int w, int h, const Math::Rectangle* srcRect = nullptr, const Math::Color* color = &Math::Color(1, 1, 1, 1), const Math::Vector2& pivot = { 0.5, 0.5f });
 
-	// 2D‰æ‘œ•`‰æ(Begin`EndŠÔ‚ÅÀs‚·‚é‚ÆAˆ—Œø—¦‚ªã‚ª‚é)
-	// •‚Æ‚‚³‚Ítex‚Ìî•ñ‚ªg—p‚³‚ê‚é
-	// Etex			c •`‰æ‚·‚éƒeƒNƒXƒ`ƒƒ(Texture)
-	// Ex				c xÀ•W(ƒsƒNƒZƒ‹)
-	// Ey				c yÀ•W(ƒsƒNƒZƒ‹)
-	// EsrcRect		c Œ³‰æ‘œ‚ÌRECT
-	// Ecolor			c F(RGBA)
-	// Epivot			c Šî€“_ 0.0`1.0‚Ì”ÍˆÍ‚Åw’è‚·‚é
+	// 2Dç”»åƒæç”»(Beginï½Endé–“ã§å®Ÿè¡Œã™ã‚‹ã¨ã€å‡¦ç†åŠ¹ç‡ãŒä¸ŠãŒã‚‹)
+	// å¹…ã¨é«˜ã•ã¯texã®æƒ…å ±ãŒä½¿ç”¨ã•ã‚Œã‚‹
+	// ãƒ»tex			â€¦ æç”»ã™ã‚‹ãƒ†ã‚¯ã‚¹ãƒãƒ£(Texture)
+	// ãƒ»x				â€¦ xåº§æ¨™(ãƒ”ã‚¯ã‚»ãƒ«)
+	// ãƒ»y				â€¦ yåº§æ¨™(ãƒ”ã‚¯ã‚»ãƒ«)
+	// ãƒ»srcRect		â€¦ å…ƒç”»åƒã®RECT
+	// ãƒ»color			â€¦ è‰²(RGBA)
+	// ãƒ»pivot			â€¦ åŸºæº–ç‚¹ 0.0ï½1.0ã®ç¯„å›²ã§æŒ‡å®šã™ã‚‹
 	void DrawTex(const KdTexture* tex, int x, int y, const Math::Rectangle* srcRect = nullptr, const Math::Color* color = &Math::Color(1, 1, 1, 1), const Math::Vector2& pivot = { 0.5, 0.5f })
 	{
 		if (tex == nullptr)return;
 		DrawTex(tex, x, y, srcRect->width, srcRect->height, srcRect, color, pivot);
 	}
 
-	//‚SE‚TŒ‚Ìö‹Æ—pƒVƒ“ƒvƒ‹”Å
+	//ï¼”ãƒ»ï¼•æœˆã®æˆæ¥­ç”¨ã‚·ãƒ³ãƒ—ãƒ«ç‰ˆ
 	void DrawTex(const KdTexture* tex, const Math::Rectangle& srcRect = { 0,0,0,0 }, const float alpha = 1.0f, const Math::Vector2& pivot = { 0.5, 0.5f })
 	{
 		if (tex == nullptr)return;
 		DrawTex(tex, 0, 0, srcRect.width, srcRect.height, &srcRect, &Math::Color(1, 1, 1, alpha), pivot);
 	}
 
-	//‚SE‚TŒ‚Ìö‹Æ—p•¶š•\¦
+	//ï¼”ãƒ»ï¼•æœˆã®æˆæ¥­ç”¨æ–‡å­—è¡¨ç¤º
+    // å®Ÿéš›ã®ãƒ•ã‚©ãƒ³ãƒˆå¹…ã‚’æ¸¬ã‚Šã€æŒ‡å®šã—ãŸXåº§æ¨™ã‚’ä¸­å¿ƒã«æ–‡å­—ã‚’æãã€‚
+    void DrawStringCentered(float x, float y, const char text[], const Math::Vector4& color)
+    {
+        if (text == nullptr || spriteFont == nullptr) return;
+        std::vector<WCHAR> wideText(strlen(text) + 1);
+        mbstowcs_s(nullptr, wideText.data(), wideText.size(), text, _TRUNCATE);
+        const float width = DirectX::XMVectorGetX(spriteFont->MeasureString(wideText.data()));
+        DrawString(x - width * 0.5f, y, text, color);
+    }
+
 	void DrawString(float _x, float _y, const char _text[], const Math::Vector4& _color)
 	{
-		//ƒƒCƒh•¶š—ñ‚É•ÏŠ·‚·‚é•K—v‚ª‚ ‚é
+		//ãƒ¯ã‚¤ãƒ‰æ–‡å­—åˆ—ã«å¤‰æ›ã™ã‚‹å¿…è¦ãŒã‚ã‚‹
 		WCHAR *_wtext = new WCHAR[strlen(_text) + 1];
 		mbstowcs_s(nullptr, _wtext, strlen(_text) + 1, _text, _TRUNCATE);
 
-		//Begin‘O‚ÌBlendState‚ğæ“¾
+		//Beginå‰ã®BlendStateã‚’å–å¾—
 		ID3D11BlendState *oldBlendState = 0;
 		float oldFactor[4];
 		UINT oldMask = 0;
 		D3D.GetDevContext()->OMGetBlendState(&oldBlendState, oldFactor, &oldMask);
 
-		//BlendState‚ğˆø‚«Œp‚¢‚ÅBegin
+		//BlendStateã‚’å¼•ãç¶™ã„ã§Begin
 		spriteBatch->Begin(DirectX::SpriteSortMode_Deferred, oldBlendState);
 		spriteFont->DrawString(spriteBatch, _wtext, Math::Vector2(_x + 640, -_y + 360), _color);
 		spriteBatch->End();
 
-		//Begin‘O‚ÌBlendState‚ğ•œŒ³
+		//Beginå‰ã®BlendStateã‚’å¾©å…ƒ
 		D3D.GetDevContext()->OMSetBlendState(oldBlendState, oldFactor, oldMask);
 
-		//ˆêæ“¾‚µ‚½BlendState‚ğ‰ğ•ú (‰ğ•ú‚µ‚È‚¢‚ÆQÆƒJƒEƒ“ƒg‚ªŒ¸‚ç‚È‚¢)
+		//ä¸€æ™‚å–å¾—ã—ãŸBlendStateã‚’è§£æ”¾ (è§£æ”¾ã—ãªã„ã¨å‚ç…§ã‚«ã‚¦ãƒ³ãƒˆãŒæ¸›ã‚‰ãªã„)
 		KdSafeRelease(oldBlendState);
 		
 		delete[] _wtext;
 	}
 
 
-	// “_‚ğ•`‰æ
-	// Ex				c “_‚ÌXÀ•W
-	// Ey				c “_‚ÌYÀ•W
-	// Ecolor			c F(RGBA)
+	// ç‚¹ã‚’æç”»
+	// ãƒ»x				â€¦ ç‚¹ã®Xåº§æ¨™
+	// ãƒ»y				â€¦ ç‚¹ã®Yåº§æ¨™
+	// ãƒ»color			â€¦ è‰²(RGBA)
 	void DrawPoint(int x, int y, const Math::Color* color = &Math::Color(1, 1, 1, 1));
 
-	// 2Dü‚ğ•`‰æ
-	// Ex1				c “_‚P‚ÌXÀ•W
-	// Ey1				c “_‚P‚ÌYÀ•W
-	// Ex2				c “_‚Q‚ÌXÀ•W
-	// Ey2				c “_‚Q‚ÌYÀ•W
-	// Ecolor			c F(RGBA)
+	// 2Dç·šã‚’æç”»
+	// ãƒ»x1				â€¦ ç‚¹ï¼‘ã®Xåº§æ¨™
+	// ãƒ»y1				â€¦ ç‚¹ï¼‘ã®Yåº§æ¨™
+	// ãƒ»x2				â€¦ ç‚¹ï¼’ã®Xåº§æ¨™
+	// ãƒ»y2				â€¦ ç‚¹ï¼’ã®Yåº§æ¨™
+	// ãƒ»color			â€¦ è‰²(RGBA)
 	void DrawLine(int x1, int y1, int x2, int y2, const Math::Color* color = &Math::Color(1, 1, 1, 1));
 
-	// OŠpŒ`‚ğ•`‰æ
-	// Ex1				c À•W‚P‚ÌXÀ•W
-	// Ey1				c À•W‚P‚ÌYÀ•W
-	// Ex2				c À•W‚Q‚ÌXÀ•W
-	// Ey2				c À•W‚Q‚ÌYÀ•W
-	// Ex3				c À•W‚R‚ÌXÀ•W
-	// Ey3				c À•W‚R‚ÌYÀ•W
-	// Efill			c “h‚è‚Â‚Ô‚µ
+	// ä¸‰è§’å½¢ã‚’æç”»
+	// ãƒ»x1				â€¦ åº§æ¨™ï¼‘ã®Xåº§æ¨™
+	// ãƒ»y1				â€¦ åº§æ¨™ï¼‘ã®Yåº§æ¨™
+	// ãƒ»x2				â€¦ åº§æ¨™ï¼’ã®Xåº§æ¨™
+	// ãƒ»y2				â€¦ åº§æ¨™ï¼’ã®Yåº§æ¨™
+	// ãƒ»x3				â€¦ åº§æ¨™ï¼“ã®Xåº§æ¨™
+	// ãƒ»y3				â€¦ åº§æ¨™ï¼“ã®Yåº§æ¨™
+	// ãƒ»fill			â€¦ å¡—ã‚Šã¤ã¶ã—
 	void DrawTriangle(int x1, int y1, int x2, int y2, int x3, int y3, const Math::Color* color = &Math::Color(1, 1, 1, 1), bool fill = true);
 
-	// 2D‰~‚ğ•`‰æ
-	// Ex				c ‰~‚Ì’†SÀ•W‚ÌXÀ•W
-	// Ey				c ‰~‚Ì’†SÀ•W‚ÌYÀ•W
-	// Eradius			c ‰~‚Ì”¼Œa
-	// Ecolor			c F(RGBA)
-	// Efill			c “h‚è‚Â‚Ô‚µ
+	// 2Då††ã‚’æç”»
+	// ãƒ»x				â€¦ å††ã®ä¸­å¿ƒåº§æ¨™ã®Xåº§æ¨™
+	// ãƒ»y				â€¦ å††ã®ä¸­å¿ƒåº§æ¨™ã®Yåº§æ¨™
+	// ãƒ»radius			â€¦ å††ã®åŠå¾„
+	// ãƒ»color			â€¦ è‰²(RGBA)
+	// ãƒ»fill			â€¦ å¡—ã‚Šã¤ã¶ã—
 	void DrawCircle(int x, int y, int radius, const Math::Color* color = &Math::Color(1, 1, 1, 1), bool fill = true);
 
-	// 2D” ‚ğ•`‰æ
-	// Ex				c ” ‚Ì’†SÀ•W‚ÌXÀ•W
-	// Ey				c ” ‚Ì’†SÀ•W‚ÌYÀ•W
-	// EextentX		c ” ‚ÌX•ûŒü‚Ìƒn[ƒtƒTƒCƒY
-	// EextentY		c ” ‚ÌY•ûŒü‚Ìƒn[ƒtƒTƒCƒY
-	// Ecolor			c F(RGBA)
-	// Efill			c “h‚è‚Â‚Ô‚µ
+	// 2Dç®±ã‚’æç”»
+	// ãƒ»x				â€¦ ç®±ã®ä¸­å¿ƒåº§æ¨™ã®Xåº§æ¨™
+	// ãƒ»y				â€¦ ç®±ã®ä¸­å¿ƒåº§æ¨™ã®Yåº§æ¨™
+	// ãƒ»extentX		â€¦ ç®±ã®Xæ–¹å‘ã®ãƒãƒ¼ãƒ•ã‚µã‚¤ã‚º
+	// ãƒ»extentY		â€¦ ç®±ã®Yæ–¹å‘ã®ãƒãƒ¼ãƒ•ã‚µã‚¤ã‚º
+	// ãƒ»color			â€¦ è‰²(RGBA)
+	// ãƒ»fill			â€¦ å¡—ã‚Šã¤ã¶ã—
 	void DrawBox(int x, int y, int extentX, int extentY, const Math::Color* color = &Math::Color(1, 1, 1, 1), bool fill = true);
 
-	// Ø‚è”²‚«”ÍˆÍ‚ğİ’è‚·‚é
-	// Erect			c ”ÍˆÍ
+	// åˆ‡ã‚ŠæŠœãç¯„å›²ã‚’è¨­å®šã™ã‚‹
+	// ãƒ»rect			â€¦ ç¯„å›²
 	void SetScissorRect(const Math::Rectangle& rect)
 	{
 		D3D.SetRasterizerState(D3D11_CULL_BACK, D3D11_FILL_SOLID, true, true);
@@ -169,19 +179,19 @@ public:
 
 private:
 
-	ID3D11VertexShader*		m_VS = nullptr;				// ’¸“_ƒVƒF[ƒ_[
-	ID3D11InputLayout*		m_VLayout = nullptr;		// ’¸“_ƒŒƒCƒAƒEƒg
+	ID3D11VertexShader*		m_VS = nullptr;				// é ‚ç‚¹ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼
+	ID3D11InputLayout*		m_VLayout = nullptr;		// é ‚ç‚¹ãƒ¬ã‚¤ã‚¢ã‚¦ãƒˆ
 
-	ID3D11PixelShader*		m_PS = nullptr;				// ƒsƒNƒZƒ‹ƒVƒF[ƒ_[
+	ID3D11PixelShader*		m_PS = nullptr;				// ãƒ”ã‚¯ã‚»ãƒ«ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼
 
-	// ’è”ƒoƒbƒtƒ@
+	// å®šæ•°ãƒãƒƒãƒ•ã‚¡
 	struct cbSprite {
 		Math::Matrix		mTransform;
 		Math::Vector4		Color = { 1, 1, 1, 1 };
 	};
 	KdConstantBuffer<cbSprite>	m_cb0;
 
-	// ’è”ƒoƒbƒtƒ@
+	// å®šæ•°ãƒãƒƒãƒ•ã‚¡
 	struct cbProjection {
 		Math::Matrix		mProj;
 	};
@@ -190,16 +200,16 @@ private:
 	// Flag
 	bool					m_isBegin = false;
 
-	// 2D—p³Ë‰es—ñ
+	// 2Dç”¨æ­£å°„å½±è¡Œåˆ—
 	Math::Matrix			m_mProj2D;
 
-	// g—p‚·‚éƒXƒe[ƒg
+	// ä½¿ç”¨ã™ã‚‹ã‚¹ãƒ†ãƒ¼ãƒˆ
 	ID3D11DepthStencilState*	m_ds = nullptr;
 	ID3D11RasterizerState*		m_rs = nullptr;
 	ID3D11SamplerState*			m_smp0_Point = nullptr;
 	ID3D11SamplerState*			m_smp0_Linear = nullptr;
 
-	// ƒXƒe[ƒg‹L‰¯/•œŒ³—p
+	// ã‚¹ãƒ†ãƒ¼ãƒˆè¨˜æ†¶/å¾©å…ƒç”¨
 	struct SaveState {
 		ID3D11DepthStencilState*	DS = nullptr;
 		ID3D11RasterizerState*		RS = nullptr;
@@ -208,6 +218,6 @@ private:
 	};
 	SaveState					m_saveState;
 
-	DirectX::SpriteBatch* spriteBatch;	//ƒtƒHƒ“ƒg•\¦—p
-	DirectX::SpriteFont* spriteFont;//ƒtƒHƒ“ƒgƒf[ƒ^
+	DirectX::SpriteBatch* spriteBatch;	//ãƒ•ã‚©ãƒ³ãƒˆè¡¨ç¤ºç”¨
+	DirectX::SpriteFont* spriteFont;//ãƒ•ã‚©ãƒ³ãƒˆãƒ‡ãƒ¼ã‚¿
 };

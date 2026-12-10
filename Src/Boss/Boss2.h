@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include"BossBase.h"
 #include"projectile/enemyprojectile.h"
 
@@ -9,6 +9,7 @@ public:
 	~C_Boss2() {};
 	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)override;
 	void Update()override;
+    void CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition) override;
 	void Draw()override;
 	void Release()override;
 	void Move()override;

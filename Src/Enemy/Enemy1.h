@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "EnemyBase.h"
+#include "Particle/EnemyDustParticles.h"
 #include "Skill/EnemySkill.h"
 
 class C_PlayerBase;
@@ -26,6 +27,7 @@ public:
     
     void Update();
     void Draw() override;
+    void CheckRealtimePlayerHits(C_PlayerBase* player, const Math::Vector2& previousPlayerPosition) override;
     void Release() override;
     bool IsNormalAttacking() const { return m_normalState != NormalState::Ready; }
     bool IsAttackWarningActive() const override
@@ -63,12 +65,17 @@ private:
     int m_normalCooldown = 0;
     int m_normalDirection = 1;
     bool m_normalHitPending = false;
+    bool m_normalAttackHit = false;
     int m_spriteFrame = 0;
     int m_animationTicks = 0;
+    float m_walkDistance = 0.0f;
+    int m_walkFrame = 0;
+    int m_walkFrameTicks = 0;
     int m_visualRecovery = 0;
     bool m_wasVisualAction = false;
     bool m_wasVisualWindup = false;
     C_EnemySkill m_openingSkill;
+    C_EnemyDustParticles m_dust;
     C_PlayerBase* m_player = nullptr;
     C_Map* m_map = nullptr;
     bool m_wasActive = false;

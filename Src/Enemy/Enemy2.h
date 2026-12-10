@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "EnemyBase.h"
+#include "Particle/EnemyDustParticles.h"
 #include "Skill/EnemySkill.h"
 #include "projectile/enemyprojectile.h"
 
@@ -33,6 +34,7 @@ public:
     bool Init(C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings& spawn);
     void Update(C_PlayerBase* player, bool active);
     void Draw() override;
+    void CheckRealtimePlayerHits(C_PlayerBase* player, const Math::Vector2& previousPlayerPosition) override;
     void Release() override;
     void SetDamageTestEnabled(bool enabled) { m_damageTestEnabled = enabled; }
     void SetAttackSettings(const AttackSettings& settings);
@@ -64,6 +66,8 @@ private:
     C_EnemyBackstepSkill m_retreat;
     C_EnemyPoisonSwampSkill m_poisonSwamp;
     int m_poisonThrowFrames = 0;
+    C_EnemyDustParticles m_dust;
+    bool m_backstepLandingPending = false;
     C_PlayerBase* m_player = nullptr;
     C_Map* m_map = nullptr;
     KdTexture m_needleTexture;

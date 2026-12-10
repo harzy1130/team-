@@ -8,7 +8,7 @@ class C_PoisonSwampParticles
 {
 public:
     void Update(bool emitting, const Math::Vector2& position, float width);
-    void Draw(const Math::Vector2& cameraPosition, const KdTexture& texture) const;
+    void Draw(const Math::Vector2& cameraPosition, const KdTexture& texture, float zoom = 1.0f) const;
     void Reset();
 
 private:
