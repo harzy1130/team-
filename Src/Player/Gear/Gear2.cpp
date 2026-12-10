@@ -5,6 +5,7 @@
 void C_Gear2::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
 	C_GearBase::Init(a_pPlayer, a_pUIManager);
+	m_gearNumber = 2;
 	m_status.hpRegene = m_hpRegeneStatus;
 	m_bHavePassiveCD = false;
 	m_bWaitPassiveTimer = false;

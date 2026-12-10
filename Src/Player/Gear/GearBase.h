@@ -70,12 +70,14 @@ public:
 	virtual bool GetPassiveOnly()final { return m_bPassiveOnly; }
 
 	virtual S_Status GetGearStatus()final { return m_status; }
+	virtual int GetGearNumber()final { return m_gearNumber; }
 	//呼び出し側での書き換えを防ぐため、constにキャストする必要がある
 	//const関数で返すと、呼び出し元でconstを付ける必要があるため、constを外して返す
 	virtual KdTexture* GetGearIconTex() const final { return const_cast<KdTexture*>(&m_gearIconTex); }
 protected:
 	//装備が持つ増加ステータス
 	S_Status m_status;
+	int m_gearNumber;
 
 //クールダウンなど
 	//アクティブ用

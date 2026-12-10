@@ -1,4 +1,5 @@
 #pragma once
+#include"Constants/Constants.h"
 #include"GearBase.h"
 #include"Gear0.h"
 #include"Gear1.h"
@@ -6,9 +7,22 @@
 
 enum E_MouseMode
 {
-	Normal,
-	SetGearA,
-	SetGearB
+	Normal=-1,
+	SetGearA=0,
+	SetGearB,
+	SetGearC,
+	SetGearD,
+	SetGearE,
+	SetGearF
+};
+
+struct S_PlayerGear
+{
+	bool bGearOpen;
+	int index;
+	Math::Matrix matrix;
+	Math::Vector2 pos;
+	std::unique_ptr<C_GearBase> p_gear;
 };
 
 class C_Cursor;
@@ -19,7 +33,7 @@ public:
 	C_Armory() {};
 	~C_Armory() {};
 
-	void Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor);
+	void Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_pUIManager);
 	void Update();
 	void Draw();
 	void Release();
@@ -33,8 +47,8 @@ public:
 		
 	bool GetArmoryOpen() { return m_bArmoryOpen; }
 	//ギアのインデックス取得
-	int GetGearAIndex() { return m_gearAIndex; }
-	int GetGearBIndex() { return m_gearBIndex; }
+	int GetGearAIndex() { return m_playerGear[0].index; }
+	int GetGearBIndex() { return m_playerGear[1].index; }
 
 private:
 	
@@ -51,7 +65,7 @@ private:
 	Math::Matrix m_Mat;
 
 	//装備管理
-	static const int m_GearNum = 20;
+	static const int m_GearNum = 21;
 	bool m_bGearOpen[m_GearNum];
 	KdTexture m_gearTex[m_GearNum];
 	KdTexture m_gearNullTex;
@@ -62,27 +76,40 @@ private:
 
 	//プレイヤー情報
 	Math::Matrix m_playerMat;
-	Math::Vector2 m_playerPos = { -250, 50 };
+	Math::Vector2 m_playerPos = { -250, 100 };
 	KdTexture m_playerTex;
-	//ギアA
-	int m_gearAIndex = 0;
-	Math::Matrix m_gearAMat;
-	Math::Vector2 m_gearAPos = { -380, 120 };
-	std::unique_ptr<C_GearBase> m_pGearA;
-	//ギアB
-	int m_gearBIndex = 0;
-	Math::Matrix m_gearBMat;
-	Math::Vector2 m_gearBPos = { -380, 20 };
-	std::unique_ptr<C_GearBase> m_pGearB;
+	////ギアA
+	//int m_gearAIndex = 0;
+	//Math::Matrix m_gearAMat;
+	//Math::Vector2 m_gearAPos = { -380, 150 };
+	//std::unique_ptr<C_GearBase> m_pGearA;
+	////ギアB
+	//int m_gearBIndex = 0;
+	//Math::Matrix m_gearBMat;
+	//Math::Vector2 m_gearBPos = { -380, 70 };
+	//std::unique_ptr<C_GearBase> m_pGearB;
 
+	//ギア(プレイヤーが装備している)
+	static const int m_PlayerGearNum = 6;
+	S_PlayerGear m_playerGear[m_PlayerGearNum];
+
+	//112 336
+	//装備の増加ステータス表示
+	static const int m_GearStatusNum = 12;
+	Math::Vector2 m_gearStatusPos[m_GearStatusNum]; //= {-368, -48};
+	Math::Vector2 m_iconPos[m_GearStatusNum];//12/08
+	Math::Matrix m_gearStatusMat[m_GearStatusNum];
+	KdTexture m_gearStatusTex[m_GearStatusNum];
+	S_Status m_gearStatusSum;
 	
 
 	//装備画面管理
-
+	
 
 	//参照クラスポインタ
 	C_PlayerBase* m_pPlayer = nullptr;
 	C_Cursor* m_pCursor = nullptr;
+	C_UIManager* m_pUIManager = nullptr;
 
 	//マウス
 	Math::Vector2 m_mousePos = { 0, 0 };
@@ -96,4 +123,7 @@ private:
 
 	//判定用
 	bool ButtonCheck(Math::Vector2 a_pos, Math::Vector2 a_size);
+
+	//ギアステータスUIの生成
+	void CreateGearStatusUI();
 };

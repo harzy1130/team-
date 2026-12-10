@@ -11,6 +11,7 @@ public:
 	void Init(C_Camera* a_pCamera);
 	void Update();
 	void UpdateDecimal();
+	void UpdateLeftAlignment();
 	void Draw();
 	void DrawDecimal();
 	void Release();
@@ -59,6 +60,7 @@ private:
 	Math::Vector2 m_oneGap;	//数字の間隔(一)
 	Math::Vector2 m_decimalOneGap;	//数字の間隔(小数点以下の十)
 	Math::Vector2 m_decimalGap;	//数字の間隔(小数点)
+	Math::Vector2 m_minusGap;	//数字の間隔(マイナス)
 
 	//数字の描画位置
 	Math::Vector2 m_pos;

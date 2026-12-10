@@ -128,11 +128,78 @@ void C_NumberUI::UpdateDecimal()
 	//マイナスの場合
 	if (m_minus)
 	{
+		m_minusGap = { 0.0f, 0.0f };
 		m_thousandGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
 		m_hundredGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
 		m_tenGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
 		m_oneGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
 		m_decimalGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
+		m_decimalOneGap += { cosf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.x, sinf(DirectX::XMConvertToRadians(m_angle))* m_numbersTexWidth* m_size.y };
+	}
+
+	UpdateMatrix();
+}
+
+void C_NumberUI::UpdateLeftAlignment()
+{
+	m_drawPos = m_pos;
+
+	m_lifespanTimer += 1;
+
+	if (m_lifespanTimer >= m_lifespan)
+	{
+		//寿命が尽きた場合の処理
+		m_drawFlg = false;
+	}
+
+	//小数点以下があるかどうか
+	if (m_floatFlag)
+	{
+		m_decimalOneGap = { 0,0 };
+		m_decimalGap = { m_decimalOneGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * 10 * m_size.x  , sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		m_oneGap = { m_decimalGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_decimalGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+	}
+	else
+	{
+		m_oneGap = { 0,0 };
+	}
+
+	//十の位があるかどうか
+	if (m_ten > 0 || m_hundred > 0 || m_thousand > 0)
+	{
+		m_tenGap = { m_oneGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_oneGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+	}
+
+	//百の位があるかどうか
+	if (m_hundred > 0 || m_thousand > 0)
+	{
+		m_hundredGap = { m_tenGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_tenGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+	}
+
+	//千の位があるかどうか
+	if (m_thousand > 0)
+	{
+		m_thousandGap = { m_hundredGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_hundredGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+	}
+
+	//マイナスの場合
+	if (m_minus)
+	{
+		if (m_decimal < 10) {
+			m_minusGap = { m_oneGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_oneGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		}
+		if (m_decimal < 100 && m_decimal >= 10)
+		{
+			m_minusGap = { m_tenGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_tenGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		}
+		if (m_decimal < 1000 && m_decimal >= 100)
+		{
+			m_minusGap = { m_hundredGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_hundredGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		}
+		if (m_decimal < 10000 && m_decimal >= 1000)
+		{
+			m_minusGap = { m_thousandGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_thousandGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		}
 	}
 
 	UpdateMatrix();
@@ -384,7 +451,7 @@ void C_NumberUI::UpdateMatrix()
 	//行列合成
 	//マイナス(記号用)
 	m_transMat = Math::Matrix::CreateTranslation(
-		m_drawPos.x, m_drawPos.y, 0);
+		m_drawPos.x + m_minusGap.x, m_drawPos.y + m_minusGap.y, 0);
 	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
 	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
 	m_minusMat = m_scaleMat * m_rotMat * m_transMat;
