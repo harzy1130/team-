@@ -75,7 +75,7 @@ void C_Boss::BossUpdate()
 	}
 	if (m_angle > 360)m_angle -= 360;
 	MapCollision();
-	if (!(m_moveState == State::walk || m_moveState == State::stance))
+	if (!(m_moveState == State::walk || m_moveState == State::stance || m_moveState == State::tired))
 	{
 		m_pHit->PlayerHitCheck(this);
 	}
