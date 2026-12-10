@@ -32,7 +32,7 @@
 //==========================================================================================================//
 class C_Map;
 class EnemyManager;
-class C_BossBase;
+class C_BossManager;
 class C_PlayerBase;
 class C_Hit
 {
@@ -40,10 +40,10 @@ public:
 	C_Hit() = default;
 	~C_Hit() = default;
 	// 初期化関数
-	void Init(C_Map* a_pMap, EnemyManager* a_pEnemyManager, C_BossBase* a_pBoss, C_PlayerBase* a_pPlayer);
+	void Init(C_Map* a_pMap, EnemyManager* a_pEnemyManager, C_BossManager* a_pBossManager, C_PlayerBase* a_pPlayer);
 	void SetMapClass(C_Map* a_pMap) { m_pMap = a_pMap; }
 	void SetEnemyManager(EnemyManager* a_pEnemyManager) { m_pEnemyManager = a_pEnemyManager; }
-	void SetBossClass(C_BossBase* a_pBoss) { m_pBoss = a_pBoss; }
+	void SetBossClass(C_BossManager* a_pBossManager) { m_pBoss = a_pBossManager; }
 	void SetPlayerClass(C_PlayerBase* a_pPlayer) { m_pPlayer = a_pPlayer; }
 
 	// 引数に入れたHitBaseを持つポインタにMapへの当たり判定を持たせる。
@@ -81,6 +81,6 @@ private:
 	bool CheckHitBox(HitBase* a_pHitBase, HitBase* a_pTarget);
 	C_Map* m_pMap = nullptr;
 	EnemyManager* m_pEnemyManager = nullptr;
-	C_BossBase* m_pBoss = nullptr;
+	C_BossManager* m_pBoss = nullptr;
 	C_PlayerBase* m_pPlayer = nullptr;
 };

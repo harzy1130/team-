@@ -16,7 +16,7 @@ public:
 	virtual void Draw();
 	virtual void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer);
 	virtual void Release();
-	virtual void Animation(float a_sign = 1.0f);
+	virtual void Animation(float a_speed = 1.0f, bool a_loop = true);
 
 	bool TakeDamage(int a_damage);
 	bool AddParent(C_BossBase* a_pParent);
@@ -34,7 +34,7 @@ public:
 	int GetInvincibleFrames() { return m_invincibleFrames; };
 	int GetLR() { return m_lr; };
 	int GetParentCount() { return m_parents.size(); }
-	C_BossBase* GetParent(int a_index) { if (a_index < 0 || a_index > m_parents.size()) return nullptr; return m_parents[a_index]; }
+	C_BossBase* GetParent(int a_index) { if (a_index < 0 || a_index >= static_cast<int>(m_parents.size())) return nullptr; return m_parents[a_index]; }
 	
 private:
 	void SetPlayerClass(C_PlayerBase* a_pPlayer);
@@ -42,20 +42,24 @@ private:
 protected:
 	// 生存状態から死亡状態へ変化したときだけ呼び出す。
 	virtual void OnDeath() {}
-
-	//必須仮想関数
+	// 画像配列読み込み
+	virtual void LoadTextureArray(const std::string& a_path);
+	// 必須関数
 	virtual void MatrixUpdate() final;
 	virtual void Gravity() final;
 	virtual void MapCollision() final;
 
 	//状態
 	bool m_bAlive;
-	int m_animationCnt;
+	float m_animationCnt;
 	int m_animationWait;
 	int m_animationFrame;
+	int m_animationPattern;
 	int m_animationMaxFrame;
+
 	KdTexture* m_pTex;
 	KdTexture m_texture;
+	vector<vector<unique_ptr<KdTexture>>> m_textureArray;
 
 	int m_hp = 500;
 	int m_atk = 20;
@@ -77,4 +81,11 @@ protected:
 	//行列
 	Math::Matrix m_mat;
 
+	enum AnimationPattern
+	{
+		Walk,
+		Charge,
+		Damage,
+		Death,
+	};
 };

@@ -56,6 +56,13 @@ void DrawTexFromTex(KdTexture* a_pTex, Math::Vector2 a_pos, Math::Vector2 a_scal
 	SHADER.m_spriteShader.DrawTex(a_pTex, 0, 0, &CreateRectFromTex(a_pTex), &a_color);
 }
 
+void DrawTexFromTex(KdTexture* a_pTex, Math::Matrix a_mat, Math::Color a_color)
+{
+	if (a_pTex == nullptr)return;
+	SHADER.m_spriteShader.SetMatrix(a_mat);
+	SHADER.m_spriteShader.DrawTex(a_pTex, 0, 0, &CreateRectFromTex(a_pTex), &a_color);
+}
+
 void DrawFan(Math::Vector2 a_pos, float a_radius, float a_deg, float a_angle, Math::Color* a_color, bool a_bCenter)
 {
 	SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);

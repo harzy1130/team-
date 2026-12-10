@@ -3,15 +3,15 @@
 #include"Map/Map.h"
 #include"Pch.h"
 #include "Enemy/EnemyManager.h"
-#include "Boss/BossBase.h"
+#include "Boss/BossManager.h"
 #include "Player/PlayerBase.h"
 #include <cmath>
 
-void C_Hit::Init(C_Map* a_pMap, EnemyManager* a_pEnemyManager, C_BossBase* a_pBoss, C_PlayerBase* a_pPlayer)
+void C_Hit::Init(C_Map* a_pMap, EnemyManager* a_pEnemyManager, C_BossManager* a_pBossManager, C_PlayerBase* a_pPlayer)
 {
 	SetMapClass(a_pMap);
 	SetEnemyManager(a_pEnemyManager);
-	SetBossClass(a_pBoss);
+	SetBossClass(a_pBossManager);
 	SetPlayerClass(a_pPlayer);
 }
 
@@ -92,15 +92,17 @@ bool C_Hit::EnemyHitCheck(HitBase* a_pHitBase)
 bool C_Hit::BossHitCheck(HitBase* a_pHitBase)
 {
 	if (m_pBoss == nullptr)return false;
-	if (!m_pBoss->GetAlive())return false;
-	if (a_pHitBase->GetAlreadyHit(m_pBoss))return false;
+	C_BossBase* boss = m_pBoss->GetBoss();
+	if (boss == nullptr)return false;
+	if (!boss->GetAlive())return false;
+	if (a_pHitBase->GetAlreadyHit(boss))return false;
 	//すべての当たり判定をチェック
-	bool isHit = CheckHitBox(a_pHitBase, m_pBoss);
+	bool isHit = CheckHitBox(a_pHitBase, boss);
 	if(!isHit)
 	{
-		for (int i = 0; i < m_pBoss->GetParentCount(); i++)
+		for (int i = 0; i < boss->GetParentCount(); i++)
 		{
-			C_BossBase* parent = m_pBoss->GetParent(i);
+			C_BossBase* parent = boss->GetParent(i);
 			if (parent == nullptr || !parent->GetAlive()) continue;
 			isHit = CheckHitBox(a_pHitBase, parent);
 			if (isHit) break;
@@ -108,8 +110,8 @@ bool C_Hit::BossHitCheck(HitBase* a_pHitBase)
 	}
 	if (isHit)
 	{
-		a_pHitBase->SetAlreadyHit(m_pBoss);
-		a_pHitBase->IfHitBoss(m_pBoss);
+		a_pHitBase->SetAlreadyHit(boss);
+		a_pHitBase->IfHitBoss(boss);
 		return true;
 	}
 	return false;
