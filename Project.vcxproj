@@ -340,4 +340,14 @@
     <ClCompile Include="Src\Particle\PoisonSwampParticles.cpp" />
     <ClCompile Include="Src\SE\SE.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Src\UI\DialogueUI.h" />
+    <ClInclude Include="Src\UI\DialogueManager.h" />
+    <ClCompile Include="Src\UI\DialogueUI.cpp" />
+    <ClCompile Include="Src\UI\DialogueManager.cpp" />
+    <ClInclude Include="Src\Particle\EnemyDustParticles.h" />
+    <ClCompile Include="Src\Particle\EnemyDustParticles.cpp" />
+    <ClInclude Include="Src\System\SlowMotion\SlowMotion.h" />
+    <ClCompile Include="Src\System\SlowMotion\SlowMotion.cpp" />
+  </ItemGroup>
 </Project>

@@ -35,25 +35,27 @@ void C_PoisonSwampParticles::Update(bool emitting, const Math::Vector2& position
     m_bubbles.push_back(bubble);
 }
 
-void C_PoisonSwampParticles::Draw(const Math::Vector2& cameraPosition, const KdTexture& texture) const
+void C_PoisonSwampParticles::Draw(const Math::Vector2& cameraPosition, const KdTexture& texture, float zoom) const
 {
     if (texture.GetInfo().Width == 0 || texture.GetInfo().Height == 0) return;
 
     // 生成画像の透明な余白を除き、小さな泡として描画する。
     const Math::Rectangle source(560, 342, 416, 390);
     auto& sprite = SHADER.m_spriteShader;
-    sprite.SetMatrix(Math::Matrix::Identity);
+    if (!std::isfinite(zoom) || zoom <= 0.0f) zoom = 1.0f;
     for (const auto& bubble : m_bubbles)
     {
         const float progress = static_cast<float>(bubble.age) / bubble.lifespan;
         const int size = static_cast<int>(std::lround(bubble.size * (0.7f + 0.5f * progress)));
-        const auto drawPosition = bubble.position - cameraPosition;
+        const auto drawPosition = (bubble.position - cameraPosition) * zoom;
+        sprite.SetMatrix(Math::Matrix::CreateScale(zoom, zoom, 1.0f)
+            * Math::Matrix::CreateTranslation(drawPosition.x, drawPosition.y, 0.0f));
         const Math::Color color(1.0f, 1.0f, 1.0f, (1.0f - progress) * 0.85f);
         sprite.DrawTex(&texture,
-            static_cast<int>(std::lround(drawPosition.x)),
-            static_cast<int>(std::lround(drawPosition.y)),
+            0, 0,
             size, size, &source, &color, {0.5f, 0.5f});
     }
+    sprite.SetMatrix(Math::Matrix::Identity);
 }
 
 void C_PoisonSwampParticles::Reset()

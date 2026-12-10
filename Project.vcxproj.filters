@@ -573,4 +573,33 @@
       <Filter>Src\SE</Filter>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Src\UI\DialogueUI.h">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\DialogueManager.h">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\UI\DialogueUI.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\DialogueManager.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClInclude Include="Src\Particle\EnemyDustParticles.h">
+      <Filter>Src\Particle</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\Particle\EnemyDustParticles.cpp">
+      <Filter>Src\Particle</Filter>
+    </ClCompile>
+    <Filter Include="Src\System\SlowMotion">
+      <UniqueIdentifier>{878c75a2-5fc4-4367-9dc0-7d435c45bba7}</UniqueIdentifier>
+    </Filter>
+    <ClInclude Include="Src\System\SlowMotion\SlowMotion.h">
+      <Filter>Src\System\SlowMotion</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\System\SlowMotion\SlowMotion.cpp">
+      <Filter>Src\System\SlowMotion</Filter>
+    </ClCompile>
+  </ItemGroup>
 </Project>

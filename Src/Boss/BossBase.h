@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include"Constants/Constants.h"
 #include"Camera/Camera.h"
 #include"Hit/Hit.h"
@@ -16,14 +16,15 @@ public:
 	virtual void Draw();
 	virtual void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer);
 	virtual void Release();
+    virtual void CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition) {}
 	virtual void Animation(float a_speed = 1.0f, bool a_loop = true);
 
 	bool TakeDamage(int a_damage);
 	bool AddParent(C_BossBase* a_pParent);
-	//ƒZƒbƒ^[
+	//ã‚»ãƒƒã‚¿ãƒ¼
 	void SetTexture(KdTexture* a_pTex) { m_pTex = a_pTex; }
 	void SetHp(int a_hp);
-	//ƒQƒbƒ^[
+	//ã‚²ãƒƒã‚¿ãƒ¼
 	Math::Vector2 GetPos(){return m_pos;}
 	Math::Vector2 GetMove(){return m_move;}
 	bool GetAlive(){return m_bAlive;}
@@ -40,16 +41,16 @@ private:
 	void SetPlayerClass(C_PlayerBase* a_pPlayer);
 
 protected:
-	// ¶‘¶ó‘Ô‚©‚ç€–Só‘Ô‚Ö•Ï‰»‚µ‚½‚Æ‚«‚¾‚¯ŒÄ‚Ño‚·B
+	// ç”Ÿå­˜çŠ¶æ…‹ã‹ã‚‰æ­»äº¡çŠ¶æ…‹ã¸å¤‰åŒ–ã—ãŸã¨ãã ã‘å‘¼ã³å‡ºã™ã€‚
 	virtual void OnDeath() {}
-	// ‰æ‘œ”z—ñ“Ç‚İ‚İ
+	// ç”»åƒé…åˆ—èª­ã¿è¾¼ã¿
 	virtual void LoadTextureArray(const std::string& a_path);
-	// •K{ŠÖ”
+	// å¿…é ˆé–¢æ•°
 	virtual void MatrixUpdate() final;
 	virtual void Gravity() final;
 	virtual void MapCollision() final;
 
-	//ó‘Ô
+	//çŠ¶æ…‹
 	bool m_bAlive;
 	float m_animationCnt;
 	int m_animationWait;
@@ -72,13 +73,13 @@ protected:
 	Math::Vector2 m_skillMove{0,0};
 	Math::Vector2 m_rawMove{ 0,0 };
 
-	//ƒyƒAƒŒƒ“ƒg•R•t‚¯—p”z—ñ
+	//ãƒšã‚¢ãƒ¬ãƒ³ãƒˆç´ä»˜ã‘ç”¨é…åˆ—
 	vector<C_BossBase*> m_parents;
 
-	//•K—v‚ÈŠO•”ƒNƒ‰ƒX
+	//å¿…è¦ãªå¤–éƒ¨ã‚¯ãƒ©ã‚¹
 	C_PlayerBase* m_pPlayer;
 
-	//s—ñ
+	//è¡Œåˆ—
 	Math::Matrix m_mat;
 
 	enum AnimationPattern

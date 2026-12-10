@@ -11,6 +11,8 @@ namespace
     constexpr int SpriteWidth = 96;
     constexpr int SpriteHeight = 80;
     constexpr int FootPadding = 4;
+    constexpr float WalkFrameDistance = 12.0f;
+    constexpr int WalkMinFrameTicks = 5; // 速い追跡でも最低5更新は各ポーズを見せる。
     constexpr int NormalWindupFrames = 12;
     constexpr int NormalStrikeFrames = 4;
     constexpr int NormalRecoveryFrames = 14;
@@ -152,7 +154,7 @@ namespace
 
 bool Enemy1::PreloadSprites()
 {
-    return !CachedEnemy1Atlas().empty();
+    return !CachedEnemy1Atlas().empty() && C_EnemyDustParticles::PreloadTexture();
 }
 
 
@@ -176,17 +178,19 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
     NewObbObjects({ 0.0f, 0.0f }, GetRect().right, GetRect().top, 0.0f);
     m_hitRange = std::sqrt(2.0f) * PTEX_RADIUS;
     ResetHitRect();
-    if (!LoadEnemy1Atlas(GetSpriteTexture()))
+    if (!LoadEnemy1Atlas(GetSpriteTexture()) || !C_EnemyDustParticles::PreloadTexture())
     {
         OutputDebugStringA("Enemy1 animation atlas load failed.\n");
         Release();
         return false;
     }
+    m_dust.Reset();
+    m_walkDistance = 0.0f; m_walkFrame = 0; m_walkFrameTicks = 0;
     SetHp(100);
     SetAtk(10);
     SetMoveSpeed(2.0f);
     SetVision(320.0f, 60.0f, 560.0f);
-    SetChaseSpeed(6.0f);
+    SetChaseSpeed(4.0f);
     SetVisionMap(map);
     m_map = map;
     m_wasActive = false;
@@ -224,9 +228,17 @@ void Enemy1::Update()
         CancelNormalAttack();
         if (GetAlive() && interrupted) BeginRetreat();
     }
+    if (GetAlive()) m_dust.Update(); else m_dust.Reset();
     const auto previousPos = GetPos();
     const bool wasGrounded = IsGrounded();
     EnemyBase::Update();
+    // 蓄力・通常移動・空中では出さず、地面を実際に突進した足元だけに砂煙を残す。
+    const float dashMove = GetPos().x - previousPos.x;
+    if (GetAlive() && IsGrounded() && m_openingSkill.IsDashing() && std::abs(dashMove) > 0.01f)
+    {
+        const int direction = dashMove < 0.0f ? -1 : 1;
+        m_dust.EmitDash({GetPos().x - direction * GetRect().right * 0.6f, GetHitBottom()}, direction);
+    }
 
     if (!IsChasing() || m_player == nullptr || !m_player->GetAFlg())
     {
@@ -247,9 +259,12 @@ void Enemy1::Update()
             }
         }
         // 一度の通常攻撃では一度だけ命中を調べる。離脱・跳躍・背後への回避が可能。
-        if (m_normalHitPending && m_pHit != nullptr
+        if (m_normalHitPending && !m_normalAttackHit && m_pHit != nullptr
             && m_pHit->CheckAttackHit(*this, *m_player, NormalReach, m_normalDirection))
+        {
+            m_normalAttackHit = true;
             m_player->TakeDamage(static_cast<float>(GetAtk()), this);
+        }
     }
     // 後退先が壁なら追跡へ戻さず、その場で次の攻撃を待つ。
     if (m_spacingState == SpacingState::Retreat && m_retreatFrames > 0
@@ -261,11 +276,25 @@ void Enemy1::Update()
 }
 
 
+void Enemy1::CheckRealtimePlayerHits(C_PlayerBase* player, const Math::Vector2&)
+{
+    if (!GetAlive() || IsHurt() || !IsChasing() || player == nullptr || !player->GetAFlg()) return;
+    if (m_openingSkill.IsDashing() && m_openingSkill.TryHit(*this, GetPos(), *player))
+        player->TakeDamage(GetAtk() * m_openingSkill.GetDamageMultiplier(), this);
+    if (m_normalState == NormalState::Strike && !m_normalAttackHit && m_pHit != nullptr
+        && m_pHit->CheckAttackHit(*this, *player, NormalReach, m_normalDirection))
+    {
+        m_normalAttackHit = true;
+        player->TakeDamage(static_cast<float>(GetAtk()), this);
+    }
+}
+
 void Enemy1::Update(C_PlayerBase* target, bool active)
 {
     if (!active)
     {
         m_wasActive = false;
+        m_dust.Reset();
         ResetAwareness();
         m_openingSkill.ResetEncounter();
         CancelNormalAttack();
@@ -282,6 +311,8 @@ void Enemy1::Update(C_PlayerBase* target, bool active)
         m_openingSkill.ResetEncounter();
         CancelNormalAttack();
         ResetCombatSpacing();
+        m_dust.Reset();
+        m_walkDistance = 0.0f; m_walkFrame = 0; m_walkFrameTicks = 0;
         m_stage = m_map->GetStageNum();
     }
     m_wasActive = true;
@@ -329,6 +360,7 @@ bool Enemy1::GetActionMove(float& horizontalMove)
             m_normalState = NormalState::Strike;
             m_normalFrames = NormalStrikeFrames;
             m_normalHitPending = true;
+            m_normalAttackHit = false;
         }
         else if (m_normalState == NormalState::Strike)
         {
@@ -411,6 +443,7 @@ void Enemy1::CancelNormalAttack()
     m_normalState = NormalState::Ready;
     m_normalFrames = 0;
     m_normalHitPending = false;
+    m_normalAttackHit = false;
 }
 
 void Enemy1::UpdateAnimation(const Math::Vector2& previousPos)
@@ -418,6 +451,12 @@ void Enemy1::UpdateAnimation(const Math::Vector2& previousPos)
     const bool windup = m_openingSkill.IsWindingUp() || m_normalState == NormalState::Windup;
     const bool charge = m_openingSkill.IsDashing() || m_normalState == NormalState::Strike;
     const bool action = windup || charge || m_normalState == NormalState::Recovery;
+    const float movedX = GetPos().x - previousPos.x;
+    const bool walking = std::abs(movedX) > 0.01f && IsGrounded();
+    if (action || !GetAlive() || IsHurt())
+    {
+        m_walkDistance = 0.0f; m_walkFrame = 0; m_walkFrameTicks = 0;
+    }
     if (action != m_wasVisualAction || windup != m_wasVisualWindup) m_animationTicks = 0;
     if (m_wasVisualAction && !action) m_visualRecovery = 8;
     m_wasVisualAction = action;
@@ -429,18 +468,40 @@ void Enemy1::UpdateAnimation(const Math::Vector2& previousPos)
     else if (windup) m_spriteFrame = 4;
     else if (charge)
         m_spriteFrame = m_normalState == NormalState::Strike ? 6 : 5 + (m_animationTicks++ / 4) % 2;
-    else if (m_normalState == NormalState::Recovery || m_visualRecovery > 0)
+    else if (m_normalState == NormalState::Recovery || (m_visualRecovery > 0 && !walking))
     {
         m_spriteFrame = 7;
         if (m_visualRecovery > 0) --m_visualRecovery;
     }
-    else if (std::abs(GetPos().x - previousPos.x) > 0.01f && IsGrounded())
-        m_spriteFrame = (m_animationTicks++ / 8) % 4;
-    else { m_spriteFrame = 0; m_animationTicks = 0; }
+    else if (walking)
+    {
+        // 速度に合わせて足を動かし、後退中はコマの順序も逆にする。
+        // 攻撃後の静止ポーズを移動中に残さず、滑って見える時間をなくす。
+        m_visualRecovery = 0;
+        m_walkDistance += std::abs(movedX);
+        ++m_walkFrameTicks;
+        if (m_walkDistance >= WalkFrameDistance && m_walkFrameTicks >= WalkMinFrameTicks)
+        {
+            const int frameDirection = movedX * GetDirection() < 0.0f ? -1 : 1;
+            m_walkFrame = (m_walkFrame + frameDirection + 4) % 4;
+            // 高速移動分を後から一気に再生せず、常に1コマずつ進める。
+            m_walkDistance = std::fmod(m_walkDistance, WalkFrameDistance);
+            m_walkFrameTicks = 0;
+        }
+        m_spriteFrame = m_walkFrame;
+    }
+    else
+    {
+        m_spriteFrame = 0; m_animationTicks = 0;
+        m_walkDistance = 0.0f; m_walkFrame = 0; m_walkFrameTicks = 0;
+    }
 }
 
 void Enemy1::Draw()
 {
+    if (!GetAlive()) return;
+    m_dust.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0,0),
+        m_pCamera != nullptr ? m_pCamera->GetZoomSize() : 1.0f);
     const Math::Rectangle source((m_spriteFrame % 4) * SpriteWidth,
         (m_spriteFrame / 4) * SpriteHeight, SpriteWidth, SpriteHeight);
     DrawSpriteFrame(source, SpriteWidth, SpriteHeight, true, FootPadding);
@@ -448,12 +509,14 @@ void Enemy1::Draw()
 
 void Enemy1::Release()
 {
+    m_dust.Reset();
     m_openingSkill.ResetEncounter();
     m_normalState = NormalState::Ready;
     m_normalFrames = 0; m_normalCooldown = 0; m_normalHitPending = false;
     ResetCombatSpacing();
     m_spriteFrame = 0; m_animationTicks = 0; m_visualRecovery = 0;
     m_wasVisualAction = false; m_wasVisualWindup = false;
+    m_walkDistance = 0.0f; m_walkFrame = 0; m_walkFrameTicks = 0;
     m_player = nullptr; m_map = nullptr; m_wasActive = false; m_stage = -1;
     EnemyBase::Release();
 }

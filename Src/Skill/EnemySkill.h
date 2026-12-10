@@ -90,7 +90,8 @@ public:
     void Init(const Settings& settings);
     bool ThrowBall(const HitBase& owner, const HitBase& target);
     void Update(C_Map* map, C_PlayerBase* player);
-    void Draw(const Math::Vector2& cameraPosition) const;
+    void CheckPlayerContact(C_PlayerBase* player);
+    void Draw(const Math::Vector2& cameraPosition, float zoom = 1.0f) const;
     void Reset();
 
     bool IsBallFlying() const { return m_ball.GetAlive(); }

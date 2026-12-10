@@ -1,5 +1,5 @@
-#pragma once
-//‰æ–Ê’è”=======================================
+ï»¿#pragma once
+//ç”»é¢å®šæ•°=======================================
 const float SCREEN_HEIGHT = 720;
 const float SCREEN_WIDTH  = 1280;
 const float TOP_EDGE      = SCREEN_HEIGHT  / 2;
@@ -7,7 +7,7 @@ const float BOTTOM_EDGE   = -SCREEN_HEIGHT / 2;
 const float RIGHT_EDGE    = SCREEN_WIDTH   / 2;
 const float LEFT_EDGE     = -SCREEN_WIDTH  / 2;
 
-//GameState’è”=================================
+//GameStateå®šæ•°=================================
 const float SCENETRANS_TIME = 60.0f;
 const float LOAD_TIME = 60.0f;
 const float tileHeight = 16.0f;
@@ -35,7 +35,7 @@ struct S_RenderTarget
 	Math::Matrix mat;
 };
 
-//ƒ}ƒbƒv’è”====================================
+//ãƒãƒƒãƒ—å®šæ•°====================================
 const int		  CHIP_SIZE   = 64;
 const int		  CHIP_RADIUS = CHIP_SIZE / 2;
 const std::string NEXT_ROW    = "NEXT_ROW";
@@ -68,6 +68,7 @@ const enum MapChip
 	bottomWall = 14,
 	gate1 = 50,
 	gate2 = 51,
+	gateTutorial = 52,
 };
 
 const enum StageNum
@@ -79,9 +80,10 @@ const enum StageNum
 	stage4      = 4,
 	stage5      = 5,
 	Test        = 10,
+    Tutorial    = 11,
 };
 
-//ƒvƒŒƒCƒ„[’è”================================
+//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å®šæ•°================================
 const float      GRAVITY    = 1.0f;
 const float      JUMP_POWER = 20.0f;
 static const int PTEX_SIZE  = 64;
@@ -89,18 +91,18 @@ static const int PTEX_RADIUS= PTEX_SIZE / 2;
 
 struct S_Status
 {
-	//’ÊíƒXƒe[ƒ^ƒX
+	//é€šå¸¸ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
 	int maxHp;
 	float def;
 	float atk;
-	//“ÁêƒXƒe[ƒ^ƒX
-	float lifStl;		//ƒ‰ƒCƒtƒXƒeƒB[ƒ‹
-	float msUP;		//ˆÚ“®‘¬“x
-	float hpRegene;	//ƒ‰ƒCƒtƒŠƒWƒFƒl
-	float crtDmgP;	//ƒNƒŠƒeƒBƒJƒ‹ƒ_ƒ[ƒW
-	float crtRate;	//ƒNƒŠƒeƒBƒJƒ‹—¦
-	float skillHaste;	//ƒXƒLƒ‹ƒwƒCƒXƒg
-	float increasedASP;//‘‰ÁUŒ‚‘¬“x
+	//ç‰¹æ®Šã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
+	float lifStl;		//ãƒ©ã‚¤ãƒ•ã‚¹ãƒ†ã‚£ãƒ¼ãƒ«
+	float msUP;		//ç§»å‹•é€Ÿåº¦
+	float hpRegene;	//ãƒ©ã‚¤ãƒ•ãƒªã‚¸ã‚§ãƒ
+	float crtDmgP;	//ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«ãƒ€ãƒ¡ãƒ¼ã‚¸
+	float crtRate;	//ã‚¯ãƒªãƒ†ã‚£ã‚«ãƒ«ç‡
+	float skillHaste;	//ã‚¹ã‚­ãƒ«ãƒ˜ã‚¤ã‚¹ãƒˆ
+	float increasedASP;//å¢—åŠ æ”»æ’ƒé€Ÿåº¦
 	S_Status operator+(const S_Status& rhs) const
 	{
 		return {
@@ -131,11 +133,11 @@ struct S_Status
 		return *this;
 	}
 };
-//ƒ{ƒX’è”======================================
+//ãƒœã‚¹å®šæ•°======================================
 
 const std::string BOSS_TEX_PATH = "Src/Boss/Texture/";
 
-//HitBase’è”=================================
+//HitBaseå®šæ•°=================================
 struct S_HitBase
 {
 	RECT rect;
@@ -171,11 +173,11 @@ struct S_ObbObjects {
 	Math::Vector2 halfSize;
 	float angle;
 };
-//ƒJƒƒ‰ˆÚ“®’è”==============================
+//ã‚«ãƒ¡ãƒ©ç§»å‹•å®šæ•°==============================
 
 static const float CAMERA_SPEED = 0.1f;
 
-//UI—p’è”====================================
+//UIç”¨å®šæ•°====================================
 
 static const Math::Color VALID_COLOR = Math::Color{ 1.0, 1.0, 1.0, 1.0f };
 static const Math::Color INVALID_COLOR = Math::Color{ 0.4, 0.4, 0.4, 1.0f };

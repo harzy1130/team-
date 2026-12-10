@@ -1,10 +1,11 @@
-#pragma once
+ï»¿#pragma once
 #include"PlayerUI.h"
 #include"NumberUI.h"
 #include"DamageUI.h"
 #include"EffectDmgUI.h"
 #include"RecoveryUI.h"
 #include "HintUI.h"
+#include "DialogueManager.h"
 #include "Constants/Constants.h"
 
 class C_PlayerUI;
@@ -18,43 +19,54 @@ public:
 	void Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera);
 	void Update(GameState gameState, int stage);
 	void Draw();
+	void UpdateDialogueCamera();
+	DialogueManager& GetDialogueManager() { return m_dialogueManager; }
+
 	void ArmoryUIDraw();
 
 	void Release();
 
-	//ƒ_ƒ[ƒWUI¶¬
+	// ä¼šè©±UIã®è¡¨ç¤ºè¦æ±‚ã‚’ã¾ã¨ã‚ã¦å—ã‘å–ã‚‹ã€‚
+	void ShowDialogue(const std::string& message, const std::string& speaker = "",
+		const KdTexture* portrait = nullptr);
+	void CloseDialogue();
+	bool IsDialogueOpen() const { return m_dialogueManager.IsOpen(); }
+
+
+	//ãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
 	void CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical, bool a_backstab = false);
-	//“Gƒ_ƒ[ƒWUI¶¬
+	//æ•µãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
 	void CreateEnemyDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical);
-	//‘•”õ’Ç‰Á‚Ìƒ_ƒ[ƒWUI¶¬
+	//è£…å‚™è¿½åŠ ã®ãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
 	void CreateGearDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical);
 
-	//ƒGƒtƒFƒNƒgƒ_ƒ[ƒWUI¶¬
+	//ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
 	void CreatePoisonDamageUI(float a_Damage, Math::Vector2 a_Pos);
 	void CreateFlameDamageUI(float a_Damage, Math::Vector2 a_Pos);
 
-	//‰ñ•œUI¶¬
+	//å›å¾©UIç”Ÿæˆ
 	void CreateRecoveryUI(float a_Recovery, Math::Vector2 a_Pos);
 
-	//”šUI¶¬
+	//æ•°å­—UIç”Ÿæˆ
 	void CreateNumberUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
 	void CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
 
-	//ƒvƒŒƒCƒ„[ƒXƒe[ƒ^ƒXƒo[‚ÌƒXƒe[ƒ^ƒXƒ`ƒbƒv¶¬
+	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒãƒ¼ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒãƒƒãƒ—ç”Ÿæˆ
 	void AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
 private:
 	HintUI m_hintUI;
+	DialogueManager m_dialogueManager;
 	C_PlayerUI m_playerUI;
 	C_DamageUI m_damageUI;
 	C_EffectDmgUI m_effectDmgUI;
 	C_RecoveryUI m_recoveryUI;
-	//”šUI—p
+	//æ•°å­—UIç”¨
 	static const int m_maxNumberUI = 10;
 	C_NumberUI m_numberUI[m_maxNumberUI];
-	//‘•”õ‰æ–Ê—p
+	//è£…å‚™ç”»é¢ç”¨
 	static const int m_maxGearStatusUI = 30;
 	C_NumberUI m_gearStatusUI[m_maxGearStatusUI];
-	//‰æ‘œ
+	//ç”»åƒ
 	KdTexture m_numberTex;
 	KdTexture m_numberFrameTex;
 };

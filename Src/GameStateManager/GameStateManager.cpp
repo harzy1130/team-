@@ -1,4 +1,4 @@
-#include"GameStateManager.h"
+ï»¿#include"GameStateManager.h"
 
 C_GameStateManager::C_GameStateManager() :
 	m_gameState(GameState::Title),
@@ -32,7 +32,7 @@ void C_GameStateManager::Draw()
 	switch (m_gameState)
 	{
 	case GameState::Title:
-		SHADER.m_spriteShader.DrawString(-200, 0, "Enter:‘I‘ğƒXƒe[ƒW\n1:ƒeƒXƒgƒXƒe[ƒW", Math::Vector4(0, 1, 1, 1));
+		SHADER.m_spriteShader.DrawString(-200, 0, "Enter:é¸æŠã‚¹ãƒ†ãƒ¼ã‚¸\n1:ãƒ†ã‚¹ãƒˆã‚¹ãƒ†ãƒ¼ã‚¸", Math::Vector4(0, 1, 1, 1));
 		break;
 		//case GameState::Select:
 		//	break;
@@ -58,10 +58,10 @@ void C_GameStateManager::SceneTransDraw()
 		{
 			for (float x = 0.0f; x < 1280.0f; x += tileWidth)
 			{
-				//‰Q‚Ì’†SÀ•W
+				//æ¸¦ã®ä¸­å¿ƒåº§æ¨™
 				Math::Vector2 diff = m_spiralPos - centorPos;
 				Math::Vector2 spiralCentorPos = centorPos + diff;
-				//ƒ^ƒCƒ‹‚Ì’†SÀ•W
+				//ã‚¿ã‚¤ãƒ«ã®ä¸­å¿ƒåº§æ¨™
 				Math::Vector2 tilePos = { -640.0f + x + tileWidth / 2.0f,
 										   360.0f - y - tileHeight / 2.0f };
 
@@ -107,10 +107,10 @@ bool C_GameStateManager::GetTransScene()
 void C_GameStateManager::Update()
 {
 	//============================================================
-	// ƒfƒoƒbƒO—p
-	// T : ƒ^ƒCƒgƒ‹
-	// R : ƒZƒŒƒNƒgƒXƒe[ƒW
-	// 1 : ƒeƒXƒgƒXƒe[ƒW
+	// ãƒ‡ãƒãƒƒã‚°ç”¨
+	// T : ã‚¿ã‚¤ãƒˆãƒ«
+	// R : ã‚»ãƒ¬ã‚¯ãƒˆã‚¹ãƒ†ãƒ¼ã‚¸
+	// 1 : ãƒ†ã‚¹ãƒˆã‚¹ãƒ†ãƒ¼ã‚¸
 	DebugKey();
 
 	UpdateState();
@@ -235,16 +235,19 @@ void C_GameStateManager::StageTrans()
 			case MapChip::gate2:
 				SearchNearStage(h, w, StageNum::stage2, nearStageDist, nearStage, foundStage);
 				break;
+			case MapChip::gateTutorial:
+				SearchNearStage(h, w, StageNum::Tutorial, nearStageDist, nearStage, foundStage);
+				break;
 			default:
 				break;
 			}
 		}
 	}
 
-	if (foundStage && GetAsyncKeyState('F') & 0x8000)
+	if (foundStage && !m_bTransScene && (GetAsyncKeyState('F') & 0x8000))
 	{
 		m_nextStage = nearStage;
-		m_pBossManager->SetBoss(m_nextStage);
+		m_pBossManager->SetBoss(m_nextStage == StageNum::Tutorial ? 0 : m_nextStage);
 		m_bTransScene = true;
 		m_loadCnt = 0;
 	}
@@ -255,6 +258,19 @@ void C_GameStateManager::StageTrans()
 		m_pMap->Create();
 
 		m_pPlayer->SetPos(0, 0);
+		if (m_nextStage == StageNum::Tutorial)
+		{
+			// ãƒãƒ¥ãƒ¼ãƒˆãƒªã‚¢ãƒ«ã§ã¯è½ä¸‹ã•ã›ãšã€åºŠã®ä¸Šã«é…ç½®ã™ã‚‹ã€‚
+			m_pPlayer->SetMove(0.0f, 0.0f);
+			const int column = m_pMap->GetIndex(0.0f, 0.0f).first;
+			for (int row = 0; row < m_pMap->GetHeight(); ++row)
+			{
+				if (!m_pMap->GetCollisionFlg(row, column)) continue;
+				const float floor = m_pMap->GetPosition(row, column).y + CHIP_RADIUS;
+				m_pPlayer->SetPos(0.0f, floor - m_pPlayer->GetRect().bottom);
+				break;
+			}
+		}
 
 		m_bTransScene = false;
 
@@ -299,7 +315,7 @@ void C_GameStateManager::DebugKey()
 		m_pMap->Create();
 		m_pBossManager->SetBoss(0);
 	}
-	//ƒXƒe[ƒW‘I‘ğ‰æ–Ê
+	//ã‚¹ãƒ†ãƒ¼ã‚¸é¸æŠç”»é¢
 	if (GetAsyncKeyState(VK_RETURN) & 0x8000)
 	{
 		if (m_gameState == GameState::Title)
@@ -307,8 +323,8 @@ void C_GameStateManager::DebugKey()
 			m_gameState = GameState::Select;
 		}
 	}
-	// ƒŠƒUƒ‹ƒg‰æ–Ê
-	// ‚»‚Ì‚Ü‚ÜƒZƒŒƒNƒgƒXƒe[ƒW‚Ö
+	// ãƒªã‚¶ãƒ«ãƒˆç”»é¢
+	// ãã®ã¾ã¾ã‚»ãƒ¬ã‚¯ãƒˆã‚¹ãƒ†ãƒ¼ã‚¸ã¸
 	if (GetAsyncKeyState('R') & 0x8000)
 	{
 		m_pPlayer->SetPos(0, 0);
@@ -323,7 +339,7 @@ void C_GameStateManager::DebugKey()
 		}
 		m_pBossManager->SetBoss(0);
 	}
-	//	ƒeƒXƒgƒXƒe[ƒW
+	//	ãƒ†ã‚¹ãƒˆã‚¹ãƒ†ãƒ¼ã‚¸
 	if (GetAsyncKeyState('1') & 0x8000)
 	{
 		if (m_gameState != GameState::Game || m_pMap->GetStageNum() != StageNum::Test)

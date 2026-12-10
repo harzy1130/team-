@@ -1,4 +1,4 @@
-#include"Map.h"
+ï»¿#include"Map.h"
 #include"StringUtility.h"
 #include"IntParseResult.h"
 
@@ -40,7 +40,7 @@ void C_Map::Draw()
 			if (m_drawList[h][w].y > TOP_EDGE + CHIP_RADIUS * m_pCamera->GetZoomSize() ||
 				m_drawList[h][w].y < BOTTOM_EDGE - CHIP_RADIUS * m_pCamera->GetZoomSize())continue;
 
-			SHADER.m_spriteShader.SetMatrix(m_matList[h][w]);//‰æ‘œ‚Ìs—ñ‚ğƒZƒbƒg
+			SHADER.m_spriteShader.SetMatrix(m_matList[h][w]);//ç”»åƒã®è¡Œåˆ—ã‚’ã‚»ãƒƒãƒˆ
 			switch (m_dataList[h][w])
 			{
 			case MapChip::dirt:
@@ -87,6 +87,7 @@ void C_Map::Draw()
 				break;
 			case MapChip::gate1:
 			case MapChip::gate2:
+			case MapChip::gateTutorial:
 				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(0, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
 			default:
 				break;
@@ -126,7 +127,8 @@ void C_Map::Load()
 				tempData != MapChip::bottomLeftCorner &&
 				tempData != MapChip::bottomRightCorner &&
 				tempData != MapChip::gate1 &&
-				tempData != MapChip::gate2)tempCollFlg = true;
+				tempData != MapChip::gate2 &&
+				tempData != MapChip::gateTutorial)tempCollFlg = true;
 			else tempCollFlg = false;
 			tempCollFlgList.push_back(tempCollFlg);
 		}
@@ -136,7 +138,7 @@ void C_Map::Load()
 		m_collusionFlgList.push_back(tempCollFlgList);
 	}
 
-	// s‚²‚Æ‚Ì—ñ”‚ğAƒ}ƒbƒv“à‚ÅÅ‚à’·‚¢s‚É‘µ‚¦‚éB
+	// è¡Œã”ã¨ã®åˆ—æ•°ã‚’ã€ãƒãƒƒãƒ—å†…ã§æœ€ã‚‚é•·ã„è¡Œã«æƒãˆã‚‹ã€‚
 	size_t maxWidth = 0;
 	for (const auto& row : m_dataList)
 	{

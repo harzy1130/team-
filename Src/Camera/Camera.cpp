@@ -1,4 +1,4 @@
-#include"Camera.h"
+﻿#include"Camera.h"
 #include"Constants/Constants.h"
 #include"Pch.h"
 
@@ -7,17 +7,24 @@ void C_Camera::Update()
 	Math::Vector2 maxChipPos = m_pMap->GetPosition(0, m_pMap->GetWidth() - 2);
 	Math::Vector2 minChipPos = m_pMap->GetPosition(m_pMap->GetHeight() - 1, 0);
 	m_range = {
-			{ maxChipPos.x - RIGHT_EDGE * (1.0f/m_zoomSize), maxChipPos.y - TOP_EDGE * (1.0f / m_zoomSize) },	//�ő�
-			{ minChipPos.x - LEFT_EDGE * (1.0f/m_zoomSize), minChipPos.y - BOTTOM_EDGE * (1.0f / m_zoomSize) }	//�ŏ�
+			{ maxChipPos.x - RIGHT_EDGE * (1.0f/m_zoomSize), maxChipPos.y - TOP_EDGE * (1.0f / m_zoomSize) },	//最大
+			{ minChipPos.x - LEFT_EDGE * (1.0f/m_zoomSize), minChipPos.y - BOTTOM_EDGE * (1.0f / m_zoomSize) }	//最少
 	};
+	// 画面より小さい地図では、逆転した範囲を中央の一点にそろえる。
+	if (m_range.second.x > m_range.first.x)
+		m_range.first.x = m_range.second.x = (m_range.first.x + m_range.second.x) * 0.5f;
+	if (m_range.second.y > m_range.first.y)
+		m_range.first.y = m_range.second.y = (m_range.first.y + m_range.second.y) * 0.5f;
 	if (m_pTarget != nullptr)
 	{
 		if (fabsf((*m_pTarget - m_pos).x) <= 0.001f)m_pos.x = (*m_pTarget).x;
 		if (fabsf((*m_pTarget - m_pos).y) <= 0.001f)m_pos.y = (*m_pTarget).y;
 		m_pos.x += int(((*m_pTarget - m_pos) * CAMERA_SPEED).x);
 		m_pos.y += int(((*m_pTarget - m_pos) * CAMERA_SPEED).y);
-		m_pos.x = Clamp(m_pos.x, m_range.first.x, m_range.second.x);
-		m_pos.y = Clamp(m_pos.y, m_range.first.y, m_range.second.y);
+		m_pos.x = m_range.first.x == m_range.second.x ? m_range.first.x
+			: Clamp(m_pos.x, m_range.first.x, m_range.second.x);
+		m_pos.y = m_range.first.y == m_range.second.y ? m_range.first.y
+			: Clamp(m_pos.y, m_range.first.y, m_range.second.y);
 	}
 	ShakeUpdate();
 	ZoomUpdate();
@@ -42,8 +49,8 @@ void C_Camera::Init(C_Map* a_pMap)
 	m_pos = { 0,0 };
 	m_target = { 0,0 };
 	m_range = {
-			{ m_pMap->GetWidth() * PTEX_SIZE * m_zoomSize, 0 },	//�ő�
-			{ -PTEX_RADIUS * m_zoomSize, ((TOP_EDGE - ((m_pMap->GetHeight() - 1) * (PTEX_SIZE)) - (PTEX_RADIUS)) - BOTTOM_EDGE) * m_zoomSize }	//�ŏ�
+			{ m_pMap->GetWidth() * PTEX_SIZE * m_zoomSize, 0 },	//最大
+			{ -PTEX_RADIUS * m_zoomSize, ((TOP_EDGE - ((m_pMap->GetHeight() - 1) * (PTEX_SIZE)) - (PTEX_RADIUS)) - BOTTOM_EDGE) * m_zoomSize }	//最少
 	};
 }
 

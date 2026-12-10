@@ -1,4 +1,4 @@
-#include "Boss2.h"
+﻿#include "Boss2.h"
 
 void C_Boss2::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 {
@@ -35,6 +35,13 @@ void C_Boss2::Update()
 	ResetAlreadyHit();
 
 	ProjectileUpdate();
+}
+
+void C_Boss2::CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition)
+{
+    if (!m_bAlive || m_pHit == nullptr || m_pPlayer == nullptr || !m_pPlayer->GetAFlg()) return;
+    m_pHit->PlayerHitCheck(this);
+    for (auto& projectile : m_projectiles) projectile->CheckPlayerMovement(m_pPlayer, previousPlayerPosition);
 }
 
 void C_Boss2::Draw()

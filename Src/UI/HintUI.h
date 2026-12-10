@@ -1,5 +1,4 @@
 ﻿#pragma once
-
 #include "Pch.h"
 
 class C_Camera;
@@ -15,13 +14,44 @@ public:
 
 private:
     KdTexture m_panel;
+
+    // 移動・ジャンプ・ダッシュ（A/D・方向キー・Space・Shift）。
+    void UpdateMovementHints(bool acceptsInput);
+    void DrawMovementHints(int centerX, int y, bool includeDash = true) const;
     KdTexture m_keyA;
     KdTexture m_keyD;
+    KdTexture m_keySpace;
+    KdTexture m_keyShift;
+    float m_leftPress = 0.0f;
+    float m_rightPress = 0.0f;
+    float m_jumpPress = 0.0f;
+    float m_dashPress = 0.0f;
+
+    // 攻撃・防御（マウス左・右）。
+    void UpdateCombatHints(bool acceptsInput);
+    void DrawCombatHints(int centerX, int y) const;
     KdTexture m_mouse;
+    KdTexture m_mouseRight;
+    float m_attackPress = 0.0f;
+    float m_defensePress = 0.0f;
+
+    // 装備スキル（Q・E）。
+    void UpdateSkillHints(bool acceptsInput);
+    void DrawSkillHints(int centerX, int y) const;
+    KdTexture m_keyQ;
+    KdTexture m_keyE;
+    float m_skillOnePress = 0.0f;
+    float m_skillTwoPress = 0.0f;
+
+    // インタラクト（F）。
+    void UpdateInteractionHint(bool acceptsInput);
+    void DrawInteractionHint(int centerX, int y) const;
+    KdTexture m_keyF;
+    KdTexture m_compactPanel;
+    float m_interactPress = 0.0f;
+
     C_PlayerBase* m_player = nullptr;
     C_Camera* m_camera = nullptr;
     bool m_visible = false;
-    float m_leftPress = 0.0f;
-    float m_rightPress = 0.0f;
-    float m_attackPress = 0.0f;
+    bool m_tutorialMode = false;
 };
