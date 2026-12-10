@@ -18,6 +18,7 @@ public:
 	void Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera);
 	void Update(GameState gameState, int stage);
 	void Draw();
+	void ArmoryUIDraw();
 
 	void Release();
 
@@ -37,6 +38,7 @@ public:
 
 	//数字UI生成
 	void CreateNumberUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
+	void CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
 
 	//プレイヤーステータスバーのステータスチップ生成
 	void AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
@@ -49,6 +51,9 @@ private:
 	//数字UI用
 	static const int m_maxNumberUI = 10;
 	C_NumberUI m_numberUI[m_maxNumberUI];
+	//装備画面用
+	static const int m_maxGearStatusUI = 30;
+	C_NumberUI m_gearStatusUI[m_maxGearStatusUI];
 	//画像
 	KdTexture m_numberTex;
 	KdTexture m_numberFrameTex;

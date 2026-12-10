@@ -4,7 +4,7 @@
 class C_Gear0 : public C_GearBase
 {
 public:
-	C_Gear0() : C_GearBase("Texture/AtkUpGearIcon.png") {};
+	C_Gear0() : C_GearBase("Texture/gearNull.png") {};
 	~C_Gear0() {};
 
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
