@@ -279,6 +279,7 @@ void C_PlayerBase::PlayerInput()
 		}
 	}
 	if (GetAsyncKeyState(VK_SHIFT) & 0x8000) {
+
 		if(m_pSkillA) m_pSkillA->OnceActiveSkill();
 	}
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000&& m_AttackDelay==0)

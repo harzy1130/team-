@@ -5,6 +5,26 @@ void C_BossBase::SetPlayerClass(C_PlayerBase* a_pPlayer)
 	m_pPlayer = a_pPlayer;
 }
 
+void C_BossBase::LoadTextureArray(const std::string& a_path)
+{
+	int i = 0;
+	while (1)
+	{
+		int j = 0;
+		vector<unique_ptr<KdTexture>> tempRow;
+		while (1)
+		{
+			unique_ptr<KdTexture> tex = std::make_unique<KdTexture>();
+			if(!tex->Load(a_path + "[" + std::to_string(i) + "][" + std::to_string(j) + "].png")) break;
+			tempRow.push_back(std::move(tex));
+			j++;
+		}
+		if(tempRow.empty()) break;
+		m_textureArray.push_back(std::move(tempRow));
+		i++;
+	}
+}
+
 void C_BossBase::MatrixUpdate()
 {
 	m_pos += m_move;
@@ -29,10 +49,9 @@ void C_BossBase::Draw()
 {
 	if (!m_bAlive)return;
 	if (m_invincibleFrames > 0 && (m_invincibleFrames / 4) % 2 == 0) return;
-	SHADER.m_spriteShader.SetMatrix(m_mat);
-	SHADER.m_spriteShader.DrawTex(
-		&m_texture, Math::Rectangle(m_texWidth * m_animationFrame, 0, m_texWidth, m_texHeight), 1.0f);
-	
+	if(m_animationPattern >= m_textureArray.size()) return;
+	if(m_animationFrame >= m_textureArray[m_animationPattern].size()) return;
+	DrawTexFromTex(m_textureArray[m_animationPattern][m_animationFrame].get(), m_mat);
 	DrawHitBox();
 }
 
@@ -46,6 +65,9 @@ void C_BossBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlaye
 	m_animationCnt = 0;
 	m_size = 1;
 	m_lr = 1;
+	m_animationCnt = 0;
+	m_animationFrame = 0;
+	m_animationPattern = 0;
 	m_mat = CalcDrawMatrix();
 	SetHitClass(a_pHit);
 	SetCameraClass(a_pCamera);
@@ -72,6 +94,19 @@ void C_BossBase::Release()
 	m_pHit = nullptr;
 	m_pPlayer = nullptr;
 	m_texture.Release();
+	m_animationCnt = 0;
+	m_animationFrame = 0;
+	m_animationPattern = 0;
+	for (auto& col : m_textureArray)
+	{
+		for (auto& row : col)
+		{
+			if (row != nullptr) row->Release();
+			row.reset();
+		}
+		col.clear();
+	}
+	m_textureArray.clear();
 	for(auto parent : m_parents)
 	{
 		if(parent != nullptr) parent->Release();
@@ -80,16 +115,19 @@ void C_BossBase::Release()
 	m_parents.clear();
 }
 
-void C_BossBase::Animation(float a_sign)
+void C_BossBase::Animation(float a_speed, bool a_loop)
 {
-	int sign = GetSign(a_sign);
-	m_animationCnt++;
+	float speed = fabsf(a_speed);
+	int sign = GetSign(a_speed);
+	int maxAnimationFrame = static_cast<int>(m_textureArray[m_animationPattern].size());
+	m_animationCnt += speed;
 	if(m_animationCnt >= m_animationWait)
 	{
 		m_animationCnt = 0;
 		m_animationFrame += sign;
-		if(m_animationFrame >= m_animationMaxFrame)m_animationFrame = 0;
-		if(m_animationFrame < 0)m_animationFrame = m_animationMaxFrame - 1;
+		if(m_animationFrame >= maxAnimationFrame) m_animationFrame = a_loop ? 0 : maxAnimationFrame - 1;
+		if (m_animationFrame < 0)
+			m_animationFrame = a_loop ? maxAnimationFrame - 1 : 0;
 	}
 }
 

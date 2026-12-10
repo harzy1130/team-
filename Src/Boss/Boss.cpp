@@ -9,13 +9,12 @@ void C_Boss::OnDeath()
 void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 {
 	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer);
-	m_animationCnt = 0;
-	m_animationFrame = 0;
 	m_animationMaxFrame = 6;
 	m_animationWait = 8;
-	m_size = 0.5;
-	m_scale = { m_size, m_size };
 	m_texture.Load(BOSS_TEX_PATH + "Capricorn.png");
+	LoadTextureArray(BOSS_TEX_PATH + "Capricorn/Capricorn");
+	m_size = 1.0f;
+	m_scale = { m_size, m_size };
 	if (LoadHitBox("Capricorn"));
 	m_hp = 500;
 	m_atk = 30;
@@ -145,12 +144,18 @@ void C_Boss::ChargeStance()
 		else {
 			StartDashCharge();
 		}
+		m_animationPattern = AnimationPattern::Charge;
+		m_animationCnt = 0;
+		m_animationFrame = 0;
 	}
 }
 
 void C_Boss::StartWalk()
 {
 	m_moveState = State::walk;
+	m_animationPattern = AnimationPattern::Walk;
+	m_animationCnt = 0;
+	m_animationFrame = 0;
 	m_moveCnt = 60;
 }
 
@@ -201,6 +206,7 @@ void C_Boss::DashCharge()
 {
 	if (m_moveState != State::dashCharge)return;
 	m_skillMove.x *= 0.99;
+	Animation(2.0f);
 	m_moveCnt--;
 	if (m_moveCnt < 0) {
 		m_skillMove = { 0,0 };
@@ -221,6 +227,7 @@ void C_Boss::JumpCharge()
 {
 	if (m_moveState !=State::jumpCharge)return;
 	if (m_skillMove.x > 10)m_skillMove.x -= 1;
+	Animation(2.0f);
 	if (m_bHitRect.bottom) {
 		m_skillMove = {0,0};
 		StartTired();
@@ -274,6 +281,7 @@ void C_Boss::Tired()
 {
 	if (m_moveState != State::tired)return;
 	m_moveCnt--;
+	Animation(2.0f, false);
 	if (m_moveCnt < 0) {
 		StartWalk();
 	}

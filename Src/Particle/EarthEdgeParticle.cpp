@@ -18,7 +18,7 @@ void C_EarthEdgeParticle::Init(KdTexture* pTex, C_Camera* a_pCamera, Math::Vecto
 
 bool C_EarthEdgeParticle::Update()
 {
-	if(m_range < 64)m_range += m_acc += 2;
+	if(m_range < 64)m_range += m_acc += 1;
 	if (m_range >= 64) m_lifeSpan--;
 	if(m_lifeSpan <= 0)
 	{

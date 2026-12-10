@@ -152,8 +152,6 @@ void C_Earthquake::Draw()
 	{
 		particle->Draw();
 	}
-	//if(m_bActive)
-	DrawHitBox();
 }
 
 void C_Earthquake::Release()
