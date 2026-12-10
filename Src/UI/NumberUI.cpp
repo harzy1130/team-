@@ -395,13 +395,13 @@ void C_NumberUI::Generate(int a_number, Math::Vector2 a_pos,Math::Vector2 a_move
 	{
 		m_minus = false;
 	}
-	m_drawFlg = true;
 	m_number = Clamp(a_number, 9999, 0);
 	m_thousand = m_number / 1000;
 	m_hundred = (m_number - m_thousand * 1000) / 100;
 	m_ten = (m_number - m_thousand * 1000 - m_hundred * 100) / 10;
 	m_one = (m_number - m_thousand * 1000 - m_hundred * 100 - m_ten * 10) / 1;
 	m_pos = a_pos;
+	m_drawPos = (m_pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
 	m_size = a_size;
 	m_angle = a_angle;
 	m_color = a_color;
@@ -412,6 +412,8 @@ void C_NumberUI::Generate(int a_number, Math::Vector2 a_pos,Math::Vector2 a_move
 	m_movingDirectionX = a_movingDirectionX;
 	m_alpha = 1.0f;
 	m_alphaSpeed = 1.0f / m_lifespan;
+	UpdateMatrix();
+	m_drawFlg = true;
 }
 
 void C_NumberUI::GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vector2 a_moveSpeed, Math::Vector2 a_size, float a_angle, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_movingDirectionX, bool a_floatFlag)
@@ -425,7 +427,6 @@ void C_NumberUI::GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vect
 	{
 		m_minus = false;
 	}
-	m_drawFlg = true;
 	m_floatFlag = a_floatFlag;
 	m_decimal = Clamp(a_number, 9999, 0);
 	m_thousand = m_decimal / 1000;
@@ -434,6 +435,7 @@ void C_NumberUI::GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vect
 	m_one = (m_decimal - m_thousand * 1000 - m_hundred * 100 - m_ten * 10) / 1;
 	m_decimalOne = (m_decimal - m_thousand * 1000 - m_hundred * 100 - m_ten * 10 - m_one * 1) / 0.1f;
 	m_pos = a_pos;
+	m_drawPos = m_pos;
 	m_size = a_size;
 	m_angle = a_angle;
 	m_color = a_color;
@@ -444,6 +446,8 @@ void C_NumberUI::GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vect
 	m_movingDirectionX = a_movingDirectionX;
 	m_alpha = 1.0f;
 	m_alphaSpeed = 1.0f / m_lifespan;
+	UpdateMatrix();
+	m_drawFlg = true;
 }
 
 void C_NumberUI::UpdateMatrix()
