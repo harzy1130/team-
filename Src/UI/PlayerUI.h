@@ -20,6 +20,8 @@ public:
 	void DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vector2 a_pos);
 	void DrawPlayerStatusBar();
 	void AddStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
+	void RemoveStatusChip(string a_tag);
+	void ClearStatusChips() { m_statusBar.clear(); m_statusBarOrder.clear(); }
 
 	void DrawGrowEffect();
 	void UpdateGrowEffect();
@@ -61,11 +63,11 @@ private:
 	
 	map<int, S_Grow> m_grow;
 	//座標変数==============================================
-	Math::Vector2 m_hpGaugePos{ -500.0f, -300.0f };
-	Math::Vector2 m_skillGaugePos{ 0, -275 };
-	Math::Vector2 m_gearAPos{ -100, -275 };
-	Math::Vector2 m_gearBPos{ 100, -275 };
-	Math::Vector2 m_statusBarHeadPos{ -600, -270 };
+	Math::Vector2 m_hpGaugePos{ -235.0f, -340.0f };
+	Math::Vector2 m_skillGaugePos{ 0, -325 };
+	Math::Vector2 m_gearAPos{ -70, -325 };
+	Math::Vector2 m_gearBPos{ 70, -325 };
+	Math::Vector2 m_statusBarHeadPos{ -350.0, -310 };
 
 	//======================================================
 	//参照する別クラスのポインタ

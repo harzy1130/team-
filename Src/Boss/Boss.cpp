@@ -1,4 +1,4 @@
-ï»¿#include"Boss.h"
+#include"Boss.h"
 #include "SE/SE.h"
 
 void C_Boss::OnDeath()
@@ -26,6 +26,8 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 	m_chargeCD = 0;
 	m_earthquakeCD = 0;
 	m_landShakeCD = 0;
+	m_meteorStrikeCD = 0;
+	m_bSlam = false;
 	MatrixUpdate();
 }
 
@@ -42,7 +44,7 @@ void C_Boss::BossUpdate()
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();
-	//ãƒ‡ãƒãƒƒã‚°ç”¨
+	//ƒfƒoƒbƒO—p
 	//m_pos = { 400, 0 };
 	//m_move = { 0, 0 };
 	//if (GetAsyncKeyState('J')) 
@@ -69,10 +71,6 @@ void C_Boss::BossUpdate()
 	//{
 	//	m_angle -= 1;
 	//}
-	if (GetAsyncKeyState('P'))
-	{
-		CauseEarthquake(CHIP_SIZE * 15, 180, 8);
-	}
 	if (m_angle > 360)m_angle -= 360;
 	MapCollision();
 	if (!(m_moveState == State::walk || m_moveState == State::stance || m_moveState == State::tired))
@@ -104,8 +102,9 @@ void C_Boss::EarthquakeUpdate()
 
 void C_Boss::CauseEarthquake(float a_range, float a_time, float a_speed)
 {
+	int direction = GetSign(a_speed);
 	unique_ptr<C_Earthquake> quake = std::make_unique<C_Earthquake>();
-	quake->Init(m_pCamera, this, m_pHit, { m_pos.x + m_lr * m_rect.right, m_pos.y + m_rect.bottom }, a_range, a_time, a_speed * m_lr);
+	quake->Init(m_pCamera, this, m_pHit, { m_pos.x + m_lr * direction * m_rect.right, m_pos.y + m_rect.bottom }, a_range, a_time, a_speed * m_lr);
 	m_quake.push_back(std::move(quake));
 }
 
@@ -117,6 +116,7 @@ void C_Boss::Move()
 	DashCharge();
 	Earthquake();
 	LandShake();
+	MeteorStrike();
 	Tired();
 	m_move.x += m_skillMove.x * m_lr;
 }
@@ -177,6 +177,10 @@ void C_Boss::Walk()
 	bool chargeDist = m_chargeRange > GetDist(m_pos, m_pPlayer->GetPos());
 	bool earthquakeDist = m_quakeRange > GetDist(m_pos, m_pPlayer->GetPos());
 	bool landShakeDist = m_landShakeRange > GetDist(m_pos, m_pPlayer->GetPos());
+	if (GetAsyncKeyState('M'))
+	{
+		StartMeteorStrike();
+	}
 	if (m_chargeRange * 0.6 > GetDist(m_pos, m_pPlayer->GetPos()) && m_backStep >= 1)
 	{
 		m_backStep = -0.6;
@@ -274,6 +278,48 @@ void C_Boss::LandShake()
 	m_moveCnt--;
 	if(m_moveCnt % 10 == 0 && m_moveCnt <= 30)CauseEarthquake(CHIP_SIZE * 8, 120, 10);
 	if(m_moveCnt < 0)StartWalk();
+}
+
+void C_Boss::StartMeteorStrike()
+{
+	m_moveState = State::meteorStrike;
+	m_moveCnt = 60;
+	m_move.y = 200;
+	m_bSlam = false;
+}
+
+void C_Boss::MeteorStrike()
+{
+	m_meteorStrikeCD--;
+	if(m_meteorStrikeCD < 0)m_meteorStrikeCD = 0;
+	if (m_moveState != State::meteorStrike)return;
+	m_moveCnt--;
+	if (m_draw.y >= TOP_EDGE && !m_bSlam && m_moveCnt <= 0)
+	{
+		m_move.y = 0;
+		m_pos.x = m_pPlayer->GetPos().x;
+		m_bSlam = true;
+	}
+	if (m_bSlam)
+	{
+		m_move.x = 0;
+		m_skillMove.x = 0;
+		m_pCamera->Shake(3, 1);
+		if (m_bHitRect.bottom)
+		{
+			StartWalk();
+			m_pCamera->Shake(50, 10);
+			CauseEarthquake(CHIP_SIZE * 8, 150, 10);
+			CauseEarthquake(CHIP_SIZE * 8, 150, -10);
+		}
+	}
+	else
+	{
+		if(m_move.y <= 100)
+		{
+			m_move.y = 100;
+		}
+	}
 }
 
 void C_Boss::StartTired()

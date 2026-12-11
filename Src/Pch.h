@@ -109,6 +109,7 @@ RECT CreateRect(long a_halfWidth, long a_halfHeight);
 Math::Rectangle CreateRectFromTex(KdTexture* a_pTex, RECT& a_rect = RECT());
 //画像のポインタから自動で描画する。単純な描画の時に使う予定。
 void DrawTexFromTex(KdTexture* a_pTex, Math::Vector2 a_pos = { 0,0 }, Math::Vector2 a_scale = { 1,1 }, float a_angle = 0.0f, Math::Color a_color = { 1,1,1,1 });
+void DrawTexFromTex(KdTexture* a_pTex, Math::Vector2, float a_size, float a_angle = 0.0f, Math::Color a_color = { 1,1,1,1 });
 void DrawTexFromTex(KdTexture* a_pTex, Math::Matrix a_mat, Math::Color a_color = { 1,1,1,1 });
 //扇形を描画する。a_posは中心座標、a_radiusは半径、a_angleは角度、a_colorは色、a_degは扇形の角度、a_bCenterは中心から描画するかどうか
 void DrawFan(Math::Vector2 a_pos, float a_radius, float a_deg, float a_angle = 90.0f, Math::Color* a_color = &Math::Color{1,1,1,1}, bool a_bCenter = false);
@@ -120,5 +121,7 @@ void CreateFanTex(KdTexture* a_pTex,KdTexture* a_pOutTex, Math::Rectangle a_rect
 float ClampSign(float a_value, float a_max, float a_min);
 //srcPosからdestPosまでの角度を求める。
 float CalcAngle(Math::Vector2 a_srcPos, Math::Vector2 a_destPos);
-
+//srcPosからdestPosまでの距離を求める。
 Math::Vector2 GetPosToAngle(Math::Vector2 a_pos, float a_angle, float a_distance);
+//ある程度の許容範囲を持たせたa_valueがa_targetに近いかどうかを返す。a_rangeは許容範囲
+bool IsNear(float a_value, float a_target, float a_range);

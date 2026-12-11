@@ -5,6 +5,11 @@
 #include"Enemy/EnemyBase.h"
 #include"Boss/BossBase.h"
 
+C_Gear1::~C_Gear1()
+{
+	m_pUIManager->RemovePlayerStatusChip("CrtUp");
+}
+
 void C_Gear1::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
 	C_GearBase::Init(a_pPlayer, a_pUIManager);

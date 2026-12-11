@@ -56,6 +56,18 @@ void DrawTexFromTex(KdTexture* a_pTex, Math::Vector2 a_pos, Math::Vector2 a_scal
 	SHADER.m_spriteShader.DrawTex(a_pTex, 0, 0, &CreateRectFromTex(a_pTex), &a_color);
 }
 
+void DrawTexFromTex(KdTexture* a_pTex, Math::Vector2 a_pos, float a_size, float a_angle, Math::Color a_color)
+{
+	if (a_pTex == nullptr)return;
+	Math::Matrix mat, sMat, rMat, tMat;
+	sMat = Math::Matrix::CreateScale(a_size, a_size, 1);
+	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(a_angle));
+	tMat = Math::Matrix::CreateTranslation(a_pos.x, a_pos.y, 0);
+	mat = sMat * rMat * tMat;
+	SHADER.m_spriteShader.SetMatrix(mat);
+	SHADER.m_spriteShader.DrawTex(a_pTex, 0, 0, &CreateRectFromTex(a_pTex), &a_color);
+}
+
 void DrawTexFromTex(KdTexture* a_pTex, Math::Matrix a_mat, Math::Color a_color)
 {
 	if (a_pTex == nullptr)return;
@@ -147,6 +159,11 @@ Math::Vector2 GetPosToAngle(Math::Vector2 a_pos, float a_angle, float a_distance
 	Math::Vector2 vec = { cosf(ToRadians(a_angle)), sinf(ToRadians(a_angle)) };
 	Math::Vector2 retPos = a_pos + vec * a_distance;
 	return retPos;
+}
+
+bool IsNear(float a_value, float a_target, float a_range)
+{
+	return fabs(a_value - a_target) <= a_range;
 }
 
 

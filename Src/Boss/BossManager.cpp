@@ -31,9 +31,9 @@ void C_BossManager::SetBoss(int a_bossNum)
 	case 1:
 		m_pBoss = std::make_unique<C_Boss>();
 		break;
-	case 2:
-		m_pBoss = std::make_unique<C_Boss2>();
-		break;
+	//case 2:
+	//	m_pBoss = std::make_unique<C_Boss2>();
+	//	break;
 	default:
 		m_pBoss = nullptr;
 		return;

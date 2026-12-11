@@ -1,16 +1,18 @@
-Ôªø#include"Camera.h"
+#include"Camera.h"
 #include"Constants/Constants.h"
 #include"Pch.h"
 
 void C_Camera::Update()
 {
+	ZoomUpdate();
+	// îÕàÕÅEà íuÅEï`âÊÇ≈ìØÇ∂ÉYÅ[ÉÄílÇégÇ§ÇΩÇﬂÅAç≈èâÇ…ÉYÅ[ÉÄÇçXêVÇ∑ÇÈ
 	Math::Vector2 maxChipPos = m_pMap->GetPosition(0, m_pMap->GetWidth() - 2);
 	Math::Vector2 minChipPos = m_pMap->GetPosition(m_pMap->GetHeight() - 1, 0);
 	m_range = {
-			{ maxChipPos.x - RIGHT_EDGE * (1.0f/m_zoomSize), maxChipPos.y - TOP_EDGE * (1.0f / m_zoomSize) },	//ÊúÄÂ§ß
-			{ minChipPos.x - LEFT_EDGE * (1.0f/m_zoomSize), minChipPos.y - BOTTOM_EDGE * (1.0f / m_zoomSize) }	//ÊúÄÂ∞ë
+			{ maxChipPos.x - RIGHT_EDGE * (1.0f/m_zoomSize), maxChipPos.y - TOP_EDGE * (1.0f / m_zoomSize) },	//ç≈ëÂ
+			{ minChipPos.x - LEFT_EDGE * (1.0f/m_zoomSize), minChipPos.y - BOTTOM_EDGE * (1.0f / m_zoomSize) }	//ç≈è≠
 	};
-	// ÁîªÈù¢„Çà„ÇäÂ∞è„Åï„ÅÑÂú∞Âõ≥„Åß„ÅØ„ÄÅÈÄÜËª¢„Åó„ÅüÁØÑÂõ≤„Çí‰∏≠Â§Æ„ÅÆ‰∏ÄÁÇπ„Å´„Åù„Çç„Åà„Çã„ÄÇ
+	// âÊñ ÇÊÇËè¨Ç≥Ç¢ínê}Ç≈ÇÕÅAãtì]ÇµÇΩîÕàÕÇíÜâõÇÃàÍì_Ç…ÇªÇÎÇ¶ÇÈÅB
 	if (m_range.second.x > m_range.first.x)
 		m_range.first.x = m_range.second.x = (m_range.first.x + m_range.second.x) * 0.5f;
 	if (m_range.second.y > m_range.first.y)
@@ -27,14 +29,13 @@ void C_Camera::Update()
 			: Clamp(m_pos.y, m_range.first.y, m_range.second.y);
 	}
 	ShakeUpdate();
-	ZoomUpdate();
 	if (GetAsyncKeyState('S'))
 	{
 		Shake(10, 10);
 	}
 	if (GetAsyncKeyState('Z'))
 	{
-		Zoom(1.37f);
+		Zoom(1.5f);
 	}
 	if (GetAsyncKeyState('X'))
 	{
@@ -48,9 +49,11 @@ void C_Camera::Init(C_Map* a_pMap)
 
 	m_pos = { 0,0 };
 	m_target = { 0,0 };
+	Math::Vector2 maxChipPos = m_pMap->GetPosition(0, m_pMap->GetWidth() - 2);
+	Math::Vector2 minChipPos = m_pMap->GetPosition(m_pMap->GetHeight() - 1, 0);
 	m_range = {
-			{ m_pMap->GetWidth() * PTEX_SIZE * m_zoomSize, 0 },	//ÊúÄÂ§ß
-			{ -PTEX_RADIUS * m_zoomSize, ((TOP_EDGE - ((m_pMap->GetHeight() - 1) * (PTEX_SIZE)) - (PTEX_RADIUS)) - BOTTOM_EDGE) * m_zoomSize }	//ÊúÄÂ∞ë
+			{ maxChipPos.x - RIGHT_EDGE * (1.0f / m_zoomSize), maxChipPos.y - TOP_EDGE * (1.0f / m_zoomSize) },		//ç≈ëÂ
+			{ minChipPos.x - LEFT_EDGE * (1.0f / m_zoomSize), minChipPos.y - BOTTOM_EDGE * (1.0f / m_zoomSize) }	//ç≈è≠
 	};
 }
 

@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include"BossBase.h"
 #include"projectile/Earthquake.h"
 
@@ -38,6 +38,9 @@ private:
 	void StartLandShake();
 	void LandShake();
 
+	void StartMeteorStrike();
+	void MeteorStrike();
+
 	void StartTired();
 	void Tired();
 
@@ -48,13 +51,23 @@ private:
 		dashCharge,
 		earthquake,
 		landShake,
+		meteorStrike,
 		tired,
 	};
+	//ƒXƒLƒ‹g—p•p“x
 	int m_moveCnt;
-	int m_chargeCD;
-	int m_earthquakeCD;
-	int m_landShakeCD;
+	
+	//ƒN[ƒ‹ƒ_ƒEƒ“
+	float m_chargeCD;
+	float m_earthquakeCD;
+	float m_landShakeCD;
+	float m_meteorStrikeCD;
+
+	//ˆÚ“®ó‘Ô
 	float m_backStep;
+	bool m_bSlam;
+
+	//s“®ƒpƒ^[ƒ“
 	float m_chargeRange = CHIP_SIZE * 10;
 	float m_quakeRange = CHIP_SIZE * 15;
 	float m_landShakeRange = CHIP_SIZE * 6;
