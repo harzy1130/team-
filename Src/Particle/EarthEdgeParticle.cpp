@@ -40,7 +40,7 @@ void C_EarthEdgeParticle::Draw()
 	DrawTexFromTex(m_pTex, m_edgePos, {dir, 1}, m_angle * m_direction);
 	D3D.SetBackBuffer();
 	Math::Vector2 drawPos = (m_pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
-	drawPos.y += 180;
+	drawPos.y += 180 * m_pCamera->GetZoomSize();
 	Math::Vector2 zoomSize = {m_pCamera->GetZoomSize(), m_pCamera->GetZoomSize()};
 	SHADER.m_spriteShader.SetMatrix(CreateMat(drawPos, zoomSize));
 	SHADER.m_spriteShader.DrawTex(&m_render, Math::Rectangle(0, 0, 1280, 360) , m_alpha);

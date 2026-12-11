@@ -1,4 +1,4 @@
-ï»¿#include "BossBase.h"
+#include "BossBase.h"
 
 void C_BossBase::SetPlayerClass(C_PlayerBase* a_pPlayer)
 {
@@ -40,7 +40,7 @@ void C_BossBase::Gravity()
 
 void C_BossBase::MapCollision()
 {
-	if (m_move.y > CHIP_SIZE)m_move.y = CHIP_SIZE;
+	//if (m_move.y > CHIP_SIZE)m_move.y = CHIP_SIZE;
 	if (m_pHit != nullptr) m_pHit->MapHitCheck(this);
 	MatrixUpdate();
 }
@@ -52,7 +52,7 @@ void C_BossBase::Draw()
 	m_mat = CalcDrawMatrix();
 	if (m_textureArray.empty())
 	{
-		// æ—¢å­˜ã®ãƒœã‚¹ãƒ»éƒ¨ä½ã¯å¾“æ¥ã®æ¨ªä¸¦ã³ç”»åƒã‚’ãã®ã¾ã¾ä½¿ç”¨ã™ã‚‹ã€‚
+		// Šù‘¶‚Ìƒ{ƒXE•”ˆÊ‚Í]—ˆ‚Ì‰¡•À‚Ñ‰æ‘œ‚ğ‚»‚Ì‚Ü‚Üg—p‚·‚éB
 		SHADER.m_spriteShader.SetMatrix(m_mat);
 		SHADER.m_spriteShader.DrawTex(&m_texture,
 			Math::Rectangle(m_texWidth * m_animationFrame, 0, m_texWidth, m_texHeight), 1.0f);

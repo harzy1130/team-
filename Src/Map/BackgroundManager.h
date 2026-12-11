@@ -19,11 +19,16 @@ public:
 private:
 	static const int m_backLayerNum = 12;
 	KdTexture m_backGrounds[m_backLayerNum];
+	float m_backGroundsScroll[m_backLayerNum];
+	float m_backGroundsScrollWeight[m_backLayerNum];
 
 	static const int m_stageSelectsLayerNum = 2;
 	KdTexture m_stageSelects[m_stageSelectsLayerNum];
+	float m_stageSelectsScroll[m_stageSelectsLayerNum];
+
 	static const int m_stageSelectsOverLayerNum = 2;
 	KdTexture m_stageSelectsOverLayer[m_stageSelectsOverLayerNum];
+	float m_stageSelectsOverLayerScroll[m_stageSelectsOverLayerNum];
 
 	C_Camera* m_pCamera = nullptr;
 	C_Map* m_pMap = nullptr;

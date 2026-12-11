@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include"PlayerUI.h"
 #include"NumberUI.h"
 #include"DamageUI.h"
@@ -26,33 +26,35 @@ public:
 
 	void Release();
 
-	// ä¼šè©±UIã®è¡¨ç¤ºè¦æ±‚ã‚’ã¾ã¨ã‚ã¦å—ã‘å–ã‚‹ã€‚
+	// ‰ï˜bUI‚Ì•\¦—v‹‚ğ‚Ü‚Æ‚ß‚Äó‚¯æ‚éB
 	void ShowDialogue(const std::string& message, const std::string& speaker = "",
 		const KdTexture* portrait = nullptr);
 	void CloseDialogue();
 	bool IsDialogueOpen() const { return m_dialogueManager.IsOpen(); }
 
 
-	//ãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
+	//ƒ_ƒ[ƒWUI¶¬
 	void CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical, bool a_backstab = false);
-	//æ•µãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
+	//“Gƒ_ƒ[ƒWUI¶¬
 	void CreateEnemyDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical);
-	//è£…å‚™è¿½åŠ ã®ãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
+	//‘•”õ’Ç‰Á‚Ìƒ_ƒ[ƒWUI¶¬
 	void CreateGearDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical);
 
-	//ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ€ãƒ¡ãƒ¼ã‚¸UIç”Ÿæˆ
+	//ƒGƒtƒFƒNƒgƒ_ƒ[ƒWUI¶¬
 	void CreatePoisonDamageUI(float a_Damage, Math::Vector2 a_Pos);
 	void CreateFlameDamageUI(float a_Damage, Math::Vector2 a_Pos);
 
-	//å›å¾©UIç”Ÿæˆ
+	//‰ñ•œUI¶¬
 	void CreateRecoveryUI(float a_Recovery, Math::Vector2 a_Pos);
 
-	//æ•°å­—UIç”Ÿæˆ
+	//”šUI¶¬
 	void CreateNumberUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
 	void CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
 
-	//ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒãƒ¼ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ãƒãƒƒãƒ—ç”Ÿæˆ
+	//ƒvƒŒƒCƒ„[ƒXƒe[ƒ^ƒXƒo[‚ÌƒXƒe[ƒ^ƒXƒ`ƒbƒv¶¬‚Æíœ
 	void AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
+	void RemovePlayerStatusChip(string a_tag) { m_playerUI.RemoveStatusChip(a_tag); }
+	void ClearPlayerStatusChips() { m_playerUI.ClearStatusChips(); }
 private:
 	HintUI m_hintUI;
 	DialogueManager m_dialogueManager;
@@ -60,13 +62,13 @@ private:
 	C_DamageUI m_damageUI;
 	C_EffectDmgUI m_effectDmgUI;
 	C_RecoveryUI m_recoveryUI;
-	//æ•°å­—UIç”¨
+	//”šUI—p
 	static const int m_maxNumberUI = 10;
 	C_NumberUI m_numberUI[m_maxNumberUI];
-	//è£…å‚™ç”»é¢ç”¨
+	//‘•”õ‰æ–Ê—p
 	static const int m_maxGearStatusUI = 30;
 	C_NumberUI m_gearStatusUI[m_maxGearStatusUI];
-	//ç”»åƒ
+	//‰æ‘œ
 	KdTexture m_numberTex;
 	KdTexture m_numberFrameTex;
 };
