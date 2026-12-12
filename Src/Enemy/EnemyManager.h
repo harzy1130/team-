@@ -4,11 +4,21 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <functional>
+#include <utility>
 
 // ステージごとの配置データから敵を生成し、更新・描画・解放をまとめて行う。
 class EnemyManager
 {
 public:
+    struct DeathEvent
+    {
+        int enemyType;
+        Math::Vector2 position;
+        int direction;
+    };
+    using DeathEffectCallback = std::function<void(const DeathEvent&)>;
+    void SetDeathEffectCallback(DeathEffectCallback callback) { m_deathEffectCallback = std::move(callback); }
     bool Init(C_Hit* hit, C_Camera* camera, C_Map* map,
         const char* spawnFile = "Src/Enemy/EnemySpawns.csv");
     void Update(C_PlayerBase* player, bool active);
@@ -38,6 +48,7 @@ public:
     bool SpawnEnemy1(float a_x,float a_y);
    
 private:
+    DeathEffectCallback m_deathEffectCallback;
     bool LoadStage(int stage);
     void ClearEnemies();
     // テクスチャを持つ敵本体はコピーせず、所有ポインターで保持する。

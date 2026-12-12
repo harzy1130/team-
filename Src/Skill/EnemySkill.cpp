@@ -180,14 +180,48 @@ namespace
         static KdTexture texture;
         return texture;
     }
+
+    // 元画像の明暗と透明度を維持し、GPU へ渡す色だけを毒の緑色へ統一する。
+    bool LoadGreenPoisonTexture(KdTexture& texture, const wchar_t* path)
+    {
+        if (texture.GetInfo().Width > 0) return true;
+        DirectX::ScratchImage original, converted;
+        if (FAILED(DirectX::LoadFromWICFile(path, DirectX::WIC_FLAGS_NONE, nullptr, original))) return false;
+        const auto* image = original.GetImage(0, 0, 0);
+        if (image == nullptr) return false;
+        if (image->format != DXGI_FORMAT_R8G8B8A8_UNORM)
+        {
+            if (FAILED(DirectX::Convert(*image, DXGI_FORMAT_R8G8B8A8_UNORM,
+                DirectX::TEX_FILTER_DEFAULT, 0.0f, converted))) return false;
+            image = converted.GetImage(0, 0, 0);
+        }
+        if (image == nullptr || image->width == 0 || image->height == 0
+            || image->width > 4096 || image->height > 4096) return false;
+        for (std::size_t y = 0; y < image->height; ++y)
+            for (std::size_t x = 0; x < image->width; ++x)
+            {
+                auto* pixel = image->pixels + y * image->rowPitch + x * 4;
+                const int light = std::max({pixel[0], pixel[1], pixel[2]});
+                const int dark = std::min({pixel[0], pixel[1], pixel[2]});
+                pixel[0] = static_cast<unsigned char>(dark + (light - dark) * 0.22f);
+                pixel[1] = static_cast<unsigned char>(light);
+                pixel[2] = static_cast<unsigned char>(dark + (light - dark) * 0.08f);
+            }
+        D3D11_SUBRESOURCE_DATA data = {};
+        data.pSysMem = image->pixels;
+        data.SysMemPitch = static_cast<UINT>(image->rowPitch);
+        return texture.Create(static_cast<int>(image->width), static_cast<int>(image->height),
+            DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
+    }
 }
 
 bool C_EnemyPoisonSwampSkill::PreloadTextures()
 {
     auto& pool = PoisonSwampTexture();
     auto& bubble = PoisonBubbleTexture();
-    return (pool.GetInfo().Width > 0 || pool.Load("Src/Enemy/Texture/Enemy2_PoisonSwamp.png"))
-        && (bubble.GetInfo().Width > 0 || bubble.Load("Src/Enemy/Texture/Enemy2_PoisonBubble.png"));
+    return LoadGreenPoisonTexture(pool, L"Src/Enemy/Texture/Enemy2_PoisonSwamp.png")
+        && LoadGreenPoisonTexture(bubble, L"Src/Enemy/Texture/Enemy2_PoisonBubble.png")
+        && C_PoisonSwampParticles::PreloadMistTexture();
 }
 
 void C_EnemyPoisonSwampSkill::Init(const Settings& settings)

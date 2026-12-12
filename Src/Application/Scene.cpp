@@ -74,7 +74,13 @@ void Scene::Update()
     if (m_game.GetGameState() != GameState::Game || !m_player.GetAFlg()
         || m_slowMotionStage != m_map.GetStageNum()) m_testSlowMotion.Reset();
 	m_ui.Update(static_cast<GameState>(m_game.GetGameState()), m_map.GetStageNum());
-    SE.UpdateBgm(m_game.GetGameState() == GameState::Game
+    const auto gameState = m_game.GetGameState();
+    auto* boss = m_bossManager.GetBoss();
+    const auto bgmContext = gameState == GameState::Title ? C_SE::BgmContext::Title
+        : gameState == GameState::Select ? C_SE::BgmContext::StageSelect
+        : gameState == GameState::Game && boss != nullptr && boss->GetAlive()
+            ? C_SE::BgmContext::BossBattle : C_SE::BgmContext::Field;
+    SE.UpdateBgm(bgmContext, gameState == GameState::Game
         && m_player.GetAFlg() && m_enemies.HasEngagedEnemy());
 }
 

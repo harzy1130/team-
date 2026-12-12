@@ -96,14 +96,28 @@ namespace
         }
         const float scale = std::min(static_cast<float>(SpriteWidth - 8) / maxWidth,
             static_cast<float>(SpriteHeight - 8) / maxHeight);
-        const int atlasWidth = SpriteWidth * 4, atlasHeight = SpriteHeight * 2;
+        // 死亡画像は別に描かれた4姿勢。同じ倍率で揃え、屈んだ高さの差を保つ。
+        std::vector<SpritePixels> deathFrames;
+        if (!ReadSpriteFrames(L"Src/Enemy/Texture/Enemy2_Death.png", deathFrames)) return false;
+        int deathMaxWidth = 1, deathMaxHeight = 1;
+        for (const auto& frame : deathFrames)
+        {
+            deathMaxWidth = std::max(deathMaxWidth, frame.right - frame.left);
+            deathMaxHeight = std::max(deathMaxHeight, frame.bottom - frame.top);
+        }
+        const float deathScale = std::min(static_cast<float>(SpriteWidth - 8) / deathMaxWidth,
+            static_cast<float>(SpriteHeight - 8) / deathMaxHeight);
+        const auto normalFrameCount = frames.size();
+        for (auto& frame : deathFrames) frames.push_back(std::move(frame));
+        const int atlasWidth = SpriteWidth * 4, atlasHeight = SpriteHeight * 3;
         pixels.assign(atlasWidth * atlasHeight * 4, 0);
         for (std::size_t cell = 0; cell < frames.size(); ++cell)
         {
             const auto& frame = frames[cell];
             const int sourceWidth = frame.right - frame.left, sourceHeight = frame.bottom - frame.top;
-            const int width = std::max(1, static_cast<int>(std::round(sourceWidth * scale)));
-            const int height = std::max(1, static_cast<int>(std::round(sourceHeight * scale)));
+            const float frameScale = cell < normalFrameCount ? scale : deathScale;
+            const int width = std::max(1, static_cast<int>(std::round(sourceWidth * frameScale)));
+            const int height = std::max(1, static_cast<int>(std::round(sourceHeight * frameScale)));
             const int originX = static_cast<int>(cell % 4) * SpriteWidth + (SpriteWidth - width) / 2;
             const int originY = static_cast<int>(cell / 4) * SpriteHeight + SpriteHeight - FootPadding - height;
             for (int y = 0; y < height; ++y)
@@ -136,7 +150,7 @@ namespace
         if (pixels.empty()) return false;
         D3D11_SUBRESOURCE_DATA data = {};
         data.pSysMem = pixels.data(); data.SysMemPitch = SpriteWidth * 4 * 4;
-        return texture.Create(SpriteWidth * 4, SpriteHeight * 2,
+        return texture.Create(SpriteWidth * 4, SpriteHeight * 3,
             DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
     }
     // 毒針も最初に一度だけ抽出し、32x12 の描画用データを保持する。
@@ -160,6 +174,12 @@ namespace
                 const auto first = frame.rgba.begin() + (sourceY * frame.width + sourceX) * 4;
                 const int at = (((12 - height) / 2 + y) * 32 + (32 - width) / 2 + x) * 4;
                 std::copy(first, first + 4, cached.begin() + at);
+                // 毒針の明暗を残して、毒沼と同じ緑色へ変換する。
+                const int light = std::max({cached[at], cached[at + 1], cached[at + 2]});
+                const int dark = std::min({cached[at], cached[at + 1], cached[at + 2]});
+                cached[at] = static_cast<unsigned char>(dark + (light - dark) * 0.22f);
+                cached[at + 1] = static_cast<unsigned char>(light);
+                cached[at + 2] = static_cast<unsigned char>(dark + (light - dark) * 0.08f);
             }
         return cached;
     }
@@ -198,7 +218,12 @@ bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings&
     SetHp(80); SetAtk(12); SetMoveSpeed(1.5f); SetChaseSpeed(3.0f);
     SetVision(520.0f, 100.0f, 760.0f); SetVisionMap(map);
     m_map = map;
-    m_dust.Reset(); m_backstepLandingPending = false;
+    // 3行目の4コマを約0.8秒かけて一度再生してから、Manager が削除する。
+    DeathAnimationSettings death;
+    death.firstFrame = 8;
+    death.framesPerFrame = 12;
+    if (!UseSpriteAtlasForDeath(death)) { Release(); return false; }
+    m_dust.Reset(); m_needleTrail.Reset(); m_backstepLandingPending = false;
     m_retreat.Init(C_EnemyBackstepSkill::Settings{});
     m_poisonSwamp.Init(C_EnemyPoisonSwampSkill::Settings{});
     SetAttackSettings(AttackSettings{});
@@ -222,7 +247,7 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
 {
     if (!active)
     {
-        m_dust.Reset(); m_backstepLandingPending = false;
+        m_dust.Reset(); m_needleTrail.Reset(); m_backstepLandingPending = false;
         ResetAwareness(); m_retreat.ResetEncounter(); CancelShot();
         m_projectiles.clear(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; m_player = nullptr; return;
     }
@@ -232,8 +257,16 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
     const bool hitDown = focused && (GetAsyncKeyState('H') & 0x8000) != 0;
     if (m_damageTestEnabled && hitDown && !m_testHitWasDown) TakeDamage(25, GetPos().x - 100.0f);
     m_testHitWasDown = hitDown;
-    if (!GetAlive()) { m_dust.Reset(); m_backstepLandingPending = false; m_projectiles.clear(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; return; }
+    if (!GetAlive())
+    {
+        m_dust.Reset(); m_needleTrail.Reset(); m_backstepLandingPending = false;
+        m_projectiles.clear(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0;
+        m_retreat.Cancel(); CancelShot(); m_player = nullptr; SetTarget(nullptr);
+        EnemyBase::Update();
+        return;
+    }
     m_dust.Update();
+    m_needleTrail.Update();
     m_poisonSwamp.Update(m_map, m_player);
     if (m_cooldown > 0) --m_cooldown;
     if (IsHurt()) { m_retreat.Cancel(); m_poisonThrowFrames = 0; CancelShot(); }
@@ -261,7 +294,13 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
     {
         if (m_firePending && !IsHurt()) FireNeedle();
         m_firePending = false;
-        for (auto& projectile : m_projectiles) projectile.Update(m_map, m_player);
+        for (auto& projectile : m_projectiles)
+        {
+            const auto previousProjectilePos = projectile.GetPos();
+            projectile.Update(m_map, m_player);
+            // 地形・プレイヤーへの命中位置までの実際の経路だけに尾霧を残す。
+            m_needleTrail.EmitSegment(previousProjectilePos, projectile.GetPos());
+        }
         m_projectiles.erase(std::remove_if(m_projectiles.begin(), m_projectiles.end(),
             [](const C_EnemyProjectile& projectile) { return !projectile.GetAlive(); }), m_projectiles.end());
     }
@@ -355,8 +394,16 @@ void Enemy2::UpdateAnimation(const Math::Vector2& previousPos)
 
 void Enemy2::Draw()
 {
-    if (!GetAlive()) return;
+    if (!GetAlive())
+    {
+        DrawDeathAnimation(Math::Rectangle((m_spriteFrame % 4) * SpriteWidth,
+            (m_spriteFrame / 4) * SpriteHeight, SpriteWidth, SpriteHeight),
+            SpriteWidth, SpriteHeight, true, FootPadding);
+        return;
+    }
     m_poisonSwamp.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0.0f, 0.0f),
+        m_pCamera != nullptr ? m_pCamera->GetZoomSize() : 1.0f);
+    m_needleTrail.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0.0f, 0.0f),
         m_pCamera != nullptr ? m_pCamera->GetZoomSize() : 1.0f);
     m_dust.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0,0),
         m_pCamera != nullptr ? m_pCamera->GetZoomSize() : 1.0f);
@@ -369,7 +416,7 @@ void Enemy2::Draw()
 
 void Enemy2::Release()
 {
-    m_dust.Reset(); m_backstepLandingPending = false;
+    m_dust.Reset(); m_needleTrail.Reset(); m_backstepLandingPending = false;
     m_retreat.ResetEncounter(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; CancelShot(); m_cooldown = 0;
     m_projectiles.clear(); m_needleTexture.Release(); m_player = nullptr; m_map = nullptr;
     m_spriteFrame = 0; m_animationTicks = 0; m_testHitWasDown = false;

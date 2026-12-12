@@ -1,4 +1,4 @@
-#include "BossBase.h"
+﻿#include "BossBase.h"
 
 void C_BossBase::SetPlayerClass(C_PlayerBase* a_pPlayer)
 {
@@ -52,7 +52,7 @@ void C_BossBase::Draw()
 	m_mat = CalcDrawMatrix();
 	if (m_textureArray.empty())
 	{
-		// �����̃{�X�E���ʂ͏]���̉����щ摜�����̂܂܎g�p����B
+		// 既存のボス・部位は従来の横並び画像をそのまま使用する。
 		SHADER.m_spriteShader.SetMatrix(m_mat);
 		SHADER.m_spriteShader.DrawTex(&m_texture,
 			Math::Rectangle(m_texWidth * m_animationFrame, 0, m_texWidth, m_texHeight), 1.0f);
@@ -64,6 +64,30 @@ void C_BossBase::Draw()
 		DrawTexFromTex(m_textureArray[m_animationPattern][m_animationFrame].get(), m_mat);
 	}
 	DrawHitBox();
+}
+
+void C_BossBase::DrawAttackWarning(KdTexture* icon, bool mirrorWithFacing)
+{
+	if (!m_bAlive || m_hp <= 0 || icon == nullptr) return;
+	const auto& info = icon->GetInfo();
+	if (info.Width == 0 || info.Height == 0) return;
+
+	const auto camera = m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0.0f, 0.0f);
+	const float zoom = m_pCamera != nullptr ? m_pCamera->GetZoomSize() : 1.0f;
+	constexpr int IconSize = 84;
+	const Math::Color color(1.0f, 1.0f, 1.0f, 1.0f);
+	// 呼び出し元が指定した画像だけを向きに合わせて反転する。
+	const float mirror = mirrorWithFacing && m_lr < 0 ? -1.0f : 1.0f;
+	const auto matrix = Math::Matrix::CreateScale(zoom * mirror, zoom, 1.0f)
+		* Math::Matrix::CreateTranslation(
+			(m_pos.x + (m_rect.right + 8.0f) * m_lr - camera.x) * zoom,
+			(GetHitTop() + 34.0f - camera.y) * zoom, 0.0f);
+	auto& sprite = SHADER.m_spriteShader;
+	sprite.SetMatrix(matrix);
+	const Math::Rectangle source(0, 0, static_cast<int>(info.Width), static_cast<int>(info.Height));
+	// 攻撃に対応する画像一枚だけを描画し、共通の驚嘆符や図形は重ねない。
+	sprite.DrawTex(icon, 0, 0, IconSize, IconSize, &source, &color, {0.5f, 0.5f});
+	sprite.SetMatrix(Math::Matrix::Identity);
 }
 
 void C_BossBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)

@@ -1,4 +1,4 @@
-ï»¿#include"Map.h"
+#include"Map.h"
 #include"StringUtility.h"
 #include"IntParseResult.h"
 
@@ -12,19 +12,43 @@ void C_Map::Init(C_Camera* a_pCamera)
 
 void C_Map::Update()
 {
+	const auto cameraPos = m_pCamera->GetPos();
+	const float zoom = m_pCamera->GetZoomSize();
+	const float halfSize = CHIP_SIZE * 0.5f;
+
 	for (int h = 0; h < GetHeight(); h++)
 	{
 		for (int w = 0; w < GetWidth(); w++)
 		{
+			const auto pos = m_posList[h][w];
+
+			// Šg‘åŒã‚ÌŠe•Ó‚ğƒsƒNƒZƒ‹‹«ŠE‚É‚»‚ë‚¦‚éB
+			const float left =
+				std::round((pos.x - halfSize - cameraPos.x) * zoom);
+			const float right =
+				std::round((pos.x + halfSize - cameraPos.x) * zoom);
+			const float top =
+				std::round((pos.y + halfSize - cameraPos.y) * zoom);
+			const float bottom =
+				std::round((pos.y - halfSize - cameraPos.y) * zoom);
+
+			// ‚»‚ë‚¦‚½‹«ŠE‚©‚ç•`‰æˆÊ’u‚ÆƒTƒCƒY‚ğ‹‚ß‚éB
 			m_drawList[h][w] = Math::Vector2(
-				int(m_posList[h][w].x - m_pCamera->GetPos().x) * m_pCamera->GetZoomSize(),
-				int(m_posList[h][w].y - m_pCamera->GetPos().y) * m_pCamera->GetZoomSize()
+				(left + right) * 0.5f,
+				(top + bottom) * 0.5f
 			);
-			float scale = m_pCamera->GetZoomSize();
+
 			m_matList[h][w] =
-				Math::Matrix::CreateScale(scale, scale, 1) *
-				Math::Matrix::CreateRotationZ(ToRadians(0)) *
-				Math::Matrix::CreateTranslation(m_drawList[h][w].x, m_drawList[h][w].y, 0);
+				Math::Matrix::CreateScale(
+					(right - left) / CHIP_SIZE,
+					(top - bottom) / CHIP_SIZE,
+					1.0f
+				) *
+				Math::Matrix::CreateTranslation(
+					m_drawList[h][w].x,
+					m_drawList[h][w].y,
+					0.0f
+				);
 		}
 	}
 }
@@ -40,7 +64,7 @@ void C_Map::Draw()
 			if (m_drawList[h][w].y > TOP_EDGE + CHIP_RADIUS * m_pCamera->GetZoomSize() ||
 				m_drawList[h][w].y < BOTTOM_EDGE - CHIP_RADIUS * m_pCamera->GetZoomSize())continue;
 
-			SHADER.m_spriteShader.SetMatrix(m_matList[h][w]);//ç”»åƒã®è¡Œåˆ—ã‚’ã‚»ãƒƒãƒˆ
+			SHADER.m_spriteShader.SetMatrix(m_matList[h][w]);//‰æ‘œ‚Ìs—ñ‚ğƒZƒbƒg
 			switch (m_dataList[h][w])
 			{
 			case MapChip::dirt:
@@ -138,7 +162,7 @@ void C_Map::Load()
 		m_collusionFlgList.push_back(tempCollFlgList);
 	}
 
-	// è¡Œã”ã¨ã®åˆ—æ•°ã‚’ã€ãƒãƒƒãƒ—å†…ã§æœ€ã‚‚é•·ã„è¡Œã«æƒãˆã‚‹ã€‚
+	// s‚²‚Æ‚Ì—ñ”‚ğAƒ}ƒbƒv“à‚ÅÅ‚à’·‚¢s‚É‘µ‚¦‚éB
 	size_t maxWidth = 0;
 	for (const auto& row : m_dataList)
 	{

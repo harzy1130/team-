@@ -149,5 +149,8 @@ void C_EnemyProjectile::Draw(C_Camera* camera, KdTexture* texture) const
     // atan2の結果はラジアン。描画関数が受け取る度数へ変換する。
     // 元画像の針先は左向きなので、180度を加えて飛行方向へ合わせる。
     const float drawAngleDegrees = DirectX::XMConvertToDegrees(m_angle) + 180.0f;
-    DrawTexFromTex(texture, draw, { zoom, zoom }, drawAngleDegrees, Math::Color(1, 1, 1, 1));
+    // 毒針だけを 25% 大きく描画する。毒弾や当たり判定の大きさは変えない。
+    const float visualScale = m_poisonSeconds > 0.0f ? 1.25f : 1.0f;
+    DrawTexFromTex(texture, draw, { zoom * visualScale, zoom * visualScale },
+        drawAngleDegrees, Math::Color(1, 1, 1, 1));
 }

@@ -1,10 +1,11 @@
-#include "BossManager.h"
+﻿#include "BossManager.h"
 
 void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, int a_bossNum)
 {
 	m_pHit = a_pHit;
 	m_pCamera = a_pCamera;
 	m_pPlayer = a_pPlayer;
+
 	if (m_pBoss != nullptr)m_pBoss->Release();
 	m_pBoss.reset();
 	switch (a_bossNum)
@@ -41,3 +42,9 @@ void C_BossManager::SetBoss(int a_bossNum)
 	if (m_pBoss != nullptr)m_pBoss->Init(m_pHit, m_pCamera, m_pPlayer);
 }
 
+
+void C_BossManager::Draw()
+{
+	if (m_pBoss == nullptr) return;
+	m_pBoss->Draw();
+}

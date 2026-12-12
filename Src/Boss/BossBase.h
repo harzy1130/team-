@@ -5,6 +5,16 @@
 #include"Hit/HitBase.h"
 #include"Player/PlayerBase.h"
 
+// 攻撃の種類を返し、表示側が対応する予告を選ぶ。
+enum class BossAttackWarningType
+{
+	None,
+	Dash,
+	Jump,
+	Earthquake,
+	LandShake,
+};
+
 class C_PlayerBase;
 class C_BossBase : public HitBase{
 public:
@@ -18,6 +28,10 @@ public:
 	virtual void Release();
     virtual void CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition) {}
 	virtual void Animation(float a_speed = 1.0f, bool a_loop = true);
+	// 未対応のボスは表示しない。種類を唯一の情報源にして有効判定も揃える。
+	virtual BossAttackWarningType GetAttackWarningType() const { return BossAttackWarningType::None; }
+	virtual bool IsAttackWarningActive() const { return GetAttackWarningType() != BossAttackWarningType::None; }
+
 
 	bool TakeDamage(int a_damage);
 	bool AddParent(C_BossBase* a_pParent);
@@ -41,6 +55,8 @@ private:
 	void SetPlayerClass(C_PlayerBase* a_pPlayer);
 
 protected:
+	// 画像の所有・選択は各ボスに任せ、配置とカメラ倍率だけを共通化する。
+	void DrawAttackWarning(KdTexture* icon, bool mirrorWithFacing = false);
 	// 生存状態から死亡状態へ変化したときだけ呼び出す。
 	virtual void OnDeath() {}
 	// 画像配列読み込み

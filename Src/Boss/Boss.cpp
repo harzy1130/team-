@@ -1,4 +1,4 @@
-#include"Boss.h"
+﻿#include"Boss.h"
 #include "SE/SE.h"
 
 void C_Boss::OnDeath()
@@ -20,15 +20,57 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 	m_atk = 30;
 	m_moveSpeed = 5.0f;
 	m_moveState = State::walk;
+	m_nextChargeState = State::dashCharge;
 	m_angle = 0;
 	m_moveCnt = 0;
 	m_backStep = 1;
 	m_chargeCD = 0;
 	m_earthquakeCD = 0;
 	m_landShakeCD = 0;
+	InitAttackWarnings();
 	m_meteorStrikeCD = 0;
 	m_bSlam = false;
 	MatrixUpdate();
+}
+
+void C_Boss::InitAttackWarnings()
+{
+	const char* warningFiles[] = {
+		"Src/Boss/Texture/Warning/BossWarning_Dash.png",
+		"Src/Boss/Texture/Warning/BossWarning_Jump.png",
+		"Src/Boss/Texture/Warning/BossWarning_Earthquake.png",
+		"Src/Boss/Texture/Warning/BossWarning_LandShake.png",
+	};
+	static_assert(std::size(warningFiles) == std::tuple_size<decltype(m_attackIcons)>::value, "Warning texture count mismatch");
+	// 初期化時に準備し、攻撃中や描画中には読み込まない。
+	for (size_t i = 0; i < m_attackIcons.size(); ++i)
+	{
+		m_attackIcons[i].Release();
+		if (!m_attackIcons[i].Load(warningFiles[i]))
+		{
+			OutputDebugStringA("Goat attack warning texture load failed: ");
+			OutputDebugStringA(warningFiles[i]);
+			OutputDebugStringA("\n");
+		}
+	}
+}
+
+void C_Boss::Release()
+{
+	for (auto& icon : m_attackIcons) icon.Release();
+	C_BossBase::Release();
+}
+
+KdTexture* C_Boss::GetAttackWarningTexture()
+{
+	switch (GetAttackWarningType())
+	{
+	case BossAttackWarningType::Dash: return &m_attackIcons[0];
+	case BossAttackWarningType::Jump: return &m_attackIcons[1];
+	case BossAttackWarningType::Earthquake: return &m_attackIcons[2];
+	case BossAttackWarningType::LandShake: return &m_attackIcons[3];
+	default: return nullptr;
+	}
 }
 
 void C_Boss::Update()
@@ -44,7 +86,7 @@ void C_Boss::BossUpdate()
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();
-	//�f�o�b�O�p
+	//デバッグ用
 	//m_pos = { 400, 0 };
 	//m_move = { 0, 0 };
 	//if (GetAsyncKeyState('J')) 
@@ -128,11 +170,31 @@ void C_Boss::Draw()
 	{
 		(*itr)->Draw();
 	}
+	
+	DrawAttackWarning(GetAttackWarningTexture(), GetAttackWarningType() == BossAttackWarningType::Dash);
+}
+
+BossAttackWarningType C_Boss::GetAttackWarningType() const
+{
+	if (!m_bAlive || m_hp <= 0) return BossAttackWarningType::None;
+	switch (m_moveState)
+	{
+	case State::stance:
+		return m_nextChargeState == State::jumpCharge ? BossAttackWarningType::Jump : BossAttackWarningType::Dash;
+	case State::dashCharge: return BossAttackWarningType::Dash;
+	case State::jumpCharge: return BossAttackWarningType::Jump;
+	case State::earthquake: return BossAttackWarningType::Earthquake;
+	case State::landShake: return BossAttackWarningType::LandShake;
+	default: return BossAttackWarningType::None;
+	}
 }
 
 void C_Boss::ChangeChargeStance()
 {
 	if(m_chargeCD > 0)return;
+	// 次の攻撃と予告を同時に確定する。左右の向きは既存処理を使う。
+	m_nextChargeState = m_pPlayer != nullptr && m_pPlayer->GetPos().y > m_pos.y
+		? State::jumpCharge : State::dashCharge;
 	m_moveState = State::stance;
 	m_chargeCD = 240;
 	m_moveCnt = 30;
@@ -146,7 +208,7 @@ void C_Boss::ChargeStance()
 	m_animationFrame = 3;
 	m_moveCnt--;
 	if (m_moveCnt < 0) {
-		if (m_pPlayer->GetPos().y > m_pos.y)StartJumpCharge();
+		if (m_nextChargeState == State::jumpCharge)StartJumpCharge();
 		else {
 			StartDashCharge();
 		}

@@ -52,6 +52,23 @@ public:
     int GetAtk() const { return m_atk; }
     float GetMoveSpeed() const { return m_moveSpeed; }
     bool GetAlive() const { return m_bAlive; }
+    bool IsDying() const { return m_deathState == DeathState::Playing; }
+    bool CanRemove() const { return !m_bAlive && !IsDying(); }
+    Math::Vector2 GetDeathPosition() const { return m_deathPosition; }
+    int GetDeathDirection() const { return m_deathDirection; }
+    bool ConsumeDeathEvent();
+    struct DeathAnimationSettings
+    {
+        int frameWidth = 96;
+        int frameHeight = 80;
+        int frameCount = 4;
+        int firstFrame = 0;
+        int framesPerFrame = 6;
+        bool sourceFacesLeft = true;
+        int bottomPadding = 4;
+    };
+    bool LoadDeathAnimation(const char* texturePath, const DeathAnimationSettings& settings);
+    bool UseSpriteAtlasForDeath(const DeathAnimationSettings& settings);
     bool IsBehind(float worldX) const { return (worldX - m_pos.x) * m_direction < 0.0f; }
 	int GetDirection() const { return m_direction; }
 
@@ -59,6 +76,8 @@ protected:
     // 表示だけを共通化し、種類ごとのコマ選択は派生クラスに任せる。
     KdTexture& GetSpriteTexture() { return m_texture; }
     void DrawSpriteFrame(const Math::Rectangle& source, int width, int height,
+        bool sourceFacesLeft, int bottomPadding);
+    void DrawDeathAnimation(const Math::Rectangle& fallbackSource, int width, int height,
         bool sourceFacesLeft, int bottomPadding);
     // 固有行動の移動も、共通の重力・地形衝突処理で補正する。
     // 基底クラス自体には攻撃スキルを持たせない。
@@ -70,6 +89,19 @@ protected:
     void FaceDirection(int direction) { m_direction = direction < 0 ? -1 : 1; }
 
 private:
+    enum class DeathState { None, Playing, Finished };
+    void BeginDeath();
+    void UpdateDeathAnimation();
+    DeathState m_deathState = DeathState::None;
+    Math::Vector2 m_deathPosition{ 0.0f, 0.0f };
+    int m_deathDirection = 1;
+    bool m_deathEventPending = false;
+    bool m_deathFirstUpdate = false;
+    int m_deathTicks = 0;
+    int m_deathTotalFrames = 30;
+    KdTexture m_deathTexture;
+    bool m_deathUsesSpriteAtlas = false;
+    DeathAnimationSettings m_deathSettings;
     // 重力と地形衝突を処理して移動を一度だけ適用し、横方向の衝突結果を返す。
     bool MoveWithCollision(float horizontalMove);
     float TraceVision(float directionX, float directionY, float distance) const;

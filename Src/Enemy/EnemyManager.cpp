@@ -1,4 +1,4 @@
-ï»¿#include "Pch.h"
+#include "Pch.h"
 #include "EnemyManager.h"
 #include "Map/Map.h"
 #include <algorithm>
@@ -14,7 +14,7 @@ bool EnemyManager::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const char* sp
     m_map = map;
     m_spawnFile = spawnFile != nullptr ? spawnFile : "";
     if (m_hit == nullptr || m_camera == nullptr || m_map == nullptr || m_spawnFile.empty()) return false;
-    // åˆå›žã®ã‚¹ãƒ†ãƒ¼ã‚¸æ›´æ–°ã‚’æ­¢ã‚ãªã„ã‚ˆã†ã€ã‚¿ã‚¤ãƒˆãƒ«è¡¨ç¤ºå‰ã«ç”»åƒã‚’æº–å‚™ã™ã‚‹ã€‚
+    // ‰‰ñ‚ÌƒXƒe[ƒWXV‚ðŽ~‚ß‚È‚¢‚æ‚¤Aƒ^ƒCƒgƒ‹•\Ž¦‘O‚É‰æ‘œ‚ð€”õ‚·‚éB
     if (!Enemy1::PreloadSprites() || !Enemy2::PreloadSprites())
     {
         OutputDebugStringA("Enemy sprite preload failed.\n");
@@ -33,7 +33,7 @@ bool EnemyManager::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const char* sp
 
 void EnemyManager::Update(C_PlayerBase* player, bool active)
 {
-    // ä¸¡ã‚­ãƒ¼ã®æŠ¼ä¸‹çŠ¶æ…‹ã‚’ç¢ºèªã—ã€çµ„ã¿åˆã‚ã›ãŒæˆç«‹ã—ãŸçž¬é–“ã ã‘å¬å–šã™ã‚‹ã€‚
+    // —¼ƒL[‚Ì‰Ÿ‰ºó‘Ô‚ðŠm”F‚µA‘g‚Ý‡‚í‚¹‚ª¬—§‚µ‚½uŠÔ‚¾‚¯¢Š«‚·‚éB
     const bool spawnDown = (GetAsyncKeyState('E') & 0x8000) != 0
         && (GetAsyncKeyState('1') & 0x8000) != 0;
     const bool spawnPressed = spawnDown && !m_debugSpawnWasDown;
@@ -51,47 +51,55 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
         m_stage = m_map->GetStageNum();
         m_wasActive = true;
     }
-    // ã‚¹ãƒ†ãƒ¼ã‚¸èª­ã¿è¾¼ã¿ã¨å‚ç…§å…ˆã®ç¢ºèªã‚’çµ‚ãˆã¦ã‹ã‚‰ç”Ÿæˆã™ã‚‹ã€‚
+    // ƒXƒe[ƒW“Ç‚Ýž‚Ý‚ÆŽQÆæ‚ÌŠm”F‚ðI‚¦‚Ä‚©‚ç¶¬‚·‚éB
     if (spawnPressed)
     {
         const auto pos = m_camera->GetPos();
         SpawnEnemy1(pos.x, pos.y);
     }
     const EnemyBase* debugEnemy = GetEnemy(m_debugEnemy);
+    std::vector<DeathEvent> deathEvents;
     for (std::size_t i = 0; i < m_enemies1.size(); ++i)
     {
         m_enemies1[i]->SetDamageTestEnabled(m_enemies1[i].get() == debugEnemy);
         m_enemies1[i]->Update(player, true);
+        if (m_enemies1[i]->ConsumeDeathEvent())
+            deathEvents.push_back({ 1, m_enemies1[i]->GetDeathPosition(), m_enemies1[i]->GetDeathDirection() });
     }
     for (const auto& enemy : m_enemies2)
     {
         enemy->SetDamageTestEnabled(enemy.get() == debugEnemy);
         enemy->Update(player, true);
+        if (enemy->ConsumeDeathEvent())
+            deathEvents.push_back({ 2, enemy->GetDeathPosition(), enemy->GetDeathDirection() });
     }
-    //å…ˆã«ç®¡ç†é…åˆ—ã®è¦ç´ ã‚’å‰Šé™¤
+    // Ž€–SƒAƒjƒ[ƒVƒ‡ƒ“I—¹ŒãA”ñŠ—Lƒ|ƒCƒ“ƒ^[‚ðæ‚ÉŠO‚µ‚Ä‚©‚ç–{‘Ì‚ð‰ð•ú‚·‚éB
     m_pAllEnemies.erase(std::remove_if(m_pAllEnemies.begin(), m_pAllEnemies.end(),
         [](const EnemyBase* pEB) {
-            if (pEB->GetAlive())return false;
-            return true;
+            return pEB->CanRemove();
         }),
         m_pAllEnemies.end());
 
 	m_enemies1.erase(std::remove_if(m_enemies1.begin(), m_enemies1.end(),
         [](const std::unique_ptr<Enemy1>& enemy) {
-            if (enemy->GetAlive())return false;
+            if (!enemy->CanRemove())return false;
 			enemy->Release();
 			return true;
         }),
 		m_enemies1.end());
     m_enemies2.erase(std::remove_if(m_enemies2.begin(), m_enemies2.end(),
         [](const std::unique_ptr<Enemy2>& enemy) {
-            if (enemy->GetAlive()) return false;
+            if (!enemy->CanRemove()) return false;
             enemy->Release(); return true;
         }), m_enemies2.end());
     if (m_debugEnemy >= m_pAllEnemies.size())
     {
         m_debugEnemy = 0;
     }
+    // À•WEŒü‚«‚ÌƒRƒs[‚¾‚¯‚ð’Ê’m‚·‚éB“G‚ªÁ‚¦‚Ä‚àƒGƒtƒFƒNƒg‘¤‚ÅÄ¶‚ð‘±‚¯‚ç‚ê‚éB
+    // “o˜^‘¤‚ª“G‚ð’Ç‰Á‚µ‚Ä‚à”z—ñ‚Ì‘–¸‚ð‰ó‚³‚È‚¢‚æ‚¤AXV‚Æíœ‚ðI‚¦‚Ä‚©‚çŒÄ‚ÔB
+    const auto callback = m_deathEffectCallback;
+    if (callback) for (const auto& event : deathEvents) callback(event);
 }
 
 bool EnemyManager::LoadStage(int stage)
@@ -195,7 +203,7 @@ void EnemyManager::DrawStatusIndicators()
         }
         const auto& info = icon->GetInfo();
         if (info.Width == 0 || info.Height == 0) continue;
-        // æ•µã®å‘ãã§åè»¢ã›ãšã€ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã®å³ä¸Šã‹ã‚‰ã‚«ãƒ¡ãƒ©ä½ç½®ã‚’ä¸€åº¦ã ã‘å¼•ãã€‚
+        // “G‚ÌŒü‚«‚Å”½“]‚¹‚¸Aƒ[ƒ‹ƒhÀ•W‚Ì‰Eã‚©‚çƒJƒƒ‰ˆÊ’u‚ðˆê“x‚¾‚¯ˆø‚­B
         const auto matrix = Math::Matrix::CreateScale(zoom, zoom, 1) *
             Math::Matrix::CreateTranslation(
                 (enemy->GetPos().x + ((enemy->GetRect().right + 8) * enemy->GetDirection()) - camera.x) * zoom,
@@ -267,6 +275,7 @@ void EnemyManager::ClearEnemies()
 void EnemyManager::Release()
 {
     ClearEnemies();
+    m_deathEffectCallback = nullptr;
     m_hit = nullptr;
     m_camera = nullptr;
     m_map = nullptr;

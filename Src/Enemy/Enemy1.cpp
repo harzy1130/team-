@@ -107,14 +107,28 @@ namespace
         }
         const float scale = std::min(static_cast<float>(SpriteWidth - 8) / maxWidth,
             static_cast<float>(SpriteHeight - 8) / maxHeight);
-        const int atlasWidth = SpriteWidth * 4, atlasHeight = SpriteHeight * 2;
+        // 死亡画像は別に描かれた4姿勢。同じ倍率で揃え、屈んだ高さの差を保つ。
+        std::vector<SpritePixels> deathFrames;
+        if (!ReadSpriteFrames(L"Src/Enemy/Texture/Enemy1_Death.png", deathFrames)) return false;
+        int deathMaxWidth = 1, deathMaxHeight = 1;
+        for (const auto& frame : deathFrames)
+        {
+            deathMaxWidth = std::max(deathMaxWidth, frame.right - frame.left);
+            deathMaxHeight = std::max(deathMaxHeight, frame.bottom - frame.top);
+        }
+        const float deathScale = std::min(static_cast<float>(SpriteWidth - 8) / deathMaxWidth,
+            static_cast<float>(SpriteHeight - 8) / deathMaxHeight);
+        const auto normalFrameCount = frames.size();
+        for (auto& frame : deathFrames) frames.push_back(std::move(frame));
+        const int atlasWidth = SpriteWidth * 4, atlasHeight = SpriteHeight * 3;
         pixels.assign(atlasWidth * atlasHeight * 4, 0);
         for (std::size_t cell = 0; cell < frames.size(); ++cell)
         {
             const auto& frame = frames[cell];
             const int sourceWidth = frame.right - frame.left, sourceHeight = frame.bottom - frame.top;
-            const int width = std::max(1, static_cast<int>(std::round(sourceWidth * scale)));
-            const int height = std::max(1, static_cast<int>(std::round(sourceHeight * scale)));
+            const float frameScale = cell < normalFrameCount ? scale : deathScale;
+            const int width = std::max(1, static_cast<int>(std::round(sourceWidth * frameScale)));
+            const int height = std::max(1, static_cast<int>(std::round(sourceHeight * frameScale)));
             const int originX = static_cast<int>(cell % 4) * SpriteWidth + (SpriteWidth - width) / 2;
             const int originY = static_cast<int>(cell / 4) * SpriteHeight + SpriteHeight - FootPadding - height;
             for (int y = 0; y < height; ++y)
@@ -147,7 +161,7 @@ namespace
         if (pixels.empty()) return false;
         D3D11_SUBRESOURCE_DATA data = {};
         data.pSysMem = pixels.data(); data.SysMemPitch = SpriteWidth * 4 * 4;
-        return texture.Create(SpriteWidth * 4, SpriteHeight * 2,
+        return texture.Create(SpriteWidth * 4, SpriteHeight * 3,
             DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
     }
 }
@@ -184,6 +198,11 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
         Release();
         return false;
     }
+    // 3行目の4コマを約0.8秒かけて一度再生してから、Manager が削除する。
+    DeathAnimationSettings death;
+    death.firstFrame = 8;
+    death.framesPerFrame = 12;
+    if (!UseSpriteAtlasForDeath(death)) { Release(); return false; }
     m_dust.Reset();
     m_walkDistance = 0.0f; m_walkFrame = 0; m_walkFrameTicks = 0;
     SetHp(100);
@@ -219,6 +238,17 @@ void Enemy1::Update()
     if (m_damageTestEnabled && hitDown && !m_testHitWasDown)
         TakeDamage(25, GetPos().x - 100.0f);
     m_testHitWasDown = hitDown;
+    if (!GetAlive())
+    {
+        m_openingSkill.Cancel();
+        CancelNormalAttack();
+        ResetCombatSpacing();
+        m_dust.Reset();
+        m_player = nullptr;
+        SetTarget(nullptr);
+        EnemyBase::Update();
+        return;
+    }
     if (GetAlive() && m_normalCooldown > 0) --m_normalCooldown;
     if (!GetAlive() || IsHurt())
     {
@@ -303,6 +333,8 @@ void Enemy1::Update(C_PlayerBase* target, bool active)
         return;
     }
 
+    // 死亡中は初回の地面再配置や通常アニメーションを行わない。
+    if (!GetAlive()) { Update(); return; }
     // 通常の入場・再入場・GUI からの直接ステージ切り替えに対応する。
     if (m_map != nullptr && (!m_wasActive || m_stage != m_map->GetStageNum()))
     {
@@ -499,7 +531,13 @@ void Enemy1::UpdateAnimation(const Math::Vector2& previousPos)
 
 void Enemy1::Draw()
 {
-    if (!GetAlive()) return;
+    if (!GetAlive())
+    {
+        DrawDeathAnimation(Math::Rectangle((m_spriteFrame % 4) * SpriteWidth,
+            (m_spriteFrame / 4) * SpriteHeight, SpriteWidth, SpriteHeight),
+            SpriteWidth, SpriteHeight, true, FootPadding);
+        return;
+    }
     m_dust.Draw(m_pCamera != nullptr ? m_pCamera->GetPos() : Math::Vector2(0,0),
         m_pCamera != nullptr ? m_pCamera->GetZoomSize() : 1.0f);
     const Math::Rectangle source((m_spriteFrame % 4) * SpriteWidth,

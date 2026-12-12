@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "EnemyBase.h"
 #include "Particle/EnemyDustParticles.h"
+#include "Particle/PoisonSwampParticles.h"
 #include "Skill/EnemySkill.h"
 #include "projectile/enemyprojectile.h"
 
@@ -65,6 +66,7 @@ private:
     AttackSettings m_attack;
     C_EnemyBackstepSkill m_retreat;
     C_EnemyPoisonSwampSkill m_poisonSwamp;
+    C_PoisonNeedleTrailParticles m_needleTrail;
     int m_poisonThrowFrames = 0;
     C_EnemyDustParticles m_dust;
     bool m_backstepLandingPending = false;

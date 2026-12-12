@@ -82,7 +82,7 @@ bool Application::Init(int w, int h)
 		return false;
 	}
 
-	if (!SE.Init())
+	if (!SE.Init("Sound/BGM/TitleWind.wav"))
 	{
 		OutputDebugStringA("SE/BGM initialization incomplete; see individual sound load errors.\n");
 	}

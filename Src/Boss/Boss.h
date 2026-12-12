@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include"BossBase.h"
 #include"projectile/Earthquake.h"
 
@@ -8,13 +8,20 @@ public:
 	~C_Boss() {};
 
 	void Init(C_Hit* a_pHit, C_Camera* a_pCamera,C_PlayerBase* a_pPlayer)override;
+	void Release() override;
 	void Update()override;
     void CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition) override;
 	void Move()override;
 	void Draw()override;
 	void IfHitPlayer(C_PlayerBase* a_pPlayer)override;
+	BossAttackWarningType GetAttackWarningType() const override;
+
 
 private:
+	void InitAttackWarnings();
+	KdTexture* GetAttackWarningTexture();
+	
+	std::array<KdTexture, 4> m_attackIcons;
 	void BossUpdate();
 
 	void EarthquakeUpdate();
@@ -44,7 +51,7 @@ private:
 	void StartTired();
 	void Tired();
 
-	static const enum State {
+	enum State {
 		stance,
 		walk,
 		jumpCharge,
@@ -54,20 +61,22 @@ private:
 		meteorStrike,
 		tired,
 	};
-	//ƒXƒLƒ‹g—p•p“x
+	// æºœã‚é–‹å§‹æ™‚ã«æ±ºå®šã—ã€é€”ä¸­ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®é«˜ã•ã§ã¯å¤‰æ›´ã—ãªã„ã€‚
+	State m_nextChargeState = State::dashCharge;
+	//ã‚¹ã‚­ãƒ«ä½¿ç”¨é »åº¦
 	int m_moveCnt;
 	
-	//ƒN[ƒ‹ƒ_ƒEƒ“
+	//ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³
 	float m_chargeCD;
 	float m_earthquakeCD;
 	float m_landShakeCD;
 	float m_meteorStrikeCD;
 
-	//ˆÚ“®ó‘Ô
+	//ç§»å‹•çŠ¶æ…‹
 	float m_backStep;
 	bool m_bSlam;
 
-	//s“®ƒpƒ^[ƒ“
+	//è¡Œå‹•ãƒ‘ã‚¿ãƒ¼ãƒ³
 	float m_chargeRange = CHIP_SIZE * 10;
 	float m_quakeRange = CHIP_SIZE * 15;
 	float m_landShakeRange = CHIP_SIZE * 6;
