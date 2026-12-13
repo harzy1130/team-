@@ -21,19 +21,73 @@ void DialogueManager::SetZoom(float zoom)
 void DialogueManager::Show(const std::string& message, const std::string& speaker, const KdTexture* portrait)
 {
     m_dialogueUI.Show(message, speaker, portrait);
+    m_newSpeakerDialogue = false;
+    RestoreSpeaker();
+}
+
+// 話者の実体をカメラ対象にし、画像はマネージャー側で所有する。
+bool DialogueManager::ShowFor(const HitBase& actor, const std::string& message,
+    const std::string& speaker, const std::string& portraitPath, float zoom)
+{
+    if (!std::isfinite(zoom) || zoom <= 0.0f) return false;
+
+    std::unique_ptr<KdTexture> portrait;
+    if (!portraitPath.empty())
+    {
+        portrait = std::make_unique<KdTexture>();
+        if (!portrait->Load(portraitPath))
+        {
+            OutputDebugStringA(("DialogueManager: failed to load portrait: " + portraitPath + "\n").c_str());
+            return false;
+        }
+    }
+
+    m_dialogueUI.Show(message, speaker, portrait.get());
+    if (!m_dialogueUI.IsOpen()) return false;
+    if (!m_speakerOverride)
+    {
+        m_previousFocusTarget = m_focusTarget;
+        m_previousZoom = m_zoom;
+        m_speakerOverride = true;
+    }
+    m_loadedPortrait = std::move(portrait);
+    m_focusTarget = &actor;
+    m_zoom = zoom;
+    m_newSpeakerDialogue = true;
+    return true;
+}
+
+// 会話前の話者設定へ戻し、読み込んだ顔画像を解放する。
+void DialogueManager::RestoreSpeaker()
+{
+    if (!m_speakerOverride) return;
+    m_focusTarget = m_previousFocusTarget;
+    m_zoom = m_previousZoom;
+    m_previousFocusTarget = nullptr;
+    m_loadedPortrait.reset();
+    m_speakerOverride = false;
 }
 
 void DialogueManager::Close()
 {
     m_dialogueUI.Close();
     EndFocus();
+    m_newSpeakerDialogue = false;
+    RestoreSpeaker();
 }
 
 void DialogueManager::Update(GameState gameState, int stage)
 {
     m_inGame = gameState == GameState::Game;
-    m_dialogueUI.Update(gameState, stage);
-    if (!m_inGame || !m_dialogueUI.IsOpen()) EndFocus();
+    const bool keepRequested = m_newSpeakerDialogue;
+    m_newSpeakerDialogue = false;
+    m_dialogueUI.Update(gameState, stage, keepRequested);
+    if (!m_inGame || !m_dialogueUI.IsOpen() || (stage != m_stage && !keepRequested))
+    {
+        EndFocus();
+        RestoreSpeaker();
+    }
+    m_stage = stage;
 }
 
 void DialogueManager::EndFocus()
@@ -87,6 +141,11 @@ void DialogueManager::Release()
     EndFocus();
     if (m_camera != nullptr && m_returning) m_camera->SetPos(m_camera->GetFollowPosition());
     m_dialogueUI.Release();
+    RestoreSpeaker();
+    m_previousFocusTarget = nullptr;
+    m_loadedPortrait.reset();
+    m_newSpeakerDialogue = false;
+    m_stage = -1;
     m_camera = nullptr;
     m_focusTarget = nullptr;
     m_inGame = false;

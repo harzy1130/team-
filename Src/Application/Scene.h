@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include"GameStateManager/GameStateManager.h"
 #include "GUI/CharacterGUI.h"
 #include "Particle/ParticleManager.h"
@@ -13,6 +13,7 @@
 #include"Player/Gear/Armory.h"
 #include "System/SlowMotion/SlowMotion.h"
 #include"Map/BackgroundManager.h"
+#include "Event/Event.h"
 
 class Scene
 {
@@ -42,12 +43,13 @@ private:
     CharacterGUI m_gui;
 	C_Cursor m_cursor;
 	C_UIManager m_ui;
+    Event m_event;
 	C_Armory m_armory;
 	C_BackgroundManager m_backgroundManager;
 
-	// ãƒ•ãƒ¬ãƒ¼ãƒ 
+	// ƒtƒŒ[ƒ€
 	float m_flame = 0;
-	// ã‚²ãƒ¼ãƒ ã®çŠ¶æ…‹
+	// ƒQ[ƒ€‚Ìó‘Ô
 	bool m_bSlowMotion = false;
     SlowMotion m_testSlowMotion;
     bool m_slowMotionTestKeyWasDown = false;
@@ -56,22 +58,22 @@ private:
 
 public:
 
-	// åˆæœŸè¨­å®š
+	// ‰Šúİ’è
 	void Init();
 
-	// è§£æ”¾
+	// ‰ğ•ú
 	void Release();
 
-	// æ›´æ–°å‡¦ç†
+	// XVˆ—
 	void Update();
 
-	// æç”»å‡¦ç†
+	// •`‰æˆ—
 	void Draw2D();
 
-	// GUIå‡¦ç†
+	// GUIˆ—
 	void ImGuiUpdate();
 
-	//ã‚¹ãƒ­ãƒ¼ãƒ¢ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆ‡ã‚Šæ›¿ãˆ
+	//ƒXƒ[ƒ‚[ƒVƒ‡ƒ“‚ÌØ‚è‘Ö‚¦
 	void SetSlowMotion(bool a_bSlowMotion) { m_bSlowMotion = a_bSlowMotion; }
 
 

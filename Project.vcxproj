@@ -343,8 +343,12 @@
   <ItemGroup>
     <ClInclude Include="Src\UI\DialogueUI.h" />
     <ClInclude Include="Src\UI\DialogueManager.h" />
+    <ClInclude Include="Src\Event\Event.h" />
+    <ClInclude Include="Src\Event\TalkObject.h" />
     <ClCompile Include="Src\UI\DialogueUI.cpp" />
     <ClCompile Include="Src\UI\DialogueManager.cpp" />
+    <ClCompile Include="Src\Event\Event.cpp" />
+    <ClCompile Include="Src\Event\TalkObject.cpp" />
     <ClInclude Include="Src\Particle\EnemyDustParticles.h" />
     <ClCompile Include="Src\Particle\EnemyDustParticles.cpp" />
     <ClInclude Include="Src\System\SlowMotion\SlowMotion.h" />

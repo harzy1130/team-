@@ -109,6 +109,9 @@ void C_Map::Draw()
 			case MapChip::bottomWall:
 				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 14, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
 				break;
+			case MapChip::transWall:
+				//èºà‰êMÇÃìßñæ
+				break;
 			case MapChip::gate1:
 			case MapChip::gate2:
 			case MapChip::gateTutorial:

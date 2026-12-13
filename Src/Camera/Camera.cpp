@@ -59,6 +59,8 @@ void C_Camera::Init(C_Map* a_pMap)
 
 void C_Camera::ShakeUpdate()
 {
+	// 終了した強い揺れを残さず、このフレームの有効な最大値を求め直す。
+	m_shakePower = 0;
 	if (!m_shakeDatas.empty())
 	{
 		for(auto itr = m_shakeDatas.begin(); itr != m_shakeDatas.end(); )

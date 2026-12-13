@@ -82,6 +82,9 @@
     <Filter Include="Src\Particle">
       <UniqueIdentifier>{127778c1-daa6-47e1-8276-2395e438c971}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Src\Event">
+      <UniqueIdentifier>{6a427c64-2c4c-4993-bbe4-9208bbd2cb86}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Src\UI">
       <UniqueIdentifier>{81bb71d7-f7b7-4f67-a3f8-52533c812535}</UniqueIdentifier>
     </Filter>
@@ -580,11 +583,23 @@
     <ClInclude Include="Src\UI\DialogueManager.h">
       <Filter>Src\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Event\Event.h">
+      <Filter>Src\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Event\TalkObject.h">
+      <Filter>Src\Event</Filter>
+    </ClInclude>
     <ClCompile Include="Src\UI\DialogueUI.cpp">
       <Filter>Src\UI</Filter>
     </ClCompile>
     <ClCompile Include="Src\UI\DialogueManager.cpp">
       <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Event\Event.cpp">
+      <Filter>Src\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Event\TalkObject.cpp">
+      <Filter>Src\Event</Filter>
     </ClCompile>
     <ClInclude Include="Src\Particle\EnemyDustParticles.h">
       <Filter>Src\Particle</Filter>

@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include "Pch.h"
 #include "Constants/Constants.h"
 
@@ -6,11 +6,11 @@ class DialogueUI
 {
 public:
     bool Init();
-    void Update(GameState gameState, int stage);
+    void Update(GameState gameState, int stage, bool preserveNewDialogue = false);
     void Draw() const;
     void Release();
 
-    // æ”¹è¡Œã¯ \nã€ãƒšãƒ¼ã‚¸åŒºåˆ‡ã‚Šã¯ \fã€‚é¡”ç”»åƒã¯å‘¼ã³å‡ºã—å´ã§æ‰€æœ‰ã™ã‚‹ã€‚
+    // ‰üs‚Í \nAƒy[ƒW‹æØ‚è‚Í \fBŠç‰æ‘œ‚ÍŒÄ‚Ño‚µ‘¤‚ÅŠ—L‚·‚éB
     void Show(const std::string& message, const std::string& speaker = "",
         const KdTexture* portrait = nullptr);
     void Close();
@@ -18,14 +18,12 @@ public:
 
 private:
     KdTexture m_panel;
-    KdTexture m_tutorialPortrait;
     const KdTexture* m_portrait = nullptr;
     std::string m_message;
     std::vector<std::string> m_pages;
     size_t m_pageIndex = 0;
     std::string m_speaker;
     bool m_open = false;
-    bool m_wasInGame = false;
     bool m_confirmWasDown = false;
     int m_stage = -1;
 };

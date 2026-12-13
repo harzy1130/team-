@@ -16,10 +16,11 @@ public:
 	C_UIManager() {};
 	~C_UIManager() {};
 
-	void Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera);
+	void Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies = nullptr);
 	void Update(GameState gameState, int stage);
 	void Draw();
 	void UpdateDialogueCamera();
+    void DrawTalkPrompt(const Math::Vector2& worldPosition) const;
 	DialogueManager& GetDialogueManager() { return m_dialogueManager; }
 
 	void ArmoryUIDraw();
@@ -29,6 +30,10 @@ public:
 	// 会話UIの表示要求をまとめて受け取る。
 	void ShowDialogue(const std::string& message, const std::string& speaker = "",
 		const KdTexture* portrait = nullptr);
+	// 画像パスを渡すだけで、話者への注目と顔画像の表示を開始する。
+	bool ShowDialogueFor(const HitBase& actor, const std::string& message,
+		const std::string& speaker = "", const std::string& portraitPath = "",
+		float zoom = 1.8f);
 	void CloseDialogue();
 	bool IsDialogueOpen() const { return m_dialogueManager.IsOpen(); }
 

@@ -1,5 +1,6 @@
-ï»¿#include "Pch.h"
+#include "Pch.h"
 #include "HintUI.h"
+#include "../Enemy/EnemyManager.h"
 #include "Camera/Camera.h"
 #include "Constants/Constants.h"
 #include "Player/PlayerBase.h"
@@ -16,6 +17,13 @@ namespace
     constexpr int TopMargin = 8;
     constexpr int SideMargin = 8;
     constexpr int KeyTravel = 5;
+    // Stage11.csv ‚ÌÅ‰‚ÌŽRi0Žn‚Ü‚è18—ñ–Új‚Ìˆê•àŽè‘O‚Å•\Ž¦‚ðØ‚è‘Ö‚¦‚éB
+    const float TutorialJumpDashStartX = LEFT_EDGE + CHIP_SIZE * 17.0f;
+    // ‘ÎŠÝ‚ÌŽR‚Í34—ñ–ÚAí“¬—p‚Ì•½’n‚Í42—ñ–Ú‚©‚çŽn‚Ü‚éB
+    const float TutorialLandingStartX = LEFT_EDGE + CHIP_SIZE * 34.0f - CHIP_RADIUS;
+    const float TutorialCombatStartX = LEFT_EDGE + CHIP_SIZE * 42.0f;
+    // “GW’c‚ÌŽè‘O‚Ö“ž’B‚µ‚½Žž‚¾‚¯’Ç‰Á‚µAŒã‘Þ‚µ‚Ä‚à•\Ž¦‚ð–ß‚³‚È‚¢B
+    const float TutorialSkillStartX = LEFT_EDGE + CHIP_SIZE * 64.0f;
 
     const Math::Rectangle PanelSource{59, 171, 2054, 371};
     const Math::Rectangle KeyASource{233, 259, 812, 774};
@@ -58,7 +66,7 @@ namespace
     }
 }
 
-void HintUI::Init(C_PlayerBase* player, C_Camera* camera)
+void HintUI::Init(C_PlayerBase* player, C_Camera* camera, const EnemyManager* enemies)
 {
     Release();
     const std::string path = "Src/UI/Texture/HintUI/";
@@ -75,6 +83,7 @@ void HintUI::Init(C_PlayerBase* player, C_Camera* camera)
     }
     m_player = player;
     m_camera = camera;
+    m_enemies = enemies;
 }
 
 void HintUI::Release()
@@ -82,7 +91,9 @@ void HintUI::Release()
     m_panel.Release(); m_keyA.Release(); m_keyD.Release(); m_mouse.Release();
     m_keySpace.Release(); m_keyF.Release(); m_mouseRight.Release();
     m_keyShift.Release(); m_keyQ.Release(); m_keyE.Release(); m_compactPanel.Release();
-    m_player = nullptr; m_camera = nullptr; m_visible = false; m_tutorialMode = false;
+    m_player = nullptr; m_camera = nullptr; m_enemies = nullptr; m_visible = false; m_tutorialMode = false;
+    m_tutorialPhase = TutorialPhase::MoveJump;
+    m_tutorialGapCleared = false;
     m_leftPress = m_rightPress = m_attackPress = 0.0f;
     m_jumpPress = m_interactPress = m_defensePress = 0.0f;
     m_dashPress = m_skillOnePress = m_skillTwoPress = 0.0f;
@@ -91,7 +102,10 @@ void HintUI::Release()
 void HintUI::Update(bool inGame, int stage)
 {
     m_tutorialMode = stage == StageNum::Tutorial;
-    m_visible = inGame && (stage == StageNum::Test || m_tutorialMode);
+    UpdateTutorialPhase(inGame);
+    m_visible = inGame && (stage == StageNum::Test
+        || (m_tutorialMode && m_tutorialPhase != TutorialPhase::AfterGap
+            && m_tutorialPhase != TutorialPhase::Completed));
     if (!m_visible)
     {
         m_leftPress = m_rightPress = m_attackPress = 0.0f;
@@ -105,6 +119,34 @@ void HintUI::Update(bool inGame, int stage)
     UpdateCombatHints(acceptsInput);
     UpdateSkillHints(acceptsInput);
     UpdateInteractionHint(acceptsInput);
+}
+
+void HintUI::UpdateTutorialPhase(bool inGame)
+{
+    if (!inGame || !m_tutorialMode || m_player == nullptr)
+    {
+        m_tutorialGapCleared = false;
+        m_tutorialPhase = TutorialPhase::MoveJump;
+        return;
+    }
+    // Žw’è‚µ‚½‰œ‚ÌŽO‘Ì‚ð“|‚µ‚½Žž‚¾‚¯ƒ`ƒ…[ƒgƒŠƒAƒ‹‚Ì‘€ì•\Ž¦‚ðI—¹‚·‚éB
+    if (m_enemies != nullptr && m_enemies->GetStage() == StageNum::Tutorial
+        && m_enemies->GetSpawnCount() >= 4
+        && m_enemies->IsSpawnDefeated(1) && m_enemies->IsSpawnDefeated(2) && m_enemies->IsSpawnDefeated(3))
+        m_tutorialPhase = TutorialPhase::Completed;
+    if (m_tutorialPhase == TutorialPhase::Completed) return;
+
+    // Še’n“_‚Ö‚Ì“ž’B‚Åˆê’i‚¸‚Âi‚ßAí“¬’†‚ÉŒã‘Þ‚µ‚Ä‚à‘O‚Ì’iŠK‚Ö–ß‚³‚È‚¢B
+    const float x = m_player->GetPos().x;
+    if (m_tutorialPhase == TutorialPhase::MoveJump && x >= TutorialJumpDashStartX)
+        m_tutorialPhase = TutorialPhase::JumpDash;
+    if (x >= TutorialLandingStartX && m_player->GetHitRect().bottom) m_tutorialGapCleared = true;
+    if (m_tutorialGapCleared && (m_tutorialPhase == TutorialPhase::MoveJump || m_tutorialPhase == TutorialPhase::JumpDash))
+        m_tutorialPhase = TutorialPhase::AfterGap;
+    if (m_tutorialPhase == TutorialPhase::AfterGap && x >= TutorialCombatStartX)
+        m_tutorialPhase = TutorialPhase::Weapon;
+    if (m_tutorialPhase == TutorialPhase::Weapon && x >= TutorialSkillStartX)
+        m_tutorialPhase = TutorialPhase::WeaponSkill;
 }
 
 void HintUI::UpdateMovementHints(bool acceptsInput)
@@ -146,23 +188,36 @@ void HintUI::Draw() const
     if (!m_visible || m_player == nullptr || m_camera == nullptr || !m_player->GetAFlg()) return;
     const auto camera = m_camera->GetPos();
     const float zoom = m_camera->GetZoomSize();
-    // æ“ä½œã‚«ãƒ¼ãƒ‰ã®å¤§ãã•ã¯ç”»é¢ä¸Šã§ä¸€å®šã€‚é ­ä¸Šã®åŸºæº–ä½ç½®ã ã‘ã‚’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‹ã‚‰å¤‰æ›ã™ã‚‹ã€‚
+    // ‘€ìƒJ[ƒh‚Ì‘å‚«‚³‚Í‰æ–Êã‚Åˆê’èB“ªã‚ÌŠî€ˆÊ’u‚¾‚¯‚ðƒ[ƒ‹ƒhÀ•W‚©‚ç•ÏŠ·‚·‚éB
     if ((m_player->GetHitRight() - camera.x) * zoom < LEFT_EDGE
         || (m_player->GetHitLeft() - camera.x) * zoom > RIGHT_EDGE
         || (m_player->GetHitTop() - camera.y) * zoom < BOTTOM_EDGE
         || (m_player->GetHitBottom() - camera.y) * zoom > TOP_EDGE) return;
-    const int groupWidth = m_tutorialMode ? CardWidth * 2 + CardSpacing : GroupWidth;
+    const int groupWidth = m_tutorialMode
+        ? (m_tutorialPhase == TutorialPhase::Weapon ? CardWidth : CardWidth * 2 + CardSpacing)
+        : GroupWidth;
     const float playerX = (m_player->GetPos().x - camera.x) * zoom;
     const int x = static_cast<int>(std::lround(std::max(
         static_cast<float>(LEFT_EDGE + groupWidth / 2 + SideMargin),
         std::min(playerX, static_cast<float>(RIGHT_EDGE - groupWidth / 2 - SideMargin)))));
-    const float preferredY = (m_player->GetHitTop() - camera.y) * zoom + HeadGap + CardHeight / 2;
+    const bool tutorialCombat = m_tutorialMode
+        && (m_tutorialPhase == TutorialPhase::Weapon || m_tutorialPhase == TutorialPhase::WeaponSkill);
+    const float preferredY = (m_player->GetHitTop() - camera.y) * zoom + HeadGap + CardHeight / 2
+        + (tutorialCombat ? CardHeight + RowSpacing : 0);
     const int y = static_cast<int>(std::lround(std::min(preferredY,
         static_cast<float>(TOP_EDGE - CardHeight / 2 - TopMargin))));
     SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
     if (m_tutorialMode)
     {
-        DrawMovementHints(x, y, false);
+        switch (m_tutorialPhase)
+        {
+        case TutorialPhase::MoveJump: DrawMovementHints(x, y, false); break;
+        case TutorialPhase::JumpDash: DrawJumpDashHints(x, y); break;
+        case TutorialPhase::Weapon: DrawTutorialCombatHints(x, y, false); break;
+        case TutorialPhase::WeaponSkill: DrawTutorialCombatHints(x, y, true); break;
+        case TutorialPhase::AfterGap:
+        case TutorialPhase::Completed: break;
+        }
         return;
     }
     DrawMovementHints(x - (CardWidth + CardSpacing) / 2, y);
@@ -186,6 +241,40 @@ void HintUI::DrawMovementHints(int centerX, int y, bool includeDash) const
         DrawPanel(m_panel, dashX, y);
         DrawButton(m_keyShift, KeyShiftSource, dashX, y + 2, 80, 28, m_dashPress, MovePressTint);
     }
+}
+
+void HintUI::DrawJumpDashHints(int centerX, int y) const
+{
+    const int jumpX = centerX - (CardWidth + CardSpacing) / 2;
+    const int dashX = centerX + (CardWidth + CardSpacing) / 2;
+    DrawPanel(m_panel, jumpX, y);
+    DrawButton(m_keySpace, KeySpaceSource, jumpX, y + 2, 80, 28, m_jumpPress, JumpPressTint);
+    DrawPanel(m_panel, dashX, y);
+    DrawButton(m_keyShift, KeyShiftSource, dashX, y + 2, 80, 28, m_dashPress, MovePressTint);
+}
+
+void HintUI::DrawTutorialCombatHints(int centerX, int y, bool includeSkills) const
+{
+    const int leftX = centerX - (includeSkills ? (CardWidth + CardSpacing) / 2 : 0);
+    const int rightX = centerX + (CardWidth + CardSpacing) / 2;
+    const int keysY = y - CardHeight - RowSpacing;
+    DrawPanel(m_panel, leftX, y);
+    DrawPanel(m_panel, leftX, keysY);
+    DrawButton(m_mouse, MouseSource, leftX - 18, keysY + 2, 28, 38, m_attackPress, AttackPressTint);
+    DrawButton(m_mouseRight, MouseRightSource, leftX + 18, keysY + 2, 28, 38, m_defensePress, DefensePressTint);
+    if (includeSkills)
+    {
+        DrawPanel(m_panel, rightX, y);
+        DrawPanel(m_panel, rightX, keysY);
+        DrawButton(m_keyQ, KeyQSource, rightX - 20, keysY + 2, 34, 34, m_skillOnePress, DefensePressTint);
+        DrawButton(m_keyE, KeyESource, rightX + 20, keysY + 2, 34, 34, m_skillTwoPress, DefensePressTint);
+    }
+    auto& sprite = SHADER.m_spriteShader;
+    sprite.End();
+    sprite.DrawStringCentered(leftX, y + 17, "WEAPON", Label);
+    if (includeSkills) sprite.DrawStringCentered(rightX, y + 17, "SKILL", Label);
+    sprite.Begin();
+    sprite.SetMatrix(Math::Matrix::Identity);
 }
 
 void HintUI::DrawCombatHints(int centerX, int y) const
@@ -223,4 +312,13 @@ void HintUI::DrawInteractionHint(int centerX, int y) const
     SHADER.m_spriteShader.DrawTex(&m_compactPanel, centerX, y, 60, CardHeight,
         &CompactPanelSource, &White, {0.5f, 0.5f});
     DrawButton(m_keyF, KeyFSource, centerX, y + 2, 34, 34, m_interactPress, InteractPressTint);
+}
+
+// ‰ï˜bƒIƒuƒWƒFƒNƒg‚É‚àAŠù‘¶‚ÌFƒL[‰æ‘œEØ‚è”²‚«E‰Ÿ‰º•\Œ»‚ð‹¤—p‚·‚éB
+void HintUI::DrawTalkPrompt(const Math::Vector2& worldPosition) const
+{
+    if (m_camera == nullptr || m_keyF.GetInfo().Width == 0) return;
+    const auto position = (worldPosition - m_camera->GetPos()) * m_camera->GetZoomSize();
+    SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
+    DrawInteractionHint(static_cast<int>(std::lround(position.x)), static_cast<int>(std::lround(position.y)));
 }

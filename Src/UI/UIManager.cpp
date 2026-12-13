@@ -1,8 +1,8 @@
-Ôªø#include"UIManager.h"
+#include"UIManager.h"
 
-void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera)
+void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies)
 {
-	m_hintUI.Init(a_pPlayerBase, a_pCamera);
+	m_hintUI.Init(a_pPlayerBase, a_pCamera, enemies);
 	m_dialogueManager.Init(a_pPlayerBase, a_pCamera);
 	std::string path = "Src/UI/Texture/NumberUI/";
 	m_numberTex.Load(path + "number.png");
@@ -85,7 +85,7 @@ void C_UIManager::Release()
 	m_recoveryUI.Release();
 }
 
-//„ÉÄ„É°„Éº„Ç∏UIÁîüÊàê(ÂÄ§„ÇíÊ∏°„Åô„Å†„Åë)
+//É_ÉÅÅ[ÉWUIê∂ê¨(ílÇìnÇ∑ÇæÇØ)
 void C_UIManager::CreateDamageUI(float a_Damage, Math::Vector2 a_Pos, bool a_movingDirectionX, bool a_critical, bool a_backstab)
 {
 	m_damageUI.CreateDamageUI(a_Damage, a_Pos, a_movingDirectionX, a_critical, a_backstab);
@@ -150,6 +150,12 @@ void C_UIManager::ShowDialogue(const std::string& message, const std::string& sp
 	m_dialogueManager.Show(message, speaker, portrait);
 }
 
+bool C_UIManager::ShowDialogueFor(const HitBase& actor, const std::string& message,
+    const std::string& speaker, const std::string& portraitPath, float zoom)
+{
+    return m_dialogueManager.ShowFor(actor, message, speaker, portraitPath, zoom);
+}
+
 void C_UIManager::CloseDialogue()
 {
 	m_dialogueManager.Close();
@@ -158,4 +164,9 @@ void C_UIManager::CloseDialogue()
 void C_UIManager::UpdateDialogueCamera()
 {
 	m_dialogueManager.UpdateCamera();
+}
+
+void C_UIManager::DrawTalkPrompt(const Math::Vector2& worldPosition) const
+{
+    m_hintUI.DrawTalkPrompt(worldPosition);
 }

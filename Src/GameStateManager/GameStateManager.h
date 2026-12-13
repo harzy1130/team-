@@ -15,6 +15,7 @@ class C_UIManager;
 class C_BackgroundManager;
 class C_Camera;
 class EnemyManager;
+class Event;
 
 class C_GameStateManager
 {
@@ -22,7 +23,7 @@ public:
 	C_GameStateManager();
 	~C_GameStateManager() {};
 
-	void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy);
+	void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent = nullptr);
 	void Update();
 	void Draw();
 	void SceneTransDraw();
@@ -40,6 +41,7 @@ private:
 	C_Camera* m_pCamera;
 	C_BackgroundManager* m_pBack;
 	EnemyManager* m_pEnemy;
+    Event* m_pEvent = nullptr;
 
 	KdTexture m_renderTex;   //レンダーターゲット用
 	S_RenderTarget m_ren;    //座標や行列計算に使う

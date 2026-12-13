@@ -74,6 +74,15 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
             deathEvents.push_back({ 2, enemy->GetDeathPosition(), enemy->GetDeathDirection() });
     }
     // 死亡アニメーション終了後、非所有ポインターを先に外してから本体を解放する。
+    // 死亡演出後に本体を消しても、どの生成個体を倒したかは失わない。
+    for (auto& spawn : m_spawnProgress)
+    {
+        if (spawn.enemy != nullptr && !spawn.enemy->GetAlive())
+        {
+            spawn.defeated = true;
+            spawn.enemy = nullptr;
+        }
+    }
     m_pAllEnemies.erase(std::remove_if(m_pAllEnemies.begin(), m_pAllEnemies.end(),
         [](const EnemyBase* pEB) {
             return pEB->CanRemove();
@@ -151,6 +160,7 @@ bool EnemyManager::SpawnEnemy1(Enemy1::SpawnSettings a_spawn)
     EnemyBase* enemyBase = enemy.get();
     m_enemies1.push_back(std::move(enemy));
     m_pAllEnemies.push_back(enemyBase);
+    m_spawnProgress.push_back({enemyBase, false});
     return true;
 }
 
@@ -170,6 +180,7 @@ bool EnemyManager::SpawnEnemy1(float a_x, float a_y)
     EnemyBase* enemyBase = enemy.get();
     m_enemies1.push_back(std::move(enemy));
     m_pAllEnemies.push_back(enemyBase);
+    m_spawnProgress.push_back({enemyBase, false});
     return true;
 }
 
@@ -264,6 +275,7 @@ void EnemyManager::SetDebugEnemy(std::size_t index)
 
 void EnemyManager::ClearEnemies()
 {
+    m_spawnProgress.clear();
     m_pAllEnemies.clear();
     for (const auto& enemy : m_enemies1) enemy->Release();
     m_enemies1.clear();
@@ -310,5 +322,13 @@ bool EnemyManager::SpawnEnemy2(const Enemy2::SpawnSettings& spawn)
     EnemyBase* base = enemy.get();
     m_enemies2.push_back(std::move(enemy));
     m_pAllEnemies.push_back(base);
+    m_spawnProgress.push_back({base, false});
     return true;
+}
+bool EnemyManager::IsSpawnDefeated(std::size_t spawnIndex) const
+{
+    if (spawnIndex >= m_spawnProgress.size()) return false;
+    const auto& spawn = m_spawnProgress[spawnIndex];
+    // プレイヤーの攻撃で倒れた直後も、次の敵更新を待たずに反映する。
+    return spawn.defeated || (spawn.enemy != nullptr && !spawn.enemy->GetAlive());
 }

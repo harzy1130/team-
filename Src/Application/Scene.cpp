@@ -1,4 +1,4 @@
-ï»¿#include "main.h"
+#include "main.h"
 #include "Scene.h"
 #include "SE/SE.h"
 
@@ -15,6 +15,7 @@ void Scene::Draw2D()
 		{
 			m_bossManager.Draw();
 			m_enemies.Draw();
+            m_event.Draw();
 			m_enemies.DrawVision();
 		}
 		m_particle.BackDrawParticle();
@@ -54,7 +55,7 @@ void Scene::Update()
 		m_particle.Update();
 
 	}
-    // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¯é€šå¸¸æ›´æ–°ã®ã¾ã¾ã€‚åœæ­¢ä¸­ã®æ•µå¼¾ã¸ã®ç§»å‹•æ¥è§¦ã‚’æ¯ãƒ•ãƒ¬ãƒ¼ãƒ èª¿ã¹ã‚‹ã€‚
+    // ƒvƒŒƒCƒ„[‚Í’ÊíXV‚Ì‚Ü‚ÜB’â~’†‚Ì“G’e‚Ö‚ÌˆÚ“®ÚG‚ğ–ˆƒtƒŒ[ƒ€’²‚×‚éB
     if (inGame && m_testSlowMotion.IsActive() && m_player.GetAFlg())
     {
         m_enemies.CheckRealtimePlayerHits(&m_player, previousPlayerPosition);
@@ -74,6 +75,8 @@ void Scene::Update()
     if (m_game.GetGameState() != GameState::Game || !m_player.GetAFlg()
         || m_slowMotionStage != m_map.GetStageNum()) m_testSlowMotion.Reset();
 	m_ui.Update(static_cast<GameState>(m_game.GetGameState()), m_map.GetStageNum());
+    m_event.Update(static_cast<GameState>(m_game.GetGameState()), m_map.GetStageNum(),
+        m_player.GetAFlg() && !m_armory.GetArmoryOpen());
     const auto gameState = m_game.GetGameState();
     auto* boss = m_bossManager.GetBoss();
     const auto bgmContext = gameState == GameState::Title ? C_SE::BgmContext::Title
@@ -105,7 +108,7 @@ void Scene::Init()
     m_slowMotionTestKeyWasDown = false;
     m_slowMotionStage = -1;
 	m_backgroundManager.Init(&m_camera, &m_map);
-	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies);
+	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies, &m_event);
 	std::string path = "Texture/";
 	m_backTex.Load(path + "back1.png");
 	m_chipTex.Load(path + "MapChip.png");
@@ -128,7 +131,7 @@ void Scene::Init()
 	m_particle.SetTexture(&m_chipTex, &m_grainTex, &m_atkUpTex, &m_defUpTex, &m_smokeTex, &m_healTex, &m_burnTex);
 	m_map.Init(&m_camera);
 	m_camera.Init(&m_map);
-	m_ui.Init(&m_player, &m_camera);
+	m_ui.Init(&m_player, &m_camera, &m_enemies);
 
 	m_player.Init(&m_hit,&m_camera, &m_cursor, &m_ui);
 	m_armory.Init(&m_player, &m_cursor, &m_ui);
@@ -139,10 +142,12 @@ void Scene::Init()
     if (!m_enemies.Init(&m_hit, &m_camera, &m_map))
         OutputDebugStringA("Enemy manager initialization failed.\n");
 	m_player.SelectCameraTarget();
+    m_event.Init(&m_ui, &m_player, &m_camera, &m_map);
 }
 
 void Scene::Release()
 {
+    m_event.Release();
     m_testSlowMotion.Reset();
     m_slowMotionTestKeyWasDown = false;
 	m_backTex.Release();

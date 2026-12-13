@@ -1,4 +1,4 @@
-ï»¿#include "Pch.h"
+#include "Pch.h"
 #include "Enemy1.h"
 #include "Hit/Hit.h"
 #include "Map/Map.h"
@@ -12,13 +12,13 @@ namespace
     constexpr int SpriteHeight = 80;
     constexpr int FootPadding = 4;
     constexpr float WalkFrameDistance = 12.0f;
-    constexpr int WalkMinFrameTicks = 5; // é€Ÿã„è¿½è·¡ã§ã‚‚æœ€ä½5æ›´æ–°ã¯å„ãƒãƒ¼ã‚ºã‚’è¦‹ã›ã‚‹ã€‚
+    constexpr int WalkMinFrameTicks = 5; // ‘¬‚¢’ÇÕ‚Å‚àÅ’á5XV‚ÍŠeƒ|[ƒY‚ğŒ©‚¹‚éB
     constexpr int NormalWindupFrames = 12;
     constexpr int NormalStrikeFrames = 4;
     constexpr int NormalRecoveryFrames = 14;
     constexpr int NormalCooldownFrames = 30;
     constexpr float NormalReach = 12.0f;
-    // è·é›¢ã¯ä¸¡è€…ã®å½“ãŸã‚Šåˆ¤å®šã®ç«¯ã‹ã‚‰æ¸¬ã‚Šã€å¾Œé€€æ™‚é–“ã«ä¸Šé™ã‚’è¨­ã‘ã‚‹ã€‚
+    // ‹——£‚Í—¼Ò‚Ì“–‚½‚è”»’è‚Ì’[‚©‚ç‘ª‚èAŒã‘ŞŠÔ‚ÉãŒÀ‚ğİ‚¯‚éB
     constexpr float RetreatGap = 96.0f;
     constexpr float RetreatSpeed = 3.5f;
     constexpr int RetreatMaxFrames = 36;
@@ -30,7 +30,7 @@ namespace
         std::vector<unsigned char> rgba;
     };
 
-    // é€æ˜ãªç”Ÿæˆãƒã‚¤ã‚ºã‚’é™¤å»ã—ã€å„ã‚³ãƒã®æœ¬ä½“ã ã‘ã‚’æŠ½å‡ºã™ã‚‹ã€‚
+    // “§–¾‚È¶¬ƒmƒCƒY‚ğœ‹‚µAŠeƒRƒ}‚Ì–{‘Ì‚¾‚¯‚ğ’Šo‚·‚éB
     bool ReadSpriteFrames(const wchar_t* path, std::vector<SpritePixels>& frames)
     {
         DirectX::ScratchImage original, converted;
@@ -61,7 +61,7 @@ namespace
                     mask[y * width + x] = image->pixels[(originY + y) * image->rowPitch
                         + (originX + x) * 4 + 3] >= 128 ? 1 : 0;
 
-            // æœ€å¤§ã®é€£çµé ˜åŸŸã‚’æ®‹ã—ã€èƒŒæ™¯ã«æµ®ã„ãŸç‚¹ã‚’æç”»ã—ãªã„ã€‚
+            // Å‘å‚Ì˜AŒ‹—Ìˆæ‚ğc‚µA”wŒi‚É•‚‚¢‚½“_‚ğ•`‰æ‚µ‚È‚¢B
             std::vector<int> largest, pending;
             for (int start = 0; start < width * height; ++start)
             {
@@ -93,7 +93,7 @@ namespace
         return true;
     }
 
-    // æ­©è¡Œã¨çªé€²ã®å…¨ã‚³ãƒã‚’åŒã˜å€ç‡ãƒ»è¶³å…ƒã§é…ç½®ã—ã€æœ€è¿‘å‚ã§ç¸®å°ã™ã‚‹ã€‚
+    // •às‚Æ“Ëi‚Ì‘SƒRƒ}‚ğ“¯‚¶”{—¦E‘«Œ³‚Å”z’u‚µAÅ‹ß–T‚Åk¬‚·‚éB
     bool BuildEnemy1Atlas(std::vector<unsigned char>& pixels)
     {
         std::vector<SpritePixels> frames;
@@ -107,7 +107,7 @@ namespace
         }
         const float scale = std::min(static_cast<float>(SpriteWidth - 8) / maxWidth,
             static_cast<float>(SpriteHeight - 8) / maxHeight);
-        // æ­»äº¡ç”»åƒã¯åˆ¥ã«æã‹ã‚ŒãŸ4å§¿å‹¢ã€‚åŒã˜å€ç‡ã§æƒãˆã€å±ˆã‚“ã é«˜ã•ã®å·®ã‚’ä¿ã¤ã€‚
+        // €–S‰æ‘œ‚Í•Ê‚É•`‚©‚ê‚½4p¨B“¯‚¶”{—¦‚Å‘µ‚¦A‹ü‚ñ‚¾‚‚³‚Ì·‚ğ•Û‚ÂB
         std::vector<SpritePixels> deathFrames;
         if (!ReadSpriteFrames(L"Src/Enemy/Texture/Enemy1_Death.png", deathFrames)) return false;
         int deathMaxWidth = 1, deathMaxHeight = 1;
@@ -143,7 +143,7 @@ namespace
         return true;
     }
 
-    // CPU å´ã®å®Œæˆæ¸ˆã¿ã‚¢ãƒˆãƒ©ã‚¹ã‚’å…±æœ‰ã—ã€å€‹ä½“ã®è§£æ”¾ã§ã¯ç ´æ£„ã—ãªã„ã€‚
+    // CPU ‘¤‚ÌŠ®¬Ï‚İƒAƒgƒ‰ƒX‚ğ‹¤—L‚µAŒÂ‘Ì‚Ì‰ğ•ú‚Å‚Í”jŠü‚µ‚È‚¢B
     const std::vector<unsigned char>& CachedEnemy1Atlas()
     {
         static std::vector<unsigned char> cached;
@@ -172,7 +172,7 @@ bool Enemy1::PreloadSprites()
 }
 
 
-// ç¨®é¡ã”ã¨ã®æ—¢å®šå€¤ã‚’ä½¿ã†åˆæœŸåŒ–ã€‚é…ç½®ãƒ‡ãƒ¼ã‚¿ã‚’æ¸¡ã™å ´åˆã¯ä¸‹ã®ã‚ªãƒ¼ãƒãƒ¼ãƒ­ãƒ¼ãƒ‰ã‚’ä½¿ã†ã€‚
+// í—Ş‚²‚Æ‚ÌŠù’è’l‚ğg‚¤‰Šú‰»B”z’uƒf[ƒ^‚ğ“n‚·ê‡‚Í‰º‚ÌƒI[ƒo[ƒ[ƒh‚ğg‚¤B
 bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map)
 {
     return Init(a_pHit, a_pCamera, map, SpawnSettings{});
@@ -186,9 +186,9 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
         OutputDebugStringA("Enemy1 initialization texture load failed: Texture/Chara.png\n");
         return false;
     }
-    // å…ƒç”»åƒã‚„ã‚¢ãƒˆãƒ©ã‚¹ã®å¤§ãã•ã«é–¢ä¿‚ãªãã€æ—¢å­˜ã® 64x64 ã®å½“ãŸã‚Šåˆ¤å®šã‚’ä¿ã¤ã€‚
+    // Œ³‰æ‘œ‚âƒAƒgƒ‰ƒX‚Ì‘å‚«‚³‚ÉŠÖŒW‚È‚­AŠù‘¶‚Ì 64x64 ‚Ì“–‚½‚è”»’è‚ğ•Û‚ÂB
     SetRect(PTEX_RADIUS, PTEX_RADIUS);
-    // ãƒãƒ¼ãƒ ç‰ˆã®è¤‡åˆå½“ãŸã‚Šåˆ¤å®šã«ã‚‚ã€æ—¢å­˜ã® 64x64 ã®æœ¬ä½“ã‚’ç™»éŒ²ã™ã‚‹ã€‚
+    // ƒ`[ƒ€”Å‚Ì•¡‡“–‚½‚è”»’è‚É‚àAŠù‘¶‚Ì 64x64 ‚Ì–{‘Ì‚ğ“o˜^‚·‚éB
     NewObbObjects({ 0.0f, 0.0f }, GetRect().right, GetRect().top, 0.0f);
     m_hitRange = std::sqrt(2.0f) * PTEX_RADIUS;
     ResetHitRect();
@@ -198,7 +198,7 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
         Release();
         return false;
     }
-    // 3è¡Œç›®ã®4ã‚³ãƒã‚’ç´„0.8ç§’ã‹ã‘ã¦ä¸€åº¦å†ç”Ÿã—ã¦ã‹ã‚‰ã€Manager ãŒå‰Šé™¤ã™ã‚‹ã€‚
+    // 3s–Ú‚Ì4ƒRƒ}‚ğ–ñ0.8•b‚©‚¯‚Äˆê“xÄ¶‚µ‚Ä‚©‚çAManager ‚ªíœ‚·‚éB
     DeathAnimationSettings death;
     death.firstFrame = 8;
     death.framesPerFrame = 12;
@@ -229,14 +229,14 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
     return true;
 }
 
-// ã‚²ãƒ¼ãƒ ç”»é¢ãŒé¸æŠã•ã‚Œã¦ã„ã‚‹é–“ã€H ã‚­ãƒ¼ã‚’æŠ¼ã—ãŸç¬é–“ã«è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’ãƒ†ã‚¹ãƒˆã—ã€æ•µã®å…±é€šæ›´æ–°ã‚’å‘¼ã³å‡ºã™ã€‚
+// ƒQ[ƒ€‰æ–Ê‚ª‘I‘ğ‚³‚ê‚Ä‚¢‚éŠÔAH ƒL[‚ğ‰Ÿ‚µ‚½uŠÔ‚É”íƒ_ƒ[ƒW‚ğƒeƒXƒg‚µA“G‚Ì‹¤’ÊXV‚ğŒÄ‚Ño‚·B
 void Enemy1::Update()
 {
     const bool focused = GetActiveWindow() != nullptr
         && GetForegroundWindow() == GetActiveWindow();
     const bool hitDown = focused && (GetAsyncKeyState('H') & 0x8000) != 0;
     if (m_damageTestEnabled && hitDown && !m_testHitWasDown)
-        TakeDamage(25, GetPos().x - 100.0f);
+        TakeDamage(25, GetPos().x - 100.0f, true);
     m_testHitWasDown = hitDown;
     if (!GetAlive())
     {
@@ -262,7 +262,7 @@ void Enemy1::Update()
     const auto previousPos = GetPos();
     const bool wasGrounded = IsGrounded();
     EnemyBase::Update();
-    // è“„åŠ›ãƒ»é€šå¸¸ç§»å‹•ãƒ»ç©ºä¸­ã§ã¯å‡ºã•ãšã€åœ°é¢ã‚’å®Ÿéš›ã«çªé€²ã—ãŸè¶³å…ƒã ã‘ã«ç ‚ç…™ã‚’æ®‹ã™ã€‚
+    // ’~—ÍE’ÊíˆÚ“®E‹ó’†‚Å‚Ío‚³‚¸A’n–Ê‚ğÀÛ‚É“Ëi‚µ‚½‘«Œ³‚¾‚¯‚É»‰Œ‚ğc‚·B
     const float dashMove = GetPos().x - previousPos.x;
     if (GetAlive() && IsGrounded() && m_openingSkill.IsDashing() && std::abs(dashMove) > 0.01f)
     {
@@ -288,7 +288,7 @@ void Enemy1::Update()
                 BeginRetreat();
             }
         }
-        // ä¸€åº¦ã®é€šå¸¸æ”»æ’ƒã§ã¯ä¸€åº¦ã ã‘å‘½ä¸­ã‚’èª¿ã¹ã‚‹ã€‚é›¢è„±ãƒ»è·³èºãƒ»èƒŒå¾Œã¸ã®å›é¿ãŒå¯èƒ½ã€‚
+        // ˆê“x‚Ì’ÊíUŒ‚‚Å‚Íˆê“x‚¾‚¯–½’†‚ğ’²‚×‚éB—£’EE’µ–ôE”wŒã‚Ö‚Ì‰ñ”ğ‚ª‰Â”\B
         if (m_normalHitPending && !m_normalAttackHit && m_pHit != nullptr
             && m_pHit->CheckAttackHit(*this, *m_player, NormalReach, m_normalDirection))
         {
@@ -296,7 +296,7 @@ void Enemy1::Update()
             m_player->TakeDamage(static_cast<float>(GetAtk()), this);
         }
     }
-    // å¾Œé€€å…ˆãŒå£ãªã‚‰è¿½è·¡ã¸æˆ»ã•ãšã€ãã®å ´ã§æ¬¡ã®æ”»æ’ƒã‚’å¾…ã¤ã€‚
+    // Œã‘Şæ‚ª•Ç‚È‚ç’ÇÕ‚Ö–ß‚³‚¸A‚»‚Ìê‚ÅŸ‚ÌUŒ‚‚ğ‘Ò‚ÂB
     if (m_spacingState == SpacingState::Retreat && m_retreatFrames > 0
         && wasGrounded && IsGrounded()
         && std::abs(GetPos().x - previousPos.x) < 0.01f)
@@ -333,9 +333,9 @@ void Enemy1::Update(C_PlayerBase* target, bool active)
         return;
     }
 
-    // æ­»äº¡ä¸­ã¯åˆå›ã®åœ°é¢å†é…ç½®ã‚„é€šå¸¸ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’è¡Œã‚ãªã„ã€‚
+    // €–S’†‚Í‰‰ñ‚Ì’n–ÊÄ”z’u‚â’ÊíƒAƒjƒ[ƒVƒ‡ƒ“‚ğs‚í‚È‚¢B
     if (!GetAlive()) { Update(); return; }
-    // é€šå¸¸ã®å…¥å ´ãƒ»å†å…¥å ´ãƒ»GUI ã‹ã‚‰ã®ç›´æ¥ã‚¹ãƒ†ãƒ¼ã‚¸åˆ‡ã‚Šæ›¿ãˆã«å¯¾å¿œã™ã‚‹ã€‚
+    // ’Êí‚Ì“üêEÄ“üêEGUI ‚©‚ç‚Ì’¼ÚƒXƒe[ƒWØ‚è‘Ö‚¦‚É‘Î‰‚·‚éB
     if (m_map != nullptr && (!m_wasActive || m_stage != m_map->GetStageNum()))
     {
         if (!PlaceOnMap(m_map))
@@ -355,7 +355,7 @@ void Enemy1::Update(C_PlayerBase* target, bool active)
 bool Enemy1::GetActionMove(float& horizontalMove)
 {
     const bool openingWasActive = m_openingSkill.IsWindingUp() || m_openingSkill.IsDashing();
-    // é–‹å¹•ã®çªé€²ã¯ä¸€åº¦ã ã‘è¡Œã„ã€çµ‚äº†å¾Œã¯é€šå¸¸æ”»æ’ƒã¨åŒã˜è·é›¢èª¿æ•´ã¸ç§»ã‚‹ã€‚
+    // ŠJ–‹‚Ì“Ëi‚Íˆê“x‚¾‚¯s‚¢AI—¹Œã‚Í’ÊíUŒ‚‚Æ“¯‚¶‹——£’²®‚ÖˆÚ‚éB
     if (m_openingSkill.Update(*this, m_player, IsChasing(), IsGrounded(), horizontalMove))
     {
         CancelNormalAttack();
@@ -372,7 +372,7 @@ bool Enemy1::GetActionMove(float& horizontalMove)
     if (m_normalState == NormalState::Ready)
     {
         if (UpdateSpacingMove(horizontalMove)) return true;
-        // ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³ä¸­ã¯åŸºåº•ã®è¿½è·¡ç§»å‹•ã¸æˆ»ã•ãªã„ã€‚
+        // ƒN[ƒ‹ƒ_ƒEƒ“’†‚ÍŠî’ê‚Ì’ÇÕˆÚ“®‚Ö–ß‚³‚È‚¢B
         if (m_normalCooldown > 0)
         {
             horizontalMove = 0.0f;
@@ -440,7 +440,7 @@ bool Enemy1::UpdateSpacingMove(float& horizontalMove)
         else if (IsGrounded())
         {
             const float step = m_retreatDirection * std::min(RetreatSpeed, RetreatGap - gap);
-            // å´–éš›ã‚„å£ã§è·é›¢ã‚’å–ã‚Œãªã„å ´åˆã‚‚ã€å¾Œé€€ã‚’å»¶ã€…ã¨ç¹°ã‚Šè¿”ã•ãªã„ã€‚
+            // ŠRÛ‚â•Ç‚Å‹——£‚ğæ‚ê‚È‚¢ê‡‚àAŒã‘Ş‚ğ‰„X‚ÆŒJ‚è•Ô‚³‚È‚¢B
             if (HasRetreatGround(step)) horizontalMove = step;
             else m_spacingState = SpacingState::Wait;
         }
@@ -507,8 +507,8 @@ void Enemy1::UpdateAnimation(const Math::Vector2& previousPos)
     }
     else if (walking)
     {
-        // é€Ÿåº¦ã«åˆã‚ã›ã¦è¶³ã‚’å‹•ã‹ã—ã€å¾Œé€€ä¸­ã¯ã‚³ãƒã®é †åºã‚‚é€†ã«ã™ã‚‹ã€‚
-        // æ”»æ’ƒå¾Œã®é™æ­¢ãƒãƒ¼ã‚ºã‚’ç§»å‹•ä¸­ã«æ®‹ã•ãšã€æ»‘ã£ã¦è¦‹ãˆã‚‹æ™‚é–“ã‚’ãªãã™ã€‚
+        // ‘¬“x‚É‡‚í‚¹‚Ä‘«‚ğ“®‚©‚µAŒã‘Ş’†‚ÍƒRƒ}‚Ì‡˜‚à‹t‚É‚·‚éB
+        // UŒ‚Œã‚ÌÃ~ƒ|[ƒY‚ğˆÚ“®’†‚Éc‚³‚¸AŠŠ‚Á‚ÄŒ©‚¦‚éŠÔ‚ğ‚È‚­‚·B
         m_visualRecovery = 0;
         m_walkDistance += std::abs(movedX);
         ++m_walkFrameTicks;
@@ -516,7 +516,7 @@ void Enemy1::UpdateAnimation(const Math::Vector2& previousPos)
         {
             const int frameDirection = movedX * GetDirection() < 0.0f ? -1 : 1;
             m_walkFrame = (m_walkFrame + frameDirection + 4) % 4;
-            // é«˜é€Ÿç§»å‹•åˆ†ã‚’å¾Œã‹ã‚‰ä¸€æ°—ã«å†ç”Ÿã›ãšã€å¸¸ã«1ã‚³ãƒãšã¤é€²ã‚ã‚‹ã€‚
+            // ‚‘¬ˆÚ“®•ª‚ğŒã‚©‚çˆê‹C‚ÉÄ¶‚¹‚¸Aí‚É1ƒRƒ}‚¸‚Âi‚ß‚éB
             m_walkDistance = std::fmod(m_walkDistance, WalkFrameDistance);
             m_walkFrameTicks = 0;
         }

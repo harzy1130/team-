@@ -1,4 +1,4 @@
-ï»¿#include "Pch.h"
+#include "Pch.h"
 #include "Enemy2.h"
 #include "Hit/Hit.h"
 #include "Map/Map.h"
@@ -19,7 +19,7 @@ namespace
         std::vector<unsigned char> rgba;
     };
 
-    // é€æ˜ãªç”Ÿæˆãƒã‚¤ã‚ºã‚’é™¤å»ã—ã€å„ã‚³ãƒã®æœ¬ä½“ã ã‘ã‚’æŠ½å‡ºã™ã‚‹ã€‚
+    // “§–¾‚È¶¬ƒmƒCƒY‚ğœ‹‚µAŠeƒRƒ}‚Ì–{‘Ì‚¾‚¯‚ğ’Šo‚·‚éB
     bool ReadSpriteFrames(const wchar_t* path, std::vector<SpritePixels>& frames, int columns = 2, int rows = 2)
     {
         DirectX::ScratchImage original, converted;
@@ -50,7 +50,7 @@ namespace
                     mask[y * width + x] = image->pixels[(originY + y) * image->rowPitch
                         + (originX + x) * 4 + 3] >= 128 ? 1 : 0;
 
-            // æœ€å¤§ã®é€£çµé ˜åŸŸã‚’æ®‹ã—ã€èƒŒæ™¯ã«æµ®ã„ãŸç‚¹ã‚’æç”»ã—ãªã„ã€‚
+            // Å‘å‚Ì˜AŒ‹—Ìˆæ‚ğc‚µA”wŒi‚É•‚‚¢‚½“_‚ğ•`‰æ‚µ‚È‚¢B
             std::vector<int> largest, pending;
             for (int start = 0; start < width * height; ++start)
             {
@@ -82,7 +82,7 @@ namespace
         return true;
     }
 
-    // æ­©è¡Œã¨çªé€²ã®å…¨ã‚³ãƒã‚’åŒã˜å€ç‡ãƒ»è¶³å…ƒã§é…ç½®ã—ã€æœ€è¿‘å‚ã§ç¸®å°ã™ã‚‹ã€‚
+    // •às‚Æ“Ëi‚Ì‘SƒRƒ}‚ğ“¯‚¶”{—¦E‘«Œ³‚Å”z’u‚µAÅ‹ß–T‚Åk¬‚·‚éB
     bool BuildEnemy2Atlas(std::vector<unsigned char>& pixels)
     {
         std::vector<SpritePixels> frames;
@@ -96,7 +96,7 @@ namespace
         }
         const float scale = std::min(static_cast<float>(SpriteWidth - 8) / maxWidth,
             static_cast<float>(SpriteHeight - 8) / maxHeight);
-        // æ­»äº¡ç”»åƒã¯åˆ¥ã«æã‹ã‚ŒãŸ4å§¿å‹¢ã€‚åŒã˜å€ç‡ã§æƒãˆã€å±ˆã‚“ã é«˜ã•ã®å·®ã‚’ä¿ã¤ã€‚
+        // €–S‰æ‘œ‚Í•Ê‚É•`‚©‚ê‚½4p¨B“¯‚¶”{—¦‚Å‘µ‚¦A‹ü‚ñ‚¾‚‚³‚Ì·‚ğ•Û‚ÂB
         std::vector<SpritePixels> deathFrames;
         if (!ReadSpriteFrames(L"Src/Enemy/Texture/Enemy2_Death.png", deathFrames)) return false;
         int deathMaxWidth = 1, deathMaxHeight = 1;
@@ -132,7 +132,7 @@ namespace
         return true;
     }
 
-    // CPU å´ã®å®Œæˆæ¸ˆã¿ã‚¢ãƒˆãƒ©ã‚¹ã‚’å…±æœ‰ã—ã€å€‹ä½“ã®è§£æ”¾ã§ã¯ç ´æ£„ã—ãªã„ã€‚
+    // CPU ‘¤‚ÌŠ®¬Ï‚İƒAƒgƒ‰ƒX‚ğ‹¤—L‚µAŒÂ‘Ì‚Ì‰ğ•ú‚Å‚Í”jŠü‚µ‚È‚¢B
     const std::vector<unsigned char>& CachedEnemy2Atlas()
     {
         static std::vector<unsigned char> cached;
@@ -153,7 +153,7 @@ namespace
         return texture.Create(SpriteWidth * 4, SpriteHeight * 3,
             DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
     }
-    // æ¯’é‡ã‚‚æœ€åˆã«ä¸€åº¦ã ã‘æŠ½å‡ºã—ã€32x12 ã®æç”»ç”¨ãƒ‡ãƒ¼ã‚¿ã‚’ä¿æŒã™ã‚‹ã€‚
+    // “Åj‚àÅ‰‚Éˆê“x‚¾‚¯’Šo‚µA32x12 ‚Ì•`‰æ—pƒf[ƒ^‚ğ•Û‚·‚éB
     const std::vector<unsigned char>& CachedNeedlePixels()
     {
         static std::vector<unsigned char> cached;
@@ -174,7 +174,7 @@ namespace
                 const auto first = frame.rgba.begin() + (sourceY * frame.width + sourceX) * 4;
                 const int at = (((12 - height) / 2 + y) * 32 + (32 - width) / 2 + x) * 4;
                 std::copy(first, first + 4, cached.begin() + at);
-                // æ¯’é‡ã®æ˜æš—ã‚’æ®‹ã—ã¦ã€æ¯’æ²¼ã¨åŒã˜ç·‘è‰²ã¸å¤‰æ›ã™ã‚‹ã€‚
+                // “Åj‚Ì–¾ˆÃ‚ğc‚µ‚ÄA“ÅÀ‚Æ“¯‚¶—ÎF‚Ö•ÏŠ·‚·‚éB
                 const int light = std::max({cached[at], cached[at + 1], cached[at + 2]});
                 const int dark = std::min({cached[at], cached[at + 1], cached[at + 2]});
                 cached[at] = static_cast<unsigned char>(dark + (light - dark) * 0.22f);
@@ -218,7 +218,7 @@ bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings&
     SetHp(80); SetAtk(12); SetMoveSpeed(1.5f); SetChaseSpeed(3.0f);
     SetVision(520.0f, 100.0f, 760.0f); SetVisionMap(map);
     m_map = map;
-    // 3è¡Œç›®ã®4ã‚³ãƒã‚’ç´„0.8ç§’ã‹ã‘ã¦ä¸€åº¦å†ç”Ÿã—ã¦ã‹ã‚‰ã€Manager ãŒå‰Šé™¤ã™ã‚‹ã€‚
+    // 3s–Ú‚Ì4ƒRƒ}‚ğ–ñ0.8•b‚©‚¯‚Äˆê“xÄ¶‚µ‚Ä‚©‚çAManager ‚ªíœ‚·‚éB
     DeathAnimationSettings death;
     death.firstFrame = 8;
     death.framesPerFrame = 12;
@@ -255,7 +255,7 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
     SetTarget(m_player);
     const bool focused = GetActiveWindow() != nullptr && GetForegroundWindow() == GetActiveWindow();
     const bool hitDown = focused && (GetAsyncKeyState('H') & 0x8000) != 0;
-    if (m_damageTestEnabled && hitDown && !m_testHitWasDown) TakeDamage(25, GetPos().x - 100.0f);
+    if (m_damageTestEnabled && hitDown && !m_testHitWasDown) TakeDamage(25, GetPos().x - 100.0f, true);
     m_testHitWasDown = hitDown;
     if (!GetAlive())
     {
@@ -273,7 +273,7 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
     const auto previousPos = GetPos();
     const bool wasGrounded = IsGrounded();
     EnemyBase::Update();
-    // å¾Œæ–¹è·³èºã§é›¢é™¸ã—ãŸå¾Œã€ç©ºä¸­ã‹ã‚‰åœ°é¢ã¸æˆ»ã£ãŸç¬é–“ã«ä¸€åº¦ã ã‘ç™ºç”Ÿã•ã›ã‚‹ã€‚
+    // Œã•û’µ–ô‚Å—£—¤‚µ‚½ŒãA‹ó’†‚©‚ç’n–Ê‚Ö–ß‚Á‚½uŠÔ‚Éˆê“x‚¾‚¯”­¶‚³‚¹‚éB
     if (m_backstepLandingPending && !wasGrounded && IsGrounded())
     {
         m_dust.EmitLanding({GetPos().x, GetHitBottom()});
@@ -298,7 +298,7 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
         {
             const auto previousProjectilePos = projectile.GetPos();
             projectile.Update(m_map, m_player);
-            // åœ°å½¢ãƒ»ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¸ã®å‘½ä¸­ä½ç½®ã¾ã§ã®å®Ÿéš›ã®çµŒè·¯ã ã‘ã«å°¾éœ§ã‚’æ®‹ã™ã€‚
+            // ’nŒ`EƒvƒŒƒCƒ„[‚Ö‚Ì–½’†ˆÊ’u‚Ü‚Å‚ÌÀÛ‚ÌŒo˜H‚¾‚¯‚É”ö–¶‚ğc‚·B
             m_needleTrail.EmitSegment(previousProjectilePos, projectile.GetPos());
         }
         m_projectiles.erase(std::remove_if(m_projectiles.begin(), m_projectiles.end(),
@@ -325,7 +325,7 @@ bool Enemy2::GetActionMove(float& horizontalMove)
     if (!IsChasing() || m_player == nullptr) { CancelShot(); return false; }
     if (m_shotState == ShotState::Ready)
     {
-        // å°„æ’ƒé–“éš”ä¸­ã‚‚æ¥è¿‘ã—ã™ããšã€å°„ç¨‹å¤–ã§ã¯å…±é€šã®è¿½è·¡ç§»å‹•ã«æˆ»ã‚‹ã€‚
+        // ËŒ‚ŠÔŠu’†‚àÚ‹ß‚µ‚·‚¬‚¸AË’öŠO‚Å‚Í‹¤’Ê‚Ì’ÇÕˆÚ“®‚É–ß‚éB
         if (!IsGrounded() || !HasLineOfSight(*m_player, m_attack.range)) return false;
         horizontalMove = 0.0f;
         FaceDirection(m_player->GetPos().x < GetPos().x ? -1 : 1);
@@ -373,7 +373,7 @@ void Enemy2::FireNeedle()
     if (m_projectiles.size() >= 8) return;
     const auto muzzle = GetPos() + Math::Vector2(m_shotDirection * 40.0f, 24.0f);
     C_EnemyProjectile projectile;
-    // æº–å‚™é–‹å§‹æ™‚ã®ä½ç½®ã¸ç‹™ã„ã‚’å›ºå®šã—ã€ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒå›é¿ã§ãã‚‹ã‚ˆã†ã«ã™ã‚‹ã€‚
+    // €”õŠJn‚ÌˆÊ’u‚Ö‘_‚¢‚ğŒÅ’è‚µAƒvƒŒƒCƒ„[‚ª‰ñ”ğ‚Å‚«‚é‚æ‚¤‚É‚·‚éB
     if (projectile.Init(muzzle, m_aimPoint - muzzle, m_attack.projectileSpeed,
         static_cast<float>(GetAtk()), 120, m_attack.poisonSeconds))
         m_projectiles.push_back(std::move(projectile));

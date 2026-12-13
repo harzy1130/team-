@@ -66,6 +66,7 @@ const enum MapChip
 	bottomLeftCorner = 12,
 	bottomRightCorner = 13,
 	bottomWall = 14,
+	transWall = 100,
 	gate1 = 50,
 	gate2 = 51,
 	gateTutorial = 52,

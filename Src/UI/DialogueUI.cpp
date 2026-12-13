@@ -25,8 +25,6 @@ bool DialogueUI::Init()
         OutputDebugStringA("DialogueUI: failed to load panel texture.\n");
         return false;
     }
-    if (!m_tutorialPortrait.Load("Src/UI/Texture/DialogueUI/TutorialPortrait.png"))
-        OutputDebugStringA("DialogueUI: failed to load tutorial portrait.\n");
     return true;
 }
 
@@ -62,36 +60,14 @@ void DialogueUI::Close()
     m_speaker.clear();
 }
 
-void DialogueUI::Update(GameState gameState, int stage)
+void DialogueUI::Update(GameState gameState, int stage, bool preserveNewDialogue)
 {
     const bool inGame = gameState == GameState::Game;
-    const bool enteredStage = inGame && (!m_wasInGame || m_stage != stage);
-    if (!inGame || stage != m_stage) Close();
-    m_wasInGame = inGame;
+    // 入場直後に明示された会話は、既定の会話で上書きしない。
+    const bool keepRequested = inGame && preserveNewDialogue && m_open;
+    if (!inGame || (stage != m_stage && !keepRequested)) Close();
     m_stage = stage;
 
-    // 仮表示。教習用の進行処理ができたら、Showを呼ぶ場所を移す。
-    if (enteredStage && stage == StageNum::Tutorial)
-    {
-        Show(
-            "初カキコ…ども…\f"
-            "俺みたいな中3でグロ見てる腐れ野郎、\n"
-            "他に、いますかっていねーか、はは\f"
-            "今日のクラスの会話\f"
-            "あの流行りの曲かっこいい　とか　\n"
-            "あの服ほしい　とか\f"
-            "ま、それが普通ですわな\f"
-            "かたや俺は電子の砂漠で死体を見て、\n"
-            "呟くんすわ\f"
-            "it’a true wolrd．狂ってる？\f"
-            "それ、誉め言葉ね。\n"
-            "好きな音楽　eminem\f"
-            "尊敬する人間\n"
-            "アドルフ・ヒトラー（虐殺行為はNO）\f"
-            "なんつってる間に4時っすよ(笑)\n"
-            "あ～あ、義務教育の辛いとこね、これ\n",
-            "いかれたB BOY", &m_tutorialPortrait);
-    }
 
     const bool confirmDown = (GetAsyncKeyState(VK_RETURN) & 0x8000) != 0;
     const HWND window = GetActiveWindow();
@@ -139,8 +115,6 @@ void DialogueUI::Release()
 {
     Close();
     m_panel.Release();
-    m_tutorialPortrait.Release();
-    m_wasInGame = false;
     m_confirmWasDown = false;
     m_stage = -1;
 }

@@ -1,23 +1,28 @@
-ï»¿#pragma once
+#pragma once
 #include "Pch.h"
 
 class C_Camera;
 class C_PlayerBase;
+class EnemyManager;
 
 class HintUI
 {
 public:
-    void Init(C_PlayerBase* player, C_Camera* camera);
+    void Init(C_PlayerBase* player, C_Camera* camera, const EnemyManager* enemies = nullptr);
     void Update(bool inGame, int stage);
     void Draw() const;
+    void DrawTalkPrompt(const Math::Vector2& worldPosition) const;
     void Release();
 
 private:
     KdTexture m_panel;
 
-    // ç§»å‹•ãƒ»ã‚¸ãƒ£ãƒ³ãƒ—ãƒ»ãƒ€ãƒƒã‚·ãƒ¥ï¼ˆA/Dãƒ»æ–¹å‘ã‚­ãƒ¼ãƒ»Spaceãƒ»Shiftï¼‰ã€‚
+    // ˆÚ“®EƒWƒƒƒ“ƒvEƒ_ƒbƒVƒ…iA/DE•ûŒüƒL[ESpaceEShiftjB
     void UpdateMovementHints(bool acceptsInput);
     void DrawMovementHints(int centerX, int y, bool includeDash = true) const;
+    void DrawJumpDashHints(int centerX, int y) const;
+    void UpdateTutorialPhase(bool inGame);
+    void DrawTutorialCombatHints(int centerX, int y, bool includeSkills) const;
     KdTexture m_keyA;
     KdTexture m_keyD;
     KdTexture m_keySpace;
@@ -27,7 +32,7 @@ private:
     float m_jumpPress = 0.0f;
     float m_dashPress = 0.0f;
 
-    // æ”»æ’ƒãƒ»é˜²å¾¡ï¼ˆãƒã‚¦ã‚¹å·¦ãƒ»å³ï¼‰ã€‚
+    // UŒ‚E–hŒäiƒ}ƒEƒX¶E‰EjB
     void UpdateCombatHints(bool acceptsInput);
     void DrawCombatHints(int centerX, int y) const;
     KdTexture m_mouse;
@@ -35,7 +40,7 @@ private:
     float m_attackPress = 0.0f;
     float m_defensePress = 0.0f;
 
-    // è£…å‚™ã‚¹ã‚­ãƒ«ï¼ˆQãƒ»Eï¼‰ã€‚
+    // ‘•”õƒXƒLƒ‹iQEEjB
     void UpdateSkillHints(bool acceptsInput);
     void DrawSkillHints(int centerX, int y) const;
     KdTexture m_keyQ;
@@ -43,7 +48,7 @@ private:
     float m_skillOnePress = 0.0f;
     float m_skillTwoPress = 0.0f;
 
-    // ã‚¤ãƒ³ã‚¿ãƒ©ã‚¯ãƒˆï¼ˆFï¼‰ã€‚
+    // ƒCƒ“ƒ^ƒ‰ƒNƒgiFjB
     void UpdateInteractionHint(bool acceptsInput);
     void DrawInteractionHint(int centerX, int y) const;
     KdTexture m_keyF;
@@ -52,6 +57,10 @@ private:
 
     C_PlayerBase* m_player = nullptr;
     C_Camera* m_camera = nullptr;
+    const EnemyManager* m_enemies = nullptr;
     bool m_visible = false;
     bool m_tutorialMode = false;
+    enum class TutorialPhase { MoveJump, JumpDash, AfterGap, Weapon, WeaponSkill, Completed };
+    TutorialPhase m_tutorialPhase = TutorialPhase::MoveJump;
+    bool m_tutorialGapCleared = false;
 };
