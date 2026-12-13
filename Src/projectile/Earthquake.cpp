@@ -90,6 +90,7 @@ bool C_Earthquake::HitBoxUpdate()
 		m_emitCnt -= m_emitInterval;
 		float gap = m_move.x - m_emitCnt;
 		EmitParticle({ m_pos.x + gap * GetSign(m_speed), m_pos.y + m_rect.bottom});
+		m_pCamera->Shake(3, 5);
 	}
 
 	m_drawMatrix = CalcDrawMatrix();
@@ -106,7 +107,7 @@ bool C_Earthquake::HitBoxUpdate()
 	m_shakeTimer--;
 	if(m_shakeTimer <= 0 && m_bHitRect.bottom)
 	{
-		m_pCamera->Shake(3, 5);
+		
 		m_shakeTimer = 20;
 	}
 

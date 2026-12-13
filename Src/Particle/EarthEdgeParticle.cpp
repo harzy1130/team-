@@ -23,7 +23,6 @@ bool C_EarthEdgeParticle::Update()
 	if(m_lifeSpan <= 0)
 	{
 		m_angle -= 1;
-		//m_alpha -= 0.05f;
 		if (m_angle <= 0) return false;
 	}
 	m_range = std::min(m_range, 64.0f);

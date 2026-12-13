@@ -177,6 +177,11 @@ struct S_ObbObjects {
 
 static const float CAMERA_SPEED = 0.1f;
 
+struct S_ShakeData
+{
+	float power;
+	int time;
+};
 //UIópíËêî====================================
 
 static const Math::Color VALID_COLOR = Math::Color{ 1.0, 1.0, 1.0, 1.0f };

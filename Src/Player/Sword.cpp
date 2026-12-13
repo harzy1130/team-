@@ -82,7 +82,7 @@ void C_Sword::IfHitEnemy(EnemyBase* a_pEnemy)
 	const bool isCritical = !backstab && m_pPlayer->isCritical();
 	const int damage = backstab ? a_pEnemy->GetHp() : static_cast<int>(m_pPlayer->DmageCalc(isCritical));
 
-	if (!a_pEnemy->TakeDamage(damage, playerPos.x)) return;
+	if (!a_pEnemy->TakeDamage(damage, playerPos.x, true)) return;
 
 	m_pUIManager->CreateDamageUI(damage, (enemyPos + playerPos) * 0.5f, enemyPos.x > playerPos.x, isCritical ,backstab);
 	m_pPlayer->GearOnHitEnemy(a_pEnemy);
