@@ -178,6 +178,13 @@ struct S_ObbObjects {
 
 static const float CAMERA_SPEED = 0.1f;
 
+enum ZoomMode
+{
+	AutoMode,
+	TimeMode,
+	SpeedMode,
+};
+
 struct S_ShakeData
 {
 	float power;

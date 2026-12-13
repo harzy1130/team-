@@ -35,7 +35,7 @@ void C_Camera::Update()
 	}
 	if (GetAsyncKeyState('Z'))
 	{
-		Zoom(1.5f);
+		Zoom(ZoomMode::TimeMode, 2.0f, 60 * 2);
 	}
 	if (GetAsyncKeyState('X'))
 	{
@@ -55,6 +55,31 @@ void C_Camera::Init(C_Map* a_pMap)
 			{ maxChipPos.x - RIGHT_EDGE * (1.0f / m_zoomSize), maxChipPos.y - TOP_EDGE * (1.0f / m_zoomSize) },		//最大
 			{ minChipPos.x - LEFT_EDGE * (1.0f / m_zoomSize), minChipPos.y - BOTTOM_EDGE * (1.0f / m_zoomSize) }	//最少
 	};
+	m_zoomMode = ZoomMode::AutoMode;
+	m_zoomSpeed = 0.0f;
+	m_zoomTime = 0;
+	m_zoomStep = 0.0f;	
+}
+
+// ズームモードを指定して、目的のズーム値とパラメータを設定する。Autoの場合はパラメータは無視される。Timeはフレーム数、Speedは1フレームあたりの変化量。
+void C_Camera::Zoom(ZoomMode a_zoomMode, float a_destZoomSize, float a_parm)
+{
+	m_zoomMode = a_zoomMode;
+	m_destZoomSize = a_destZoomSize;
+	switch (m_zoomMode)
+	{
+	case ZoomMode::AutoMode:
+		break;
+	case ZoomMode::TimeMode:
+		m_zoomTime = std::max(1, static_cast<int>(a_parm));
+		m_zoomStep = (m_destZoomSize - m_zoomSize) / m_zoomTime;
+		break;
+	case ZoomMode::SpeedMode:
+		m_zoomSpeed = std::max(0.0f, a_parm);
+		break;
+	default:
+		break;
+	}
 }
 
 void C_Camera::ShakeUpdate()
@@ -100,7 +125,26 @@ void C_Camera::ZoomUpdate()
 	//const float temp = (m_zoomVelocity + omega * change);
 	//m_zoomVelocity = (m_zoomVelocity - omega * temp) * decay;
 	//m_zoomSize = m_destZoomSize + (change + temp) * decay;
-
-	if (fabsf(m_destZoomSize - m_zoomSize) <= 0.001f)m_zoomSize = m_destZoomSize;
-	m_zoomSize += (m_destZoomSize - m_zoomSize) * 0.1f;
+	switch (m_zoomMode)
+	{
+	case ZoomMode::AutoMode:
+		{
+			m_zoomSize += (m_destZoomSize - m_zoomSize) * 0.1f;
+			if (fabsf(m_destZoomSize - m_zoomSize) <= 0.001f)m_zoomSize = m_destZoomSize;
+		}
+		break;
+	case ZoomMode::TimeMode:
+		{
+		if (fabsf(m_destZoomSize - m_zoomSize) <= fabsf(m_zoomStep))m_zoomSize = m_destZoomSize;
+			else m_zoomSize += m_zoomStep;
+		}
+		break;
+	case ZoomMode::SpeedMode:
+		{
+			m_zoomSize += GetSign(m_destZoomSize - m_zoomSize) * m_zoomSpeed;
+			if (fabsf(m_destZoomSize - m_zoomSize) <= m_zoomSpeed)m_zoomSize = m_destZoomSize;
+		}
+	default:
+		break;
+	}
 }
