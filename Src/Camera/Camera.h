@@ -13,8 +13,8 @@ public:
 	void Init(C_Map* a_pMap);
 
 	void Shake(float a_power, int a_time) { S_ShakeData shakeData = { a_power, a_time }; m_shakeDatas.push_back(shakeData); }
-	void Zoom(float a_destZoomSize) {m_destZoomSize = a_destZoomSize; }
-
+	void Zoom(float a_destZoomSize) {m_zoomMode = ZoomMode::AutoMode; m_destZoomSize = a_destZoomSize; }
+	void Zoom(ZoomMode a_zoomMode, float a_destZoomSize, float a_parm);
 	//セッター
 	void SelectTarget(Math::Vector2* a_targetPos) { m_pTarget = a_targetPos; }
 
@@ -51,4 +51,8 @@ private:
 	float m_destZoomSize = 1.0f;
 	float m_zoomVelocity = 0.0f;
 	static constexpr float ZOOM_SMOOTH_FRAMES = 10.0f;
+	ZoomMode m_zoomMode = ZoomMode::AutoMode;
+	int m_zoomTime = 0;
+	float m_zoomStep = 0.0f;
+	float m_zoomSpeed = 0.0f;
 };
