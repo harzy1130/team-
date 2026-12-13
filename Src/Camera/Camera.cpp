@@ -59,16 +59,46 @@ void C_Camera::Init(C_Map* a_pMap)
 
 void C_Camera::ShakeUpdate()
 {
-	if (m_shakeTime > 0)
+	if (!m_shakeDatas.empty())
 	{
-		m_shakeTime--;
-		m_pos.x += (rand() % int(m_shakePower * 2 + 1)) - m_shakePower;
-		m_pos.y += (rand() % int(m_shakePower * 2 + 1)) - m_shakePower;
+		for(auto itr = m_shakeDatas.begin(); itr != m_shakeDatas.end(); )
+		{
+			S_ShakeData& shakeData = *itr;
+			shakeData.time--;
+			m_shakePower = std::max(shakeData.power, m_shakePower);
+			if (shakeData.time <= 0 )
+			{
+				itr = m_shakeDatas.erase(itr);
+			}
+			else
+			{
+				++itr;
+			}
+		}
 	}
+	else m_shakePower = 0;
+
+	m_pos.x += (rand() % int(m_shakePower * 2 + 1)) - m_shakePower;
+	m_pos.y += (rand() % int(m_shakePower * 2 + 1)) - m_shakePower;
 }
 
 void C_Camera::ZoomUpdate()
 {
+	//if (fabsf(m_destZoomSize - m_zoomSize) <= 0.001f && fabsf(m_zoomVelocity) <= 0.001f)
+	//{
+	//	m_zoomSize = m_destZoomSize;
+	//	m_zoomVelocity = 0.0f;
+	//	return;
+	//}
+	//// 速度0から滑らかに加速させる(臨界減衰)。指数補間だと開始1フレーム目の速度が最大になり、
+	//// マップ端では可動範囲に押されてカメラが横に飛んで見える。
+	//const float omega = 2.0f / ZOOM_SMOOTH_FRAMES;
+	//const float decay = 1.0f / (1.0f + omega + 0.48f * omega * omega + 0.235f * omega * omega * omega);
+	//const float change = m_zoomSize - m_destZoomSize;
+	//const float temp = (m_zoomVelocity + omega * change);
+	//m_zoomVelocity = (m_zoomVelocity - omega * temp) * decay;
+	//m_zoomSize = m_destZoomSize + (change + temp) * decay;
+
 	if (fabsf(m_destZoomSize - m_zoomSize) <= 0.001f)m_zoomSize = m_destZoomSize;
 	m_zoomSize += (m_destZoomSize - m_zoomSize) * 0.1f;
 }

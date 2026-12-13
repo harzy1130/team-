@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include"Map/Map.h"
 #include <algorithm>
 
@@ -12,15 +12,15 @@ public:
 	void Update();
 	void Init(C_Map* a_pMap);
 
-	void Shake(float a_power, int a_time) { m_shakePower = a_power; m_shakeTime = a_time; }
+	void Shake(float a_power, int a_time) { S_ShakeData shakeData = { a_power, a_time }; m_shakeDatas.push_back(shakeData); }
 	void Zoom(float a_destZoomSize) {m_destZoomSize = a_destZoomSize; }
 
-	//ã‚»ãƒƒã‚¿ãƒ¼
+	//ƒZƒbƒ^[
 	void SelectTarget(Math::Vector2* a_targetPos) { m_pTarget = a_targetPos; }
 
-	//ã‚²ãƒƒã‚¿ãƒ¼
+	//ƒQƒbƒ^[
 	Math::Vector2 GetPos() { return m_pos; }
-	// æ¼”å‡ºå´ã‹ã‚‰ã‚‚ä½¿ãˆã‚‹æ±ç”¨ã®ä½ç½®æ“ä½œãƒ»é€šå¸¸è¿½å¾“å…ˆã®å–å¾—ã€‚
+	// ‰‰o‘¤‚©‚ç‚àg‚¦‚é”Ä—p‚ÌˆÊ’u‘€ìE’Êí’Ç]æ‚Ìæ“¾B
 	void SetPos(const Math::Vector2& position) { m_pos = position; }
 	Math::Vector2 GetFollowPosition() const
 	{
@@ -39,14 +39,16 @@ private:
 	void ShakeUpdate();
 	void ZoomUpdate();
 	C_Map* m_pMap = nullptr;
-
+	std::vector<S_ShakeData> m_shakeDatas;
 	Math::Vector2 m_pos;
 	Math::Vector2 m_target;
 	Math::Vector2* m_pTarget = nullptr;
-	//firstãŒæœ€å¤§ã€secondãŒæœ€å°‘
+	//first‚ªÅ‘åAsecond‚ªÅ­
 	std::pair<Math::Vector2, Math::Vector2> m_range;
 	float m_shakePower = 0;
 	int m_shakeTime = 0;
 	float m_zoomSize = 1.0f;
 	float m_destZoomSize = 1.0f;
+	float m_zoomVelocity = 0.0f;
+	static constexpr float ZOOM_SMOOTH_FRAMES = 10.0f;
 };

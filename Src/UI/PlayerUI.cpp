@@ -158,6 +158,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	Math::Color CDIconColor;
 	float fanRatio;
 	float cdNum;
+	float effectTimeNum;
 	//ギアがパッシブ専用かどうかでゲージの計算を変える
 	if (gear->GetPassiveOnly())
 	{
@@ -168,7 +169,12 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 		if (!gear->GetHavePassiveCD())CDIconColor = VALID_COLOR;
 		const float timerMax = gear->GetPassiveTimerMax();
 		fanRatio = timerMax > 0.0f ? Clamp(gear->GetPassiveTimer() / timerMax, 1.0f, 0.0f) : 0.0f;
-		if (gear->GetPassiveTimerMax() <= 0 && gear->GetWhilePassive())fanRatio = 1;
+		effectTimeNum = gear->GetPassiveTimer() / 60.0;
+		if (gear->GetPassiveTimerMax() <= 0 && gear->GetWhilePassive())
+		{
+			fanRatio = 1;
+			effectTimeNum = 0;
+		}
 		cdNum = gear->GetPassiveCD() / 60.0;
 	}
 	else
@@ -179,6 +185,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 		if (!gear->GetWaitActiveTimer())CDIconColor = gear->GetActiveCD() == 0 ? VALID_COLOR : INVALID_COLOR;
 		const float timerMax = gear->GetActiveTimerMax();
 		fanRatio = timerMax > 0.0f ? Clamp(gear->GetActiveTimer() / timerMax, 1.0f, 0.0f) : 0.0f;
+		effectTimeNum = gear->GetActiveTimer() / 60.0;
 		cdNum = gear->GetActiveCD() / 60.0;
 	}
 
@@ -217,6 +224,15 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	else if (cdNum > 0)
 	{
 		m_pUIManager->CreateNumberUI(cdNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+	}
+	//アクティブタイマー(数字)の描画
+	if (effectTimeNum > 1 && effectTimeNum < 10)
+	{
+		m_pUIManager->CreateNumberUI(effectTimeNum, a_pos, { 0.7f, 0.7f }, { 1, 0.662, 0, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+	}
+	else if (effectTimeNum > 0)
+	{
+		m_pUIManager->CreateNumberUI(effectTimeNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 1, 0.662, 0, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
 	//枠線の描画
 	DrawTexFromTex(&m_playerSkillFrameTex, a_pos, { 1.0f, 1.0f }, 0.0f, frameColor);

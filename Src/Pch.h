@@ -121,7 +121,7 @@ void CreateFanTex(KdTexture* a_pTex,KdTexture* a_pOutTex, Math::Rectangle a_rect
 float ClampSign(float a_value, float a_max, float a_min);
 //srcPosからdestPosまでの角度を求める。
 float CalcAngle(Math::Vector2 a_srcPos, Math::Vector2 a_destPos);
-//srcPosからdestPosまでの距離を求める。
+//srcPosからa_angleの方向にa_distanceだけ移動した座標を返す。
 Math::Vector2 GetPosToAngle(Math::Vector2 a_pos, float a_angle, float a_distance);
 //ある程度の許容範囲を持たせたa_valueがa_targetに近いかどうかを返す。a_rangeは許容範囲
 bool IsNear(float a_value, float a_target, float a_range);

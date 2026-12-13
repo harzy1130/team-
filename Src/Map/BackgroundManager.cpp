@@ -8,7 +8,6 @@ void C_BackgroundManager::Init(C_Camera* a_pCamera, C_Map* a_pMap)
 	for(int i = 0; i < m_backLayerNum; i++)
 	{
 		m_backGrounds[i].Load(path + "Background" + std::to_string(i) + ".png");
-		m_backGroundsScroll[i] = 0.0f;
 		m_backGroundsScrollWeight[i] = 0;
 	}
 	//スクロールの重みを設定
@@ -31,10 +30,8 @@ void C_BackgroundManager::Init(C_Camera* a_pCamera, C_Map* a_pMap)
 
 void C_BackgroundManager::Update()
 {
-	for(int i = 0; i < m_backLayerNum; ++i)
-	{
-		m_backGroundsScroll[i] = -(m_pCamera->GetZoomSize() * m_pCamera->GetPos().x * m_backGroundsScrollWeight[i]);
-	}
+
+	if (GetAsyncKeyState('G'))m_dbg = true;
 	for (int i = 0; i < m_stageSelectsLayerNum; ++i)
 	{
 		m_stageSelectsScroll[i] ;
@@ -43,6 +40,24 @@ void C_BackgroundManager::Update()
 	{
 		m_stageSelectsOverLayerScroll[i] += 0.1f;
 	}
+	for(int i = 0; i < m_backLayerNum; ++i)
+	{
+		if (!m_dbg)break;
+		switch (i)
+		{
+		case 3:
+		case 5:
+			m_backGroundsPos[i].x -= 1;
+			break;
+		case 4:
+		case 6:
+			m_backGroundsPos[i].x += 1;
+			break;
+		default:
+			break;
+		}
+	}
+
 }
 
 void C_BackgroundManager::Draw(GameState a_gameState)
@@ -63,8 +78,9 @@ void C_BackgroundManager::Draw(GameState a_gameState)
 		for(int i = 0; i < m_backLayerNum; ++i)
 		{
 			size = 1.0f + (zoom - 1.0f) * m_backGroundsScrollWeight[i];
+			float scrollX = -m_pCamera->GetPos().x * size * m_backGroundsScrollWeight[i] + m_backGroundsPos[i].x * size;
 			DrawTexFromTex(&m_backGrounds[i],
-				{ m_backGroundsScroll[i], (-m_pCamera->GetPos().y * m_backGroundsScrollWeight[i] + m_pCamera->GetCameraMinPos().y * m_backGroundsScrollWeight[i]) * zoom + (TOP_EDGE * size - TOP_EDGE) },
+				{ scrollX, ( -m_pCamera->GetPos().y * m_backGroundsScrollWeight[i] + m_pCamera->GetCameraMinPos().y * m_backGroundsScrollWeight[i]) * zoom + (TOP_EDGE * size - TOP_EDGE) + m_backGroundsPos[i].y * size },
 				size);
 		}	
 		break;
