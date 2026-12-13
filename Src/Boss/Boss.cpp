@@ -1,4 +1,4 @@
-ï»¿#include"Boss.h"
+#include"Boss.h"
 #include "SE/SE.h"
 
 void C_Boss::OnDeath()
@@ -33,46 +33,6 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 	MatrixUpdate();
 }
 
-void C_Boss::InitAttackWarnings()
-{
-	const char* warningFiles[] = {
-		"Src/Boss/Texture/Warning/BossWarning_Dash.png",
-		"Src/Boss/Texture/Warning/BossWarning_Jump.png",
-		"Src/Boss/Texture/Warning/BossWarning_Earthquake.png",
-		"Src/Boss/Texture/Warning/BossWarning_LandShake.png",
-	};
-	static_assert(std::size(warningFiles) == std::tuple_size<decltype(m_attackIcons)>::value, "Warning texture count mismatch");
-	// åˆæœŸåŒ–æ™‚ã«æº–å‚™ã—ã€æ”»æ’ƒä¸­ã‚„æç”»ä¸­ã«ã¯èª­ã¿è¾¼ã¾ãªã„ã€‚
-	for (size_t i = 0; i < m_attackIcons.size(); ++i)
-	{
-		m_attackIcons[i].Release();
-		if (!m_attackIcons[i].Load(warningFiles[i]))
-		{
-			OutputDebugStringA("Goat attack warning texture load failed: ");
-			OutputDebugStringA(warningFiles[i]);
-			OutputDebugStringA("\n");
-		}
-	}
-}
-
-void C_Boss::Release()
-{
-	for (auto& icon : m_attackIcons) icon.Release();
-	C_BossBase::Release();
-}
-
-KdTexture* C_Boss::GetAttackWarningTexture()
-{
-	switch (GetAttackWarningType())
-	{
-	case BossAttackWarningType::Dash: return &m_attackIcons[0];
-	case BossAttackWarningType::Jump: return &m_attackIcons[1];
-	case BossAttackWarningType::Earthquake: return &m_attackIcons[2];
-	case BossAttackWarningType::LandShake: return &m_attackIcons[3];
-	default: return nullptr;
-	}
-}
-
 void C_Boss::Update()
 {
 	BossUpdate();
@@ -86,7 +46,7 @@ void C_Boss::BossUpdate()
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();
-	//ãƒ‡ãƒãƒƒã‚°ç”¨
+	//ƒfƒoƒbƒO—p
 	//m_pos = { 400, 0 };
 	//m_move = { 0, 0 };
 	//if (GetAsyncKeyState('J')) 
@@ -115,16 +75,19 @@ void C_Boss::BossUpdate()
 	//}
 	if (m_angle > 360)m_angle -= 360;
 	MapCollision();
-	if (!(m_moveState == State::walk || m_moveState == State::stance || m_moveState == State::tired))
-	{
-		m_pHit->PlayerHitCheck(this);
-	}
+}
+
+bool C_Boss::IsBodyAttackActive() const
+{
+    // ’ÊíXV‚ÅÚG”»’è‚·‚éUŒ‚‚ÆAƒXƒ[’†‚Ì‘¦”»’è‚ğˆê’v‚³‚¹‚éB
+    return m_moveState == State::dashCharge || m_moveState == State::jumpCharge
+        || (m_moveState == State::meteorStrike && m_bSlam);
 }
 
 void C_Boss::CheckRealtimePlayerHits(const Math::Vector2&)
 {
-    if (m_bAlive && m_pHit != nullptr && m_pPlayer != nullptr && m_pPlayer->GetAFlg()
-        && !(m_moveState == State::walk || m_moveState == State::stance || m_moveState == State::tired)) m_pHit->PlayerHitCheck(this);
+    if (m_bAlive && m_hp > 0 && m_pHit != nullptr && m_pPlayer != nullptr
+        && m_pPlayer->GetAFlg() && IsBodyAttackActive()) m_pHit->PlayerHitCheck(this);
 }
 
 void C_Boss::EarthquakeUpdate()
@@ -170,29 +133,13 @@ void C_Boss::Draw()
 	{
 		(*itr)->Draw();
 	}
-	
 	DrawAttackWarning(GetAttackWarningTexture(), GetAttackWarningType() == BossAttackWarningType::Dash);
-}
-
-BossAttackWarningType C_Boss::GetAttackWarningType() const
-{
-	if (!m_bAlive || m_hp <= 0) return BossAttackWarningType::None;
-	switch (m_moveState)
-	{
-	case State::stance:
-		return m_nextChargeState == State::jumpCharge ? BossAttackWarningType::Jump : BossAttackWarningType::Dash;
-	case State::dashCharge: return BossAttackWarningType::Dash;
-	case State::jumpCharge: return BossAttackWarningType::Jump;
-	case State::earthquake: return BossAttackWarningType::Earthquake;
-	case State::landShake: return BossAttackWarningType::LandShake;
-	default: return BossAttackWarningType::None;
-	}
 }
 
 void C_Boss::ChangeChargeStance()
 {
 	if(m_chargeCD > 0)return;
-	// æ¬¡ã®æ”»æ’ƒã¨äºˆå‘Šã‚’åŒæ™‚ã«ç¢ºå®šã™ã‚‹ã€‚å·¦å³ã®å‘ãã¯æ—¢å­˜å‡¦ç†ã‚’ä½¿ã†ã€‚
+	// Ÿ‚ÌUŒ‚‚Æ—\‚ğ“¯‚ÉŠm’è‚·‚éB¶‰E‚ÌŒü‚«‚ÍŠù‘¶ˆ—‚ğg‚¤B
 	m_nextChargeState = m_pPlayer != nullptr && m_pPlayer->GetPos().y > m_pos.y
 		? State::jumpCharge : State::dashCharge;
 	m_moveState = State::stance;
@@ -277,6 +224,7 @@ void C_Boss::StartDashCharge()
 void C_Boss::DashCharge()
 {
 	if (m_moveState != State::dashCharge)return;
+	m_pHit->PlayerHitCheck(this);
 	m_skillMove.x *= 0.99;
 	Animation(2.0f);
 	m_moveCnt--;
@@ -298,6 +246,7 @@ void C_Boss::StartJumpCharge()
 void C_Boss::JumpCharge()
 {
 	if (m_moveState !=State::jumpCharge)return;
+	m_pHit->PlayerHitCheck(this);
 	if (m_skillMove.x > 10)m_skillMove.x -= 1;
 	Animation(2.0f);
 	if (m_bHitRect.bottom) {
@@ -320,8 +269,11 @@ void C_Boss::Earthquake()
 	if(m_earthquakeCD < 0)m_earthquakeCD = 0;
 	if(m_moveState != State::earthquake)return;
 	m_moveCnt--;
-	if(m_moveCnt == 10)CauseEarthquake(CHIP_SIZE * 25, 300, 6);
-	if(m_moveCnt < 0)StartWalk();
+	if(m_moveCnt < 0)
+	{
+		CauseEarthquake(CHIP_SIZE * 25, 300, 6);
+		StartTired();
+	}
 }
 
 void C_Boss::StartLandShake()
@@ -339,12 +291,13 @@ void C_Boss::LandShake()
 	if(m_moveState != State::landShake)return;
 	m_moveCnt--;
 	if(m_moveCnt % 10 == 0 && m_moveCnt <= 30)CauseEarthquake(CHIP_SIZE * 8, 120, 10);
-	if(m_moveCnt < 0)StartWalk();
+	if(m_moveCnt < 0)StartTired();
 }
 
 void C_Boss::StartMeteorStrike()
 {
 	m_moveState = State::meteorStrike;
+	ResetAlreadyHit();
 	m_moveCnt = 60;
 	m_move.y = 200;
 	m_bSlam = false;
@@ -364,13 +317,13 @@ void C_Boss::MeteorStrike()
 	}
 	if (m_bSlam)
 	{
+		m_pHit->PlayerHitCheck(this);
 		m_move.x = 0;
 		m_skillMove.x = 0;
-		m_pCamera->Shake(3, 1);
 		if (m_bHitRect.bottom)
 		{
 			StartWalk();
-			m_pCamera->Shake(50, 10);
+			m_pCamera->Shake(50, 5);
 			CauseEarthquake(CHIP_SIZE * 8, 150, 10);
 			CauseEarthquake(CHIP_SIZE * 8, 150, -10);
 		}
@@ -384,26 +337,84 @@ void C_Boss::MeteorStrike()
 	}
 }
 
-void C_Boss::StartTired()
+void C_Boss::StartTired(int a_tiredTime)
 {
 	m_moveState = State::tired;
 	m_skillMove = { 0,0 };
-	m_moveCnt = 60;
+	m_moveCnt = a_tiredTime;
 }
 
 void C_Boss::Tired()
 {
 	if (m_moveState != State::tired)return;
 	m_moveCnt--;
-	Animation(2.0f, false);
+	//Animation(2.0f, false);
 	if (m_moveCnt < 0) {
 		StartWalk();
 	}
 }
-
 
 void C_Boss::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
 	a_pPlayer->TakeDamage(m_atk, this, 30, {5.0f * m_lr, 0.5f}, 10);
 }
 
+
+
+void C_Boss::InitAttackWarnings()
+{
+	const char* warningFiles[] = {
+		"Src/Boss/Texture/Warning/BossWarning_Dash.png",
+		"Src/Boss/Texture/Warning/BossWarning_Jump.png",
+		"Src/Boss/Texture/Warning/BossWarning_Earthquake.png",
+		"Src/Boss/Texture/Warning/BossWarning_LandShake.png",
+	};
+	static_assert(std::size(warningFiles) == std::tuple_size<decltype(m_attackIcons)>::value, "Warning texture count mismatch");
+	// ‰Šú‰»‚É€”õ‚µAUŒ‚’†‚â•`‰æ’†‚É‚Í“Ç‚İ‚Ü‚È‚¢B
+	for (size_t i = 0; i < m_attackIcons.size(); ++i)
+	{
+		m_attackIcons[i].Release();
+		if (!m_attackIcons[i].Load(warningFiles[i]))
+		{
+			OutputDebugStringA("Goat attack warning texture load failed: ");
+			OutputDebugStringA(warningFiles[i]);
+			OutputDebugStringA("\n");
+		}
+	}
+}
+
+
+void C_Boss::Release()
+{
+	for (auto& icon : m_attackIcons) icon.Release();
+	C_BossBase::Release();
+}
+
+
+KdTexture* C_Boss::GetAttackWarningTexture()
+{
+	switch (GetAttackWarningType())
+	{
+	case BossAttackWarningType::Dash: return &m_attackIcons[0];
+	case BossAttackWarningType::Jump: return &m_attackIcons[1];
+	case BossAttackWarningType::Earthquake: return &m_attackIcons[2];
+	case BossAttackWarningType::LandShake: return &m_attackIcons[3];
+	default: return nullptr;
+	}
+}
+
+
+BossAttackWarningType C_Boss::GetAttackWarningType() const
+{
+	if (!m_bAlive || m_hp <= 0) return BossAttackWarningType::None;
+	switch (m_moveState)
+	{
+	case State::stance:
+		return m_nextChargeState == State::jumpCharge ? BossAttackWarningType::Jump : BossAttackWarningType::Dash;
+	case State::dashCharge: return BossAttackWarningType::Dash;
+	case State::jumpCharge: return BossAttackWarningType::Jump;
+	case State::earthquake: return BossAttackWarningType::Earthquake;
+	case State::landShake: return BossAttackWarningType::LandShake;
+	default: return BossAttackWarningType::None;
+	}
+}

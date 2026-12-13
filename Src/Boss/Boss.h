@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include"BossBase.h"
 #include"projectile/Earthquake.h"
 
@@ -23,6 +23,7 @@ private:
 	
 	std::array<KdTexture, 4> m_attackIcons;
 	void BossUpdate();
+	bool IsBodyAttackActive() const;
 
 	void EarthquakeUpdate();
 	void CauseEarthquake(float a_range, float a_time, float a_speed);
@@ -48,7 +49,7 @@ private:
 	void StartMeteorStrike();
 	void MeteorStrike();
 
-	void StartTired();
+	void StartTired(int a_tiredTime = 60);
 	void Tired();
 
 	enum State {
@@ -61,22 +62,22 @@ private:
 		meteorStrike,
 		tired,
 	};
-	// æºœã‚é–‹å§‹æ™‚ã«æ±ºå®šã—ã€é€”ä¸­ã®ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®é«˜ã•ã§ã¯å¤‰æ›´ã—ãªã„ã€‚
+	// —­‚ßŠJn‚ÉŒˆ’è‚µA“r’†‚ÌƒvƒŒƒCƒ„[‚Ì‚‚³‚Å‚Í•ÏX‚µ‚È‚¢B
 	State m_nextChargeState = State::dashCharge;
-	//ã‚¹ã‚­ãƒ«ä½¿ç”¨é »åº¦
+	//ƒXƒLƒ‹g—p•p“x
 	int m_moveCnt;
 	
-	//ã‚¯ãƒ¼ãƒ«ãƒ€ã‚¦ãƒ³
+	//ƒN[ƒ‹ƒ_ƒEƒ“
 	float m_chargeCD;
 	float m_earthquakeCD;
 	float m_landShakeCD;
 	float m_meteorStrikeCD;
 
-	//ç§»å‹•çŠ¶æ…‹
+	//ˆÚ“®ó‘Ô
 	float m_backStep;
 	bool m_bSlam;
 
-	//è¡Œå‹•ãƒ‘ã‚¿ãƒ¼ãƒ³
+	//s“®ƒpƒ^[ƒ“
 	float m_chargeRange = CHIP_SIZE * 10;
 	float m_quakeRange = CHIP_SIZE * 15;
 	float m_landShakeRange = CHIP_SIZE * 6;
