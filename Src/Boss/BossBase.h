@@ -1,19 +1,9 @@
-﻿#pragma once
+#pragma once
 #include"Constants/Constants.h"
 #include"Camera/Camera.h"
 #include"Hit/Hit.h"
 #include"Hit/HitBase.h"
 #include"Player/PlayerBase.h"
-
-// 攻撃の種類を返し、表示側が対応する予告を選ぶ。
-enum class BossAttackWarningType
-{
-	None,
-	Dash,
-	Jump,
-	Earthquake,
-	LandShake,
-};
 
 class C_PlayerBase;
 class C_BossBase : public HitBase{
@@ -28,17 +18,13 @@ public:
 	virtual void Release();
     virtual void CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition) {}
 	virtual void Animation(float a_speed = 1.0f, bool a_loop = true);
-	// 未対応のボスは表示しない。種類を唯一の情報源にして有効判定も揃える。
-	virtual BossAttackWarningType GetAttackWarningType() const { return BossAttackWarningType::None; }
-	virtual bool IsAttackWarningActive() const { return GetAttackWarningType() != BossAttackWarningType::None; }
-
 
 	bool TakeDamage(int a_damage);
 	bool AddParent(C_BossBase* a_pParent);
-	//セッター
+	//�Z�b�^�[
 	void SetTexture(KdTexture* a_pTex) { m_pTex = a_pTex; }
 	void SetHp(int a_hp);
-	//ゲッター
+	//�Q�b�^�[
 	Math::Vector2 GetPos(){return m_pos;}
 	Math::Vector2 GetMove(){return m_move;}
 	bool GetAlive(){return m_bAlive;}
@@ -55,18 +41,16 @@ private:
 	void SetPlayerClass(C_PlayerBase* a_pPlayer);
 
 protected:
-	// 画像の所有・選択は各ボスに任せ、配置とカメラ倍率だけを共通化する。
-	void DrawAttackWarning(KdTexture* icon, bool mirrorWithFacing = false);
-	// 生存状態から死亡状態へ変化したときだけ呼び出す。
+	// ������Ԃ��玀�S��Ԃ֕ω������Ƃ������Ăяo���B
 	virtual void OnDeath() {}
-	// 画像配列読み込み
+	// �摜�z��ǂݍ���
 	virtual void LoadTextureArray(const std::string& a_path);
-	// 必須関数
+	// �K�{�֐�
 	virtual void MatrixUpdate() final;
 	virtual void Gravity() final;
 	virtual void MapCollision() final;
 
-	//状態
+	//���
 	bool m_bAlive;
 	float m_animationCnt;
 	int m_animationWait;
@@ -89,13 +73,13 @@ protected:
 	Math::Vector2 m_skillMove{0,0};
 	Math::Vector2 m_rawMove{ 0,0 };
 
-	//ペアレント紐付け用配列
+	//�y�A�����g�R�t���p�z��
 	vector<C_BossBase*> m_parents;
 
-	//必要な外部クラス
+	//�K�v�ȊO���N���X
 	C_PlayerBase* m_pPlayer;
 
-	//行列
+	//�s��
 	Math::Matrix m_mat;
 
 	enum AnimationPattern
