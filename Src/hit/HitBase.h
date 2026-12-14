@@ -118,9 +118,13 @@ public:
     // Apply once after any collision correction, then clear the pending move.
     // 移動量を現在位置に一度だけ適用し、適用済みの移動量を 0 に戻す。
     void ApplyMove();
+	void AddMove();
     // HitBaseを読み込む
 	bool LoadHitBox(const std::string& a_filePath);
 
+    //地形判定緊急用
+    void MapHitCheck();
+    
     // 敵と当たった時に行う処理
     virtual void IfHitEnemy(EnemyBase* a_pEnemy);
     // ボスと当たった時に行う処理

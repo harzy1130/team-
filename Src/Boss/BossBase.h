@@ -4,6 +4,7 @@
 #include"Hit/Hit.h"
 #include"Hit/HitBase.h"
 #include"Player/PlayerBase.h"
+#include"UI/UIManager.h"
 
 // 攻撃の種類を返し、表dd示側が対応する予告を選ぶ。
 enum class BossAttackWarningType
@@ -24,7 +25,7 @@ public:
 	virtual void Update() = 0;
 	virtual void Move() = 0;
 	virtual void Draw();
-	virtual void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer);
+	virtual void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager);
 	virtual void Release();
     virtual void CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition) {}
 	virtual void Animation(float a_speed = 1.0f, bool a_loop = true);
@@ -53,7 +54,7 @@ public:
 	
 private:
 	void SetPlayerClass(C_PlayerBase* a_pPlayer);
-
+	void  SetUIManagerClass(C_UIManager* a_pUIManager);
 protected:
 	// 画像の所有・選択は各ボスに任せ、配置とカメラ倍率だけを共通化する。
 	void DrawAttackWarning(KdTexture* icon, bool mirrorWithFacing = false);
@@ -94,6 +95,7 @@ protected:
 
 	//必要な外部クラス
 	C_PlayerBase* m_pPlayer;
+	C_UIManager* m_pUIManager;
 
 	//行列
 	Math::Matrix m_mat;
@@ -102,7 +104,8 @@ protected:
 	{
 		Walk,
 		Charge,
-		Damage,
-		Death,
+		Stance,
+		Stomp,
+		Back,
 	};
 };

@@ -6,9 +6,9 @@ void C_Boss::OnDeath()
 	SE.PlayBoss1Defeat();
 }
 
-void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
+void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
-	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer);
+	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
 	m_animationMaxFrame = 6;
 	m_animationWait = 8;
 	m_texture.Load(BOSS_TEX_PATH + "Capricorn.png");
@@ -23,6 +23,7 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
 	m_nextChargeState = State::dashCharge;
 	m_angle = 0;
 	m_moveCnt = 0;
+	m_useCnt = 0;
 	m_backStep = 1;
 	m_chargeCD = 0;
 	m_earthquakeCD = 0;
@@ -37,7 +38,7 @@ void C_Boss::Update()
 {
 	BossUpdate();
 	EarthquakeUpdate();
-	if (GetAsyncKeyState('B'))Init(m_pHit,m_pCamera,m_pPlayer);
+	if (GetAsyncKeyState('B'))Init(m_pHit,m_pCamera,m_pPlayer, m_pUIManager);
 }
 
 void C_Boss::BossUpdate()
@@ -134,6 +135,8 @@ void C_Boss::Draw()
 		(*itr)->Draw();
 	}
 	DrawAttackWarning(GetAttackWarningTexture(), GetAttackWarningType() == BossAttackWarningType::Dash);
+	//m_bodyCopy.CalcDrawMatrix();
+	//m_bodyCopy.DrawHitBox();
 }
 
 void C_Boss::ChangeChargeStance()
@@ -143,8 +146,11 @@ void C_Boss::ChangeChargeStance()
 	m_nextChargeState = m_pPlayer != nullptr && m_pPlayer->GetPos().y > m_pos.y
 		? State::jumpCharge : State::dashCharge;
 	m_moveState = State::stance;
+	m_animationPattern = AnimationPattern::Stance;
+	m_animationFrame = 0;
 	m_chargeCD = 240;
-	m_moveCnt = 30;
+	m_moveCnt = 60;
+	m_useCnt++;
 }
 
 void C_Boss::ChargeStance()
@@ -152,7 +158,7 @@ void C_Boss::ChargeStance()
 	m_chargeCD--;
 	if(m_chargeCD < 0)m_chargeCD = 0;
 	if (m_moveState != State::stance)return;
-	m_animationFrame = 3;
+	Animation(1.2f, false);
 	m_moveCnt--;
 	if (m_moveCnt < 0) {
 		if (m_nextChargeState == State::jumpCharge)StartJumpCharge();
@@ -199,12 +205,14 @@ void C_Boss::Walk()
 	{
 		m_backStep = 1;
 	}
-	
+	if (m_backStep < 0)m_animationPattern = AnimationPattern::Back;
+	else m_animationPattern = AnimationPattern::Walk;
+	Animation();
+
+	if (m_moveCnt <= 0 && m_useCnt >= 10)StartMeteorStrike();
 	if (m_moveCnt <= 0 && chargeDist)ChangeChargeStance();
 	if(m_moveCnt <= 0 && landShakeDist) StartLandShake();
 	if (m_moveCnt <= 0 && earthquakeDist && !chargeDist) StartEarthquake();
-		
-	Animation(m_backStep);
 	
 	m_rawMove.x += (m_moveSpeed / 15) * (m_lr * m_backStep);
 	m_rawMove.x = Clamp(m_rawMove.x, m_moveSpeed * fabsf(m_backStep), -m_moveSpeed * fabsf(m_backStep));
@@ -259,8 +267,11 @@ void C_Boss::StartEarthquake()
 {
 	if(m_earthquakeCD > 0)return;
 	m_moveState = State::earthquake;
+	m_animationPattern = AnimationPattern::Stomp;
+	m_animationFrame = 0;
 	m_moveCnt = 40;
 	m_earthquakeCD = 600;
+	m_useCnt++;
 }
 
 void C_Boss::Earthquake()
@@ -268,6 +279,7 @@ void C_Boss::Earthquake()
 	m_earthquakeCD--;
 	if(m_earthquakeCD < 0)m_earthquakeCD = 0;
 	if(m_moveState != State::earthquake)return;
+	Animation(2.0f, false);
 	m_moveCnt--;
 	if(m_moveCnt < 0)
 	{
@@ -282,6 +294,7 @@ void C_Boss::StartLandShake()
 	m_moveState = State::landShake;
 	m_landShakeCD = 480;
 	m_moveCnt = 60;
+	m_useCnt++;
 }
 
 void C_Boss::LandShake()
@@ -301,6 +314,7 @@ void C_Boss::StartMeteorStrike()
 	m_moveCnt = 60;
 	m_move.y = 200;
 	m_bSlam = false;
+	m_useCnt = 0;
 }
 
 void C_Boss::MeteorStrike()
@@ -314,10 +328,29 @@ void C_Boss::MeteorStrike()
 		m_move.y = 0;
 		m_pos.x = m_pPlayer->GetPos().x;
 		m_bSlam = true;
+		m_bodyCopy = std::make_unique<HitBase>();
+		m_bodyCopy->SetCameraClass(m_pCamera);
+		m_bodyCopy->SetHitClass(m_pHit);
+		m_bodyCopy->SetRect(m_rect.right, m_rect.top);
+		m_bodyCopy->ResetHitRect();
+		m_bodyCopy->SetPos(m_pos.x,m_pos.y);
+		m_bodyCopy->SetMove(0, -5000);
 	}
 	if (m_bSlam)
 	{
+		m_bodyCopy->SetMove(m_bodyCopy->GetMove().x, m_bodyCopy->GetMove().y - 1);
+		m_bodyCopy->MapHitCheck();
+		if (m_bodyCopy->GetHitRect().bottom)
+		{
+			int id = reinterpret_cast<int>(this);
+			Math::Vector2 pos = { m_bodyCopy->GetPos().x, m_bodyCopy->GetPos().y + m_bodyCopy->GetRect().bottom };
+			float sizeRatio = min((max(-Math::Vector2::Distance(m_pos, m_bodyCopy->GetPos()) + 10000, 0.0f) / 8000), 1.0f);
+			float width = static_cast<float>(m_bodyCopy->GetRect().right - m_bodyCopy->GetRect().left) * (1.3f * sizeRatio);
+			m_pUIManager->CreateAoE(id, pos, { width, 20 * sizeRatio }, AoEType::Circle);
+		}
+		m_bodyCopy->AddMove();
 		m_pHit->PlayerHitCheck(this);
+
 		m_move.x = 0;
 		m_skillMove.x = 0;
 		if (m_bHitRect.bottom)
@@ -326,6 +359,8 @@ void C_Boss::MeteorStrike()
 			m_pCamera->Shake(50, 5);
 			CauseEarthquake(CHIP_SIZE * 8, 150, 10);
 			CauseEarthquake(CHIP_SIZE * 8, 150, -10);
+			m_pUIManager->RemoveAoE(reinterpret_cast<int>(this));
+			m_bodyCopy.reset();
 		}
 	}
 	else
@@ -348,7 +383,12 @@ void C_Boss::Tired()
 {
 	if (m_moveState != State::tired)return;
 	m_moveCnt--;
-	//Animation(2.0f, false);
+	if(m_animationPattern == AnimationPattern::Charge)Animation(2.0f, false);
+	else
+	{
+		m_animationPattern = AnimationPattern::Walk;
+		m_animationFrame = 3;
+	}
 	if (m_moveCnt < 0) {
 		StartWalk();
 	}
@@ -358,8 +398,6 @@ void C_Boss::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
 	a_pPlayer->TakeDamage(m_atk, this, 30, {5.0f * m_lr, 0.5f}, 10);
 }
-
-
 
 void C_Boss::InitAttackWarnings()
 {

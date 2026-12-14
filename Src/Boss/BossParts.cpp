@@ -1,8 +1,8 @@
 #include "BossParts.h"
 
-void C_BossParts::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
+void C_BossParts::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
-	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer);
+	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
 	m_size = 1;
 	if (m_pParent != nullptr)
 	{

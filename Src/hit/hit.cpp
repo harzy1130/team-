@@ -247,7 +247,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 	start_h = Clamp(startChip.second - 1, m_pMap->GetIdxMaxMin().second, 0);
 	end_h = Clamp(endChip.second + 2, m_pMap->GetIdxMaxMin().second, 0);
 
-	a_pHitBase->ResetHitRect();
+	//a_pHitBase->ResetHitRect();
 	//引数のキャラベースから現在と未来の矩形を取得
 	RECT now_Rect = a_pHitBase->GetFutureRect(a_nowStep);
 	RECT fut_Rect = a_pHitBase->GetFutureRect(*a_pMove);

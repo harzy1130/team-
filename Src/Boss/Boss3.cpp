@@ -1,8 +1,8 @@
 #include "Boss3.h"
 
-void C_Boss3::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
+void C_Boss3::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
-	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer);
+	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
 	m_texture.Load(BOSS_TEX_PATH + "Scorpius1.png");
 	m_animationCnt = 0;
 	m_animationFrame = 0;
@@ -89,7 +89,7 @@ void C_Boss3::MainBodyUpdate()
 	else m_dbgKey = false;
 	if (GetAsyncKeyState('B'))
 	{
-		Init(m_pHit, m_pCamera, m_pPlayer);
+		Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 	}
 	m_scale = { m_size * m_lr,m_size };
 	if (m_angle > 360)m_angle -= 360;
@@ -99,21 +99,21 @@ void C_Boss3::MainBodyUpdate()
 void C_Boss3::TailInit()
 {
 	m_tail1.SetParent(this);
-	m_tail1.Init(m_pHit, m_pCamera, m_pPlayer);
+	m_tail1.Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 	m_tail1.LoadHitBox("ScorpiusTail");
 	m_tail1.SetOffsetPos({ 0, 50 * m_size });
 	m_tail1.SetOffsetAngle(60);
 	m_tail1.SetTexturePath(BOSS_TEX_PATH + "ScorpiusTail.png");
 
 	m_tail2.SetParent(&m_tail1);
-	m_tail2.Init(m_pHit, m_pCamera, m_pPlayer);
+	m_tail2.Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 	m_tail2.LoadHitBox("ScorpiusTail");
 	m_tail2.SetOffsetPos(Math::Vector2{ m_tail1.GetGap().x * 2,0 });
 	m_tail2.SetOffsetAngle(-30);
 	m_tail2.SetTexturePath(BOSS_TEX_PATH + "ScorpiusTail.png");
 
 	m_needle.SetParent(&m_tail2);
-	m_needle.Init(m_pHit, m_pCamera, m_pPlayer);
+	m_needle.Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 	m_needle.LoadHitBox("ScorpiusNeedle");
 	m_needle.SetOffsetPos(Math::Vector2{ m_tail2.GetGap().x * 2,0 });
 	m_needle.SetOffsetAngle(-40);
@@ -137,13 +137,13 @@ void C_Boss3::TailUpdate()
 void C_Boss3::ScissorInit()
 {
 	m_scissor1.SetParent(this);
-	m_scissor1.Init(m_pHit, m_pCamera, m_pPlayer);
+	m_scissor1.Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 	m_scissor1.LoadHitBox("ScorpiusScissors");
 	m_scissor1.SetTexturePath(BOSS_TEX_PATH + "ScorpiusScissors1.png");
 	m_scissor1.SetOffsetPos({ 18 * m_size, -52 * m_size });
 	
 	m_scissor2.SetParent(this);
-	m_scissor2.Init(m_pHit, m_pCamera, m_pPlayer);
+	m_scissor2.Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 	m_scissor2.LoadHitBox("ScorpiusScissors");
 	m_scissor2.SetTexturePath(BOSS_TEX_PATH + "ScorpiusScissors2.png");
 	m_scissor2.SetOffsetPos({ 40 * m_size, -37 * m_size });

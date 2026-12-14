@@ -619,21 +619,21 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 	
 	if (EnemyBase* pEnemy = dynamic_cast<EnemyBase*>(a_pHit))
 	{
-		m_pGearA->OnHurtEnemyGear(pEnemy);
-		m_pGearB->OnHurtEnemyGear(pEnemy);
-		m_pGearC->OnHurtEnemyGear(pEnemy);
-		m_pGearD->OnHurtEnemyGear(pEnemy);
-		m_pGearE->OnHurtEnemyGear(pEnemy);
-		m_pGearF->OnHurtEnemyGear(pEnemy);
+		if (m_pGearA != nullptr)m_pGearA->OnHurtEnemyGear(pEnemy);
+		if (m_pGearB != nullptr)m_pGearB->OnHurtEnemyGear(pEnemy);
+		if (m_pGearC != nullptr)m_pGearC->OnHurtEnemyGear(pEnemy);
+		if (m_pGearD != nullptr)m_pGearD->OnHurtEnemyGear(pEnemy);
+		if (m_pGearE != nullptr)m_pGearE->OnHurtEnemyGear(pEnemy);
+		if (m_pGearF != nullptr)m_pGearF->OnHurtEnemyGear(pEnemy);
 	}
 	if (C_BossBase* pBoss = dynamic_cast<C_BossBase*>(a_pHit))
 	{
-		m_pGearA->OnHurtBossGear(pBoss);
-		m_pGearB->OnHurtBossGear(pBoss);
-		m_pGearC->OnHurtBossGear(pBoss);
-		m_pGearD->OnHurtBossGear(pBoss);
-		m_pGearE->OnHurtBossGear(pBoss);
-		m_pGearF->OnHurtBossGear(pBoss);
+		if (m_pGearA != nullptr)m_pGearA->OnHurtBossGear(pBoss);
+		if (m_pGearB != nullptr)m_pGearB->OnHurtBossGear(pBoss);
+		if (m_pGearC != nullptr)m_pGearC->OnHurtBossGear(pBoss);
+		if (m_pGearD != nullptr)m_pGearD->OnHurtBossGear(pBoss);
+		if (m_pGearE != nullptr)m_pGearE->OnHurtBossGear(pBoss);
+		if (m_pGearF != nullptr)m_pGearF->OnHurtBossGear(pBoss);
 	}
 	if (m_Hp == 0)
 	{

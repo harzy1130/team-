@@ -338,6 +338,10 @@ void HitBase::ApplyMove()
     m_pos += m_move;
     m_move = Math::Vector2(0.0f, 0.0f);
 }
+void HitBase::AddMove()
+{
+	m_pos += m_move;
+}
 // ファイル名はHitBase.csvを除いて指定する。例：CapricornHitBox.csv -> "Capricorn"
 bool HitBase::LoadHitBox(const std::string& a_filePath)
 {
@@ -419,6 +423,11 @@ bool HitBase::LoadHitBox(const std::string& a_filePath)
 	}
 	ifs.close();
 	return true;
+}
+
+void HitBase::MapHitCheck()
+{
+	m_pHit->MapHitCheck(this); 
 }
 
 void HitBase::IfHitEnemy(EnemyBase* a_pEnemy)

@@ -6,7 +6,7 @@ class C_BossParts;
 class C_Boss3 : public C_BossBase
 {
 public:
-	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer) override;
+	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager) override;
 	void Update() override;
 	void Draw() override;
 	void Release() override;

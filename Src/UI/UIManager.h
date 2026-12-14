@@ -4,6 +4,7 @@
 #include"DamageUI.h"
 #include"EffectDmgUI.h"
 #include"RecoveryUI.h"
+#include "AoE.h"
 #include "HintUI.h"
 #include "DialogueManager.h"
 #include "Constants/Constants.h"
@@ -19,6 +20,7 @@ public:
 	void Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies = nullptr);
 	void Update(GameState gameState, int stage);
 	void Draw();
+	void DrawAoE() { m_aoeUI.Draw(); };
 	void UpdateDialogueCamera();
     void DrawTalkPrompt(const Math::Vector2& worldPosition) const;
 	DialogueManager& GetDialogueManager() { return m_dialogueManager; }
@@ -60,6 +62,11 @@ public:
 	void AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
 	void RemovePlayerStatusChip(string a_tag) { m_playerUI.RemoveStatusChip(a_tag); }
 	void ClearPlayerStatusChips() { m_playerUI.ClearStatusChips(); }
+
+	void CreateAoE(Math::Vector2 a_pos, Math::Vector2 a_size, AoEType a_type, float a_timer) { m_aoeUI.AddAoE(a_pos, a_size, a_type, a_timer); }
+	void CreateAoE(int a_id, Math::Vector2 a_pos, Math::Vector2 a_size, AoEType a_type) { m_aoeUI.AddAoE(a_id, a_pos, a_size, a_type); }
+	void RemoveAoE(int a_id) { m_aoeUI.RemoveAoE(a_id); }
+
 private:
 	HintUI m_hintUI;
 	DialogueManager m_dialogueManager;
@@ -73,6 +80,8 @@ private:
 	//‘•”õ‰æ–Ê—p
 	static const int m_maxGearStatusUI = 30;
 	C_NumberUI m_gearStatusUI[m_maxGearStatusUI];
+	//AoEUI—p
+	C_AoEUI m_aoeUI;
 	//‰æ‘œ
 	KdTexture m_numberTex;
 	KdTexture m_numberFrameTex;

@@ -7,7 +7,7 @@ public:
 	C_Boss() {};
 	~C_Boss() {};
 
-	void Init(C_Hit* a_pHit, C_Camera* a_pCamera,C_PlayerBase* a_pPlayer)override;
+	void Init(C_Hit* a_pHit, C_Camera* a_pCamera,C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
 	void Release() override;
 	void Update()override;
     void CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition) override;
@@ -64,9 +64,12 @@ private:
 	};
 	// 溜め開始時に決定し、途中のプレイヤーの高さでは変更しない。
 	State m_nextChargeState = State::dashCharge;
+	unique_ptr<HitBase> m_bodyCopy;
 	//スキル使用頻度
 	int m_moveCnt;
-	
+	//スキル使用回数
+	int m_useCnt;
+
 	//クールダウン
 	float m_chargeCD;
 	float m_earthquakeCD;
@@ -82,4 +85,6 @@ private:
 	float m_quakeRange = CHIP_SIZE * 15;
 	float m_landShakeRange = CHIP_SIZE * 6;
 	std::vector<unique_ptr<C_Earthquake>> m_quake;
+
+
 };
