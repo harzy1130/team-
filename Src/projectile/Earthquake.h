@@ -44,4 +44,5 @@ private:
 
 	//QÆƒNƒ‰ƒX
 	HitBase* m_pColler;
+	C_PlayerBase* m_pPlayer;
 };

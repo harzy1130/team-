@@ -26,10 +26,12 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_playerStatus.hpRegene = 0;
 	m_playerStatus.crtDmgP = 200;
 	m_playerStatus.crtRate = 0;
-	m_playerStatus.skillHaste=50;
+	m_playerStatus.skillHaste=0;
 	m_playerStatus.increasedASP = 0;
-	m_status = { 0,0,0,0,0,0,0,0 };
-	m_gearStatus = { 0,0,0,0,0,0,0,0 };
+	m_playerStatus.effectResistance = 0;
+	m_playerStatus.dropRateBoostP = 0;
+	m_status = { 0,0,0,0,0,0,0,0,0,0,0,0 };
+	m_gearStatus = { 0,0,0,0,0,0,0,0,0,0,0,0 };
 	//クラスポイント
 	SetHitClass(a_pHit);
 	SetCameraClass(a_pCamera);
@@ -39,6 +41,10 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	//装備
 	m_pGearA=nullptr;
 	m_pGearB=nullptr;
+	m_pGearC = nullptr;
+	m_pGearD = nullptr;
+	m_pGearE = nullptr;
+	m_pGearF = nullptr;
 	//スキル
 	m_pSkillA = nullptr;
 	//状態異常
@@ -116,6 +122,26 @@ EndA:;
 	m_pGearB->WhilePassiveGear();
 	m_pGearB->UpdateCD();
 EndB:;
+	if (m_pGearC == nullptr) goto EndC;
+	if (m_pGearC->PassiveTiming()) m_pGearC->OncePassiveGear();
+	m_pGearC->WhilePassiveGear();
+	m_pGearC->UpdateCD();
+EndC:;
+	if (m_pGearD == nullptr) goto EndD;
+	if (m_pGearD->PassiveTiming()) m_pGearD->OncePassiveGear();
+	m_pGearD->WhilePassiveGear();
+	m_pGearD->UpdateCD();
+EndD:;
+	if (m_pGearE == nullptr) goto EndE;
+	if (m_pGearE->PassiveTiming()) m_pGearE->OncePassiveGear();
+	m_pGearE->WhilePassiveGear();
+	m_pGearE->UpdateCD();
+EndE:;
+	if (m_pGearF == nullptr) goto EndF;
+	if (m_pGearF->PassiveTiming()) m_pGearF->OncePassiveGear();
+	m_pGearF->WhilePassiveGear();
+	m_pGearF->UpdateCD();
+EndF:;
 }
 
 //装備が攻撃HIT時に発動する処理
@@ -127,6 +153,18 @@ void C_PlayerBase::GearOnHitBoss(C_BossBase* a_pBoss)
 	}
 	if (m_pGearB != nullptr) {
 		dmg += m_pGearB->OnBossHitGear(a_pBoss);
+	}
+	if (m_pGearC != nullptr) {
+		dmg += m_pGearC->OnBossHitGear(a_pBoss);
+	}
+	if (m_pGearD != nullptr) {
+		dmg += m_pGearD->OnBossHitGear(a_pBoss);
+	}
+	if (m_pGearE != nullptr) {
+		dmg += m_pGearE->OnBossHitGear(a_pBoss);
+	}
+	if (m_pGearF != nullptr) {
+		dmg += m_pGearF->OnBossHitGear(a_pBoss);
 	}
 	Math::Vector2 uiPos = (a_pBoss->GetPos() + m_pos) * 0.5f;
 	bool direction = a_pBoss->GetPos().x > m_pos.x;
@@ -141,6 +179,18 @@ void C_PlayerBase::GearOnHitEnemy(EnemyBase* a_pEnemy)
 	}
 	if (m_pGearB != nullptr) {
 		dmg += m_pGearB->OnEnemyHitGear(a_pEnemy);
+	}
+	if (m_pGearC != nullptr) {
+		dmg += m_pGearC->OnEnemyHitGear(a_pEnemy);
+	}
+	if (m_pGearD != nullptr) {
+		dmg += m_pGearD->OnEnemyHitGear(a_pEnemy);
+	}
+	if (m_pGearE != nullptr) {
+		dmg += m_pGearE->OnEnemyHitGear(a_pEnemy);
+	}
+	if (m_pGearF != nullptr) {
+		dmg += m_pGearF->OnEnemyHitGear(a_pEnemy);
 	}
 	Math::Vector2 uiPos = (a_pEnemy->GetPos() + m_pos) * 0.5f;
 	bool direction = a_pEnemy->GetPos().x > m_pos.x;
@@ -231,6 +281,38 @@ void C_PlayerBase::SetGearB(std::unique_ptr<C_GearBase> a_pGear)
 	m_pGearB = nullptr;
 	m_pGearB = std::move(a_pGear);
 	m_pGearB->Init(this, m_pUIManager);
+}
+
+void C_PlayerBase::SetGearC(std::unique_ptr<C_GearBase> a_pGear)
+{
+	m_pGearC.reset();
+	m_pGearC = nullptr;
+	m_pGearC = std::move(a_pGear);
+	m_pGearC->Init(this, m_pUIManager);
+}
+
+void C_PlayerBase::SetGearD(std::unique_ptr<C_GearBase> a_pGear)
+{
+	m_pGearD.reset();
+	m_pGearD = nullptr;
+	m_pGearD = std::move(a_pGear);
+	m_pGearD->Init(this, m_pUIManager);
+}
+
+void C_PlayerBase::SetGearE(std::unique_ptr<C_GearBase> a_pGear)
+{
+	m_pGearE.reset();
+	m_pGearE = nullptr;
+	m_pGearE = std::move(a_pGear);
+	m_pGearE->Init(this, m_pUIManager);
+}
+
+void C_PlayerBase::SetGearF(std::unique_ptr<C_GearBase> a_pGear)
+{
+	m_pGearF.reset();
+	m_pGearF = nullptr;
+	m_pGearF = std::move(a_pGear);
+	m_pGearF->Init(this, m_pUIManager);
 }
 
 
@@ -484,6 +566,18 @@ EndA:;
 	if (m_pGearB == nullptr) goto EndB;
 	m_gearStatus += m_pGearB->GetGearStatus();
 EndB:;
+	if (m_pGearC == nullptr) goto EndC;
+	m_gearStatus += m_pGearC->GetGearStatus();
+EndC:;
+	if (m_pGearD == nullptr) goto EndD;
+	m_gearStatus += m_pGearD->GetGearStatus();
+EndD:;
+	if (m_pGearE == nullptr) goto EndE;
+	m_gearStatus += m_pGearE->GetGearStatus();
+EndE:;
+	if (m_pGearF == nullptr) goto EndF;
+	m_gearStatus += m_pGearF->GetGearStatus();
+EndF:;
 }
 
 void C_PlayerBase::MoveUpDate()
@@ -527,11 +621,19 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 	{
 		m_pGearA->OnHurtEnemyGear(pEnemy);
 		m_pGearB->OnHurtEnemyGear(pEnemy);
+		m_pGearC->OnHurtEnemyGear(pEnemy);
+		m_pGearD->OnHurtEnemyGear(pEnemy);
+		m_pGearE->OnHurtEnemyGear(pEnemy);
+		m_pGearF->OnHurtEnemyGear(pEnemy);
 	}
 	if (C_BossBase* pBoss = dynamic_cast<C_BossBase*>(a_pHit))
 	{
 		m_pGearA->OnHurtBossGear(pBoss);
 		m_pGearB->OnHurtBossGear(pBoss);
+		m_pGearC->OnHurtBossGear(pBoss);
+		m_pGearD->OnHurtBossGear(pBoss);
+		m_pGearE->OnHurtBossGear(pBoss);
+		m_pGearF->OnHurtBossGear(pBoss);
 	}
 	if (m_Hp == 0)
 	{

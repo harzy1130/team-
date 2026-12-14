@@ -54,7 +54,7 @@ public:
 
 	//数字UI生成
 	void CreateNumberUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
-	void CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
+	void CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag, bool a_percent);
 
 	//プレイヤーステータスバーのステータスチップ生成と削除
 	void AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);

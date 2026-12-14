@@ -201,6 +201,16 @@ void C_NumberUI::UpdateLeftAlignment()
 			m_minusGap = { m_thousandGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_thousandGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
 		}
 	}
+	//パーセント表示の場合
+	if (m_percentFlag)
+	{
+		m_percentGap = { 0,0 };
+		m_oneGap = { m_percentGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_percentGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		m_tenGap = { m_oneGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_oneGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		m_hundredGap = { m_tenGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_tenGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+		m_thousandGap = { m_hundredGap.x - cosf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.x , m_hundredGap.y + sinf(DirectX::XMConvertToRadians(m_angle)) * m_numbersTexWidth * m_size.y };
+
+	}
 
 	UpdateMatrix();
 }
@@ -252,6 +262,14 @@ void C_NumberUI::DrawDecimal()
 		//マイナスの描画
 		SHADER.m_spriteShader.SetMatrix(m_minusMat);
 		Math::Rectangle srcRect = { 0,34,28,34 };	//テクスチャ座標
+		SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
+		SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
+	}
+	if (m_percentFlag)
+	{
+		//パーセントの描画
+		SHADER.m_spriteShader.SetMatrix(m_percentMat);
+		Math::Rectangle srcRect = { 56,34,28,34 };	//テクスチャ座標
 		SHADER.m_spriteShader.DrawTex(m_pNumberTex, 0, 0, &srcRect, &m_color);
 		SHADER.m_spriteShader.DrawTex(m_pFrameTex, 0, 0, &srcRect, &m_frameColor);
 	}
@@ -416,7 +434,7 @@ void C_NumberUI::Generate(int a_number, Math::Vector2 a_pos,Math::Vector2 a_move
 	m_drawFlg = true;
 }
 
-void C_NumberUI::GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vector2 a_moveSpeed, Math::Vector2 a_size, float a_angle, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_movingDirectionX, bool a_floatFlag)
+void C_NumberUI::GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vector2 a_moveSpeed, Math::Vector2 a_size, float a_angle, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_movingDirectionX, bool a_floatFlag, bool a_percent)
 {
 	if (a_number < 0)
 	{
@@ -427,6 +445,7 @@ void C_NumberUI::GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vect
 	{
 		m_minus = false;
 	}
+	m_percentFlag = a_percent;
 	m_floatFlag = a_floatFlag;
 	m_decimal = Clamp(a_number, 9999, 0);
 	m_thousand = m_decimal / 1000;
@@ -459,6 +478,13 @@ void C_NumberUI::UpdateMatrix()
 	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
 	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
 	m_minusMat = m_scaleMat * m_rotMat * m_transMat;
+
+	//パーセント(記号用)
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_drawPos.x + m_percentGap.x, m_drawPos.y + m_percentGap.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(m_size.x, m_size.y, 1);
+	m_rotMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
+	m_percentMat = m_scaleMat * m_rotMat * m_transMat;
 
 	//千の位 
 	m_transMat = Math::Matrix::CreateTranslation(

@@ -101,4 +101,8 @@ void C_Player1::Draw()
 	//DrawAtk();
 	DrawHitBox();
 	m_sword.Draw(m_pAtkTex);
+
+	//ƒMƒA‚Ì•`‰æ
+	if (m_pGearA)m_pGearA->Draw();
+	if (m_pGearB)m_pGearB->Draw();
 }

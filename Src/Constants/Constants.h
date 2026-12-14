@@ -115,6 +115,9 @@ struct S_Status
 	float crtRate;	//クリティカル率
 	float skillHaste;	//スキルヘイスト
 	float increasedASP;//増加攻撃速度
+	float effectResistance; //状態異常耐性
+	float dropRateBoostP; //ドロップ率ブースト
+
 	S_Status operator+(const S_Status& rhs) const
 	{
 		return {
@@ -127,7 +130,9 @@ struct S_Status
 			crtDmgP + rhs.crtDmgP,
 			crtRate + rhs.crtRate,
 			skillHaste + rhs.skillHaste,
-			increasedASP + rhs.increasedASP
+			increasedASP + rhs.increasedASP,
+			effectResistance + rhs.effectResistance,
+			dropRateBoostP + rhs.dropRateBoostP,
 		};
 	}
 	S_Status operator+=(const S_Status& rhs)
@@ -142,6 +147,8 @@ struct S_Status
 		crtRate += rhs.crtRate;
 		skillHaste += rhs.skillHaste;
 		increasedASP += rhs.increasedASP;
+		effectResistance += rhs.effectResistance;
+		dropRateBoostP += rhs.dropRateBoostP;
 		return *this;
 	}
 };

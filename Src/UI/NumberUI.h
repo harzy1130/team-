@@ -21,7 +21,7 @@ public:
 
 	//数字の生成
 	void Generate(int a_number, Math::Vector2 a_pos,Math::Vector2 a_moveSpeed, Math::Vector2 a_size,float a_angle, Math::Color a_color, Math::Color a_frameColor, float a_lifespan,bool a_movingDirectionX);
-	void GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vector2 a_moveSpeed, Math::Vector2 a_size, float a_angle, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_movingDirectionX, bool a_floatFlag);
+	void GenerateDecimal(float a_number, Math::Vector2 a_pos, Math::Vector2 a_moveSpeed, Math::Vector2 a_size, float a_angle, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_movingDirectionX, bool a_floatFlag, bool a_percent);
 
 	//ゲッター
 	Math::Vector2 GetPos() { return m_pos; }
@@ -53,6 +53,7 @@ private:
 	int m_decimalOne;	//小数点以下の十の位
 	bool m_minus;//負の値かどうか
 	bool m_floatFlag = false;	//小数点以下の数字を表示するかどうか
+	bool m_percentFlag = false;	//パーセント表示するかどうか
 	//Math::Vector2 m_minusGap;	//マイナスの間隔
 	Math::Vector2 m_thousandGap;//数字の間隔(千)
 	Math::Vector2 m_hundredGap;	//数字の間隔(百)
@@ -61,6 +62,7 @@ private:
 	Math::Vector2 m_decimalOneGap;	//数字の間隔(小数点以下の十)
 	Math::Vector2 m_decimalGap;	//数字の間隔(小数点)
 	Math::Vector2 m_minusGap;	//数字の間隔(マイナス)
+	Math::Vector2 m_percentGap;	//数字の間隔(パーセント)
 
 	//数字の描画位置
 	Math::Vector2 m_pos;
@@ -79,6 +81,7 @@ private:
 
 	//画像用変数
 	Math::Matrix m_minusMat;//マイナスの記号用
+	Math::Matrix m_percentMat;//パーセントの記号用
 	Math::Matrix m_decimalMat;//小数点の記号用
 	Math::Matrix m_thousandMat;//千の位
 	Math::Matrix m_hundredMat;//百の位

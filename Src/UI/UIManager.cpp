@@ -122,19 +122,19 @@ void C_UIManager::CreateNumberUI(float a_number, Math::Vector2 a_pos, Math::Vect
 	{
 		if (!m_numberUI[i].GetDrawFlg())
 		{
-			m_numberUI[i].GenerateDecimal(a_number, a_pos, { 0,0 }, a_size, 0.0f, a_color, a_frameColor, a_lifespan, true, a_floatFlag);
+			m_numberUI[i].GenerateDecimal(a_number, a_pos, { 0,0 }, a_size, 0.0f, a_color, a_frameColor, a_lifespan, true, a_floatFlag,false);
 			return;
 		}
 	}
 }
 
-void C_UIManager::CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag)
+void C_UIManager::CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag, bool a_percent)
 {
 	for (int i = 0; i < m_maxGearStatusUI; i++)
 	{
 		if (!m_gearStatusUI[i].GetDrawFlg())
 		{
-			m_gearStatusUI[i].GenerateDecimal(a_number, a_pos, { 0,0 }, a_size, 0.0f, a_color, a_frameColor, a_lifespan, true, a_floatFlag);
+			m_gearStatusUI[i].GenerateDecimal(a_number, a_pos, { 0,0 }, a_size, 0.0f, a_color, a_frameColor, a_lifespan, true, a_floatFlag,a_percent);
 			return;
 		}
 	}
