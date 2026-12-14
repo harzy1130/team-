@@ -7,6 +7,7 @@
 #include"UI/UIManager.h"
 #include "Camera/Camera.h"
 #include "Enemy/EnemyManager.h"
+#include"Particle/ParticleManager.h"
 
 class C_Map;
 class C_PlayerBase;
@@ -16,6 +17,7 @@ class C_BackgroundManager;
 class C_Camera;
 class EnemyManager;
 class Event;
+class C_ParticleManager;
 
 class C_GameStateManager
 {
@@ -23,13 +25,22 @@ public:
 	C_GameStateManager();
 	~C_GameStateManager() {};
 
-	void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent = nullptr);
+	void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent, C_ParticleManager* a_pParticle);
 	void Update();
 	void Draw();
 	void SceneTransDraw();
 
-	void SetTexture(KdTexture* a_pBlackTex);
+	void SetTexture(KdTexture* a_pBlackTex) { m_pBlackTex = a_pBlackTex; }
 	void SetGameState(int a_gameState) { m_gameState = a_gameState; }
+
+	void SetClearStage(StageNum a_stage, bool a_clearFlg) { m_stageInfo[a_stage].clear = a_clearFlg; }
+	void SetUnlockStage(StageNum a_stage, bool a_unlockFlg) { m_stageInfo[a_stage].unlock = a_unlockFlg; }
+	bool GetClearStage(StageNum a_stage) { return m_stageInfo[a_stage].clear; }
+	bool GetUnlockStage(StageNum a_stage) { return m_stageInfo[a_stage].unlock; }
+	const std::map<StageNum, S_StageProgress> GetGateInfo() { return m_stageInfo; }
+
+	void GetStageGUI();
+
 
 	int GetGameState() { return m_gameState; }
 	bool GetTransScene();
@@ -42,25 +53,31 @@ private:
 	C_BackgroundManager* m_pBack;
 	EnemyManager* m_pEnemy;
     Event* m_pEvent = nullptr;
+	C_ParticleManager* m_pParticle;
 
 	KdTexture m_renderTex;   //レンダーターゲット用
 	S_RenderTarget m_ren;    //座標や行列計算に使う
 	Math::Vector2 m_spiralPos;
 
+	std::map<StageNum, S_StageProgress> m_stageInfo;
+
 	KdTexture* m_pBlackTex;
 	StageNum m_nextStage{};
+	TransInfo m_transState;
 	int m_gameState;
 	float m_alpha = 0.0f;
 	float m_sceneTransCnt = 0;
 	float m_loadCnt = 0;
 	bool m_bTransScene = false;
 
+	void SceneTransEffect();
+
 	void UpdateSceneTrans();
 	void UpdateState();
 	void DynamicDraw2D();
 
 	void StageTrans();
-	void SearchNearStage(int h, int w, StageNum stage, float& nearestStageDist, StageNum& nearestStage, bool& foundStage);
+	void SearchNearGate(int h, int w, StageNum stage, float& nearestGateDist, StageNum& nearestGate, bool& foundGate);
 	Math::Vector2 GetGatePos();
 
 	void DebugKey();//********************:::提出時消す

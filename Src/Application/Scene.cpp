@@ -10,7 +10,9 @@ void Scene::Draw2D()
 	m_game.Draw();
 	if (inSelect || inGame)
 	{
+		m_particle.BackDrawParticle();
 		m_map.Draw();
+		m_particle.MiddleDrawParticle();
 		if (inGame)
 		{
 			m_bossManager.Draw();
@@ -18,7 +20,6 @@ void Scene::Draw2D()
             m_event.Draw();
 			m_enemies.DrawVision();
 		}
-		m_particle.BackDrawParticle();
 		m_player.Draw();
 		m_particle.FrontDrawParticle();
 		m_backgroundManager.DrawOverLayer(static_cast<GameState>(m_game.GetGameState()));
@@ -108,7 +109,7 @@ void Scene::Init()
     m_slowMotionTestKeyWasDown = false;
     m_slowMotionStage = -1;
 	m_backgroundManager.Init(&m_camera, &m_map);
-	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies, &m_event);
+	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies, &m_event,&m_particle);
 	std::string path = "Texture/";
 	m_backTex.Load(path + "back1.png");
 	m_chipTex.Load(path + "MapChip.png");
@@ -117,18 +118,12 @@ void Scene::Init()
 	m_playerAtkTex.Load(path + "atk1.png");
 	m_blackTex.Load(path + "black.png");
 	m_skillIconTex.Load(path + "SkillIcon.png");
-	m_grainTex.Load(path + "grain.png");
-	m_atkUpTex.Load(path + "atkUp.png");
-	m_defUpTex.Load(path + "defUp.png");
-	m_smokeTex.Load(path + "smoke.png");
-	m_healTex.Load(path + "heal.png");
-	m_burnTex.Load(path + "burn.png");
 	m_map.SetTexture(&m_chipTex);
 	m_player.SetTex(&m_player1Tex);
 	m_player.SetAtkTex(&m_playerAtkTex);
 	m_player.SetSkillIconTex(&m_skillIconTex);
 	m_game.SetTexture(&m_blackTex);
-	m_particle.SetTexture(&m_chipTex, &m_grainTex, &m_atkUpTex, &m_defUpTex, &m_smokeTex, &m_healTex, &m_burnTex);
+	m_particle.SetTexture(&m_chipTex);
 	m_map.Init(&m_camera);
 	m_camera.Init(&m_map);
 	m_ui.Init(&m_player, &m_camera, &m_enemies);
@@ -138,7 +133,7 @@ void Scene::Init()
 	m_player.SetSceneClass(this);
 	m_bossManager.Init(&m_hit, &m_camera, &m_player, 0);
     m_hit.Init(&m_map, &m_enemies, &m_bossManager, &m_player);
-	m_particle.Init(&m_map, &m_player, &m_camera);
+	m_particle.Init(&m_game, &m_map, &m_player, &m_camera);
     if (!m_enemies.Init(&m_hit, &m_camera, &m_map))
         OutputDebugStringA("Enemy manager initialization failed.\n");
 	m_player.SelectCameraTarget();
@@ -160,18 +155,13 @@ void Scene::Release()
 	m_skillIconTex.Release();
 	m_ui.Release();
 	m_bossManager.Release();
-	m_grainTex.Release();
-	m_atkUpTex.Release();
-	m_defUpTex.Release();
-	m_smokeTex.Release();
 	m_backgroundManager.Release();
-	m_healTex.Release();
-	m_burnTex.Release();
 	m_armory.Release();
 }
 
 void Scene::ImGuiUpdate()
 {
+	m_game.GetStageGUI();
 	m_gui.Draw(m_player, m_enemies, m_game, m_map);
 } 
 

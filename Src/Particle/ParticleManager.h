@@ -1,6 +1,7 @@
 #pragma once
 #include "Pch.h"
 #include "Constants/Constants.h"
+#include "GameStateManager/GameStateManager.h"
 #include "Map/Map.h"
 #include "Player/PlayerBase.h"
 #include "Camera/Camera.h"
@@ -8,100 +9,7 @@
 #include <algorithm>
 #include <vector>
 
-enum ParticleType
-{
-    dust = 0,
-    atkUp = 1,
-    atkUp2 = 2,
-    defUp1 = 3,
-    defUp2 = 4,
-    heal = 5,
-    heal2 = 6,
-    poison = 7,
-    poison2 = 8,
-    burn = 9,
-    atkDown = 10,
-    atkDown2 = 11,
-    rock = 12,
-};
-
-struct S_Config
-{
-    ParticleType type;
-    KdTexture* tex;
-    BlendMode blend;
-    Math::Color color;
-    std::pair<long, long> size;
-    Math::Rectangle rect;
-    std::pair<float, float> randomOffsetX;
-    std::pair<float, float> randomOffsetY;
-    std::pair<float, float> randomOffsetRiseSpeed;
-    std::pair<float, float> randomOffsetSpeed;
-    std::pair<float, float> randomOffsetAngle;
-    Math::Vector2 acceleration;
-    float initialSpeed;
-    float launchAngle;
-    float drawInitialAngle;
-    float rotateSpeed;
-    float amplitude;
-    float amplitudeSpeed;
-    float alphaStart;
-    float alphaEnd;
-    Math::Vector2 scale;
-    std::pair<float, float> randomScale;
-    float scaleStart;
-    float scaleEnd;
-    float lifeSpan;
-    //ê∂ê¨êî
-    int generateNum;
-    //òAë±ê∂ê¨éûä‘
-    int generateTime;
-    //ê∂ê¨ä‘äu
-    int generateInterval;
-    int drawLayer;
-    //í«è]Ç∑ÇÈÇ©
-    bool IsFollow;
-    bool rotate;
-    bool IsRepeat;
-};
-
-struct S_Emitter
-{
-    ParticleType type;
-    Math::Vector2 pos;
-    //åoâﬂéûä‘
-    int elapsedTime;
-    //ê∂ê¨ä‘äuéûä‘
-    int generateIntervalTime;
-    float sourceAngle;
-    bool IsActive;
-    bool IsRepeat;
-    bool IsFollow;
-};
-
-struct S_Particle
-{
-    ParticleType type;
-    Math::Color color;
-    Math::Vector2 pos;
-    Math::Vector2 BasePos;
-    Math::Vector2 move;
-    Math::Vector2 currentAcceleration;
-    std::pair<long, long> size;
-    int age;
-    int data;
-    int drawLayer;
-    float startPhase;
-    float angle;
-    float angleSpeed;
-    float scale;
-    float randomScale;
-    float alpha;
-    float lifeSpan;
-    bool IsActive;
-    bool flipX;
-};
-
+class C_GameStateManager;
 class C_Map;
 class C_PlayerBase;
 class C_Camera;
@@ -113,44 +21,65 @@ public:
     C_ParticleManager();
     ~C_ParticleManager() = default;
 
-    void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_Camera* a_pCamera);
+    void Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_Camera* a_pCamera);
     void Update();
     void FrontDrawParticle();
+    void MiddleDrawParticle();
     void BackDrawParticle();
+    void RebuildPortal();
 
-    int Getparticle() { return m_particles.size(); }
+    //EmitterÇÃê∂ê¨óvãÅÇéÛÇØéÊÇÈä÷êî
+    void UpdateEmitterRequest(ParticleType a_type, int a_handle, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction);
 
-    void SetTexture(KdTexture* a_pChipTex, KdTexture* a_pGrainTex, KdTexture* a_pAtkUpTex, KdTexture* a_pDefUpTex, KdTexture* a_pSmokeTex, KdTexture* a_pHealTex, KdTexture* a_pBurnTex);
+    void Getparticle();
+
+    void SetTexture(KdTexture* a_pChipTex) { m_pChipTex = a_pChipTex; }
+
+    void Release();
 
 private:
+    C_GameStateManager* m_pGame;
     C_Map* m_pMap;
     C_PlayerBase* m_pPlayer;
     C_Camera* m_pCamera;
     C_Effect* m_pEffect;
 
     KdTexture* m_pChipTex;
-    KdTexture* m_pGrainTex;
-    KdTexture* m_pAtkUpTex;
-    KdTexture* m_pDefUpTex;
-    KdTexture* m_pSmokeTex;
-    KdTexture* m_pHealTex;
-    KdTexture* m_pBurnTex;
+    KdTexture m_grainTex;
+    KdTexture m_atkUpTex;
+    KdTexture m_defUpTex;
+    KdTexture m_smokeTex;
+    KdTexture m_healTex;
+    KdTexture m_burnTex;
+    KdTexture m_portalTex;
+    KdTexture m_starTex;
+    KdTexture m_glowTex;
+    KdTexture m_portal1Tex;
+    KdTexture m_portal2Tex;
+
+    std::vector<S_Portal> m_portal;
+    void CreatePortal(MapChip a_chip, StageNum a_stage, Math::Vector2 a_pos);
+    void UpdatePortal();
+    void StopPortalEmitter();
+    void DrawPortal();
 
     std::vector< S_Config> m_config;
     std::vector< S_Emitter> m_emitter;
     std::vector< S_Particle> m_particles;
-    std::vector< ParticleType> m_playedTypes;
+    std::vector< std::pair<ParticleType, int>> m_playedTypes;
+
+    int handleCnt = 1;
+    int m_playerHandle;
+    int PublishHandle() { return handleCnt++; }
 
     void LoadConfig();
 
     void UpdatePlayer();
 
-    void startEmitter(ParticleType a_type, Math::Vector2 a_pos, float direction);
-    void spawnParticle(ParticleType a_type, Math::Vector2 a_pos, float direction);
+    void startEmitter(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction);
+    void spawnParticle(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction);
     void UpdateParticle();
     void UpdateEmitter();
-    //EmitterÇÃê∂ê¨óvãÅÇéÛÇØéÊÇÈä÷êî
-    void UpdateEmitterRequest(ParticleType a_type, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction);
 
     void DrawParticle(S_Particle particle);
 
@@ -160,7 +89,7 @@ private:
 
     void ToAmplitudeX(S_Particle& particle);
     void ToAmplitudeY(S_Particle& particle);
-    bool IsPlaying(ParticleType a_type);
+    bool IsPlaying(ParticleType a_type, int a_handle);
     const S_Config* GetConfig(ParticleType a_type);
     void EraseParticle(std::vector<S_Particle>& a_grain);
     float Rnd();
