@@ -21,6 +21,19 @@ const enum GameState
 	Result = 3
 };
 
+const enum TransInfo
+{
+	NotTrans = 0,
+	Close = 1,
+	Open = 2
+};
+
+struct S_StageProgress
+{
+	bool unlock;
+	bool clear;
+};
+
 struct S_RenderTarget
 {
 	float x;
@@ -66,10 +79,11 @@ const enum MapChip
 	bottomLeftCorner = 12,
 	bottomRightCorner = 13,
 	bottomWall = 14,
-	transWall = 100,
 	gate1 = 50,
 	gate2 = 51,
 	gateTutorial = 52,
+	exitGate = 60,
+	transWall = 100,
 };
 
 const enum StageNum
@@ -77,11 +91,8 @@ const enum StageNum
 	stageSelect = 0,
 	stage1      = 1,
 	stage2      = 2,
-	stage3      = 3,
-	stage4      = 4,
-	stage5      = 5,
+    Tutorial    = 3,
 	Test        = 10,
-    Tutorial    = 11,
 };
 
 //プレイヤー定数================================
@@ -216,4 +227,122 @@ struct S_StatusChip
 	std::shared_ptr<KdTexture*> pTex;
 	float* maxTime;
 	float* time;
+};
+//パーティクル定数=============================
+
+enum ParticleType
+{
+	dust = 0,
+	atkUp = 1,
+	atkUp2 = 2,
+	defUp1 = 3,
+	defUp2 = 4,
+	heal = 5,
+	heal2 = 6,
+	poison = 7,
+	poison2 = 8,
+	burn = 9,
+	atkDown = 10,
+	atkDown2 = 11,
+	star = 12,
+	portalGrain = 13,
+	grow = 14,
+	portal1 = 15,
+	portal2 = 16,
+	dush = 17,
+	landing = 18,
+	dead = 19
+};
+
+struct S_Config
+{
+	ParticleType type;
+	KdTexture* tex;
+	BlendMode blend;
+	Math::Color color;
+	std::pair<long, long> size;
+	Math::Rectangle rect;
+	std::pair<float, float> randomOffsetX;
+	std::pair<float, float> randomOffsetY;
+	std::pair<float, float> randomOffsetRiseSpeed;
+	std::pair<float, float> randomOffsetSpeed;
+	std::pair<float, float> randomOffsetAngle;
+	Math::Vector2 acceleration;
+	float initialSpeed;
+	float launchAngle;
+	float drawInitialAngle;
+	float rotateSpeed;
+	float amplitude;
+	float amplitudeSpeed;
+	float alphaStart;
+	float alphaEnd;
+	Math::Vector2 scale;
+	std::pair<float, float> randomScale;
+	float scaleStart;
+	float scaleEnd;
+	float lifeSpan;
+	//生成数
+	int generateNum;
+	//連続生成時間
+	int generateTime;
+	//生成間隔
+	int generateInterval;
+	int drawLayer;
+	//追従するか
+	bool IsFollow;
+	bool rotate;
+	bool IsRepeat;
+};
+
+struct S_Emitter
+{
+	ParticleType type;
+	int handle;
+	Math::Vector2 pos;
+	//経過時間
+	int elapsedTime;
+	//生成間隔時間
+	int generateIntervalTime;
+	float sourceAngle;
+	bool IsActive;
+	bool IsRepeat;
+	bool IsFollow;
+};
+
+struct S_Particle
+{
+	ParticleType type;
+	int handle;
+	Math::Color color;
+	Math::Vector2 pos;
+	Math::Vector2 BasePos;
+	Math::Vector2 move;
+	Math::Vector2 BaseMove;
+	Math::Vector2 currentAcceleration;
+	std::pair<long, long> size;
+	int age;
+	int data;
+	int drawLayer;
+	float startPhase;
+	float angle;
+	float angleSpeed;
+	float scale;
+	float randomScale;
+	float alpha;
+	float lifeSpan;
+	bool IsActive;
+};
+
+struct S_Portal
+{
+	MapChip gateChip;
+	StageNum stageNum;
+	int handle;
+	Math::Vector2 scale = Math::Vector2{ 1.0f, 1.0f };
+	Math::Vector2 pos;
+	Math::Vector2 drawPos;
+	Math::Color color;
+	Math::Rectangle rect;
+	Math::Matrix mat;
+	bool isActive;
 };

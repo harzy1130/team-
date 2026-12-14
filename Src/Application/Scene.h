@@ -25,12 +25,6 @@ private:
 	KdTexture m_backTex;
 	KdTexture m_blackTex;
 	KdTexture m_skillIconTex;
-	KdTexture m_grainTex;
-	KdTexture m_atkUpTex;
-	KdTexture m_defUpTex;
-	KdTexture m_smokeTex;
-	KdTexture m_healTex;
-	KdTexture m_burnTex;
 
 	C_GameStateManager m_game;
 	C_ParticleManager m_particle;

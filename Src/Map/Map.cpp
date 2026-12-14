@@ -115,7 +115,7 @@ void C_Map::Draw()
 			case MapChip::gate1:
 			case MapChip::gate2:
 			case MapChip::gateTutorial:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(0, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
+			case MapChip::exitGate:
 			default:
 				break;
 			}
@@ -155,7 +155,8 @@ void C_Map::Load()
 				tempData != MapChip::bottomRightCorner &&
 				tempData != MapChip::gate1 &&
 				tempData != MapChip::gate2 &&
-				tempData != MapChip::gateTutorial)tempCollFlg = true;
+				tempData != MapChip::gateTutorial &&
+				tempData != MapChip::exitGate)tempCollFlg = true;
 			else tempCollFlg = false;
 			tempCollFlgList.push_back(tempCollFlg);
 		}
