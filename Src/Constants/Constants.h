@@ -353,3 +353,18 @@ struct S_Portal
 	Math::Matrix mat;
 	bool isActive;
 };
+
+enum AoEType
+{
+	Circle,
+	Square,
+	Line,
+};
+
+struct S_AoEData
+{
+	Math::Vector2 pos;
+	AoEType type;
+	Math::Vector2 size;
+	float timer;
+};

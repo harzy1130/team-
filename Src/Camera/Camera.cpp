@@ -35,7 +35,7 @@ void C_Camera::Update()
 	}
 	if (GetAsyncKeyState('Z'))
 	{
-		Zoom(ZoomMode::TimeMode, 2.0f, 60 * 2);
+		Zoom(ZoomMode::SpeedMode, 2.0f, 0.05f);
 	}
 	if (GetAsyncKeyState('X'))
 	{

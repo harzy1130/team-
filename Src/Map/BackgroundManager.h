@@ -22,6 +22,7 @@ private:
 	KdTexture m_backGrounds[m_backLayerNum];
 	Math::Vector2 m_backGroundsPos[m_backLayerNum];
 	float m_backGroundsScrollWeight[m_backLayerNum];
+	float m_backGroundsScrollX[m_backLayerNum];
 	
 	static const int m_stageSelectsLayerNum = 2;
 	KdTexture m_stageSelects[m_stageSelectsLayerNum];

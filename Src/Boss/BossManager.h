@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include"BossBase.h"
 #include"Boss.h"
 #include"Boss2.h"
@@ -8,7 +8,7 @@ class C_BossBase;
 class C_BossManager
 {
 public:
-	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, int a_bossNum);
+	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, int a_bossNum);
 	void Update() {	if (m_pBoss != nullptr)m_pBoss->Update();}
 	void Draw();
 	void Release() { if (m_pBoss != nullptr)m_pBoss->Release();m_pBoss.reset();}
@@ -21,4 +21,5 @@ private:
 	C_Hit* m_pHit = nullptr;
 	C_Camera* m_pCamera = nullptr;
 	C_PlayerBase* m_pPlayer = nullptr;
+	C_UIManager* m_pUIManager = nullptr;
 };

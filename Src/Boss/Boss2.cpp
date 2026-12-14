@@ -1,8 +1,8 @@
-﻿#include "Boss2.h"
+#include "Boss2.h"
 
-void C_Boss2::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer)
+void C_Boss2::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
-	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer);
+	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
 	m_animationCnt = 0;
 	m_animationWait = 5;
 	m_animationFrame = 0;

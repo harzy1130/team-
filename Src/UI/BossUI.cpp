@@ -11,5 +11,5 @@ void C_BossUI::Update()
 
 void C_BossUI::Draw()
 {
-	DrawTexFromTex(&m_bossBarTex);
+	//DrawTexFromTex(&m_bossBarTex);
 }

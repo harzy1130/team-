@@ -56,6 +56,9 @@ void C_BackgroundManager::Update()
 		default:
 			break;
 		}
+		float size = 1.0f + (m_pCamera->GetZoomSize() - 1.0f) * m_backGroundsScrollWeight[i];
+		float scrollX = -m_pCamera->GetPos().x * size * m_backGroundsScrollWeight[i] + m_backGroundsPos[i].x * size + m_backGroundsScrollX[i] * size;
+		m_backGroundsScrollX[i] = int((m_pCamera->GetPos().x * m_backGroundsScrollWeight[i]) / SCREEN_WIDTH) * SCREEN_WIDTH;
 	}
 
 }
@@ -78,9 +81,12 @@ void C_BackgroundManager::Draw(GameState a_gameState)
 		for(int i = 0; i < m_backLayerNum; ++i)
 		{
 			size = 1.0f + (zoom - 1.0f) * m_backGroundsScrollWeight[i];
-			float scrollX = -m_pCamera->GetPos().x * size * m_backGroundsScrollWeight[i] + m_backGroundsPos[i].x * size;
+			float scrollX = -m_pCamera->GetPos().x * size * m_backGroundsScrollWeight[i] + m_backGroundsPos[i].x * size - m_backGroundsScrollX[i] * size;
 			DrawTexFromTex(&m_backGrounds[i],
 				{ scrollX, ( -m_pCamera->GetPos().y * m_backGroundsScrollWeight[i] + m_pCamera->GetCameraMinPos().y * m_backGroundsScrollWeight[i]) * zoom + (TOP_EDGE * size - TOP_EDGE) + m_backGroundsPos[i].y * size },
+				size);
+			DrawTexFromTex(&m_backGrounds[i],
+				{ scrollX + SCREEN_WIDTH * size, ( -m_pCamera->GetPos().y * m_backGroundsScrollWeight[i] + m_pCamera->GetCameraMinPos().y * m_backGroundsScrollWeight[i]) * zoom + (TOP_EDGE * size - TOP_EDGE) + m_backGroundsPos[i].y * size },
 				size);
 		}	
 		break;

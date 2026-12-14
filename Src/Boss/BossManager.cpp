@@ -1,10 +1,11 @@
-﻿#include "BossManager.h"
+#include "BossManager.h"
 
-void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, int a_bossNum)
+void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, int a_bossNum)
 {
 	m_pHit = a_pHit;
 	m_pCamera = a_pCamera;
 	m_pPlayer = a_pPlayer;
+	m_pUIManager = a_pUIManager;
 
 	if (m_pBoss != nullptr)m_pBoss->Release();
 	m_pBoss.reset();
@@ -20,7 +21,7 @@ void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPl
 		m_pBoss = nullptr;
 		return;
 	}
-	if (m_pBoss != nullptr)m_pBoss->Init(a_pHit, a_pCamera, a_pPlayer);
+	if (m_pBoss != nullptr)m_pBoss->Init(a_pHit, a_pCamera, a_pPlayer, m_pUIManager);
 }
 
 void C_BossManager::SetBoss(int a_bossNum)
@@ -39,7 +40,7 @@ void C_BossManager::SetBoss(int a_bossNum)
 		m_pBoss = nullptr;
 		return;
 	}
-	if (m_pBoss != nullptr)m_pBoss->Init(m_pHit, m_pCamera, m_pPlayer);
+	if (m_pBoss != nullptr)m_pBoss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 }
 
 

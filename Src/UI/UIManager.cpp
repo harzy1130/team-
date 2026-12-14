@@ -23,6 +23,7 @@ void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const E
 		m_gearStatusUI[i].SetNumberTexture(&m_numberTex);
 		m_gearStatusUI[i].SetFrameTexture(&m_numberFrameTex);
 	}
+	m_aoeUI.Init(a_pCamera);
 }
 
 void C_UIManager::Update(GameState gameState, int stage)
@@ -31,6 +32,7 @@ void C_UIManager::Update(GameState gameState, int stage)
 	m_hintUI.Update(inGame, stage);
 	m_dialogueManager.Update(gameState, stage);
 	if (!inGame && gameState != GameState::Select) return;
+	m_aoeUI.Update();
 
 	m_playerUI.Update();
 	m_damageUI.Update();
@@ -83,6 +85,7 @@ void C_UIManager::Release()
 	m_damageUI.Release();
 	m_effectDmgUI.Release();
 	m_recoveryUI.Release();
+	m_aoeUI.Release();
 }
 
 //ダメージUI生成(値を渡すだけ)
