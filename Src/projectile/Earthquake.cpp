@@ -2,6 +2,9 @@
 #include "Hit/Hit.h"
 #include "Player/PlayerBase.h"
 #include "Boss/BossBase.h"
+#include "Enemy/EnemyBase.h"
+#include"UI/UIManager.h"
+
 
 void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed)
 {
@@ -113,6 +116,7 @@ bool C_Earthquake::HitBoxUpdate()
 
 	if (C_PlayerBase* pPlayer = dynamic_cast<C_PlayerBase*>(m_pColler))
 	{
+		m_pPlayer = pPlayer;
 		m_pHit->BossHitCheck(this);
 		m_pHit->EnemyHitCheck(this);
 	}
@@ -171,8 +175,12 @@ void C_Earthquake::IfHitPlayer(C_PlayerBase* a_pPlayer)
 
 void C_Earthquake::IfHitBoss(C_BossBase* a_pBoss)
 {
+	a_pBoss->TakeDamage(10 + m_pPlayer->GetATK());
+	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(10 + m_pPlayer->GetATK(), { (a_pBoss->GetPos().x + m_pos.x) * 0.5f, (a_pBoss->GetPos().y + m_pos.y) * 0.5f }, a_pBoss->GetLR() > 0, false);
 }
 
 void C_Earthquake::IfHitEnemy(EnemyBase* a_pEnemy)
 {
+	a_pEnemy->TakeDamage(10 + m_pPlayer->GetATK(), a_pEnemy->GetDirection());
+	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(10 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
 }

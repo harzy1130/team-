@@ -176,6 +176,8 @@ void C_Armory::DisplayArmory()
 	if (GetAsyncKeyState(VK_TAB) & 0x8000 && !m_kyDown) {
 		if (m_bArmoryOpen) {
 			ReflectGear();
+			m_pPlayer->StatusUpdate();
+			m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
 		}
 		else
 		{
@@ -196,7 +198,7 @@ void C_Armory::DisplayArmory()
 //ギアの変更結果をプレイヤーに反映させる
 void C_Armory::ReflectGear()
 {
-	//ギアAの装備
+	//ギアの装備
 	switch (m_playerGear[0].index)
 	{
 	case 0:
@@ -208,10 +210,22 @@ void C_Armory::ReflectGear()
 	case 2:
 		m_pPlayer->SetGearA(std::make_unique<C_Gear2>());
 		break;
+	case 3:
+		m_pPlayer->SetGearA(std::make_unique<C_Gear3>());
+		break;
+	case 4:
+		m_pPlayer->SetGearA(std::make_unique<C_Gear4>());
+		break;
+	case 5:
+		m_pPlayer->SetGearA(std::make_unique<C_Gear5>());
+		break;
+	case 6:
+		//m_pPlayer->SetGearA(std::make_unique<C_Gear6>());
+		break;
 	default:
+		m_pPlayer->SetGearA(std::make_unique<C_Gear0>());
 		break;
 	}
-	
 
 	//ギアBの装備
 	switch (m_playerGear[1].index)
@@ -225,7 +239,136 @@ void C_Armory::ReflectGear()
 	case 2:
 		m_pPlayer->SetGearB(std::make_unique<C_Gear2>());
 		break;
+	case 3:
+		m_pPlayer->SetGearB(std::make_unique<C_Gear3>());
+		break;
+	case 4:
+		m_pPlayer->SetGearB(std::make_unique<C_Gear4>());
+		break;
+	case 5:
+		m_pPlayer->SetGearB(std::make_unique<C_Gear5>());
+		break;
+	case 6:
+		//m_pPlayer->SetGearB(std::make_unique<C_Gear6>());
+		break;
 	default:
+		m_pPlayer->SetGearB(std::make_unique<C_Gear0>());
+		break;
+	}
+
+	//ギアCの装備
+	switch (m_playerGear[2].index)
+	{
+	case 0:
+		m_pPlayer->SetGearC(std::make_unique<C_Gear0>());
+		break;
+	case 1:
+		m_pPlayer->SetGearC(std::make_unique<C_Gear1>());
+		break;
+	case 2:
+		m_pPlayer->SetGearC(std::make_unique<C_Gear2>());
+		break;
+	case 3:
+		m_pPlayer->SetGearC(std::make_unique<C_Gear3>());
+		break;
+	case 4:
+		m_pPlayer->SetGearC(std::make_unique<C_Gear4>());
+		break;
+	case 5:
+		m_pPlayer->SetGearC(std::make_unique<C_Gear5>());
+		break;
+	case 6:
+		//m_pPlayer->SetGearC(std::make_unique<C_Gear6>());
+		break;
+	default:
+		m_pPlayer->SetGearC(std::make_unique<C_Gear0>());
+		break;
+	}
+
+	//ギアDの装備
+	switch (m_playerGear[3].index)
+	{
+	case 0:
+		m_pPlayer->SetGearD(std::make_unique<C_Gear0>());
+		break;
+	case 1:
+		m_pPlayer->SetGearD(std::make_unique<C_Gear1>());
+		break;
+	case 2:
+		m_pPlayer->SetGearD(std::make_unique<C_Gear2>());
+		break;
+	case 3:
+		m_pPlayer->SetGearD(std::make_unique<C_Gear3>());
+		break;
+	case 4:
+		m_pPlayer->SetGearD(std::make_unique<C_Gear4>());
+		break;
+	case 5:
+		m_pPlayer->SetGearD(std::make_unique<C_Gear5>());
+		break;
+	case 6:
+		//m_pPlayer->SetGearD(std::make_unique<C_Gear6>());
+		break;
+	default:
+		m_pPlayer->SetGearD(std::make_unique<C_Gear0>());
+		break;
+	}
+
+	//ギアEの装備
+	switch (m_playerGear[4].index)
+	{
+	case 0:
+		m_pPlayer->SetGearE(std::make_unique<C_Gear0>());
+		break;
+	case 1:
+		m_pPlayer->SetGearE(std::make_unique<C_Gear1>());
+		break;
+	case 2:
+		m_pPlayer->SetGearE(std::make_unique<C_Gear2>());
+		break;
+	case 3:
+		m_pPlayer->SetGearE(std::make_unique<C_Gear3>());
+		break;
+	case 4:
+		m_pPlayer->SetGearE(std::make_unique<C_Gear4>());
+		break;
+	case 5:
+		m_pPlayer->SetGearE(std::make_unique<C_Gear5>());
+		break;
+	case 6:
+		//m_pPlayer->SetGearE(std::make_unique<C_Gear6>());
+		break;
+	default:
+		m_pPlayer->SetGearE(std::make_unique<C_Gear0>());
+		break;
+	}
+
+	//ギアFの装備
+	switch (m_playerGear[5].index)
+	{
+	case 0:
+		m_pPlayer->SetGearF(std::make_unique<C_Gear0>());
+		break;
+	case 1:
+		m_pPlayer->SetGearF(std::make_unique<C_Gear1>());
+		break;
+	case 2:
+		m_pPlayer->SetGearF(std::make_unique<C_Gear2>());
+		break;
+	case 3:
+		m_pPlayer->SetGearF(std::make_unique<C_Gear3>());
+		break;
+	case 4:
+		m_pPlayer->SetGearF(std::make_unique<C_Gear4>());
+		break;
+	case 5:
+		m_pPlayer->SetGearF(std::make_unique<C_Gear5>());
+		break;
+	case 6:
+		//m_pPlayer->SetGearF(std::make_unique<C_Gear6>());
+		break;
+	default:
+		m_pPlayer->SetGearF(std::make_unique<C_Gear0>());
 		break;
 	}
 }
@@ -266,9 +409,10 @@ void C_Armory::MatrixUpdate()
 	//ギアステータスUI用
 	for (int i = 0; i < m_GearStatusNum; i++)
 	{
+		Math::Vector2 size = { 1.0f, 1.0f };
 		m_transMat = Math::Matrix::CreateTranslation(
 			m_iconPos[i].x, m_iconPos[i].y, 0);
-		m_scaleMat = Math::Matrix::CreateScale(1, 1, 1.0f);
+		m_scaleMat = Math::Matrix::CreateScale(size.x, size.y, 1.0f);
 		m_gearStatusMat[i] = m_scaleMat * m_transMat;
 	}
 }
@@ -355,6 +499,7 @@ void C_Armory::MouseSetGear()
 					}
 					m_playerGear[i].index = j;
 					m_mouseMode = Normal;
+					ReflectGear();
 					break;
 				}
 			}
@@ -382,33 +527,42 @@ bool C_Armory::ButtonCheck(Math::Vector2 a_pos, Math::Vector2 a_size)
 
 void C_Armory::CreateGearStatusUI()
 {
-	m_gearStatusSum = m_pPlayer->GetGearA()->get()->GetGearStatus() + m_pPlayer->GetGearB()->get()->GetGearStatus();
+	m_gearStatusSum = { 0,0,0,0,0,0,0,0,0,0,0,0 };
+	
+	if(m_pPlayer->GetGearA()->get())m_gearStatusSum += m_pPlayer->GetGearA()->get()->GetGearStatus();
+	if(m_pPlayer->GetGearB()->get())m_gearStatusSum += m_pPlayer->GetGearB()->get()->GetGearStatus();
+	if(m_pPlayer->GetGearC()->get())m_gearStatusSum += m_pPlayer->GetGearC()->get()->GetGearStatus();
+	if(m_pPlayer->GetGearD()->get())m_gearStatusSum += m_pPlayer->GetGearD()->get()->GetGearStatus();
+	if(m_pPlayer->GetGearE()->get())m_gearStatusSum += m_pPlayer->GetGearE()->get()->GetGearStatus();
+	if(m_pPlayer->GetGearF()->get())m_gearStatusSum += m_pPlayer->GetGearF()->get()->GetGearStatus();
 
 	//装備の増加ステータス表示
+	Math::Vector2 size = { 0.6f, 0.6f };
 	//MaxHP
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.maxHp, m_gearStatusPos[0], {0.8f, 0.8f}, {0.196, 0.803, 0.196, 1}, {0, 0, 0, 1}, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.maxHp, m_gearStatusPos[0], size, {0.196, 0.803, 0.196, 1}, {0, 0, 0, 1}, 2.0f, false, false);
 	//Atk
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.atk, m_gearStatusPos[1], {0.8f, 0.8f}, {1, 0.647, 0, 1}, {0, 0, 0, 1}	, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.atk, m_gearStatusPos[1], size, {1, 0.647, 0, 1}, {0, 0, 0, 1}	, 2.0f, false, false);
 	//Def
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.def, m_gearStatusPos[2], {0.8f, 0.8f}, {0, 0.749, 1, 1}, {0, 0, 0, 1}	, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.def, m_gearStatusPos[2], size, {0, 0.749, 1, 1}, {0, 0, 0, 1}	, 2.0f, false, false);
 	//HPRegene
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.hpRegene, m_gearStatusPos[4], {0.8f, 0.8f}, {0, 1, 0, 1}, {0, 0, 0, 1}	, 2.0f, true);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.hpRegene, m_gearStatusPos[4], size, {0, 1, 0, 1}, {0, 0, 0, 1}	, 2.0f, true, false);
 	//msUP
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.msUP, m_gearStatusPos[3], {0.8f, 0.8f}, {0.876, 1, 1, 1}, {0, 0, 0, 1}	, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.msUP, m_gearStatusPos[3], size, {0.876, 1, 1, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
 	//Increased ASP
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.increasedASP, m_gearStatusPos[5], {0.8f, 0.8f}, {1, 0.945, 0.559, 1}, {0, 0, 0, 1}	, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.increasedASP, m_gearStatusPos[5], size, {1, 0.945, 0.559, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
 	//Critical Rate
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.crtRate, m_gearStatusPos[6], {0.8f, 0.8f}, { 1,0.27f,0,1 }, {0, 0, 0, 1}	, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.crtRate, m_gearStatusPos[6], size, { 1,0.27f,0,1 }, {0, 0, 0, 1}	, 2.0f, false, true);
 	//Critical Damage
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.crtDmgP, m_gearStatusPos[7], {0.8f, 0.8f}, { 1,0.27f,0,1 }, {0, 0, 0, 1}	, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.crtDmgP, m_gearStatusPos[7], size, { 1,0.27f,0,1 }, {0, 0, 0, 1}	, 2.0f, false, true);
 	//Life Steal
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.lifStl, m_gearStatusPos[8], {0.8f, 0.8f}, {0.56, 0.16, 0.274, 1}, {0, 0, 0, 1}	, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.lifStl, m_gearStatusPos[8], size, {0.56, 0.16, 0.274, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
 	//状態異常耐性は未実装
-	m_pUIManager->CreateGearStatusUI(30, m_gearStatusPos[9], { 0.8f, 0.8f }, { 0.549, 0.458, 0.788, 1 }, { 0, 0, 0, 1 }, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.effectResistance, m_gearStatusPos[9], size, { 0.549, 0.458, 0.788, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
 	//ドロップ率UPは未実装
-	m_pUIManager->CreateGearStatusUI(50, m_gearStatusPos[10], { 0.8f, 0.8f }, { 0.443, 0.172, 0.411, 1 }, { 0, 0, 0, 1 }, 2.0f, false);
-	//重さ
-	m_pUIManager->CreateGearStatusUI(20, m_gearStatusPos[11], { 0.8f, 0.8f }, { 0.349, 0.396, 0.474, 1 }, { 0, 0, 0, 1 }, 2.0f, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[10], size, { 0.443, 0.172, 0.411, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
+	//スキルヘイスト
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.skillHaste, m_gearStatusPos[11], size, {0.345, 0.635, 0.760, 1}, {0, 0, 0, 1}, 2.0f, false, false);
+
 }
 
 

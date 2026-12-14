@@ -8,6 +8,7 @@
 #include"Effect/effect.h"
 #include "Gear/Gear1.h"
 #include "Gear/Gear2.h"
+#include "Gear/Gear3.h"
 
 enum E_MoveMode
 {
@@ -38,6 +39,8 @@ public:
 	//スキル関係
 	virtual void SkillUpdate();
 
+	//ステータ
+	virtual void StatusUpdate()final;
 
     // 被ダメージの共通処理。防御力・無敵時間・HP 減少・死亡を処理する。
     //bool TakeDamage(float rawDamage, HitBase* a_pHit);
@@ -79,7 +82,14 @@ public:
 	//gear関係
 	virtual std::unique_ptr<C_GearBase>* GetGearA() final { return &m_pGearA; }
 	virtual std::unique_ptr<C_GearBase>* GetGearB() final { return &m_pGearB; }
-
+	virtual std::unique_ptr<C_GearBase>* GetGearC() final { return &m_pGearC; }
+	virtual std::unique_ptr<C_GearBase>* GetGearD() final { return &m_pGearD; }
+	virtual std::unique_ptr<C_GearBase>* GetGearE() final { return &m_pGearE; }
+	virtual std::unique_ptr<C_GearBase>* GetGearF() final { return &m_pGearF; }
+	//クラス参照関係
+	virtual C_Hit* GetHitClass()final { return m_pHit; }
+	virtual C_Camera* GetCameraClass()final { return m_pCamera; }
+	virtual C_UIManager* GetUIManagerClass()final { return m_pUIManager; }
 
 	//セッター
 	//生存
@@ -120,6 +130,10 @@ public:
 	//装備のポインタをセットする関数
 	virtual void SetGearA(std::unique_ptr<C_GearBase> a_pGear)final;
 	virtual void SetGearB(std::unique_ptr<C_GearBase> a_pGear)final;
+	virtual void SetGearC(std::unique_ptr<C_GearBase> a_pGear)final;
+	virtual void SetGearD(std::unique_ptr<C_GearBase> a_pGear)final;
+	virtual void SetGearE(std::unique_ptr<C_GearBase> a_pGear)final;
+	virtual void SetGearF(std::unique_ptr<C_GearBase> a_pGear)final;
 
 	//参照する外部クラス
 	virtual void SetHitClass(C_Hit* a_pHit) final { m_pHit = a_pHit; }
@@ -236,7 +250,7 @@ protected:
 	virtual void ExpUpdate()final;
 
 	//ステータス処理
-	virtual void StatusUpdate()final;
+	//virtual void StatusUpdate()final;
 	virtual void CalcGearStatus()final;
 
 	virtual void MoveUpDate();
@@ -248,6 +262,10 @@ protected:
 	//装備用
 	std::unique_ptr<C_GearBase> m_pGearA;
 	std::unique_ptr<C_GearBase> m_pGearB;
+	std::unique_ptr<C_GearBase> m_pGearC;
+	std::unique_ptr<C_GearBase> m_pGearD;
+	std::unique_ptr<C_GearBase> m_pGearE;
+	std::unique_ptr<C_GearBase> m_pGearF;
 	
 	//状態異常用
 	C_Effect m_effect;
