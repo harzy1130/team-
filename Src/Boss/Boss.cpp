@@ -289,9 +289,9 @@ void C_Boss::Earthquake()
 	m_earthquakeCD--;
 	if(m_earthquakeCD < 0)m_earthquakeCD = 0;
 	if(m_moveState != State::earthquake)return;
-	Animation(2.0f, false);
+	Animation(1.0f, false);
 	m_moveCnt--;
-	if(m_moveCnt < 0)
+	if(m_animationFrame == 5)
 	{
 		CauseEarthquake(CHIP_SIZE * 25, 300, 6);
 		StartTired();
