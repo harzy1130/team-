@@ -324,6 +324,9 @@
     <ClInclude Include="Src\UI\AoE.h">
       <Filter>Src\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Src\UI\BossUI.h">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -513,6 +516,9 @@
       <Filter>Src\Player\Gear</Filter>
     </ClCompile>
     <ClCompile Include="Src\UI\AoE.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\BossUI.cpp">
       <Filter>Src\UI</Filter>
     </ClCompile>
   </ItemGroup>

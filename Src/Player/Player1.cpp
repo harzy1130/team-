@@ -99,8 +99,8 @@ void C_Player1::Draw()
 	SHADER.m_spriteShader.DrawTex(m_pTex, 0, 0, &srcRect, &color);
 
 	//DrawAtk();
-	DrawHitBox();
-	m_sword.Draw(m_pAtkTex);
+	//DrawHitBox();
+	//m_sword.Draw(m_pAtkTex);
 
 	//ƒMƒA‚Ì•`‰æ
 	if (m_pGearA)m_pGearA->Draw();

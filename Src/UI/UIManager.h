@@ -7,10 +7,12 @@
 #include "AoE.h"
 #include "HintUI.h"
 #include "DialogueManager.h"
+#include "BossUI.h"
 #include "Constants/Constants.h"
 
 class C_PlayerUI;
 class C_NumberUI;
+class C_BossUI;
 class C_UIManager
 {
 public:
@@ -74,6 +76,8 @@ private:
 	C_DamageUI m_damageUI;
 	C_EffectDmgUI m_effectDmgUI;
 	C_RecoveryUI m_recoveryUI;
+	C_BossUI m_bossUI;
+
 	//êîéöUIóp
 	static const int m_maxNumberUI = 10;
 	C_NumberUI m_numberUI[m_maxNumberUI];

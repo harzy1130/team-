@@ -59,11 +59,13 @@ void C_BossBase::Draw()
 	}
 	else
 	{
-		if (m_animationPattern < 0 || m_animationPattern >= static_cast<int>(m_textureArray.size())) return;
-		if (m_animationFrame < 0 || m_animationFrame >= static_cast<int>(m_textureArray[m_animationPattern].size())) return;
-		DrawTexFromTex(m_textureArray[m_animationPattern][m_animationFrame].get(), m_mat);
+		int frame = m_animationFrame;
+		int pattern = m_animationPattern;
+		if (m_animationPattern < 0 || m_animationPattern > static_cast<int>(m_textureArray.size())) pattern = 0;
+		if (m_animationFrame < 0 || m_animationFrame > static_cast<int>(m_textureArray[m_animationPattern].size())) frame = 0;
+		DrawTexFromTex(m_textureArray[pattern][frame].get(), m_mat);
 	}
-	DrawHitBox();
+	//DrawHitBox();
 }
 
 void C_BossBase::DrawAttackWarning(KdTexture* icon, bool mirrorWithFacing)

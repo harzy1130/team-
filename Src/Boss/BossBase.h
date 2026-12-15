@@ -58,6 +58,8 @@ private:
 protected:
 	// 画像の所有・選択は各ボスに任せ、配置とカメラ倍率だけを共通化する。
 	void DrawAttackWarning(KdTexture* icon, bool mirrorWithFacing = false);
+	// ボスのアニメーションパターンを変更
+	void SetAnimationPattern(int a_pattern) { m_animationPattern = a_pattern; m_animationFrame = 0; m_animationCnt = 0; }
 	// 生存状態から死亡状態へ変化したときだけ呼び出す。
 	virtual void OnDeath() {}
 	// 画像配列読み込み

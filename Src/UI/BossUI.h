@@ -1,18 +1,23 @@
 #pragma once
-#include "Boss/BossBase.h"
 
-class C_BossBase;
+class C_BossManager;
+class C_UIManager;
 class C_BossUI
 {
 public:
 	C_BossUI() {};
 	~C_BossUI() {};
-	void Init(C_BossBase* a_pBoss, C_UIManager* a_pUIManager);
+	void Init(C_BossManager* a_pBossManager, C_UIManager* a_pUIManager);
 	void Update();
 	void Draw();
+	void Release();
 private:
-	C_BossBase* m_pBoss;
-	KdTexture m_bossBarTex;
-	Math::Vector2 m_pos;
+	C_BossManager* m_pBossManager;
+	C_UIManager* m_pUIManager;
+
+	KdTexture m_bossHpGaugeTex;
+	KdTexture m_bossHpHeadTex;
+	KdTexture m_bossHpTailTex;
+	Math::Vector2 m_hpGaugePos;
 	Math::Vector2 m_scale;
 };

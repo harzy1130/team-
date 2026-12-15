@@ -215,6 +215,7 @@
     <ClInclude Include="src\System\Utility\KdUtility.h" />
     <ClInclude Include="src\System\Window\KdGameWindow.h" />
     <ClInclude Include="Src\UI\AoE.h" />
+    <ClInclude Include="Src\UI\BossUI.h" />
     <ClInclude Include="Src\UI\DamageUI.h" />
     <ClInclude Include="Src\UI\EffectDmgUI.h" />
     <ClInclude Include="Src\UI\NumberUI.h" />
@@ -283,6 +284,7 @@
     <ClCompile Include="Src\System\Shader\StandardShader\KdStandardShader.cpp" />
     <ClCompile Include="src\System\Window\KdGameWindow.cpp" />
     <ClCompile Include="Src\UI\AoE.cpp" />
+    <ClCompile Include="Src\UI\BossUI.cpp" />
     <ClCompile Include="Src\UI\DamageUI.cpp" />
     <ClCompile Include="Src\UI\EffectDmgUI.cpp" />
     <ClCompile Include="Src\UI\NumberUI.cpp" />
