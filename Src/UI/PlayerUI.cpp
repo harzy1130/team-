@@ -18,6 +18,9 @@ void C_PlayerUI::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_playerSkillCDTex.Load(path + "PlayerSkillCD.png");
 	m_playerSkillGaugeTex.Load(path + "PlayerSkillGauge.png");
 	m_pPlayerSkillIconTex = a_pPlayer->GetSkillIconTex();
+	m_playerSkillQKeyUITex.Load(path + "PlayerSkillQUI.png");
+	m_playerSkillEKeyUITex.Load(path + "PlayerSkillEUI.png");
+	m_playerSkillShiftKeyUITex.Load(path + "PlayerSkillShiftUI.png");
 
 	m_growTex.Load(path + "Grow.png");
 
@@ -140,6 +143,10 @@ void C_PlayerUI::DrawPlayerSkill()
 	SHADER.m_spriteShader.SetMatrix(mat);
 	SHADER.m_spriteShader.DrawTex(&m_playerSkillCDTex, 0, 0, &Math::Rectangle(0, 0, cdRect.width, cdRect.height * skillCDGauge), &Math::Color(1.0f, 1.0f, 1.0f, 0.4f));
 	DrawTexFromTex(&m_playerSkillFrameTex, m_skillGaugePos);
+	//keyUI‚Ì•`‰æ
+	if (!m_pPlayer->GetGearA()->get()->GetPassiveOnly())DrawTexFromTex(&m_playerSkillQKeyUITex, { m_gearAPos.x , m_gearAPos.y + 42 });
+	if (!m_pPlayer->GetGearB()->get()->GetPassiveOnly())DrawTexFromTex(&m_playerSkillEKeyUITex, { m_gearBPos.x , m_gearBPos.y + 42 });
+	DrawTexFromTex(&m_playerSkillShiftKeyUITex, {m_skillGaugePos.x, m_skillGaugePos.y+42});
 	//CDƒ^ƒCƒ}[(”Žš)‚Ì•`‰æ
 	if (cdNum > 1 && cdNum < 10) {
 		m_pUIManager->CreateNumberUI(cdNum, m_skillGaugePos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);

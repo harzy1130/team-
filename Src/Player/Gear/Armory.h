@@ -63,6 +63,9 @@ private:
 	Math::Vector2 m_armoryPos;
 	KdTexture m_ArmoryBackTex;
 	KdTexture m_gearFrameTex;
+	KdTexture m_gearFrameGTex;
+	KdTexture m_QUiTex;
+	KdTexture m_EUiTex;
 	Math::Matrix m_transMat;
 	Math::Matrix m_scaleMat;
 	Math::Matrix m_Mat;
@@ -70,6 +73,7 @@ private:
 	//装備管理
 	static const int m_GearNum = 21;
 	bool m_bGearOpen[m_GearNum];
+	bool m_bMouseLongPressGear[m_GearNum];
 	KdTexture m_gearTex[m_GearNum];
 	KdTexture m_gearNullTex;
 
@@ -81,19 +85,10 @@ private:
 	Math::Matrix m_playerMat;
 	Math::Vector2 m_playerPos = { -250, 100 };
 	KdTexture m_playerTex;
-	////ギアA
-	//int m_gearAIndex = 0;
-	//Math::Matrix m_gearAMat;
-	//Math::Vector2 m_gearAPos = { -380, 150 };
-	//std::unique_ptr<C_GearBase> m_pGearA;
-	////ギアB
-	//int m_gearBIndex = 0;
-	//Math::Matrix m_gearBMat;
-	//Math::Vector2 m_gearBPos = { -380, 70 };
-	//std::unique_ptr<C_GearBase> m_pGearB;
-
+	
 	//ギア(プレイヤーが装備している)
 	static const int m_PlayerGearNum = 6;
+	bool m_bMouseLongPressPlayerGear[m_PlayerGearNum];
 	S_PlayerGear m_playerGear[m_PlayerGearNum];
 
 	//112 336
@@ -116,10 +111,13 @@ private:
 
 	//マウス
 	Math::Vector2 m_mousePos = { 0, 0 };
+	Math::Matrix m_mouseLongPressMat;
 	E_MouseMode m_mouseMode = Normal;
 	void MouseModeUpdate();
+	void MouseLongPressCheckUpdate();
 	void MouseSetGear();
 	bool m_bMouseDown = false;
+	bool m_bMouseLongPress = false;
 
 	//ギアの重複装備防止
 	void GearSetCheck();
