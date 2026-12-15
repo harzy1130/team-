@@ -70,13 +70,13 @@ void C_GameStateManager::Draw()
 
 void C_GameStateManager::SceneTransDraw()
 {
-	DynamicDraw2D();
-	D3D.SetBackBuffer();
 
 	Math::Vector2 centorPos = { 0,0 };
 
 	if (m_bTransScene || m_sceneTransCnt > 0)
 	{
+		DynamicDraw2D();
+		D3D.SetBackBuffer();
 		for (float y = 0.0f; y < 720.0f; y += tileHeight)
 		{
 			for (float x = 0.0f; x < 1280.0f; x += tileWidth)

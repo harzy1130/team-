@@ -8,10 +8,6 @@ void C_AoEUI::Init(C_Camera* a_pCamera)
 
 void C_AoEUI::Update()
 {
-	if (GetAsyncKeyState('0'))
-	{
-		AddAoE({ 0, -300 }, { 300, 10 }, AoEType::Circle, 60);
-	}
 	for (auto itr = m_aoeDataList.begin();itr != m_aoeDataList.end();)
 	{
 		S_AoEData m_aoe = (*itr);
