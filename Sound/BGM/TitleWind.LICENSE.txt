@@ -1,0 +1,11 @@
+Wind Whoosh Loop
+Artist: SketchMan3
+Source: https://opengameart.org/content/wind-whoosh-loop
+Original file: https://opengameart.org/sites/default/files/wind%20woosh%20loop.ogg
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Game file: TitleWind.wav
+Converted from the original Vorbis OGG (48 kHz stereo) to PCM WAV
+(44.1 kHz, 16-bit stereo). No trimming, time stretching or added fades.
+Used as a looping title-screen wind ambience.
