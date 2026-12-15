@@ -257,8 +257,17 @@ enum ParticleType
 	portal1 = 15,
 	portal2 = 16,
 	dush = 17,
-	landing = 18,
-	dead = 19
+	landingDust = 18,
+	dead = 19,
+	ripples = 20,
+	landingRipples = 21,
+	heal3 = 22,
+	dushChargeStance = 23,
+	meteorStrikeTrail = 24,
+	meteorStrikeSmoke = 25,
+	deadBoss = 26,
+	meteorStrikeFall = 27,
+	meteorStrikeFallShok = 28,
 };
 
 struct S_Config

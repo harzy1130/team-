@@ -1,10 +1,14 @@
 #include"Boss.h"
 #include "SE/SE.h"
+#include"Particle/ParticleManager.h"
 
 void C_Boss::OnDeath()
 {
 	SE.PlayBoss1Defeat();
+	m_particle.UpdateEmitterRequest(ParticleType::deadBoss, m_handle, true, m_pos, { 0,0 }, 0);
 }
+
+C_Boss::C_Boss() :m_particle(C_ParticleManager::GetInstance()){}
 
 void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
@@ -32,6 +36,8 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C
 	m_meteorStrikeCD = 0;
 	m_bSlam = false;
 	MatrixUpdate();
+
+	m_handle = m_particle.PublishHandle();
 }
 
 void C_Boss::Update()
@@ -158,6 +164,11 @@ void C_Boss::ChargeStance()
 	m_chargeCD--;
 	if(m_chargeCD < 0)m_chargeCD = 0;
 	if (m_moveState != State::stance)return;
+	Math::Vector2 hornRelativePos(134, -102);
+	float a = atan2(-102, 134);
+	Math::Vector2 b = { hornRelativePos.x * cos(a),hornRelativePos.y * sin(a) };
+	if (m_moveState == State::stance && m_nextChargeState == State::dashCharge)m_particle.UpdateEmitterRequest(ParticleType::dushChargeStance, m_handle, true, { (m_pos.x + b.x * m_lr),m_pos.y + 110 }, { 0,0 }, 90);
+	if (m_moveState == State::stance && m_nextChargeState == State::jumpCharge)m_particle.UpdateEmitterRequest(ParticleType::dushChargeStance, m_handle, true, { (m_pos.x + b.x * m_lr),m_pos.y + 110 }, { 0,0 }, 90);
 	Animation(1.2f, false);
 	m_moveCnt--;
 	if (m_moveCnt < 0) {
@@ -165,6 +176,9 @@ void C_Boss::ChargeStance()
 		else {
 			StartDashCharge();
 		}
+
+		m_particle.UpdateEmitterRequest(ParticleType::dushChargeStance, m_handle, false, m_pos, { 0,0 }, 0);
+
 		m_animationPattern = AnimationPattern::Charge;
 		m_animationCnt = 0;
 		m_animationFrame = 0;
@@ -325,6 +339,8 @@ void C_Boss::MeteorStrike()
 	m_moveCnt--;
 	if (m_draw.y >= TOP_EDGE && !m_bSlam && m_moveCnt <= 0)
 	{
+		m_particle.UpdateEmitterRequest(meteorStrikeTrail, m_handle, false, m_pos, { 0,0 }, 270);
+
 		m_move.y = 0;
 		m_pos.x = m_pPlayer->GetPos().x;
 		m_bSlam = true;
@@ -338,6 +354,8 @@ void C_Boss::MeteorStrike()
 	}
 	if (m_bSlam)
 	{
+		m_particle.UpdateEmitterRequest(meteorStrikeFall, m_handle, true, m_pos, { 0,0 }, 0);
+
 		m_bodyCopy->SetMove(m_bodyCopy->GetMove().x, m_bodyCopy->GetMove().y - 1);
 		m_bodyCopy->MapHitCheck();
 		if (m_bodyCopy->GetHitRect().bottom)
@@ -355,6 +373,10 @@ void C_Boss::MeteorStrike()
 		m_skillMove.x = 0;
 		if (m_bHitRect.bottom)
 		{
+			m_particle.UpdateEmitterRequest(meteorStrikeFall, m_handle, false, m_pos, { 0,0 }, 0);
+			m_particle.UpdateEmitterRequest(meteorStrikeSmoke, m_handle, true, { m_pos.x,m_pos.y - 60.0f }, { 0,0 }, 0);
+			m_particle.UpdateEmitterRequest(meteorStrikeFallShok, m_handle, true, { m_pos.x,m_pos.y - 12.0f }, { 0,0 }, 0);
+
 			StartWalk();
 			m_pCamera->Shake(50, 5);
 			CauseEarthquake(CHIP_SIZE * 8, 150, 10);
@@ -365,6 +387,9 @@ void C_Boss::MeteorStrike()
 	}
 	else
 	{
+		m_particle.UpdateEmitterRequest(meteorStrikeTrail, m_handle, true, m_pos, { 0,0 }, 270);
+		m_particle.UpdateEmitterRequest(meteorStrikeSmoke, m_handle, false, { 0,0 }, { 0,0 }, 0);
+		m_particle.UpdateEmitterRequest(meteorStrikeFallShok, m_handle, false, { m_pos.x,m_pos.y - 60.0f }, { 0,0 }, 0);
 		if(m_move.y <= 100)
 		{
 			m_move.y = 100;

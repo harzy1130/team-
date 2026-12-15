@@ -1,15 +1,17 @@
 #include"GameStateManager.h"
 #include "Event/Event.h"
+#include"Particle/ParticleManager.h"
 
 C_GameStateManager::C_GameStateManager() :
 	m_gameState(GameState::Title),
 	m_pMap(nullptr),
 	m_pPlayer(nullptr),
 	m_pBlackTex(nullptr),
-	m_bTransScene(false) {
+	m_bTransScene(false),
+	m_particle(C_ParticleManager::GetInstance()) {
 }
 
-void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent, C_ParticleManager* a_pParticle)
+void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent)
 {
 	m_renderTex.CreateRenderTarget(SCREEN_WIDTH, SCREEN_HEIGHT);
 
@@ -20,9 +22,7 @@ void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossMana
 	m_pCamera = a_pCamera;
 	m_pBack = a_pBack;
 	m_pEnemy = a_pEnemy;
-    m_pEvent = a_pEvent;
-	m_pParticle = a_pParticle;
-
+	m_pEvent = a_pEvent;
 
 	m_spiralPos = { 0,0 };
 	m_ren.scale = 1.0f;
@@ -30,24 +30,24 @@ void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossMana
 	m_ren.angle = 0.0f;
 	m_ren.anglePow = 0.0f;
 
-	for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
-	{
-		if (i == StageNum::Tutorial)
-		{
-			m_stageInfo[static_cast<StageNum>(i)].unlock = true;
-			m_stageInfo[static_cast<StageNum>(i)].clear = false;
-			continue;
-		}
-		m_stageInfo[static_cast<StageNum>(i)].unlock = false;
-		m_stageInfo[static_cast<StageNum>(i)].clear = false;
-	}
-		
-	//全部解放、クリア
 	//for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
 	//{
-	//	m_stageInfo[static_cast<StageNum>(i)].unlock = true;
-	//	m_stageInfo[static_cast<StageNum>(i)].clear = true;
+	//	if (i == StageNum::Tutorial)
+	//	{
+	//		m_stageInfo[static_cast<StageNum>(i)].unlock = true;
+	//		m_stageInfo[static_cast<StageNum>(i)].clear = false;
+	//		continue;
+	//	}
+	//	m_stageInfo[static_cast<StageNum>(i)].unlock = false;
+	//	m_stageInfo[static_cast<StageNum>(i)].clear = false;
 	//}
+
+	//全部解放、クリア
+	for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
+	{
+		m_stageInfo[static_cast<StageNum>(i)].unlock = true;
+		m_stageInfo[static_cast<StageNum>(i)].clear = true;
+	}
 }
 
 void C_GameStateManager::Draw()
@@ -201,7 +201,7 @@ void C_GameStateManager::SceneTransEffect()
 	default:
 		break;
 	}
-	
+
 	m_ren.scale += m_ren.scalePow;
 	m_ren.angle += m_ren.anglePow;
 
@@ -256,7 +256,7 @@ void C_GameStateManager::UpdateSceneTrans()
 			if (m_nextStage == StageNum::stageSelect)m_gameState = GameState::Select;
 			else m_gameState = GameState::Game;
 
-			m_pParticle->RebuildPortal();
+			m_particle.RebuildPortal();
 		}
 		break;
 	case TransInfo::Open:
@@ -288,7 +288,7 @@ void C_GameStateManager::UpdateState()
 		m_pMap->Create();
 
 		m_gameState = GameState::Select;
-		m_pParticle->RebuildPortal();
+		m_particle.RebuildPortal();
 		break;
 	default:
 		break;
@@ -302,7 +302,7 @@ void C_GameStateManager::DynamicDraw2D()
 	m_pBack->Draw(static_cast<GameState>(m_gameState));
 	m_pMap->Draw();
 	m_pEnemy->Draw();
-    if (m_gameState == GameState::Game && m_pEvent != nullptr) m_pEvent->DrawWorld();
+	if (m_gameState == GameState::Game && m_pEvent != nullptr) m_pEvent->DrawWorld();
 	m_pPlayer->Draw();
 	//m_pBossManager->Draw();
 	m_pUIManager->Draw();
@@ -447,10 +447,11 @@ void C_GameStateManager::DebugKey()
 		if (m_gameState != GameState::Game || m_pMap->GetStageNum() != StageNum::Test)
 		{
 			m_pPlayer->SetPos(0, 0);
-
 			m_pMap->SetStageNum(StageNum::Test);
 			m_pMap->Load();
 			m_pMap->Create();
+
+			m_particle.RebuildPortal();
 
 			SetGameState(GameState::Game);
 		}

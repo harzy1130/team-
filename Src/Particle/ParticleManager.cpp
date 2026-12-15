@@ -14,6 +14,9 @@ void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_Playe
 	m_pMap = a_pMap;
 	m_pPlayer = a_pPlayer;
 	m_pCamera = a_pCamera;
+	//m_pBossManager = a_pBossManager;
+	//m_pBossManager->SetBoss(1);
+	//m_pBoss = m_pBossManager->GetBoss();
 	m_pEffect = m_pPlayer->GetEffect();
 
 	std::string path = "Src/Particle/Texture/";
@@ -28,10 +31,14 @@ void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_Playe
 	m_glowTex.Load(path + "grow.png");
 	m_portal1Tex.Load(path + "portal1.png");
 	m_portal2Tex.Load(path + "portal2.png");
+	m_circleTex.Load(path + "circle.png");
+	m_fireTex.Load(path + "fire.png");
+	m_lightningTex.Load(path + "lightning.png");
 
 	LoadConfig();
 
 	m_playerHandle = PublishHandle();
+	m_bossHandle = PublishHandle();
 	RebuildPortal();
 }
 
@@ -92,6 +99,10 @@ void C_ParticleManager::Release()
 	m_starTex.Release();
 	m_glowTex.Release();
 	m_portal1Tex.Release();
+	m_portal2Tex.Release();
+	m_circleTex.Release();
+	m_fireTex.Release();
+	m_lightningTex.Release();
 }
 
 void C_ParticleManager::UpdatePortal()
@@ -182,6 +193,9 @@ void C_ParticleManager::LoadConfig()
 		else if (vec[1] == "grow")tex = &m_glowTex;
 		else if (vec[1] == "portal1")tex = &m_portal1Tex;
 		else if (vec[1] == "portal2")tex = &m_portal2Tex;
+		else if (vec[1] == "circle")tex = &m_circleTex;
+		else if (vec[1] == "fire")tex = &m_fireTex;
+		else if (vec[1] == "lightning")tex = &m_lightningTex;
 
 		BlendMode blend = BlendMode::Alpha;
 		if (vec[2] == "Alpha")blend = BlendMode::Alpha;
@@ -252,10 +266,23 @@ void C_ParticleManager::UpdatePlayer()
 	bool AtkDown = GetAsyncKeyState('O') & 0x8000;
 
 	//着地のときのパーティクル
-	UpdateEmitterRequest(ParticleType::dust, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
+	if (m_pGame->GetGameState() == GameState::Game)
+	{
+		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
+		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), 0);
+
+		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
+		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
+	}
+	if (m_pGame->GetGameState() == GameState::Select)
+	{
+		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
+		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), 0);
+	}
+
 	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, m_pPlayer->GetPos(), m_pPlayer->GetMove(), -GetPlayerDirection());
-	UpdateEmitterRequest(ParticleType::landing, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), 0);
 	UpdateEmitterRequest(ParticleType::dead, m_playerHandle, dead, m_pPlayer->GetPos(), m_pPlayer->GetMove(), 0);
+
 	UpdateEmitterRequest(ParticleType::atkUp, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::atkUp2, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 
@@ -266,13 +293,14 @@ void C_ParticleManager::UpdatePlayer()
 	UpdateEmitterRequest(ParticleType::poison2, m_playerHandle, poisning, m_pPlayer->GetPos(), { 0,0 }, 0);
 
 	UpdateEmitterRequest(ParticleType::heal, m_playerHandle, debug, m_pPlayer->GetPos(), { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::heal2, m_playerHandle, debug, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y + 20 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::heal2, m_playerHandle, debug, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::heal3, m_playerHandle, debug, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::burn, m_playerHandle, burn, m_pPlayer->GetPos(), { 0,0 }, 0);
 
 	UpdateEmitterRequest(ParticleType::atkDown, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::atkDown2, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::star, m_playerHandle, heal, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60 }, { 0,0 }, 145);
+	//UpdateEmitterRequest(ParticleType::star, m_playerHandle, heal, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60 }, { 0,0 }, 145);
 
 	if (heal)
 	{
@@ -353,6 +381,19 @@ void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::V
 		particle.pos = { particle.pos.x + 40.0f * cos(angle),particle.pos.y + 40.0f * sin(angle) };
 		particle.move = { speed * cos(angle),speed * sin(angle) };
 	}
+	if (particle.type == ParticleType::dushChargeStance)
+	{
+		float angle = ToRadians(Rnd() * 360);
+		particle.pos = { particle.pos.x + 160 * cos(angle),particle.pos.y + 100 * sin(angle) };
+		particle.move = { speed * -cos(angle),speed * -sin(angle) };
+	}
+	if (particle.type == ParticleType::deadBoss)
+	{
+		float angle = ToRadians(Rnd() * 360);
+		particle.pos = { particle.pos.x + 30 * cos(angle),particle.pos.y + 30 * sin(angle) };
+		particle.BasePos = particle.pos;
+	}
+
 
 	m_particles.push_back(particle);
 }
@@ -410,13 +451,13 @@ void C_ParticleManager::RebuildPortal()
 				switch (m_pMap->GetData(h, w))
 				{
 				case MapChip::gate1:
-					CreatePortal(MapChip::gate1, StageNum::stage1, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 15.0f });
+					CreatePortal(MapChip::gate1, StageNum::stage1, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 25.0f });
 					break;
 				case MapChip::gate2:
-					CreatePortal(MapChip::gate2, StageNum::stage2, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 15.0f });
+					CreatePortal(MapChip::gate2, StageNum::stage2, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 25.0f });
 					break;
 				case MapChip::gateTutorial:
-					CreatePortal(MapChip::gateTutorial, StageNum::Tutorial, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 15.0f });
+					CreatePortal(MapChip::gateTutorial, StageNum::Tutorial, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 25.0f });
 					break;
 				}
 			}
@@ -424,7 +465,7 @@ void C_ParticleManager::RebuildPortal()
 			{
 				if (m_pMap->GetData(h, w) == MapChip::exitGate)
 				{
-					CreatePortal(MapChip::exitGate, static_cast<StageNum>(m_pMap->GetStageNum()), { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 15.0f });
+					CreatePortal(MapChip::exitGate, static_cast<StageNum>(m_pMap->GetStageNum()), { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 25.0f });
 				}
 			}
 		}
@@ -502,6 +543,20 @@ void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, 
 	}
 }
 
+void C_ParticleManager::SpawnEnemyDeath(Math::Vector2 pos, int dir, int handle, int enemyType)
+{
+	ParticleType type;
+	switch (enemyType)
+	{
+		//case 1: type = ParticleType::enemyDeathGoat; break;
+		//case 2: type = ParticleType::enemyDeathScorpion; break;
+	default: return;
+	}
+	const float angle = dir < 0 ? 180.0f : 0.0f;
+	startEmitter(type, handle, pos, angle);
+
+}
+
 void C_ParticleManager::UpdateParticle()
 {
 	for (auto& particle : m_particles)
@@ -524,12 +579,15 @@ void C_ParticleManager::UpdateParticle()
 
 			if (particle.type == ParticleType::heal2)
 			{
-				//particle.pos = m_pPlayer->GetPos();
+				particle.pos = { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y + 30 };
 				float alpha = 0;
 				float halfLife = config->lifeSpan / 2.0f;
-				if (particle.age <= halfLife)alpha = (particle.age / halfLife) * 0.2f;
-				else alpha = (particle.lifeSpan / halfLife) * 0.2f;
-				particle.alpha = Clamp(alpha, 0.2f, 0.0f);
+				if (particle.age <= halfLife)alpha = (particle.age / halfLife) * 0.3f;
+				else alpha = (particle.lifeSpan / halfLife) * 0.3f;
+				particle.alpha = Clamp(alpha, 0.3f, 0.0f);
+			}
+			if (particle.type == ParticleType::heal3)
+			{
 			}
 
 			if (particle.type == ParticleType::dust)ToAmplitudeY(particle);
@@ -549,6 +607,15 @@ void C_ParticleManager::UpdateParticle()
 				{
 					particle.move = particle.BaseMove;
 					ToAmplitudeX(particle);
+				}
+			}
+
+			if (particle.type == ParticleType::deadBoss)
+			{
+				if (particle.age >= 45)
+				{
+					ToAmplitudeX(particle);
+					particle.move = { 0,0.7f };
 				}
 			}
 			particle.lifeSpan--;
