@@ -59,11 +59,16 @@ void C_BossBase::Draw()
 	}
 	else
 	{
-		int frame = m_animationFrame;
-		int pattern = m_animationPattern;
-		if (m_animationPattern < 0 || m_animationPattern > static_cast<int>(m_textureArray.size())) pattern = 0;
-		if (m_animationFrame < 0 || m_animationFrame > static_cast<int>(m_textureArray[m_animationPattern].size())) frame = 0;
-		DrawTexFromTex(m_textureArray[pattern][frame].get(), m_mat);
+		// 配列の範囲外なら先頭のパターン・フレームを使う。
+		const int pattern = m_animationPattern >= 0 && m_animationPattern < static_cast<int>(m_textureArray.size())
+			? m_animationPattern : 0;
+		const auto& frames = m_textureArray[pattern];
+		if (!frames.empty())
+		{
+			const int frame = m_animationFrame >= 0 && m_animationFrame < static_cast<int>(frames.size())
+				? m_animationFrame : 0;
+			DrawTexFromTex(frames[frame].get(), m_mat);
+		}
 	}
 	//DrawHitBox();
 }
@@ -202,3 +207,4 @@ void C_BossBase::SetHp(int a_hp)
 		if (wasAlive) OnDeath();
 	}
 }
+

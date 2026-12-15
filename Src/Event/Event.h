@@ -25,6 +25,7 @@ public:
 
 private:
     bool ShowTutorialDialogue();
+	bool ShowTeleportDialogue();
     C_UIManager* m_ui = nullptr;
     const HitBase* m_player = nullptr;
     C_Map* m_map = nullptr;

@@ -17,7 +17,7 @@ namespace
     constexpr int TopMargin = 8;
     constexpr int SideMargin = 8;
     constexpr int KeyTravel = 5;
-    // Stage11.csv の最初の山（0始まり18列目）の一歩手前で表示を切り替える。
+    // Stage3.csv の最初の山（0始まり18列目）の一歩手前で表示を切り替える。
     const float TutorialJumpDashStartX = LEFT_EDGE + CHIP_SIZE * 17.0f;
     // 対岸の山は34列目、戦闘用の平地は42列目から始まる。
     const float TutorialLandingStartX = LEFT_EDGE + CHIP_SIZE * 34.0f - CHIP_RADIUS;
@@ -129,10 +129,11 @@ void HintUI::UpdateTutorialPhase(bool inGame)
         m_tutorialPhase = TutorialPhase::MoveJump;
         return;
     }
-    // 指定した奥の三体を倒した時だけチュートリアルの操作表示を終了する。
+    // 先頭の武器練習用の山羊を除き、最後の山羊2体とサソリ2体の撃破を確認する。
     if (m_enemies != nullptr && m_enemies->GetStage() == StageNum::Tutorial
-        && m_enemies->GetSpawnCount() >= 4
-        && m_enemies->IsSpawnDefeated(1) && m_enemies->IsSpawnDefeated(2) && m_enemies->IsSpawnDefeated(3))
+        && m_enemies->GetSpawnCount() >= 5
+        && m_enemies->IsSpawnDefeated(1) && m_enemies->IsSpawnDefeated(2)
+        && m_enemies->IsSpawnDefeated(3) && m_enemies->IsSpawnDefeated(4))
         m_tutorialPhase = TutorialPhase::Completed;
     if (m_tutorialPhase == TutorialPhase::Completed) return;
 

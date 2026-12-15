@@ -6,6 +6,7 @@
 #include"RecoveryUI.h"
 #include "AoE.h"
 #include "HintUI.h"
+#include "TitleUI.h"
 #include "DialogueManager.h"
 #include "BossUI.h"
 #include "Constants/Constants.h"
@@ -22,6 +23,8 @@ public:
 	void Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies = nullptr);
 	void Update(GameState gameState, int stage);
 	void Draw();
+    TitleUI::Action ConsumeTitleAction() { return m_titleUI.ConsumeAction(); }
+    void ShowTitleMessage(const std::string& message) { m_titleUI.ShowMessage(message); }
 	void DrawAoE() { m_aoeUI.Draw(); };
 	void UpdateDialogueCamera();
     void DrawTalkPrompt(const Math::Vector2& worldPosition) const;
@@ -70,6 +73,8 @@ public:
 	void RemoveAoE(int a_id) { m_aoeUI.RemoveAoE(a_id); }
 
 private:
+    TitleUI m_titleUI;
+    GameState m_currentState = GameState::Title;
 	HintUI m_hintUI;
 	DialogueManager m_dialogueManager;
 	C_PlayerUI m_playerUI;

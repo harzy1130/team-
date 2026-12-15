@@ -62,7 +62,7 @@ private:
 
 	KdTexture* m_pBlackTex;
 	StageNum m_nextStage{};
-	TransInfo m_transState;
+	TransInfo m_transState = TransInfo::NotTrans;
 	int m_gameState;
 	float m_alpha = 0.0f;
 	float m_sceneTransCnt = 0;
@@ -73,6 +73,8 @@ private:
 
 	void UpdateSceneTrans();
 	void UpdateState();
+    void PlaceTutorialPlayer();
+    bool EnterFromTitle(int stage);
 	void DynamicDraw2D();
 
 	void StageTrans();

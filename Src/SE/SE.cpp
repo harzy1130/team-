@@ -1,11 +1,10 @@
-ï»¿#include "Pch.h"
+#include "Pch.h"
 #include "SE.h"
 
 namespace
 {
-    constexpr float BgmVolume = 0.35f;
-    constexpr int BgmReturnDelayFrames = 60 * 3; // 60 FPSã§è„±æˆ¦å¾Œ3ç§’å¾…æ©Ÿã™ã‚‹ã€‚
-    constexpr int BgmFadeOutFrames = 60; // 60 FPSã§ç´„1ç§’ã‹ã‘ã¦æ¶ˆéŸ³ã™ã‚‹ã€‚
+    constexpr int BgmReturnDelayFrames = 60 * 3; // 60 FPS‚Å’EíŒã3•b‘Ò‹@‚·‚éB
+    constexpr int BgmFadeOutFrames = 60; // 60 FPS‚Å–ñ1•b‚©‚¯‚ÄÁ‰¹‚·‚éB
 
     std::shared_ptr<KdSoundInstance> LoadSound(const char* path)
     {
@@ -24,13 +23,14 @@ namespace
 bool C_SE::Init(const char* titleBgmPath)
 {
     Release();
-    // äº¤æˆ¦é–‹å§‹æ™‚ã®èª­ã¿è¾¼ã¿åœæ­¢ã‚’é¿ã‘ã‚‹ãŸã‚ã€èµ·å‹•æ™‚ã«å…¨éŸ³æºã‚’ç”¨æ„ã™ã‚‹ã€‚
+    // ŒğíŠJn‚Ì“Ç‚İ‚İ’â~‚ğ”ğ‚¯‚é‚½‚ßA‹N“®‚É‘S‰¹Œ¹‚ğ—pˆÓ‚·‚éB
     m_boss1Defeat = LoadSound("Sound/Boss1Defeat.wav");
+    if (m_boss1Defeat) m_boss1Defeat->SetVolume(m_seVolume);
     m_stageSelectBgm = LoadSound("Sound/BGM/01_Solemn_Theme.wav");
     m_normalBgm = LoadSound("Sound/BGM/02_Exploration_Stars.wav");
     m_battleBgm = LoadSound("Sound/BGM/03_Battle.wav");
     m_bossBattleBgm = LoadSound("Sound/BGM/04_Boss_Battle.wav");
-    // éŸ³æºã ã‘ã‚’æº–å‚™ã—ã€å†ç”Ÿã™ã‚‹æ›²ã¯ Scene ã®çŠ¶æ…‹ã‹ã‚‰é¸ã¶ã€‚
+    // ‰¹Œ¹‚¾‚¯‚ğ€”õ‚µAÄ¶‚·‚é‹È‚Í Scene ‚Ìó‘Ô‚©‚ç‘I‚ÔB
     if (titleBgmPath != nullptr && titleBgmPath[0] != '\0')
         m_titleBgm = LoadSound(titleBgmPath);
     return m_boss1Defeat != nullptr && m_stageSelectBgm != nullptr
@@ -39,7 +39,7 @@ bool C_SE::Init(const char* titleBgmPath)
 
 void C_SE::UpdateBgm(BgmContext context, bool inCombat)
 {
-    // è„±æˆ¦å¾…æ©Ÿã¯æ¢ç´¢ä¸­ã ã‘ä½¿ã„ã€ã‚¿ã‚¤ãƒˆãƒ«ãƒ»é¸æŠãƒ»ãƒœã‚¹æˆ¦ã¸æŒã¡è¶Šã•ãªã„ã€‚
+    // ’Eí‘Ò‹@‚Í’Tõ’†‚¾‚¯g‚¢Aƒ^ƒCƒgƒ‹E‘I‘ğEƒ{ƒXí‚Ö‚¿‰z‚³‚È‚¢B
     if (context != BgmContext::Field) m_combatReleaseFramesRemaining = 0;
     else if (inCombat) m_combatReleaseFramesRemaining = BgmReturnDelayFrames;
     else if (m_combatReleaseFramesRemaining > 0) --m_combatReleaseFramesRemaining;
@@ -53,34 +53,35 @@ void C_SE::UpdateBgm(BgmContext context, bool inCombat)
         next = (inCombat || m_combatReleaseFramesRemaining > 0) ? BgmTrack::Battle : BgmTrack::Normal;
         break;
     }
-    // ã‚¿ã‚¤ãƒˆãƒ«ã¸æˆ»ã£ãŸã¨ãã¯ã€ä»–ã®æ›²ã‚’å³åº§ã«æ­¢ã‚ã¦é¢¨ã®éŸ³ã¸æˆ»ã™ã€‚
+    // ƒ^ƒCƒgƒ‹‚Ö–ß‚Á‚½‚Æ‚«‚ÍA‘¼‚Ì‹È‚ğ‘¦À‚É~‚ß‚Ä•—‚Ì‰¹‚Ö–ß‚·B
     if (context == BgmContext::Title && m_currentBgm != BgmTrack::Title && m_currentBgm != BgmTrack::None)
         StopBgm();
     const auto currentSound = GetBgmSound(m_currentBgm);
     if (next == m_currentBgm)
     {
-        // è„±æˆ¦å¾Œã®ãƒ•ã‚§ãƒ¼ãƒ‰ä¸­ã«å†äº¤æˆ¦ã—ãŸã‚‰ã€å†ç”Ÿä½ç½®ã‚’ä¿ã£ã¦éŸ³é‡ã‚’æˆ»ã™ã€‚
+        // ’EíŒã‚ÌƒtƒF[ƒh’†‚ÉÄŒğí‚µ‚½‚çAÄ¶ˆÊ’u‚ğ•Û‚Á‚Ä‰¹—Ê‚ğ–ß‚·B
         if (m_bgmFadeFrames > 0)
         {
             --m_bgmFadeFrames;
-            if (currentSound) currentSound->SetVolume(BgmVolume
+            if (currentSound) currentSound->SetVolume(m_bgmVolume
                 * (1.0f - static_cast<float>(m_bgmFadeFrames) / BgmFadeOutFrames));
         }
+        else if (currentSound) currentSound->SetVolume(m_bgmVolume);
         return;
     }
     if (m_currentBgm != BgmTrack::None && currentSound)
     {
         ++m_bgmFadeFrames;
-        currentSound->SetVolume(BgmVolume
+        currentSound->SetVolume(m_bgmVolume
             * (1.0f - static_cast<float>(m_bgmFadeFrames) / BgmFadeOutFrames));
         if (m_bgmFadeFrames < BgmFadeOutFrames) return;
     }
-    // ç„¡éŸ³ã¾ã§ä¸‹ã’ã¦ã‹ã‚‰åœæ­¢ã—ã€æ¬¡ã®æ›²ã‚’é–‹å§‹ã™ã‚‹ã€‚
+    // –³‰¹‚Ü‚Å‰º‚°‚Ä‚©‚ç’â~‚µAŸ‚Ì‹È‚ğŠJn‚·‚éB
     StopBgm();
     m_currentBgm = next;
     const auto sound = GetBgmSound(next);
     if (!sound) return;
-    sound->SetVolume(BgmVolume);
+    sound->SetVolume(m_bgmVolume);
     sound->Play(true, false);
 }
 
@@ -124,4 +125,16 @@ void C_SE::Release()
     m_normalBgm.reset();
     m_battleBgm.reset();
     m_bossBattleBgm.reset();
+}
+
+void C_SE::SetBgmVolume(float volume)
+{
+    if (std::isfinite(volume)) m_bgmVolume=std::max(0.0f,std::min(volume,1.0f));
+}
+
+void C_SE::SetSeVolume(float volume)
+{
+    if (!std::isfinite(volume)) return;
+    m_seVolume=std::max(0.0f,std::min(volume,1.0f));
+    if (m_boss1Defeat) m_boss1Defeat->SetVolume(m_seVolume);
 }

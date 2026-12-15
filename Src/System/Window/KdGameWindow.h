@@ -46,8 +46,10 @@ public:
 	// ウィンドウメッセージを処理する
 	//  戻り値：終了メッセージが来たらfalseが返る
 	bool ProcessMessage();
+	void SetEscapeCloseEnabled(bool enabled) { m_escapeCloseEnabled = enabled; }
 
 private:
+	bool m_escapeCloseEnabled = true;
 
 	// ウィンドウハンドル
 	HWND	m_hWnd = nullptr;

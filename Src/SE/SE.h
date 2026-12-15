@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include <memory>
 
 class KdSoundInstance;
@@ -7,11 +7,15 @@ class C_SE
 {
 public:
     enum class BgmContext { Title, StageSelect, Field, BossBattle };
-    // ã‚¿ã‚¤ãƒˆãƒ«æ›²ã¯ä»»æ„ã€‚æœªæŒ‡å®šãƒ»èª­ã¿è¾¼ã¿å¤±æ•—æ™‚ã¯ã‚¿ã‚¤ãƒˆãƒ«ã‚’ç„¡éŸ³ã«ã™ã‚‹ã€‚
+    // ƒ^ƒCƒgƒ‹‹È‚Í”CˆÓB–¢w’èE“Ç‚İ‚İ¸”s‚Íƒ^ƒCƒgƒ‹‚ğ–³‰¹‚É‚·‚éB
     bool Init(const char* titleBgmPath = nullptr);
     void Release();
     void PlayBoss1Defeat();
-    // åˆ‡æ›¿å‰ã®æ›²ã‚’ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã—ã€é€šå¸¸æ›²ã¸ã¯è„±æˆ¦å¾Œã®å¾…æ©Ÿæ™‚é–“ã‚‚æŒŸã‚€ã€‚
+    void SetBgmVolume(float volume);
+    void SetSeVolume(float volume);
+    float GetBgmVolume() const { return m_bgmVolume; }
+    float GetSeVolume() const { return m_seVolume; }
+    // Ø‘Ö‘O‚Ì‹È‚ğƒtƒF[ƒhƒAƒEƒg‚µA’Êí‹È‚Ö‚Í’EíŒã‚Ì‘Ò‹@ŠÔ‚à‹²‚ŞB
     void UpdateBgm(BgmContext context, bool inCombat = false);
     static C_SE& GetInstance() { static C_SE instance; return instance; }
 
@@ -31,6 +35,8 @@ private:
     BgmTrack m_currentBgm = BgmTrack::None;
     int m_combatReleaseFramesRemaining = 0;
     int m_bgmFadeFrames = 0;
+    float m_bgmVolume = 0.35f;
+    float m_seVolume = 1.0f;
 };
 
 #define SE C_SE::GetInstance()

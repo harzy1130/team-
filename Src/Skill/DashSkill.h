@@ -13,7 +13,7 @@ public:
 	void WhileActiveSkill()override;
 	void EndActiveSkill()override;
 
-private:
+    bool IsDashing() const { return m_bSkillMotion; }
 
 };
 

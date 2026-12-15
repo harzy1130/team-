@@ -162,7 +162,7 @@ LRESULT KdGameWindow::WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM 
 	case WM_KEYDOWN:
 		switch (wParam) {
 		case VK_ESCAPE:
-			Release();
+			if (m_escapeCloseEnabled && !(lParam & (1L << 30))) Release();
 			break;
 		}
 		return 0;

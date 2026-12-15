@@ -1,6 +1,7 @@
 #include "Pch.h"
 #include "EnemyManager.h"
 #include "Map/Map.h"
+#include "Constants/Constants.h"
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -83,6 +84,20 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
             spawn.enemy = nullptr;
         }
     }
+    // チュートリアル終盤の4体だけが発見情報を共有する。先頭の練習用の山羊と追加召喚は除外。
+    if (m_stage == StageNum::Tutorial && m_spawnProgress.size() >= 5)
+    {
+        const auto first = m_spawnProgress.begin() + 1;
+        const auto last = first + 4;
+        if (std::any_of(first, last, [](const SpawnProgress& spawn) {
+            return spawn.enemy && spawn.enemy->IsChasing();
+        }))
+        {
+            for (auto it = first; it != last; ++it)
+                if (it->enemy) it->enemy->AlertFromAlly();
+        }
+    }
+
     m_pAllEnemies.erase(std::remove_if(m_pAllEnemies.begin(), m_pAllEnemies.end(),
         [](const EnemyBase* pEB) {
             return pEB->CanRemove();

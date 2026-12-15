@@ -46,6 +46,9 @@ public:
     //bool TakeDamage(float rawDamage, HitBase* a_pHit);
     bool TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime = 0, Math::Vector2 a_knockBackVec = {0,0}, float a_knockBackPower = 0);
     bool IsDamageInvincible() const { return m_damageInvincibleFrames > 0; }
+    bool IsDashing() const;
+    // 新しい Dash が発動したときだけ、スローの使用記録を戻す。
+    void ResetDashDodge() { m_dashDodged = false; }
 	// 外部からも呼び出す固定アクション
 	bool Heal(float a_heal);
 	void KnockBack(Math::Vector2 a_vec, float a_power);
@@ -144,6 +147,7 @@ public:
 
 protected:
     int m_damageInvincibleFrames = 0;
+    bool m_dashDodged = false;
 	//生存
 	bool m_bAlive;
 
@@ -209,7 +213,7 @@ protected:
 	//参照するクラスのポインタ
 	C_Cursor* m_pCursor;
 	C_UIManager* m_pUIManager;
-	Scene* m_pScene;
+	Scene* m_pScene = nullptr;
 
 	//タイマー変数
 	float m_HPRegeneCD=0;

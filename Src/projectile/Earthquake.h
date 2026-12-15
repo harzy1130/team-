@@ -15,6 +15,7 @@ public:
 	~C_Earthquake() {};
 	void Init(C_Camera* a_pCamera,HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed);
 	bool Update();
+    void CheckRealtimePlayerHits(C_PlayerBase* player);
 	void Draw();
 	void Release();
 

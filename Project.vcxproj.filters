@@ -523,9 +523,6 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="説明.txt" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="Src\System\Shader\EffectShader\inc_KdEffectShader.hlsli">
       <Filter>Src\System\Shader\EffectShader</Filter>
     </None>
@@ -645,6 +642,25 @@
     </ClInclude>
     <ClCompile Include="Src\System\SlowMotion\SlowMotion.cpp">
       <Filter>Src\System\SlowMotion</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Src\System\SaveData">
+      <UniqueIdentifier>{955eb9a5-076e-4303-9877-680d34d04b9d}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Src\UI\TitleUI.h">
+      <Filter>Src\UI</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\UI\TitleUI.cpp">
+      <Filter>Src\UI</Filter>
+    </ClCompile>
+    <ClInclude Include="Src\System\SaveData\GameProgress.h">
+      <Filter>Src\System\SaveData</Filter>
+    </ClInclude>
+    <ClCompile Include="Src\System\SaveData\GameProgress.cpp">
+      <Filter>Src\System\SaveData</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

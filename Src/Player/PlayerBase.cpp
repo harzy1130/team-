@@ -15,6 +15,7 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
     m_move = { 0,0 };
 	m_scale = { 1 / 5.0f,1 / 5.0f };
     m_damageInvincibleFrames = 0;
+    m_dashDodged = false;
 	m_skillMove = { 0,0 };
 	m_speed = 10;
 	m_bJump = false;
@@ -595,6 +596,17 @@ void C_PlayerBase::MoveUpDate()
 bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower)
 {
 	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_status.def)) return false;
+    if (IsDashing())
+    {
+        // 既存の無敵やパリィを除き、1回の Dash につき一度だけ直接開始する。
+        if (!m_dashDodged && a_pHit != nullptr && m_damageInvincibleFrames <= 0
+            && !m_bParry && m_pScene != nullptr)
+        {
+            m_dashDodged = true;
+            m_pScene->StartDodgeSlowMotion();
+        }
+        return false; // HP・ノックバック・毒針の中毒処理へ進めない。
+    }
 	if (m_bParry) { PlayerParry(a_pHit); m_damageInvincibleFrames = 30; return true; }
  	if(m_damageInvincibleFrames > 0)
 	{
@@ -673,4 +685,10 @@ void C_PlayerBase::KnockBack(Math::Vector2 a_vec, float a_power)
 	if(!m_bAlive || m_Hp <= 0) return;
 	if (m_move.y > knockBackMove.y / 2)knockBackMove.y = knockBackMove.y / 2;
 	m_knockBackMove = knockBackMove;
+}
+
+bool C_PlayerBase::IsDashing() const
+{
+    const auto* dash = dynamic_cast<const C_DashSkill*>(m_pSkillA.get());
+    return m_bAlive && dash != nullptr && dash->IsDashing();
 }

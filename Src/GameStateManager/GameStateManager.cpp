@@ -1,5 +1,8 @@
 #include"GameStateManager.h"
 #include "Event/Event.h"
+#include "System/SaveData/GameProgress.h"
+#include "SE/SE.h"
+#include <fstream>
 #include"Particle/ParticleManager.h"
 
 C_GameStateManager::C_GameStateManager() :
@@ -13,6 +16,7 @@ C_GameStateManager::C_GameStateManager() :
 
 void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent)
 {
+    GameProgress::GetInstance().Init();
 	m_renderTex.CreateRenderTarget(SCREEN_WIDTH, SCREEN_HEIGHT);
 
 	m_pPlayer = a_pPlayer;
@@ -30,24 +34,24 @@ void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossMana
 	m_ren.angle = 0.0f;
 	m_ren.anglePow = 0.0f;
 
-	//for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
-	//{
-	//	if (i == StageNum::Tutorial)
-	//	{
-	//		m_stageInfo[static_cast<StageNum>(i)].unlock = true;
-	//		m_stageInfo[static_cast<StageNum>(i)].clear = false;
-	//		continue;
-	//	}
-	//	m_stageInfo[static_cast<StageNum>(i)].unlock = false;
-	//	m_stageInfo[static_cast<StageNum>(i)].clear = false;
-	//}
-
-	//全部解放、クリア
 	for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
 	{
-		m_stageInfo[static_cast<StageNum>(i)].unlock = true;
-		m_stageInfo[static_cast<StageNum>(i)].clear = true;
+		if (i == StageNum::Tutorial)
+		{
+			m_stageInfo[static_cast<StageNum>(i)].unlock = true;
+			m_stageInfo[static_cast<StageNum>(i)].clear = false;
+			continue;
+		}
+		m_stageInfo[static_cast<StageNum>(i)].unlock = false;
+		m_stageInfo[static_cast<StageNum>(i)].clear = false;
 	}
+
+	//全部解放、クリア
+	//for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
+	//{
+	//	m_stageInfo[static_cast<StageNum>(i)].unlock = true;
+	//	SetClearStage(static_cast<StageNum>(i), i != StageNum::Tutorial);
+	//}
 }
 
 void C_GameStateManager::Draw()
@@ -55,7 +59,7 @@ void C_GameStateManager::Draw()
 	switch (m_gameState)
 	{
 	case GameState::Title:
-		SHADER.m_spriteShader.DrawString(-200, 0, "Enter:選択ステージ\n1:テストステージ", Math::Vector4(0, 1, 1, 1));
+        // タイトルの描画・入力は UIManager 内の TitleUI が担当する。
 		break;
 		//case GameState::Select:
 		//	break;
@@ -162,6 +166,7 @@ void C_GameStateManager::Update()
 
 	UpdateState();
 	UpdateSceneTrans();
+    if (m_gameState == GameState::Game) GameProgress::GetInstance().RememberStage(m_pMap->GetStageNum());
 }
 
 void C_GameStateManager::SceneTransEffect()
@@ -250,12 +255,15 @@ void C_GameStateManager::UpdateSceneTrans()
 			m_pMap->Load();
 			m_pMap->Create();
 			m_pPlayer->SetPos(0, 0);
+			if (m_nextStage == StageNum::Tutorial) PlaceTutorialPlayer();
+			if (m_nextStage == StageNum::stageSelect) m_pBossManager->SetBoss(0);
 			m_bTransScene = false;
 			m_transState = TransInfo::Open;
 
 			if (m_nextStage == StageNum::stageSelect)m_gameState = GameState::Select;
 			else m_gameState = GameState::Game;
-
+			if (m_nextStage == StageNum::stage1)
+				SetClearStage(StageNum::stage1, false);
 			m_particle.RebuildPortal();
 		}
 		break;
@@ -275,11 +283,49 @@ void C_GameStateManager::UpdateState()
 	switch (m_gameState)
 	{
 	case GameState::Title:
+        if (m_pUIManager != nullptr)
+        {
+            const auto action = m_pUIManager->ConsumeTitleAction();
+            auto& progress = GameProgress::GetInstance();
+            if (action == TitleUI::Action::Start)
+            {
+                if (EnterFromTitle(StageNum::stageSelect)) progress.RememberStage(StageNum::stageSelect);
+            }
+            else if (action == TitleUI::Action::Load)
+            {
+                if (!progress.Load() || !progress.CanContinue() || !EnterFromTitle(progress.GetData().lastStage))
+                    m_pUIManager->ShowTitleMessage("SAVE DATA COULD NOT BE LOADED");
+                else { SE.SetBgmVolume(progress.GetData().bgmVolume); SE.SetSeVolume(progress.GetData().seVolume); }
+            }
+        }
 		break;
 	case GameState::Select:
 		StageTrans();
 		break;
 	case GameState::Game:
+		// 敵の読み込み前の空リストを全滅と誤判定しない。
+		if (m_pMap->GetStageNum() == StageNum::Tutorial && !GetClearStage(StageNum::Tutorial)
+			&& m_pEnemy != nullptr && m_pEnemy->GetStage() == StageNum::Tutorial
+			&& m_pEnemy->GetSpawnCount() > 0 && m_pEnemy->GetAliveCount() == 0)
+		{
+			// 既存の出口ポータルはクリアフラグで描画・転送を開始する。
+			SetClearStage(StageNum::Tutorial, true);
+			SetUnlockStage(StageNum::stage1, true);
+		}
+		
+		// ボス撃破判定
+		if (m_pMap->GetStageNum() == StageNum::stage1
+			&& !GetClearStage(StageNum::stage1))
+		{
+			auto* boss = m_pBossManager->GetBoss();
+
+			if (boss && !boss->GetAlive() && boss->GetHp() <= 0)
+			{
+				SetClearStage(StageNum::stage1, true);
+				SetUnlockStage(StageNum::stage2, true);
+			}
+		}
+
 		StageTrans();
 		break;
 	case GameState::Result:
@@ -333,6 +379,7 @@ void C_GameStateManager::StageTrans()
 				SearchNearGate(h, w, StageNum::Tutorial, nearestGateDist, nearestGate, foundGate);
 				break;
 			case MapChip::exitGate:
+				if (m_pMap->GetStageNum() == StageNum::Tutorial && !GetClearStage(StageNum::Tutorial)) break;
 				SearchNearGate(h, w, StageNum::stageSelect, nearestGateDist, nearestGate, foundGate);
 				break;
 			default:
@@ -369,20 +416,6 @@ void C_GameStateManager::StageTrans()
 			}
 		}
 
-		if (m_nextStage == StageNum::Tutorial)
-		{
-			// チュートリアルでは落下させず、床の上に配置する。
-			m_pPlayer->SetMove(0.0f, 0.0f);
-			const int column = m_pMap->GetIndex(0.0f, 0.0f).first;
-			for (int row = 0; row < m_pMap->GetHeight(); ++row)
-			{
-				if (!m_pMap->GetCollisionFlg(row, column)) continue;
-				const float floor = m_pMap->GetPosition(row, column).y + CHIP_RADIUS;
-				m_pPlayer->SetPos(0.0f, floor - m_pPlayer->GetRect().bottom);
-				break;
-			}
-		}
-
 		m_bTransScene = true;
 		m_loadCnt = 0;
 		m_sceneTransCnt = 0;
@@ -411,19 +444,14 @@ void C_GameStateManager::DebugKey()
 {
 	if (GetAsyncKeyState('T') & 0x8000)
 	{
+		m_transState = TransInfo::NotTrans;
+		m_bTransScene = false;
+		m_alpha = 0;
 		m_gameState = GameState::Title;
 		m_pMap->SetStageNum(StageNum::stageSelect);
 		m_pMap->Load();
 		m_pMap->Create();
 		m_pBossManager->SetBoss(0);
-	}
-	//ステージ選択画面
-	if (GetAsyncKeyState(VK_RETURN) & 0x8000)
-	{
-		if (m_gameState == GameState::Title)
-		{
-			m_gameState = GameState::Select;
-		}
 	}
 	// リザルト画面
 	// そのままセレクトステージへ
@@ -433,6 +461,7 @@ void C_GameStateManager::DebugKey()
 		m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
 		m_pPlayer->SetAFlg(true);
 		m_bTransScene = false;
+		m_transState = TransInfo::NotTrans;
 		m_alpha = 0.0f;
 		m_sceneTransCnt = 0;
 		if (m_gameState == GameState::Game)
@@ -455,5 +484,45 @@ void C_GameStateManager::DebugKey()
 
 			SetGameState(GameState::Game);
 		}
+	}
+}
+
+bool C_GameStateManager::EnterFromTitle(int stage)
+{
+    if (stage != 0 && stage != 1 && stage != 2 && stage != 10 && stage != StageNum::Tutorial) return false;
+    std::ifstream stageFile("Src/Map/MapData/Stage" + std::to_string(stage) + ".csv");
+    if (!stageFile) return false;
+    m_pBossManager->SetBoss(0);
+    m_pEnemy->Update(nullptr, false);
+    m_pMap->SetStageNum(stage); m_pMap->Load(); m_pMap->Create();
+    m_pPlayer->SetAFlg(true); m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
+    m_pPlayer->SetPos(0,0); m_pPlayer->SetMove(0,0);
+    m_pPlayer->SetSkillMoveX(0); m_pPlayer->SetSkillMoveY(0);
+    m_pUIManager->CloseDialogue();
+    m_bTransScene=false; m_sceneTransCnt=0; m_loadCnt=0; m_alpha=0;
+    m_gameState=stage==StageNum::stageSelect ? GameState::Select : GameState::Game;
+    if (m_gameState==GameState::Game) m_pBossManager->SetBoss(stage==StageNum::Tutorial || stage==StageNum::Test ? 0 : stage);
+    if (stage==StageNum::Tutorial) PlaceTutorialPlayer();
+	if (stage == StageNum::stage1)
+		SetClearStage(StageNum::stage1, false);
+    m_transState = TransInfo::NotTrans;
+    m_particle.RebuildPortal();
+    m_pPlayer->SelectCameraTarget();
+    return true;
+}
+
+void C_GameStateManager::PlaceTutorialPlayer()
+{
+	// ゲートとロードのどちらから入っても、今回の全滅まで出口を閉じる。
+	SetClearStage(StageNum::Tutorial, false);
+	// チュートリアルでは落下させず、床の上に配置する。
+	m_pPlayer->SetMove(0.0f, 0.0f);
+	const int column = m_pMap->GetIndex(0.0f, 0.0f).first;
+	for (int row = 0; row < m_pMap->GetHeight(); ++row)
+	{
+		if (!m_pMap->GetCollisionFlg(row, column)) continue;
+		const float floor = m_pMap->GetPosition(row, column).y + CHIP_RADIUS;
+		m_pPlayer->SetPos(0.0f, floor - m_pPlayer->GetRect().bottom);
+		break;
 	}
 }

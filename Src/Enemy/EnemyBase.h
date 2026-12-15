@@ -33,6 +33,12 @@ public:
     void SetVision(float range, float fullAngleDegrees, float loseDistance);
     void SetChaseSpeed(float speed) { m_chaseSpeed = std::max(0.0f, speed); }
     bool IsChasing() const { return m_chasing; }
+    // 仲間からの知らせで振り向く。壁越しや追跡範囲外では反応しない。
+    void AlertFromAlly()
+    {
+        if (m_bAlive && !m_chasing && m_target && HasLineOfSight(*m_target, m_loseDistance))
+            m_chasing = true;
+    }
     void ResetAwareness() { m_target = nullptr; m_chasing = false; }
     void DrawVision();
     // 現在のステージの地面上へ再配置し、以前の落下速度をリセットする。

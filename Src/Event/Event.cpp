@@ -8,8 +8,8 @@ void Event::Init(C_UIManager* ui, const HitBase* player, C_Camera* camera, C_Map
     m_ui = ui;
     m_player = player;
     m_map = map;
-    if (!m_tutorialSpeaker.Init(camera, "Texture/Chara.png"))
-        OutputDebugStringA("Event: failed to load talk object Texture/Chara.png.\n");
+    if (!m_tutorialSpeaker.Init(camera, "Src/Event/Texture/Libra_Idle_3.png", 3, 144, 63, 146.0f / 256.0f))
+        OutputDebugStringA("Event: failed to load talk object Src/Event/Texture/Libra_Idle_3.png.\n");
 }
 
 // チュートリアル用の話者を配置し、近距離でFを押した瞬間だけ会話を開始する。
@@ -33,6 +33,7 @@ void Event::Update(GameState gameState, int stage, bool acceptsInput)
     }
     if (!m_speakerVisible) return;
     if (enteredStage) m_tutorialSpeaker.PlaceNear(*m_player, m_map);
+    else m_tutorialSpeaker.Update(*m_player);
 
     const HWND window = GetActiveWindow();
     const bool focused = window != nullptr && GetForegroundWindow() == window;
@@ -95,7 +96,7 @@ bool Event::ShowTutorialDialogue()
 {
     if (m_player == nullptr) return false;
     return ShowDialogue(m_tutorialSpeaker,
-        "初カキコ…ども…\f"
+        /*"初カキコ…ども…\f"
         "俺みたいな中3でグロ見てる腐れ野郎、\n"
         "他に、いますかっていねーか、はは\f"
         "今日のクラスの会話\f"
@@ -110,6 +111,19 @@ bool Event::ShowTutorialDialogue()
         "尊敬する人間\n"
         "アドルフ・ヒトラー（虐殺行為はNO）\f"
         "なんつってる間に4時っすよ(笑)\n"
-        "あ～あ、義務教育の辛いとこね、これ\n",
-        "Chara", m_tutorialSpeaker.GetTexturePath(), 1.8f);
+        "あ～あ、義務教育の辛いとこね、これ\n"*/
+        "test test123\n",
+        "LIBRA", "Src/Event/Texture/LibraPortrait.png", 1.8f);
 }
+//bool Event::ShowTeleportDialogue()
+//{
+//	if (m_player == nullptr) return false;
+//	return ShowDialogue(m_tutorialSpeaker,
+//		"先へ進みますか?\n",
+//		"", m_tutorialSpeaker.GetTexturePath(), 1.8f);
+//}
+
+
+
+
+

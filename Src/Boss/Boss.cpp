@@ -93,8 +93,11 @@ bool C_Boss::IsBodyAttackActive() const
 
 void C_Boss::CheckRealtimePlayerHits(const Math::Vector2&)
 {
-    if (m_bAlive && m_hp > 0 && m_pHit != nullptr && m_pPlayer != nullptr
-        && m_pPlayer->GetAFlg() && IsBodyAttackActive()) m_pHit->PlayerHitCheck(this);
+    if (!m_bAlive || m_hp <= 0 || m_pHit == nullptr || m_pPlayer == nullptr
+        || !m_pPlayer->GetAFlg()) return;
+    if (IsBodyAttackActive()) m_pHit->PlayerHitCheck(this);
+    // –{‘Ì‚ªUŒ‚’†‚Å‚È‚­‚Ä‚àAŠù‚É”­¶‚µ‚½’nk”g‚Ö‚ÌÚG‚ðŠm”F‚·‚éB
+    for (auto& quake : m_quake) quake->CheckRealtimePlayerHits(m_pPlayer);
 }
 
 void C_Boss::EarthquakeUpdate()
@@ -401,7 +404,10 @@ void C_Boss::Tired()
 {
 	if (m_moveState != State::tired)return;
 	m_moveCnt--;
-	if (m_animationPattern != AnimationPattern::Back && m_animationFrame != m_textureArray[m_animationPattern].size() - 1)Animation(2.0f, false);
+	if (m_animationPattern != AnimationPattern::Back && m_animationPattern >= 0
+		&& m_animationPattern < static_cast<int>(m_textureArray.size())
+		&& m_animationFrame < static_cast<int>(m_textureArray[m_animationPattern].size()) - 1)
+		Animation(2.0f, false);
 	else
 	{
 		SetAnimationPattern(AnimationPattern::Back);

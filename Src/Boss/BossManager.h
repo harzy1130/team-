@@ -9,14 +9,17 @@ class C_BossManager
 {
 public:
 	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, int a_bossNum);
-	void Update() {	if (m_pBoss != nullptr)m_pBoss->Update();}
+	void Update();
 	void Draw();
-	void Release() { if (m_pBoss != nullptr)m_pBoss->Release();m_pBoss.reset();}
+	void Release();
 	
 	void SetBoss(int a_bossNum);
 	
 	C_BossBase* GetBoss() { return m_pBoss.get(); }
 private:
+    void RecordDefeat();
+    int m_bossId = 0;
+    bool m_clearRecorded = false;
 	std::unique_ptr<C_BossBase> m_pBoss = nullptr;
 	C_Hit* m_pHit = nullptr;
 	C_Camera* m_pCamera = nullptr;

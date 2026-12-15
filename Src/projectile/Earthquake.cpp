@@ -184,3 +184,11 @@ void C_Earthquake::IfHitEnemy(EnemyBase* a_pEnemy)
 	a_pEnemy->TakeDamage(10 + m_pPlayer->GetATK(), a_pEnemy->GetDirection());
 	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(10 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
 }
+
+void C_Earthquake::CheckRealtimePlayerHits(C_PlayerBase* player)
+{
+    // 残っている地刺の絵だけでは判定しない。プレイヤー自身の波も除外する。
+    if (!m_bActive || m_lifeTimer <= 0 || player == nullptr || !player->GetAFlg()
+        || m_pColler == player || m_pHit == nullptr) return;
+    m_pHit->PlayerHitCheck(this);
+}

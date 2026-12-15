@@ -2,6 +2,7 @@
 
 void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies)
 {
+    m_titleUI.Init();
 	m_hintUI.Init(a_pPlayerBase, a_pCamera, enemies);
 	m_dialogueManager.Init(a_pPlayerBase, a_pCamera);
 	std::string path = "Src/UI/Texture/NumberUI/";
@@ -29,6 +30,8 @@ void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const E
 
 void C_UIManager::Update(GameState gameState, int stage)
 {
+    m_currentState = gameState;
+    m_titleUI.Update(gameState == GameState::Title);
 	const bool inGame = gameState == GameState::Game;
 	m_hintUI.Update(inGame, stage);
 	m_dialogueManager.Update(gameState, stage);
@@ -55,6 +58,7 @@ void C_UIManager::Update(GameState gameState, int stage)
 
 void C_UIManager::Draw()
 {
+    if (m_currentState == GameState::Title) { m_titleUI.Draw(); return; }
 	m_effectDmgUI.Draw();
 	m_recoveryUI.Draw();
 	m_damageUI.Draw();
@@ -80,6 +84,7 @@ void C_UIManager::ArmoryUIDraw()
 
 void C_UIManager::Release()
 {
+    m_titleUI.Release();
 	m_hintUI.Release();
 	m_dialogueManager.Release();
 	m_numberTex.Release();

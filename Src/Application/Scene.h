@@ -45,10 +45,12 @@ private:
 	float m_flame = 0;
 	// ゲームの状態
 	bool m_bSlowMotion = false;
-    SlowMotion m_testSlowMotion;
+    SlowMotion m_slowMotion;
+    static constexpr float DodgeSlowTimeScale = 0.25f;
+    static constexpr float DodgeSlowDurationSeconds = 1.2f;
     bool m_slowMotionTestKeyWasDown = false;
     int m_slowMotionStage = -1;
-    bool UpdateSlowMotionTest();
+    bool UpdateSlowMotion();
 
 public:
 
@@ -69,6 +71,7 @@ public:
 
 	//スローモーションの切り替え
 	void SetSlowMotion(bool a_bSlowMotion) { m_bSlowMotion = a_bSlowMotion; }
+    void StartDodgeSlowMotion();
 
 
 private:
