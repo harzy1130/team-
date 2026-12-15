@@ -110,7 +110,7 @@ void Scene::Init()
     m_slowMotionTestKeyWasDown = false;
     m_slowMotionStage = -1;
 	m_backgroundManager.Init(&m_camera, &m_map);
-	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies, &m_event,&m_particle);
+	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies, &m_event);
 	std::string path = "Texture/";
 	m_backTex.Load(path + "back1.png");
 	m_chipTex.Load(path + "MapChip.png");

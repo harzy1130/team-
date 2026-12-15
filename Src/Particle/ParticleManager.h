@@ -14,12 +14,12 @@ class C_Map;
 class C_PlayerBase;
 class C_Camera;
 class C_Effect;
+class C_BossManager;
+class C_BossBase;
 
 class C_ParticleManager
 {
 public:
-    C_ParticleManager();
-    ~C_ParticleManager() = default;
 
     void Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_Camera* a_pCamera);
     void Update();
@@ -30,6 +30,9 @@ public:
 
     //Emitterの生成要求を受け取る関数
     void UpdateEmitterRequest(ParticleType a_type, int a_handle, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction);
+    int PublishHandle() { return handleCnt++; }
+
+    void SpawnEnemyDeath(Math::Vector2 pos, int dir, int handle, int enemyType);
 
     void Getparticle();
 
@@ -37,12 +40,29 @@ public:
 
     void Release();
 
+    float Rnd();
+
+    C_ParticleManager(const C_ParticleManager&) = delete;
+    C_ParticleManager& operator=(const C_ParticleManager&) = delete;
+    C_ParticleManager(C_ParticleManager&&) = delete;
+    C_ParticleManager& operator=(C_ParticleManager&&) = delete;
+
+    static C_ParticleManager& GetInstance()
+    {
+        static C_ParticleManager instance;
+        return instance;
+    }
+
 private:
+    C_ParticleManager();
+    ~C_ParticleManager() = default;
+
     C_GameStateManager* m_pGame;
     C_Map* m_pMap;
     C_PlayerBase* m_pPlayer;
     C_Camera* m_pCamera;
     C_Effect* m_pEffect;
+    C_BossManager* m_pBossManager;
 
     KdTexture* m_pChipTex;
     KdTexture m_grainTex;
@@ -56,6 +76,9 @@ private:
     KdTexture m_glowTex;
     KdTexture m_portal1Tex;
     KdTexture m_portal2Tex;
+    KdTexture m_circleTex;
+    KdTexture m_fireTex;
+    KdTexture m_lightningTex;
 
     std::vector<S_Portal> m_portal;
     void CreatePortal(MapChip a_chip, StageNum a_stage, Math::Vector2 a_pos);
@@ -70,7 +93,7 @@ private:
 
     int handleCnt = 1;
     int m_playerHandle;
-    int PublishHandle() { return handleCnt++; }
+    int m_bossHandle;
 
     void LoadConfig();
 
@@ -92,7 +115,6 @@ private:
     bool IsPlaying(ParticleType a_type, int a_handle);
     const S_Config* GetConfig(ParticleType a_type);
     void EraseParticle(std::vector<S_Particle>& a_grain);
-    float Rnd();
 
     //デバッグ用　　　消す
     const int Dtime = 180;
