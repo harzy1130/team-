@@ -3,8 +3,7 @@
 C_ParticleManager::C_ParticleManager()
 	: m_pMap(nullptr)
 	, m_pPlayer(nullptr)
-	, m_pCamera(nullptr)
-	, m_pChipTex(nullptr) {
+	, m_pCamera(nullptr) {
 }
 
 void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_Camera* a_pCamera)
@@ -20,6 +19,7 @@ void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_Playe
 	m_pEffect = m_pPlayer->GetEffect();
 
 	std::string path = "Src/Particle/Texture/";
+	m_chipTex.Load(path + "MapChip.png");
 	m_atkUpTex.Load(path + "atkUp.png");
 	m_defUpTex.Load(path + "defUp.png");
 	m_burnTex.Load(path + "burn.png");
@@ -34,11 +34,11 @@ void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_Playe
 	m_circleTex.Load(path + "circle.png");
 	m_fireTex.Load(path + "fire.png");
 	m_lightningTex.Load(path + "lightning.png");
+	m_rockTex.Load(path + "rock.png");
 
 	LoadConfig();
 
 	m_playerHandle = PublishHandle();
-	m_bossHandle = PublishHandle();
 	RebuildPortal();
 }
 
@@ -78,6 +78,8 @@ void C_ParticleManager::BackDrawParticle()
 
 void C_ParticleManager::Getparticle()
 {
+	return;
+
 	ImGui::SetNextWindowPos(ImVec2(600, 20), ImGuiSetCond_Once);
 	ImGui::SetNextWindowSize(ImVec2(200, 100), ImGuiSetCond_Once);
 	if (ImGui::Begin(u8"particle"))
@@ -89,6 +91,7 @@ void C_ParticleManager::Getparticle()
 
 void C_ParticleManager::Release()
 {
+	m_chipTex.Release();
 	m_atkUpTex.Release();
 	m_defUpTex.Release();
 	m_burnTex.Release();
@@ -103,6 +106,17 @@ void C_ParticleManager::Release()
 	m_circleTex.Release();
 	m_fireTex.Release();
 	m_lightningTex.Release();
+	m_rockTex.Release();
+}
+
+void C_ParticleManager::ResetBossParticle(int a_handle)
+{
+	UpdateEmitterRequest(ParticleType::dushChargeStance, a_handle, false, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::meteorStrikeTrail, a_handle, false, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::meteorStrikeSmoke, a_handle, false, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::deadBoss, a_handle, false, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::meteorStrikeFall, a_handle, false, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::meteorStrikeFallShok, a_handle, false, { 0,0 }, { 0,0 }, 0);
 }
 
 void C_ParticleManager::UpdatePortal()
@@ -182,7 +196,7 @@ void C_ParticleManager::LoadConfig()
 			vec.push_back(text2);
 		}
 		KdTexture* tex = nullptr;
-		if (vec[1] == "chip")tex = m_pChipTex;
+		if (vec[1] == "chip")tex = &m_chipTex;
 		else if (vec[1] == "grain")tex = &m_grainTex;
 		else if (vec[1] == "atkUp")tex = &m_atkUpTex;
 		else if (vec[1] == "defUp")tex = &m_defUpTex;
@@ -196,6 +210,7 @@ void C_ParticleManager::LoadConfig()
 		else if (vec[1] == "circle")tex = &m_circleTex;
 		else if (vec[1] == "fire")tex = &m_fireTex;
 		else if (vec[1] == "lightning")tex = &m_lightningTex;
+		else if (vec[1] == "rock")tex = &m_rockTex;
 
 		BlendMode blend = BlendMode::Alpha;
 		if (vec[2] == "Alpha")blend = BlendMode::Alpha;
@@ -264,6 +279,7 @@ void C_ParticleManager::UpdatePlayer()
 	bool burn = m_pEffect->GetCombustion();
 	bool burn2 = GetAsyncKeyState('C') & 0x8000;
 	bool AtkDown = GetAsyncKeyState('O') & 0x8000;
+	bool rock = GetAsyncKeyState('J') & 0x8000;
 
 	//着地のときのパーティクル
 	if (m_pGame->GetGameState() == GameState::Game)
@@ -278,6 +294,9 @@ void C_ParticleManager::UpdatePlayer()
 	{
 		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
 		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), 0);
+
+		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, false, { 0,0 }, { 0,0 }, GetPlayerDirection());
+		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
 	}
 
 	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, m_pPlayer->GetPos(), m_pPlayer->GetMove(), -GetPlayerDirection());
@@ -286,21 +305,22 @@ void C_ParticleManager::UpdatePlayer()
 	UpdateEmitterRequest(ParticleType::atkUp, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::atkUp2, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::defUp1, m_playerHandle, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::defUp2, m_playerHandle, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::defUp1, m_playerHandle, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::defUp2, m_playerHandle, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 
 	UpdateEmitterRequest(ParticleType::poison, m_playerHandle, poisning, m_pPlayer->GetPos(), { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::poison2, m_playerHandle, poisning, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::heal, m_playerHandle, debug, m_pPlayer->GetPos(), { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::heal2, m_playerHandle, debug, { 0,0 }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::heal3, m_playerHandle, debug, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::heal, m_playerHandle, debug, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::heal2, m_playerHandle, debug, { 0,0 }, { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::heal3, m_playerHandle, debug, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::burn, m_playerHandle, burn, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::atkDown, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::atkDown2, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::atkDown, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::atkDown2, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
 
 	//UpdateEmitterRequest(ParticleType::star, m_playerHandle, heal, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60 }, { 0,0 }, 145);
+	//UpdateEmitterRequest(ParticleType::earthquakeRock, m_playerHandle, rock, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60 }, { 0,0 }, 45);
 
 	if (heal)
 	{
@@ -393,7 +413,6 @@ void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::V
 		particle.pos = { particle.pos.x + 30 * cos(angle),particle.pos.y + 30 * sin(angle) };
 		particle.BasePos = particle.pos;
 	}
-
 
 	m_particles.push_back(particle);
 }
@@ -615,7 +634,7 @@ void C_ParticleManager::UpdateParticle()
 				if (particle.age >= 45)
 				{
 					ToAmplitudeX(particle);
-					particle.move = { 0,0.7f };
+					particle.move = { 0,1 };
 				}
 			}
 			particle.lifeSpan--;

@@ -4,7 +4,9 @@
 #include "Boss/BossBase.h"
 #include "Enemy/EnemyBase.h"
 #include"UI/UIManager.h"
+#include"Particle/ParticleManager.h"
 
+C_Earthquake::C_Earthquake() :m_particle(C_ParticleManager::GetInstance()) {}
 
 void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed)
 {
@@ -24,18 +26,20 @@ void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, 
 	m_lifeTimer = a_lifeTime;
 	m_speed = a_speed;
 	m_hitRange = CHIP_RADIUS;
-	m_rect = CreateRect(2,CHIP_RADIUS);
+	m_rect = CreateRect(2, CHIP_RADIUS);
 	m_pos.y -= m_rect.bottom;
 	m_startPos = m_pos;
 	m_emitCnt = 0;
 	NewCircleObjects({ 0,0 }, CHIP_RADIUS);
+
+	m_handle = m_particle.PublishHandle();
 }
 
 bool C_Earthquake::HitBoxUpdate()
 {
 	if (m_lifeTimer <= 0)return false;
 	m_lifeTimer--;
-	if (GetDist(m_startPos, m_pos) > m_maxRange) return false; 
+	if (GetDist(m_startPos, m_pos) > m_maxRange) return false;
 	m_move.y = -CHIP_SIZE;
 	m_move.x = m_speed;
 	bool directionCheck = m_speed >= 0 ? m_bHitRect.right : m_bHitRect.left;
@@ -48,7 +52,7 @@ bool C_Earthquake::HitBoxUpdate()
 		m_fallCnt = 0;
 		if (m_wallCnt > 1)return false;
 	}
-	else 
+	else
 	{
 		m_wallCnt = 0;
 	}
@@ -86,13 +90,14 @@ bool C_Earthquake::HitBoxUpdate()
 			m_dbg = false;
 		}
 	}
-	
+
 	m_emitCnt += fabsf(m_move.x);
 	if (m_emitCnt >= m_emitInterval)
 	{
 		m_emitCnt -= m_emitInterval;
 		float gap = m_move.x - m_emitCnt;
-		EmitParticle({ m_pos.x + gap * GetSign(m_speed), m_pos.y + m_rect.bottom});
+		m_particle.UpdateEmitterRequest(ParticleType::earthquakeRock, m_handle, false, { 0,0 }, { 0,0 }, 0.0f);
+		EmitParticle({ m_pos.x + gap * GetSign(m_speed), m_pos.y + m_rect.bottom });
 		m_pCamera->Shake(3, 5);
 	}
 
@@ -101,16 +106,16 @@ bool C_Earthquake::HitBoxUpdate()
 	m_pos += m_move;
 
 	m_hitResetTimer--;
-	if(m_hitResetTimer <= 0)
+	if (m_hitResetTimer <= 0)
 	{
 		ResetAlreadyHit();
 		m_hitResetTimer = 60;
 	}
 
 	m_shakeTimer--;
-	if(m_shakeTimer <= 0 && m_bHitRect.bottom)
+	if (m_shakeTimer <= 0 && m_bHitRect.bottom)
 	{
-		
+
 		m_shakeTimer = 20;
 	}
 
@@ -130,6 +135,9 @@ void C_Earthquake::EmitParticle(Math::Vector2 a_pos)
 {
 	unique_ptr<C_EarthEdgeParticle> particle = std::make_unique<C_EarthEdgeParticle>();
 	particle->Init(&m_earthEdgeTex, m_pCamera, a_pos, GetSign(m_speed));
+	float dir = 45.0f;
+	if (GetSign(m_speed) == -1)dir = 135.0f;
+	m_particle.UpdateEmitterRequest(ParticleType::earthquakeRock, m_handle, true, { a_pos.x,a_pos.y + 30.0f }, { 0,0 }, dir);
 	m_earthEdgeParticles.push_back(std::move(particle));
 }
 
@@ -147,7 +155,7 @@ bool C_Earthquake::Update()
 			itr++;
 		}
 	}
-	if(!m_bActive && m_earthEdgeParticles.empty()) return false;
+	if (!m_bActive && m_earthEdgeParticles.empty()) return false;
 	return true;
 }
 
@@ -170,7 +178,7 @@ void C_Earthquake::Release()
 
 void C_Earthquake::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
-	a_pPlayer->TakeDamage(10, this, 0, {2.0f * GetSign(m_speed), 0.5f}, m_knockBackPower);
+	a_pPlayer->TakeDamage(10, this, 0, { 2.0f * GetSign(m_speed), 0.5f }, m_knockBackPower);
 }
 
 void C_Earthquake::IfHitBoss(C_BossBase* a_pBoss)
@@ -187,8 +195,8 @@ void C_Earthquake::IfHitEnemy(EnemyBase* a_pEnemy)
 
 void C_Earthquake::CheckRealtimePlayerHits(C_PlayerBase* player)
 {
-    // 残っている地刺の絵だけでは判定しない。プレイヤー自身の波も除外する。
-    if (!m_bActive || m_lifeTimer <= 0 || player == nullptr || !player->GetAFlg()
-        || m_pColler == player || m_pHit == nullptr) return;
-    m_pHit->PlayerHitCheck(this);
+	// 残っている地刺の絵だけでは判定しない。プレイヤー自身の波も除外する。
+	if (!m_bActive || m_lifeTimer <= 0 || player == nullptr || !player->GetAFlg()
+		|| m_pColler == player || m_pHit == nullptr) return;
+	m_pHit->PlayerHitCheck(this);
 }

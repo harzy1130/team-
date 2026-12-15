@@ -36,9 +36,9 @@ public:
 
     void Getparticle();
 
-    void SetTexture(KdTexture* a_pChipTex) { m_pChipTex = a_pChipTex; }
-
     void Release();
+
+    void ResetBossParticle(int a_handle);
 
     float Rnd();
 
@@ -64,7 +64,7 @@ private:
     C_Effect* m_pEffect;
     C_BossManager* m_pBossManager;
 
-    KdTexture* m_pChipTex;
+    KdTexture m_chipTex;
     KdTexture m_grainTex;
     KdTexture m_atkUpTex;
     KdTexture m_defUpTex;
@@ -79,6 +79,7 @@ private:
     KdTexture m_circleTex;
     KdTexture m_fireTex;
     KdTexture m_lightningTex;
+    KdTexture m_rockTex;
 
     std::vector<S_Portal> m_portal;
     void CreatePortal(MapChip a_chip, StageNum a_stage, Math::Vector2 a_pos);

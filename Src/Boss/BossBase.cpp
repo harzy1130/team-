@@ -99,7 +99,7 @@ void C_BossBase::DrawAttackWarning(KdTexture* icon, bool mirrorWithFacing)
 
 void C_BossBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
-	m_pos = { 0,0 };
+	m_pos = { 1500,0 };
 	m_move = { 0,0 };
 	m_draw = { 0,0 };
 	m_bAlive = true;
