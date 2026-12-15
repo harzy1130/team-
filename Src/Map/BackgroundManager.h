@@ -26,7 +26,7 @@ private:
 	float m_backGroundsScrollWeight[m_backLayerNum];
 	float m_backGroundsScrollX[m_backLayerNum];
 	
-	static const int m_stageSelectsLayerNum = 1;
+	static const int m_stageSelectsLayerNum = 2;
 	KdTexture m_stageSelects[m_stageSelectsLayerNum];
 	float m_stageSelectsScroll[m_stageSelectsLayerNum];
 	float m_stageSelectsScrollWeight[m_stageSelectsLayerNum];
