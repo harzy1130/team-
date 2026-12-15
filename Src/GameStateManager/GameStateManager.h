@@ -40,7 +40,6 @@ public:
 
 	void GetStageGUI();
 
-
 	int GetGameState() { return m_gameState; }
 	bool GetTransScene();
 private:
@@ -73,8 +72,8 @@ private:
 
 	void UpdateSceneTrans();
 	void UpdateState();
-    void PlaceTutorialPlayer();
-    bool EnterFromTitle(int stage);
+	void PlaceTutorialPlayer();
+	bool EnterFromTitle(int stage);
 	void DynamicDraw2D();
 
 	void StageTrans();

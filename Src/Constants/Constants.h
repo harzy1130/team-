@@ -268,6 +268,7 @@ enum ParticleType
 	deadBoss = 26,
 	meteorStrikeFall = 27,
 	meteorStrikeFallShok = 28,
+	earthquakeRock = 29
 };
 
 struct S_Config

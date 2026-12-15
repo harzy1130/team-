@@ -20,7 +20,7 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C
 	m_size = 1.0f;
 	m_scale = { m_size, m_size };
 	if (LoadHitBox("Capricorn"));
-	m_hp = 500;
+	m_hp = 1500;
 	m_atk = 30;
 	m_moveSpeed = 5.0f;
 	m_moveState = State::walk;
@@ -44,12 +44,20 @@ void C_Boss::Update()
 {
 	BossUpdate();
 	EarthquakeUpdate();
-	if (GetAsyncKeyState('B'))Init(m_pHit,m_pCamera,m_pPlayer, m_pUIManager);
+	if (GetAsyncKeyState('B'))
+	{
+		m_particle.ResetBossParticle(m_handle);
+		Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+	}
 }
 
 void C_Boss::BossUpdate()
 {
-	if (!m_bAlive)return;
+	if (!m_bAlive)
+	{
+		m_particle.ResetBossParticle(m_handle);
+		return;
+	}
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();
@@ -448,6 +456,7 @@ void C_Boss::InitAttackWarnings()
 
 void C_Boss::Release()
 {
+	m_particle.ResetBossParticle(m_handle);
 	for (auto& icon : m_attackIcons) icon.Release();
 	C_BossBase::Release();
 }

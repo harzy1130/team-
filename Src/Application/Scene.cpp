@@ -132,7 +132,6 @@ void Scene::Init()
 	m_player.SetAtkTex(&m_playerAtkTex);
 	m_player.SetSkillIconTex(&m_skillIconTex);
 	m_game.SetTexture(&m_blackTex);
-	m_particle.SetTexture(&m_chipTex);
 	m_map.Init(&m_camera);
 	m_camera.Init(&m_map);
 	m_ui.Init(&m_player, &m_camera, &m_enemies);

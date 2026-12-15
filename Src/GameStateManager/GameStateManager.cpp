@@ -16,7 +16,7 @@ C_GameStateManager::C_GameStateManager() :
 
 void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent)
 {
-    GameProgress::GetInstance().Init();
+	GameProgress::GetInstance().Init();
 	m_renderTex.CreateRenderTarget(SCREEN_WIDTH, SCREEN_HEIGHT);
 
 	m_pPlayer = a_pPlayer;
@@ -59,7 +59,7 @@ void C_GameStateManager::Draw()
 	switch (m_gameState)
 	{
 	case GameState::Title:
-        // タイトルの描画・入力は UIManager 内の TitleUI が担当する。
+		// タイトルの描画・入力は UIManager 内の TitleUI が担当する。
 		break;
 		//case GameState::Select:
 		//	break;
@@ -104,7 +104,6 @@ void C_GameStateManager::SceneTransDraw()
 				m_ren.sMat = Math::Matrix::CreateScale(1.0f * m_ren.scale, 1.0f * m_ren.scale, 0.0f);
 				m_ren.rMat = Math::Matrix::CreateRotationZ(rad);
 				m_ren.tMat = Math::Matrix::CreateTranslation(spiralCentorPos.x + convertX, spiralCentorPos.y + convertY, 0.0f);
-				//back.mat = back.rMat * back.tMat;
 				m_ren.mat = m_ren.sMat * m_ren.rMat * m_ren.tMat;
 
 				SHADER.m_spriteShader.SetMatrix(m_ren.mat);
@@ -120,6 +119,9 @@ void C_GameStateManager::SceneTransDraw()
 
 void C_GameStateManager::GetStageGUI()
 {
+
+	return;
+
 	ImGui::SetNextWindowPos(ImVec2(800, 20), ImGuiSetCond_Once);
 	ImGui::SetNextWindowSize(ImVec2(230, 170), ImGuiSetCond_Once);
 	if (ImGui::Begin(u8"stageinfo"))
@@ -166,7 +168,7 @@ void C_GameStateManager::Update()
 
 	UpdateState();
 	UpdateSceneTrans();
-    if (m_gameState == GameState::Game) GameProgress::GetInstance().RememberStage(m_pMap->GetStageNum());
+	if (m_gameState == GameState::Game) GameProgress::GetInstance().RememberStage(m_pMap->GetStageNum());
 }
 
 void C_GameStateManager::SceneTransEffect()
@@ -283,21 +285,21 @@ void C_GameStateManager::UpdateState()
 	switch (m_gameState)
 	{
 	case GameState::Title:
-        if (m_pUIManager != nullptr)
-        {
-            const auto action = m_pUIManager->ConsumeTitleAction();
-            auto& progress = GameProgress::GetInstance();
-            if (action == TitleUI::Action::Start)
-            {
-                if (EnterFromTitle(StageNum::stageSelect)) progress.RememberStage(StageNum::stageSelect);
-            }
-            else if (action == TitleUI::Action::Load)
-            {
-                if (!progress.Load() || !progress.CanContinue() || !EnterFromTitle(progress.GetData().lastStage))
-                    m_pUIManager->ShowTitleMessage("SAVE DATA COULD NOT BE LOADED");
-                else { SE.SetBgmVolume(progress.GetData().bgmVolume); SE.SetSeVolume(progress.GetData().seVolume); }
-            }
-        }
+		if (m_pUIManager != nullptr)
+		{
+			const auto action = m_pUIManager->ConsumeTitleAction();
+			auto& progress = GameProgress::GetInstance();
+			if (action == TitleUI::Action::Start)
+			{
+				if (EnterFromTitle(StageNum::stageSelect)) progress.RememberStage(StageNum::stageSelect);
+			}
+			else if (action == TitleUI::Action::Load)
+			{
+				if (!progress.Load() || !progress.CanContinue() || !EnterFromTitle(progress.GetData().lastStage))
+					m_pUIManager->ShowTitleMessage("SAVE DATA COULD NOT BE LOADED");
+				else { SE.SetBgmVolume(progress.GetData().bgmVolume); SE.SetSeVolume(progress.GetData().seVolume); }
+			}
+		}
 		break;
 	case GameState::Select:
 		StageTrans();
@@ -312,7 +314,7 @@ void C_GameStateManager::UpdateState()
 			SetClearStage(StageNum::Tutorial, true);
 			SetUnlockStage(StageNum::stage1, true);
 		}
-		
+
 		// ボス撃破判定
 		if (m_pMap->GetStageNum() == StageNum::stage1
 			&& !GetClearStage(StageNum::stage1))
@@ -485,30 +487,32 @@ void C_GameStateManager::DebugKey()
 			SetGameState(GameState::Game);
 		}
 	}
+	if (GetAsyncKeyState(VK_F1) & 0x8000)SetUnlockStage(StageNum::stage1, (!GetUnlockStage(StageNum::stage1)));
+	if (GetAsyncKeyState(VK_F2) & 0x8000)SetUnlockStage(StageNum::stage2, (!GetUnlockStage(StageNum::stage2)));
 }
 
 bool C_GameStateManager::EnterFromTitle(int stage)
 {
-    if (stage != 0 && stage != 1 && stage != 2 && stage != 10 && stage != StageNum::Tutorial) return false;
-    std::ifstream stageFile("Src/Map/MapData/Stage" + std::to_string(stage) + ".csv");
-    if (!stageFile) return false;
-    m_pBossManager->SetBoss(0);
-    m_pEnemy->Update(nullptr, false);
-    m_pMap->SetStageNum(stage); m_pMap->Load(); m_pMap->Create();
-    m_pPlayer->SetAFlg(true); m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
-    m_pPlayer->SetPos(0,0); m_pPlayer->SetMove(0,0);
-    m_pPlayer->SetSkillMoveX(0); m_pPlayer->SetSkillMoveY(0);
-    m_pUIManager->CloseDialogue();
-    m_bTransScene=false; m_sceneTransCnt=0; m_loadCnt=0; m_alpha=0;
-    m_gameState=stage==StageNum::stageSelect ? GameState::Select : GameState::Game;
-    if (m_gameState==GameState::Game) m_pBossManager->SetBoss(stage==StageNum::Tutorial || stage==StageNum::Test ? 0 : stage);
-    if (stage==StageNum::Tutorial) PlaceTutorialPlayer();
+	if (stage != 0 && stage != 1 && stage != 2 && stage != 10 && stage != StageNum::Tutorial) return false;
+	std::ifstream stageFile("Src/Map/MapData/Stage" + std::to_string(stage) + ".csv");
+	if (!stageFile) return false;
+	m_pBossManager->SetBoss(0);
+	m_pEnemy->Update(nullptr, false);
+	m_pMap->SetStageNum(stage); m_pMap->Load(); m_pMap->Create();
+	m_pPlayer->SetAFlg(true); m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
+	m_pPlayer->SetPos(0, 0); m_pPlayer->SetMove(0, 0);
+	m_pPlayer->SetSkillMoveX(0); m_pPlayer->SetSkillMoveY(0);
+	m_pUIManager->CloseDialogue();
+	m_bTransScene = false; m_sceneTransCnt = 0; m_loadCnt = 0; m_alpha = 0;
+	m_gameState = stage == StageNum::stageSelect ? GameState::Select : GameState::Game;
+	if (m_gameState == GameState::Game) m_pBossManager->SetBoss(stage == StageNum::Tutorial || stage == StageNum::Test ? 0 : stage);
+	if (stage == StageNum::Tutorial) PlaceTutorialPlayer();
 	if (stage == StageNum::stage1)
 		SetClearStage(StageNum::stage1, false);
-    m_transState = TransInfo::NotTrans;
-    m_particle.RebuildPortal();
-    m_pPlayer->SelectCameraTarget();
-    return true;
+	m_transState = TransInfo::NotTrans;
+	m_particle.RebuildPortal();
+	m_pPlayer->SelectCameraTarget();
+	return true;
 }
 
 void C_GameStateManager::PlaceTutorialPlayer()
