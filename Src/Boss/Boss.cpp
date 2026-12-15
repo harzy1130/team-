@@ -152,8 +152,7 @@ void C_Boss::ChangeChargeStance()
 	m_nextChargeState = m_pPlayer != nullptr && m_pPlayer->GetPos().y > m_pos.y
 		? State::jumpCharge : State::dashCharge;
 	m_moveState = State::stance;
-	m_animationPattern = AnimationPattern::Stance;
-	m_animationFrame = 0;
+	SetAnimationPattern(AnimationPattern::Stance);
 	m_chargeCD = 240;
 	m_moveCnt = 60;
 	m_useCnt++;
@@ -178,19 +177,14 @@ void C_Boss::ChargeStance()
 		}
 
 		m_particle.UpdateEmitterRequest(ParticleType::dushChargeStance, m_handle, false, m_pos, { 0,0 }, 0);
-
-		m_animationPattern = AnimationPattern::Charge;
-		m_animationCnt = 0;
-		m_animationFrame = 0;
+		SetAnimationPattern(AnimationPattern::Charge);
 	}
 }
 
 void C_Boss::StartWalk()
 {
 	m_moveState = State::walk;
-	m_animationPattern = AnimationPattern::Walk;
-	m_animationCnt = 0;
-	m_animationFrame = 0;
+	SetAnimationPattern(AnimationPattern::Walk);
 	m_moveCnt = 60;
 }
 
@@ -281,8 +275,7 @@ void C_Boss::StartEarthquake()
 {
 	if(m_earthquakeCD > 0)return;
 	m_moveState = State::earthquake;
-	m_animationPattern = AnimationPattern::Stomp;
-	m_animationFrame = 0;
+	SetAnimationPattern(AnimationPattern::Stomp);
 	m_moveCnt = 40;
 	m_earthquakeCD = 600;
 	m_useCnt++;
@@ -408,10 +401,10 @@ void C_Boss::Tired()
 {
 	if (m_moveState != State::tired)return;
 	m_moveCnt--;
-	if(m_animationPattern == AnimationPattern::Charge)Animation(2.0f, false);
+	if (m_animationPattern != AnimationPattern::Back && m_animationFrame != m_textureArray[m_animationPattern].size() - 1)Animation(2.0f, false);
 	else
 	{
-		m_animationPattern = AnimationPattern::Walk;
+		SetAnimationPattern(AnimationPattern::Back);
 		m_animationFrame = 3;
 	}
 	if (m_moveCnt < 0) {
