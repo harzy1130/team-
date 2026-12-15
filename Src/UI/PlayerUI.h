@@ -50,6 +50,9 @@ private:
 	KdTexture m_playerSkillCDTex;
 	KdTexture m_playerSkillGaugeTex;
 	KdTexture* m_pPlayerSkillIconTex;
+	KdTexture m_playerSkillQKeyUITex;
+	KdTexture m_playerSkillEKeyUITex;
+	KdTexture m_playerSkillShiftKeyUITex;
 	//======================================================
 	//Playerのステータスバー================================
 	map<string, S_StatusChip> m_statusBar;

@@ -604,8 +604,17 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 		return false;
 	}
 	m_damageInvincibleFrames = std::max(a_invincibleTime, m_damageInvincibleFrames);
-	const float damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
+	float damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
 	const int oldHp = m_Hp;
+	//ガード時ダメージを軽減
+	if (m_bDef)
+	{
+		damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f) / 2.0f;
+	}
+	else
+	{
+		damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
+	}
 	m_Hp = std::max(0, m_Hp - (int)damage);
 	const int actualDamage = oldHp - m_Hp;
 	if (actualDamage > 0 && m_pUIManager != nullptr)

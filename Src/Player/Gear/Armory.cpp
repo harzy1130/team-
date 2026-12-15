@@ -2,6 +2,7 @@
 #include"Player/PlayerBase.h"
 #include"Cursor/Cursor.h"
 #include"UI/UIManager.h"
+#include"Pch.h"
 
 void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_pUIManager)
 {
@@ -12,11 +13,15 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	m_ArmoryBackTex.Load(path + "armory.png");
 	m_gearNullTex.Load(path + "gearNull.png");
 	m_gearFrameTex.Load(path + "gearFrame.png");
+	m_gearFrameGTex.Load(path + "gearFrameG.png");
 	m_playerTex.Load(path + "player1.png");
+	m_QUiTex.Load(path + "QUi.png");
+	m_EUiTex.Load(path + "EUi.png");	
 	m_armoryPos = { 0,0 };
 	for (int i = 1; i < m_GearNum; i++)
 	{
 		m_bGearOpen[i] = true;
+		m_bMouseLongPressGear[i] = false;
 		m_gearTex[i].Load(path + "gear" + std::to_string(i) + ".png");
 		static int j = 0;
 		static int w = 0;
@@ -27,9 +32,7 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 			w++;
 		}
 	}
-	//m_bGearOpen[1] = true;
-	//m_bGearOpen[2] = true;
-	//m_bGearOpen[3] = true;
+	
 	for(int i = 0; i < m_PlayerGearNum; i++)
 	{
 		static int j = 0;
@@ -37,6 +40,7 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 		m_playerGear[i].bGearOpen = true;
 		m_playerGear[i].index = 0;
 		m_playerGear[i].pos = { (float)(-380+w*300), (float)(180-j*75) }; // 仮の位置設定
+		m_bMouseLongPressPlayerGear[i] = false;
 		j++;
 		if (j >= 3) {	
 			j = 0;
@@ -65,6 +69,7 @@ void C_Armory::Update()
 	DisplayArmory();
 	
 	MouseModeUpdate();
+	MouseLongPressCheckUpdate();
 	MouseSetGear();
 
 	m_mousePos = m_pCursor->GetMousePos();
@@ -106,7 +111,16 @@ void C_Armory::Draw()
 		srcRect = { 0, 0, 64, 64 };	//テクスチャ座標
 		if (m_mouseMode == i)color = { 1,1,0,1 };
 		else color = { 1,1,1,1 };
-		SHADER.m_spriteShader.DrawTex(&m_gearFrameTex, 0, 0, &srcRect, &color);
+		if (i == 0|| i == 1) {
+			SHADER.m_spriteShader.DrawTex(&m_gearFrameGTex, 0, 0, &srcRect, &color);
+		}
+		else
+		{
+			SHADER.m_spriteShader.DrawTex(&m_gearFrameTex, 0, 0, &srcRect, &color);
+		}
+		color = { 1 ,1 ,1 ,1 };
+		if(i==0)DrawTexFromTex(&m_QUiTex, {m_playerGear[i].pos.x, m_playerGear[i].pos.y+36}, 1.0, 0, color);
+		if(i==1)DrawTexFromTex(&m_EUiTex, {m_playerGear[i].pos.x, m_playerGear[i].pos.y+36}, 1.0, 0, color);
 		color = { 1,1,1,1 };
 	}
 	
@@ -138,6 +152,46 @@ void C_Armory::Draw()
 	}
 
 	//マウスカーソル
+	if (m_bMouseLongPress) {
+		for (int i = 0;i < m_GearNum;i++)
+		{
+			if (m_bMouseLongPressGear[i])
+			{
+				for (int j = 0; j < m_PlayerGearNum; j++) {
+					if (ButtonCheck(m_playerGear[j].pos, { 64, 64 }))
+					{
+						color = { 1,1,1,0.6 };
+						DrawTexFromTex(&m_gearTex[i], { m_playerGear[j].pos.x, m_playerGear[j].pos.y }, 1.0,0,color);
+						goto MouseDrawEND;
+					}
+				}
+				srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
+				color = { 1,1,1,0.6 };
+				SHADER.m_spriteShader.SetMatrix(m_mouseLongPressMat);
+				SHADER.m_spriteShader.DrawTex(&m_gearTex[i], 0, 0, &srcRect, &color);
+				goto MouseDrawEND;
+			}
+		}
+		for(int i=0;i<m_PlayerGearNum;i++)
+		{
+			if (m_bMouseLongPressPlayerGear[i]) {
+				for (int j = 0; j < m_PlayerGearNum; j++) {
+					if (ButtonCheck(m_playerGear[j].pos, { 64, 64 }))
+					{
+						color = { 1,1,1,0.6 };
+						DrawTexFromTex(&m_gearTex[m_playerGear[i].index], { m_playerGear[j].pos.x, m_playerGear[j].pos.y }, 1.0, 0, color);
+						goto MouseDrawEND;
+					}
+				}
+				srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
+				color = { 1,1,1,0.6 };
+				SHADER.m_spriteShader.SetMatrix(m_mouseLongPressMat);
+				SHADER.m_spriteShader.DrawTex(&m_gearTex[m_playerGear[i].index], 0, 0, &srcRect, &color);
+				goto MouseDrawEND;
+			}
+		}
+	}
+MouseDrawEND:
 	SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
 	if(m_mouseMode == Normal)
 	{
@@ -184,6 +238,7 @@ void C_Armory::DisplayArmory()
 			m_playerGear[0].index = m_pPlayer->GetGearA()->get()->GetGearNumber();
 			m_playerGear[1].index = m_pPlayer->GetGearB()->get()->GetGearNumber();
 			m_mouseMode = Normal;
+			m_pUIManager->ClearPlayerStatusChips();
 		}
 		m_bArmoryOpen = !m_bArmoryOpen;
 		m_kyDown = true;
@@ -388,6 +443,13 @@ void C_Armory::MatrixUpdate()
 	m_scaleMat = Math::Matrix::CreateScale(1.0 / 2.5, 1.0 / 2.5, 1.0f);
 	m_playerMat = m_scaleMat * m_transMat;
 
+	//マウスカーソル用
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_mousePos.x, m_mousePos.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(1.0, 1.0, 1.0f);
+	m_mouseLongPressMat = m_scaleMat * m_transMat;
+
+
 	//ギア(プレイヤーが装備している)
 	for (int i = 0; i < m_PlayerGearNum; i++)
 	{
@@ -443,38 +505,146 @@ void C_Armory::MouseModeUpdate()
 	}
 
 	//マウスモードの切り替え
-	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 && !m_bMouseDown) {
-		m_bMouseDown = true;
-		if (ButtonCheck(m_playerGear[0].pos, { 64, 64 }))
-		{
-			m_mouseMode = SetGearA;
-		}
-		else if (ButtonCheck(m_playerGear[1].pos, { 64, 64 }))
-		{
-			m_mouseMode = SetGearB;
-		}
-		else if (ButtonCheck(m_playerGear[2].pos, { 64, 64 }))
-		{
-			m_mouseMode = SetGearC;
-		}
-		else if (ButtonCheck(m_playerGear[3].pos, { 64, 64 }))
-		{
-			m_mouseMode = SetGearD;
-		}
-		else if (ButtonCheck(m_playerGear[4].pos, { 64, 64 }))
-		{
-			m_mouseMode = SetGearE;
-		}
-		else if (ButtonCheck(m_playerGear[5].pos, { 64, 64 }))
-		{
-			m_mouseMode = SetGearF;
-		}
-		//else
-		//{
-		//	m_mouseMode = Normal;
-		//}
-	}
+	//if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 && !m_bMouseDown) {
+	//	m_bMouseDown = true;
+	//	if (ButtonCheck(m_playerGear[0].pos, { 64, 64 }))
+	//	{
+	//		m_mouseMode = SetGearA;
+	//		goto END;
+	//	}
+	//	else if (ButtonCheck(m_playerGear[1].pos, { 64, 64 }))
+	//	{
+	//		m_mouseMode = SetGearB;
+	//		goto END;
+	//	}
+	//	else if (ButtonCheck(m_playerGear[2].pos, { 64, 64 }))
+	//	{
+	//		m_mouseMode = SetGearC;
+	//		goto END;
+	//	}
+	//	else if (ButtonCheck(m_playerGear[3].pos, { 64, 64 }))
+	//	{
+	//		m_mouseMode = SetGearD;
+	//		goto END;
+	//	}
+	//	else if (ButtonCheck(m_playerGear[4].pos, { 64, 64 }))
+	//	{
+	//		m_mouseMode = SetGearE;
+	//		goto END;
+	//	}
+	//	else if (ButtonCheck(m_playerGear[5].pos, { 64, 64 }))
+	//	{
+	//		m_mouseMode = SetGearF;
+	//		goto END;
+	//	}
+
+	//	for (int i = 0; i < m_GearNum; i++) {
+	//		if (ButtonCheck(m_gearPos[i], { 64, 64 }))
+	//		{
+	//			goto END;
+	//		}
+	//	}
+
+	//	m_mouseMode = Normal;
+	//	
+	//END:;
+	//}
 	
+}
+
+//ギアの長押し処理
+void C_Armory::MouseLongPressCheckUpdate()
+{
+	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) 
+	{
+		for(int i = 0; i < m_GearNum; i++)
+		{
+			if(!m_bMouseLongPressGear[i]&&!m_bMouseLongPress)
+			{
+				//ギアの長押し判定
+				if (ButtonCheck(m_gearPos[i], { 64, 64 }))
+				{
+					m_bMouseLongPressGear[i] = true;
+					m_bMouseLongPress = true;
+					return;
+				}
+			}
+		}
+		for(int i = 0; i < m_PlayerGearNum; i++)
+		{
+			if(!m_bMouseLongPressPlayerGear[i]&&!m_bMouseLongPress&&m_playerGear[i].index != 0)
+			{
+				//ギアの長押し判定
+				if (ButtonCheck(m_playerGear[i].pos, { 64, 64 }))
+				{
+					m_bMouseLongPressPlayerGear[i] = true;
+					m_bMouseLongPress = true;
+					return;
+				}
+			}
+		}
+	}
+	else
+	{
+		for (int i = 0; i < m_GearNum; i++)
+		{
+			if (m_bMouseLongPressGear[i])
+			{
+				for (int j = 0; j < m_PlayerGearNum; j++) {
+					if (ButtonCheck(m_playerGear[j].pos, { 64, 64 }))
+					{
+						for (int t = 0; t < m_PlayerGearNum; t++)
+						{
+							if (m_playerGear[t].index == i) {
+								std::swap(m_playerGear[t].index, m_playerGear[j].index);
+								m_playerGear[j].index = i;
+								ReflectGear();
+								m_bMouseLongPressGear[i] = false;
+								m_bMouseLongPress = false;
+								return;
+							}
+						}
+						m_playerGear[j].index = i;
+						ReflectGear();
+						return;
+					}
+				}
+				m_bMouseLongPressGear[i] = false;
+				m_bMouseLongPress = false;
+			}
+		}
+		//プレイヤーが装備しているギアの長押し処理
+		for (int i = 0; i < m_PlayerGearNum; i++)
+		{
+			if (m_bMouseLongPressPlayerGear[i]) {
+				if(ButtonCheck(m_playerGear[i].pos, { 64, 64 }))
+				{
+					m_bMouseLongPressPlayerGear[i] = false;
+					m_bMouseLongPress = false;
+					m_mouseMode = Normal;
+					return;
+				}
+				else
+				{
+					for(int j = 0; j < m_PlayerGearNum; j++)
+					{
+						if (ButtonCheck(m_playerGear[j].pos, { 64, 64 })) {
+							std::swap(m_playerGear[i].index, m_playerGear[j].index);
+							m_bMouseLongPressPlayerGear[i] = false;
+							m_bMouseLongPress = false;
+							m_mouseMode = Normal;
+							return;
+						}
+					}
+					m_playerGear[i].index = 0;
+					m_bMouseLongPressPlayerGear[i] = false;
+					m_bMouseLongPress = false;
+					m_mouseMode = Normal;
+					return;
+				}
+			}
+		}
+	}
 }
 
 void C_Armory::MouseSetGear()
