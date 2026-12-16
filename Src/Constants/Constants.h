@@ -86,6 +86,12 @@ const enum MapChip
 	gateTutorial = 54,
 	exitGate = 60,
 	transWall = 100,
+	enemySpawnPoint1 = 200, // やぎ（巡回）
+	enemySpawnPoint2 = 201, // やぎ（待機）
+	enemySpawnPoint3 = 202, // サソリ（巡回）
+	enemySpawnPoint4 = 203, // サソリ（待機）
+	enemySpawnPoint5 = 204,
+	enemySpawnPoint6 = 205,
 };
 
 const enum StageNum
@@ -98,6 +104,13 @@ const enum StageNum
 	Tutorial	= 5,
 	Test		= 10,
 };
+
+// 武器練習と集団戦は地続きなので、ヒントの切替位置を集団戦の左端にも使う。
+namespace TutorialCombat
+{
+    constexpr int SkillStartColumn = 64; // 0始まり
+    constexpr int FinalGroup = 1;
+}
 
 //プレイヤー定数================================
 const float      GRAVITY    = 1.0f;

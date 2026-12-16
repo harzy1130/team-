@@ -116,6 +116,11 @@ void C_Map::Draw()
 			case MapChip::gate2:
 			case MapChip::gateTutorial:
 			case MapChip::exitGate:
+			// 敵の出現マーカーは描画しない。
+			case MapChip::enemySpawnPoint1:
+			case MapChip::enemySpawnPoint2:
+			case MapChip::enemySpawnPoint3:
+			case MapChip::enemySpawnPoint4:
 			default:
 				break;
 			}
@@ -136,6 +141,9 @@ void C_Map::Load()
 
 	while (std::getline(ifs, lineString))
 	{
+		// Excel の CSV UTF-8 に付く BOM を読み飛ばす。
+		if (m_dataList.empty() && lineString.compare(0, 3, "\xEF\xBB\xBF") == 0)
+			lineString.erase(0, 3);
 		std::istringstream iss(lineString);
 		std::string tempString;
 		std::vector<int> tempList;
@@ -158,6 +166,10 @@ void C_Map::Load()
 				tempData != MapChip::gate3 &&
 				tempData != MapChip::gate4 &&
 				tempData != MapChip::gateTutorial &&
+				tempData != MapChip::enemySpawnPoint1 &&
+				tempData != MapChip::enemySpawnPoint2 &&
+				tempData != MapChip::enemySpawnPoint3 &&
+				tempData != MapChip::enemySpawnPoint4 &&
 				tempData != MapChip::exitGate)tempCollFlg = true;
 			else tempCollFlg = false;
 			tempCollFlgList.push_back(tempCollFlg);

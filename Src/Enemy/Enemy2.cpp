@@ -3,6 +3,7 @@
 #include "Hit/Hit.h"
 #include "Map/Map.h"
 #include "Player/PlayerBase.h"
+#include <algorithm>
 #include <cmath>
 #include "Constants/Constants.h"
 
@@ -11,6 +12,47 @@ namespace
     constexpr int SpriteWidth = 96;
     constexpr int SpriteHeight = 80;
     constexpr int FootPadding = 4;
+    constexpr int IdleStart = 12; // 歩行・攻撃・死亡の各4コマに続く待機モーション
+    constexpr int IdleFrames = 8;
+    constexpr int IdleFrameTicks = 10;
+    constexpr int AtlasHeight = SpriteHeight * ((IdleStart + IdleFrames) / 4);
+
+    // 尾の付け根を支点に毒針を揺らし、少し遅れてハサミを開閉する。脚は動かさない。
+    void BuildIdleFrames(std::vector<unsigned char>& pixels)
+    {
+        struct Pose { float tail; int claw, shell; };
+        constexpr Pose poses[IdleFrames] = {
+            {0.0f,0,0}, {0.06f,0,1}, {0.11f,1,1}, {0.08f,2,1},
+            {0.02f,2,1}, {-0.04f,1,0}, {-0.07f,0,0}, {-0.05f,0,0}
+        };
+        constexpr int stride = SpriteWidth * 4;
+        for (int i = 0; i < IdleFrames; ++i)
+        {
+            const auto& pose = poses[i];
+            const float cs = std::cos(pose.tail), sn = std::sin(pose.tail);
+            const int origin = (IdleStart + i) / 4 * SpriteHeight * stride + i % 4 * SpriteWidth;
+            for (int y = 0; y < SpriteHeight; ++y)
+                for (int x = 0; x < SpriteWidth; ++x)
+                {
+                    int sx = x, sy = y;
+                    if (y < 38 || (x >= 73 && y < 43))
+                    {
+                        const int dx = x - 82, dy = y - 42;
+                        sx = 82 + static_cast<int>(std::round(cs * dx + sn * dy));
+                        sy = 42 + static_cast<int>(std::round(cs * dy - sn * dx)) + pose.shell;
+                    }
+                    else
+                    {
+                        const float claw = std::max(0.0f, std::min(1.0f, (28 - x) / 12.0f));
+                        const float body = std::max(0.0f, std::min(1.0f, (69 - y) / 7.0f));
+                        sy += static_cast<int>(std::round(pose.claw * claw + pose.shell * body));
+                    }
+                    if (sx < 0 || sx >= SpriteWidth || sy < 0 || sy >= SpriteHeight) continue;
+                    const int src = sy * stride + sx;
+                    std::copy_n(pixels.data() + src * 4, 4, pixels.data() + (origin + y * stride + x) * 4);
+                }
+        }
+    }
 
     struct SpritePixels
     {
@@ -109,7 +151,7 @@ namespace
             static_cast<float>(SpriteHeight - 8) / deathMaxHeight);
         const auto normalFrameCount = frames.size();
         for (auto& frame : deathFrames) frames.push_back(std::move(frame));
-        const int atlasWidth = SpriteWidth * 4, atlasHeight = SpriteHeight * 3;
+        const int atlasWidth = SpriteWidth * 4, atlasHeight = AtlasHeight;
         pixels.assign(atlasWidth * atlasHeight * 4, 0);
         for (std::size_t cell = 0; cell < frames.size(); ++cell)
         {
@@ -129,6 +171,7 @@ namespace
                     std::copy(first, first + 4, pixels.begin() + ((originY + y) * atlasWidth + originX + x) * 4);
                 }
         }
+        BuildIdleFrames(pixels);
         return true;
     }
 
@@ -150,7 +193,7 @@ namespace
         if (pixels.empty()) return false;
         D3D11_SUBRESOURCE_DATA data = {};
         data.pSysMem = pixels.data(); data.SysMemPitch = SpriteWidth * 4 * 4;
-        return texture.Create(SpriteWidth * 4, SpriteHeight * 3,
+        return texture.Create(SpriteWidth * 4, AtlasHeight,
             DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
     }
     // 毒針も最初に一度だけ抽出し、32x12 の描画用データを保持する。
@@ -207,8 +250,8 @@ bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map)
 
 bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings& spawn)
 {
-    if (!EnemyBase::Init(hit, camera, spawn.x, spawn.y, spawn.leftX, spawn.rightX,
-        1.5f, "Texture/Chara.png")) return false;
+    if (!EnemyBase::Init(hit, camera, spawn.x, spawn.y,
+        1.5f, "Texture/Chara.png", spawn.patrol)) return false;
     SetRect(32, 24);
     NewObbObjects({0.0f, 0.0f}, GetRect().right, GetRect().top, 0.0f);
     m_hitRange = 40.0f;
@@ -388,7 +431,16 @@ void Enemy2::UpdateAnimation(const Math::Vector2& previousPos)
     else if (m_shotState == ShotState::Release) m_spriteFrame = 6;
     else if (m_shotState == ShotState::Recovery) m_spriteFrame = 7;
     else if (IsRetreating() || std::abs(GetPos().x - previousPos.x) > 0.01f)
+    {
+        if (m_spriteFrame >= IdleStart) m_animationTicks = 0;
         m_spriteFrame = (m_animationTicks++ / 8) % 4;
+    }
+    else if (IsGrounded() && !IsHurt())
+    {
+        if (m_spriteFrame < IdleStart) m_animationTicks = 0;
+        m_spriteFrame = IdleStart + m_animationTicks / IdleFrameTicks;
+        m_animationTicks = (m_animationTicks + 1) % (IdleFrames * IdleFrameTicks);
+    }
     else { m_spriteFrame = 0; m_animationTicks = 0; }
 }
 

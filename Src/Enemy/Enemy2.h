@@ -1,4 +1,4 @@
-ï»¿#pragma once
+#pragma once
 #include "EnemyBase.h"
 #include "Particle/EnemyDustParticles.h"
 #include "Particle/PoisonSwampParticles.h"
@@ -8,7 +8,7 @@
 class C_PlayerBase;
 class C_Map;
 
-// è åº§ã®å°å‹æ•µã€‚é€šå¸¸å°„æ’ƒã¨ã€æ¥è¿‘æ™‚ã«ä¸€åº¦ã ã‘ä½¿ã†å¾Œæ–¹è·³èºã‚’ç®¡ç†ã™ã‚‹ã€‚
+// å¶À‚Ì¬Œ^“GB’ÊíËŒ‚‚ÆAÚ‹ß‚Éˆê“x‚¾‚¯g‚¤Œã•û’µ–ô‚ğŠÇ—‚·‚éB
 class Enemy2 : public EnemyBase
 {
 public:
@@ -16,14 +16,13 @@ public:
     {
         float x = 896.0f;
         float y = 0.0f;
-        float leftX = 800.0f;
-        float rightX = 1056.0f;
+        bool patrol = true;
     };
     struct AttackSettings
     {
         float range = 480.0f;
         float projectileSpeed = 10.0f;
-        float poisonSeconds = 3.0f; // æ¯’é‡ãŒå‘½ä¸­ã—ãŸã¨ãã®æ¯’ã®æŒç¶šæ™‚é–“ï¼ˆç§’ï¼‰ã€‚
+        float poisonSeconds = 3.0f; // “Åj‚ª–½’†‚µ‚½‚Æ‚«‚Ì“Å‚Ì‘±ŠÔi•bjB
         int windupFrames = 24;
         int releaseFrames = 6;
         int recoveryFrames = 12;

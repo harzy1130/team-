@@ -152,7 +152,7 @@ void C_Boss::Draw()
 	{
 		(*itr)->Draw();
 	}
-	DrawAttackWarning(GetAttackWarningTexture(), GetAttackWarningType() == BossAttackWarningType::Dash);
+	//DrawAttackWarning(GetAttackWarningTexture(), GetAttackWarningType() == BossAttackWarningType::Dash);
 	//m_bodyCopy.CalcDrawMatrix();
 	//m_bodyCopy.DrawHitBox();
 }

@@ -15,14 +15,18 @@ EnemyBase::EnemyBase()
 }
 
 // 初期位置・巡回範囲・速度を設定し、画像と当たり判定を初期化する。画像の読み込み失敗時は false を返す。
-bool EnemyBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, float x, float y, float leftX, float rightX,
-    float speed, const char* texturePath)
+bool EnemyBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, float x, float y,
+    float speed, const char* texturePath, bool patrol)
 {
     Release();
     SetPos(x, y);
-    m_direction = 1;
-    SetPatrolRange(leftX, rightX);
+    m_patrol = patrol;
+    m_direction = m_patrol ? 1 : -1;
+    // 巡回する敵は左右2マス、待機する敵は出現位置まで戻る。
+    const float patrolRadius = m_patrol ? 2.0f * CHIP_SIZE : 0.0f;
     m_spawnX = m_pos.x;
+    m_leftX = m_spawnX - patrolRadius;
+    m_rightX = m_spawnX + patrolRadius;
     m_spawnSearchY = y;
     SetMoveSpeed(speed);
     SetHitClass(a_pHit);
@@ -39,14 +43,6 @@ bool EnemyBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, float x, float y, float
     m_bAlive = true;
     CalcMat();
     return true;
-}
-
-// 左右の巡回範囲を設定し、現在の X 座標をその範囲内に収める。
-void EnemyBase::SetPatrolRange(float leftX, float rightX)
-{
-    m_leftX = std::min(leftX, rightX);
-    m_rightX = std::max(leftX, rightX);
-    m_pos.x = std::max(m_leftX, std::min(m_pos.x, m_rightX));
 }
 
 // HP を 0 以上に設定する。HP が 0 になった場合は死亡状態にして移動を停止する。
@@ -210,7 +206,7 @@ void EnemyBase::Update()
         m_direction = goal > m_pos.x ? 1 : -1;
         moveX = static_cast<float>(m_direction) * std::min(m_moveSpeed, std::abs(goal - m_pos.x));
     }
-    else
+    else if (m_patrol)
     {
         moveX = m_moveSpeed * static_cast<float>(m_direction);
         const float nextX = m_pos.x + moveX;
@@ -420,10 +416,11 @@ bool EnemyBase::PlaceOnMap(C_Map* map)
             if (map->GetCollisionFlg(row, col)) ground = true;
         if (!ground) continue;
 
-        // 開始時の短い落下は残し、実際の地面より上から出現させる。
-        SetPos(m_spawnX, floorTop - static_cast<float>(m_rect.bottom) + CHIP_SIZE);
+        // 地面の直上に置いた場合は、指定マスより上から落とさない。
+        const float groundY = floorTop - static_cast<float>(m_rect.bottom);
+        SetPos(m_spawnX, std::min(m_spawnSearchY, groundY + CHIP_SIZE));
         ResetAwareness();
-        m_direction = 1;
+        m_direction = m_patrol ? 1 : -1;
         m_velocityY = 0.0f;
         m_knockbackX = 0.0f;
         m_hurtFrames = 0;

@@ -4,17 +4,14 @@
 #include "Constants/Constants.h"
 #include <algorithm>
 #include <cmath>
-#include <fstream>
-#include <sstream>
 
-bool EnemyManager::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const char* spawnFile)
+bool EnemyManager::Init(C_Hit* hit, C_Camera* camera, C_Map* map)
 {
     Release();
     m_hit = hit;
     m_camera = camera;
     m_map = map;
-    m_spawnFile = spawnFile != nullptr ? spawnFile : "";
-    if (m_hit == nullptr || m_camera == nullptr || m_map == nullptr || m_spawnFile.empty()) return false;
+    if (m_hit == nullptr || m_camera == nullptr || m_map == nullptr) return false;
     // 初回のステージ更新を止めないよう、タイトル表示前に画像を準備する。
     if (!Enemy1::PreloadSprites() || !Enemy2::PreloadSprites())
     {
@@ -48,7 +45,7 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
     }
     if (!m_wasActive || m_stage != m_map->GetStageNum())
     {
-        LoadStage(m_map->GetStageNum());
+        LoadStage();
         m_stage = m_map->GetStageNum();
         m_wasActive = true;
     }
@@ -84,19 +81,7 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
             spawn.enemy = nullptr;
         }
     }
-    // チュートリアル終盤の4体だけが発見情報を共有する。先頭の練習用の山羊と追加召喚は除外。
-    if (m_stage == StageNum::Tutorial && m_spawnProgress.size() >= 5)
-    {
-        const auto first = m_spawnProgress.begin() + 1;
-        const auto last = first + 4;
-        if (std::any_of(first, last, [](const SpawnProgress& spawn) {
-            return spawn.enemy && spawn.enemy->IsChasing();
-        }))
-        {
-            for (auto it = first; it != last; ++it)
-                if (it->enemy) it->enemy->AlertFromAlly();
-        }
-    }
+    UpdateGroupAlerts();
 
     m_pAllEnemies.erase(std::remove_if(m_pAllEnemies.begin(), m_pAllEnemies.end(),
         [](const EnemyBase* pEB) {
@@ -126,42 +111,121 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
     if (callback) for (const auto& event : deathEvents) callback(event);
 }
 
-bool EnemyManager::LoadStage(int stage)
+void EnemyManager::LoadStage()
 {
     ClearEnemies();
-    std::ifstream file(m_spawnFile);
-    if (!file)
+    const int height = static_cast<int>(m_map->GetHeight());
+    if (height == 0) return;
+    const int width = static_cast<int>(m_map->GetWidth());
+    int exitCol = -1, exitRow = -1;
+    // マップに配置された敵の出現列と足場を、移動を始める前に記録する。
+    for (int col = 0; col < width; ++col)
     {
-        OutputDebugStringA("Enemy spawn data could not be opened.\n");
-        return false;
+        for (int row = 0; row < height; ++row)
+        {
+            const int chip = m_map->GetData(row, col);
+            if (chip == MapChip::exitGate)
+            {
+                exitCol = col;
+                exitRow = row;
+                continue;
+            }
+            if (chip < MapChip::enemySpawnPoint1 || chip > MapChip::enemySpawnPoint4) continue;
+            const auto pos = m_map->GetPosition(row, col);
+            bool spawned = false;
+            switch (chip)
+            {
+            case MapChip::enemySpawnPoint1: // 山羊
+            case MapChip::enemySpawnPoint2:
+                spawned = SpawnEnemy1({pos.x, pos.y, chip == MapChip::enemySpawnPoint1});
+                break;
+            case MapChip::enemySpawnPoint3: // サソリ
+            case MapChip::enemySpawnPoint4:
+                spawned = SpawnEnemy2({pos.x, pos.y, chip == MapChip::enemySpawnPoint3});
+                break;
+            }
+            if (spawned)
+            {
+                auto& spawn = m_spawnProgress.back();
+                spawn.column = col;
+                spawn.floorRow = FindFloorRow(col, row);
+            }
+        }
     }
-    std::string line;
-    while (std::getline(file, line))
+
+    // ステージごとのグループ設定。出口のある足場のうち、スキル練習エリアだけを対象にする。
+    if (m_map->GetStageNum() == StageNum::Tutorial)
     {
-        if (line.empty() || line[0] == '#' || line.find("stage,") == 0) continue;
-        std::replace(line.begin(), line.end(), ',', ' ');
-        std::istringstream row(line);
-        int rowStage = -1, type = 0;
-        Enemy1::SpawnSettings spawn;
-        std::string extra;
-        if (!(row >> rowStage >> type >> spawn.x >> spawn.y >> spawn.leftX >> spawn.rightX)
-            || (row >> extra))
-        {
-            OutputDebugStringA("Invalid enemy spawn row was skipped.\n");
-            continue;
-        }
-        if (rowStage != stage) continue;
-        if ((type != 1 && type != 2) || !std::isfinite(spawn.x) || !std::isfinite(spawn.y)
-            || !std::isfinite(spawn.leftX) || !std::isfinite(spawn.rightX)
-            || spawn.leftX > spawn.rightX || spawn.x < spawn.leftX || spawn.x > spawn.rightX)
-        {
-            OutputDebugStringA("Unsupported enemy type or invalid spawn range was skipped.\n");
-            continue;
-        }
-        if (type == 1) SpawnEnemy1(spawn);
-        else SpawnEnemy2({spawn.x, spawn.y, spawn.leftX, spawn.rightX});
+        const int start = TutorialCombat::SkillStartColumn;
+        if (exitCol < 0) { exitCol = start; exitRow = 0; }
+        RegisterPlatformGroup(TutorialCombat::FinalGroup, exitCol, exitRow, start);
+    }
+}
+
+int EnemyManager::FindFloorRow(int col, int row) const
+{
+    const int height = static_cast<int>(m_map->GetHeight());
+    for (; row < height; ++row)
+        if (m_map->GetCollisionFlg(row, col)) return row;
+    return -1;
+}
+
+bool EnemyManager::RegisterPlatformGroup(int groupId, int col, int row, int minCol, int maxCol)
+{
+    if (!m_map || m_map->GetHeight() == 0 || col < 0 || row < 0) return false;
+    const int width = static_cast<int>(m_map->GetWidth());
+    if (maxCol < 0) maxCol = width - 1;
+    if (minCol < 0 || col < minCol || col > maxCol || maxCol >= width) return false;
+    const int floor = FindFloorRow(col, row);
+    if (floor <= 0) return false;
+
+    // 床が途切れる位置、または頭上に壁がある位置で区切る。
+    const auto walkable = [&](int x) {
+        return m_map->GetCollisionFlg(floor, x) && !m_map->GetCollisionFlg(floor - 1, x);
+    };
+    if (!walkable(col)) return false;
+    int left = col, right = col;
+    while (left > minCol && walkable(left - 1)) --left;
+    while (right < maxCol && walkable(right + 1)) ++right;
+
+    auto& members = m_groups[groupId];
+    members.clear();
+    for (std::size_t i = 0; i < m_spawnProgress.size(); ++i)
+    {
+        const auto& spawn = m_spawnProgress[i];
+        if (spawn.floorRow == floor && left <= spawn.column && spawn.column <= right)
+            members.push_back(i);
     }
     return true;
+}
+
+std::size_t EnemyManager::GetGroupSize(int groupId) const
+{
+    const auto it = m_groups.find(groupId);
+    return it == m_groups.end() ? 0 : it->second.size();
+}
+
+bool EnemyManager::IsGroupDefeated(int groupId) const
+{
+    const auto it = m_groups.find(groupId);
+    if (it == m_groups.end() || it->second.empty()) return false;
+    return std::all_of(it->second.begin(), it->second.end(),
+        [this](std::size_t i) { return IsSpawnDefeated(i); });
+}
+
+void EnemyManager::UpdateGroupAlerts()
+{
+    for (const auto& group : m_groups)
+    {
+        const auto& members = group.second;
+        const bool alerted = std::any_of(members.begin(), members.end(), [this](std::size_t i) {
+            const auto* enemy = m_spawnProgress[i].enemy;
+            return enemy && enemy->IsChasing();
+        });
+        if (!alerted) continue;
+        for (const auto i : members)
+            if (auto* enemy = m_spawnProgress[i].enemy) enemy->AlertFromAlly();
+    }
 }
 
 bool EnemyManager::SpawnEnemy1(Enemy1::SpawnSettings a_spawn)
@@ -181,22 +245,7 @@ bool EnemyManager::SpawnEnemy1(Enemy1::SpawnSettings a_spawn)
 
 bool EnemyManager::SpawnEnemy1(float a_x, float a_y)
 {
-    Enemy1::SpawnSettings spawn;
-    spawn.x = a_x;
-    spawn.y = a_y;
-    spawn.leftX = a_x + PTEX_SIZE * 2;
-    spawn.rightX = a_x - PTEX_SIZE * 2;
-    auto enemy = std::make_unique<Enemy1>();
-    if (!enemy->Init(m_hit, m_camera, m_map, spawn) || !enemy->PlaceOnMap(m_map))
-    {
-        OutputDebugStringA("Enemy spawn failed: texture or ground unavailable.\n");
-        return false;
-    }
-    EnemyBase* enemyBase = enemy.get();
-    m_enemies1.push_back(std::move(enemy));
-    m_pAllEnemies.push_back(enemyBase);
-    m_spawnProgress.push_back({enemyBase, false});
-    return true;
+    return SpawnEnemy1({a_x, a_y});
 }
 
 void EnemyManager::DrawVision()
@@ -290,6 +339,7 @@ void EnemyManager::SetDebugEnemy(std::size_t index)
 
 void EnemyManager::ClearEnemies()
 {
+    m_groups.clear();
     m_spawnProgress.clear();
     m_pAllEnemies.clear();
     for (const auto& enemy : m_enemies1) enemy->Release();
@@ -308,7 +358,6 @@ void EnemyManager::Release()
     m_map = nullptr;
     m_stage = -1;
     m_wasActive = false;
-    m_spawnFile.clear();
     m_debugSpawnWasDown = false;
     m_showVision = false;
     m_questionIcon.Release();

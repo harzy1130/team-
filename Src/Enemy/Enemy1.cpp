@@ -3,6 +3,7 @@
 #include "Hit/Hit.h"
 #include "Map/Map.h"
 #include "Player/PlayerBase.h"
+#include <algorithm>
 #include <cmath>
 #include "Constants/Constants.h"
 
@@ -11,6 +12,10 @@ namespace
     constexpr int SpriteWidth = 96;
     constexpr int SpriteHeight = 80;
     constexpr int FootPadding = 4;
+    constexpr int IdleStart = 12; // 歩行・攻撃・死亡の各4コマに続く待機モーション
+    constexpr int IdleFrames = 8;
+    constexpr int IdleFrameTicks = 12;
+    constexpr int AtlasHeight = SpriteHeight * ((IdleStart + IdleFrames) / 4);
     constexpr float WalkFrameDistance = 12.0f;
     constexpr int WalkMinFrameTicks = 5; // 速い追跡でも最低5更新は各ポーズを見せる。
     constexpr int NormalWindupFrames = 12;
@@ -22,6 +27,35 @@ namespace
     constexpr float RetreatGap = 96.0f;
     constexpr float RetreatSpeed = 3.5f;
     constexpr int RetreatMaxFrames = 36;
+
+    // 歩行の3コマ目は四肢が接地している。足を固定し、胸と頭、尾びれを別々に動かす。
+    void BuildIdleFrames(std::vector<unsigned char>& pixels)
+    {
+        struct Pose { int head, chest, fin; };
+        constexpr Pose poses[IdleFrames] = {
+            {0,0,0}, {1,0,-1}, {2,1,-2}, {3,2,-1},
+            {3,2,0}, {2,1,2}, {1,1,3}, {0,0,2}
+        };
+        constexpr int stride = SpriteWidth * 4;
+        for (int i = 0; i < IdleFrames; ++i)
+        {
+            const auto& pose = poses[i];
+            const int origin = (IdleStart + i) / 4 * SpriteHeight * stride + i % 4 * SpriteWidth;
+            for (int y = 0; y < SpriteHeight; ++y)
+                for (int x = 0; x < SpriteWidth; ++x)
+                {
+                    const float head = std::max(0.0f, std::min(1.0f, (46 - x) / 17.0f));
+                    const float fin = std::max(0.0f, std::min(1.0f, (x - 64) / 18.0f));
+                    const float chest = std::max(0.0f, std::min(1.0f, (68 - x) / 25.0f));
+                    const float lift = pose.head * head + pose.chest * (1 - head) * chest + pose.fin * fin;
+                    const float weight = std::max(0.0f, std::min(1.0f, (65 - y) / 12.0f));
+                    const int sy = y + static_cast<int>(std::round(lift * weight));
+                    if (sy < 0 || sy >= SpriteHeight) continue;
+                    const int src = sy * stride + 2 * SpriteWidth + x;
+                    std::copy_n(pixels.data() + src * 4, 4, pixels.data() + (origin + y * stride + x) * 4);
+                }
+        }
+    }
 
     struct SpritePixels
     {
@@ -120,7 +154,7 @@ namespace
             static_cast<float>(SpriteHeight - 8) / deathMaxHeight);
         const auto normalFrameCount = frames.size();
         for (auto& frame : deathFrames) frames.push_back(std::move(frame));
-        const int atlasWidth = SpriteWidth * 4, atlasHeight = SpriteHeight * 3;
+        const int atlasWidth = SpriteWidth * 4, atlasHeight = AtlasHeight;
         pixels.assign(atlasWidth * atlasHeight * 4, 0);
         for (std::size_t cell = 0; cell < frames.size(); ++cell)
         {
@@ -140,6 +174,7 @@ namespace
                     std::copy(first, first + 4, pixels.begin() + ((originY + y) * atlasWidth + originX + x) * 4);
                 }
         }
+        BuildIdleFrames(pixels);
         return true;
     }
 
@@ -161,7 +196,7 @@ namespace
         if (pixels.empty()) return false;
         D3D11_SUBRESOURCE_DATA data = {};
         data.pSysMem = pixels.data(); data.SysMemPitch = SpriteWidth * 4 * 4;
-        return texture.Create(SpriteWidth * 4, SpriteHeight * 3,
+        return texture.Create(SpriteWidth * 4, AtlasHeight,
             DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
     }
 }
@@ -180,7 +215,7 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map)
 
 bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSettings& spawn)
 {
-    if (!EnemyBase::Init(a_pHit, a_pCamera, spawn.x, spawn.y, spawn.leftX, spawn.rightX, 2.0f, "Texture/Chara.png"))
+    if (!EnemyBase::Init(a_pHit, a_pCamera, spawn.x, spawn.y, 2.0f, "Texture/Chara.png", spawn.patrol))
     {
 
         OutputDebugStringA("Enemy1 initialization texture load failed: Texture/Chara.png\n");
@@ -524,7 +559,13 @@ void Enemy1::UpdateAnimation(const Math::Vector2& previousPos)
     }
     else
     {
-        m_spriteFrame = 0; m_animationTicks = 0;
+        if (IsGrounded())
+        {
+            if (m_spriteFrame < IdleStart) m_animationTicks = 0;
+            m_spriteFrame = IdleStart + m_animationTicks / IdleFrameTicks;
+            m_animationTicks = (m_animationTicks + 1) % (IdleFrames * IdleFrameTicks);
+        }
+        else { m_spriteFrame = 0; m_animationTicks = 0; }
         m_walkDistance = 0.0f; m_walkFrame = 0; m_walkFrameTicks = 0;
     }
 }

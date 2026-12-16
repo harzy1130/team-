@@ -2,8 +2,8 @@
 #include "Enemy1.h"
 #include "Enemy2.h"
 #include <memory>
-#include <string>
 #include <vector>
+#include <map>
 #include <functional>
 #include <utility>
 
@@ -19,8 +19,7 @@ public:
     };
     using DeathEffectCallback = std::function<void(const DeathEvent&)>;
     void SetDeathEffectCallback(DeathEffectCallback callback) { m_deathEffectCallback = std::move(callback); }
-    bool Init(C_Hit* hit, C_Camera* camera, C_Map* map,
-        const char* spawnFile = "Src/Enemy/EnemySpawns.csv");
+    bool Init(C_Hit* hit, C_Camera* camera, C_Map* map);
     void Update(C_PlayerBase* player, bool active);
     void DrawVision();
     void DrawStatusIndicators();
@@ -35,6 +34,12 @@ public:
     int GetStage() const { return m_stage; }
     std::size_t GetSpawnCount() const { return m_spawnProgress.size(); }
     bool IsSpawnDefeated(std::size_t spawnIndex) const;
+    // マップの列・行は0始まり。指定マスの下にある足場の敵を登録する。
+    // 同じ床の一部だけを使う場合は左右の列を指定する。右端の -1 は制限なし。
+    bool RegisterPlatformGroup(int groupId, int col, int row, int minCol = 0, int maxCol = -1);
+    std::size_t GetGroupSize(int groupId) const;
+    bool IsGroupDefeated(int groupId) const;
+
     // 生存中の敵が1体でも追跡中なら、交戦状態を維持する。
     bool HasEngagedEnemy() const;
     void CheckRealtimePlayerHits(C_PlayerBase* player, const Math::Vector2& previousPlayerPosition);
@@ -56,10 +61,16 @@ private:
     {
         EnemyBase* enemy = nullptr;
         bool defeated = false;
+        int column = -1; // マップ配置以外の追加召喚はグループに含めない。
+        int floorRow = -1;
     };
     std::vector<SpawnProgress> m_spawnProgress;
+    // 敵本体が消えても有効な生成記録の番号を保持する。
+    std::map<int, std::vector<std::size_t>> m_groups;
+    int FindFloorRow(int col, int row) const;
+    void UpdateGroupAlerts();
     DeathEffectCallback m_deathEffectCallback;
-    bool LoadStage(int stage);
+    void LoadStage();
     void ClearEnemies();
     // テクスチャを持つ敵本体はコピーせず、所有ポインターで保持する。
     std::vector<std::unique_ptr<Enemy1>> m_enemies1;
@@ -67,7 +78,6 @@ private:
     C_Hit* m_hit = nullptr;
     C_Camera* m_camera = nullptr;
     C_Map* m_map = nullptr;
-    std::string m_spawnFile;
     int m_stage = -1;
     bool m_wasActive = false;
     bool m_debugSpawnWasDown = false;
