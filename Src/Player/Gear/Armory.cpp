@@ -240,11 +240,17 @@ void C_Armory::DisplayArmory()
 		else
 		{
 			if(m_pPlayer->GetGearA()->get() != nullptr) m_playerGear[0].index = m_pPlayer->GetGearA()->get()->GetGearNumber();
+			else m_playerGear[0].index = 0;
 			if(m_pPlayer->GetGearB()->get() != nullptr) m_playerGear[1].index = m_pPlayer->GetGearB()->get()->GetGearNumber();
+			else m_playerGear[1].index = 0;
 			if(m_pPlayer->GetGearC()->get() != nullptr) m_playerGear[2].index = m_pPlayer->GetGearC()->get()->GetGearNumber();
+			else m_playerGear[2].index = 0;
 			if(m_pPlayer->GetGearD()->get() != nullptr) m_playerGear[3].index = m_pPlayer->GetGearD()->get()->GetGearNumber();
+			else m_playerGear[3].index = 0;
 			if(m_pPlayer->GetGearE()->get() != nullptr) m_playerGear[4].index = m_pPlayer->GetGearE()->get()->GetGearNumber();
+			else m_playerGear[4].index = 0;
 			if(m_pPlayer->GetGearF()->get() != nullptr) m_playerGear[5].index = m_pPlayer->GetGearF()->get()->GetGearNumber();
+			else m_playerGear[5].index = 0;
 			m_mouseMode = Normal;
 			m_pUIManager->ClearPlayerStatusChips();
 		}
@@ -283,7 +289,7 @@ void C_Armory::ReflectGear()
 		m_pPlayer->SetGearA(std::make_unique<C_Gear5>());
 		break;
 	case 6:
-		//m_pPlayer->SetGearA(std::make_unique<C_Gear6>());
+		m_pPlayer->SetGearA(std::make_unique<C_Gear6>());
 		break;
 	default:
 		m_pPlayer->SetGearA(std::make_unique<C_Gear0>());
@@ -312,7 +318,7 @@ void C_Armory::ReflectGear()
 		m_pPlayer->SetGearB(std::make_unique<C_Gear5>());
 		break;
 	case 6:
-		//m_pPlayer->SetGearB(std::make_unique<C_Gear6>());
+		m_pPlayer->SetGearB(std::make_unique<C_Gear6>());
 		break;
 	default:
 		m_pPlayer->SetGearB(std::make_unique<C_Gear0>());
@@ -341,7 +347,7 @@ void C_Armory::ReflectGear()
 		m_pPlayer->SetGearC(std::make_unique<C_Gear5>());
 		break;
 	case 6:
-		//m_pPlayer->SetGearC(std::make_unique<C_Gear6>());
+		m_pPlayer->SetGearC(std::make_unique<C_Gear6>());
 		break;
 	default:
 		m_pPlayer->SetGearC(std::make_unique<C_Gear0>());
@@ -370,7 +376,7 @@ void C_Armory::ReflectGear()
 		m_pPlayer->SetGearD(std::make_unique<C_Gear5>());
 		break;
 	case 6:
-		//m_pPlayer->SetGearD(std::make_unique<C_Gear6>());
+		m_pPlayer->SetGearD(std::make_unique<C_Gear6>());
 		break;
 	default:
 		m_pPlayer->SetGearD(std::make_unique<C_Gear0>());
@@ -399,7 +405,7 @@ void C_Armory::ReflectGear()
 		m_pPlayer->SetGearE(std::make_unique<C_Gear5>());
 		break;
 	case 6:
-		//m_pPlayer->SetGearE(std::make_unique<C_Gear6>());
+		m_pPlayer->SetGearE(std::make_unique<C_Gear6>());
 		break;
 	default:
 		m_pPlayer->SetGearE(std::make_unique<C_Gear0>());
@@ -428,7 +434,7 @@ void C_Armory::ReflectGear()
 		m_pPlayer->SetGearF(std::make_unique<C_Gear5>());
 		break;
 	case 6:
-		//m_pPlayer->SetGearF(std::make_unique<C_Gear6>());
+		m_pPlayer->SetGearF(std::make_unique<C_Gear6>());
 		break;
 	default:
 		m_pPlayer->SetGearF(std::make_unique<C_Gear0>());

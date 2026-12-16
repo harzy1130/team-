@@ -3,7 +3,7 @@
 void C_Gear5::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
 	C_GearBase::Init(a_pPlayer, a_pUIManager);
-	m_gearNumber = 4;
+	m_gearNumber = 5;
 	m_activeCDMax = 60 * 12;
 	m_activeTimerMax = 0;
 	m_bHavePassiveCD = false;
