@@ -83,12 +83,7 @@ public:
 	//状態異常関係
 	virtual C_Effect* GetEffect()const final { return const_cast<C_Effect*>(&m_effect); }
 	//gear関係
-	virtual std::unique_ptr<C_GearBase>* GetGearA() final { return &m_pGearA; }
-	virtual std::unique_ptr<C_GearBase>* GetGearB() final { return &m_pGearB; }
-	virtual std::unique_ptr<C_GearBase>* GetGearC() final { return &m_pGearC; }
-	virtual std::unique_ptr<C_GearBase>* GetGearD() final { return &m_pGearD; }
-	virtual std::unique_ptr<C_GearBase>* GetGearE() final { return &m_pGearE; }
-	virtual std::unique_ptr<C_GearBase>* GetGearF() final { return &m_pGearF; }
+	virtual std::unique_ptr<C_GearBase>* GetGear(int index) final { return &m_pGear[index]; }
 	//クラス参照関係
 	virtual C_Hit* GetHitClass()final { return m_pHit; }
 	virtual C_Camera* GetCameraClass()final { return m_pCamera; }
@@ -131,12 +126,7 @@ public:
 	//スキルのクールタイム計算
 	virtual float CalcSkillHaste(float a_CDMax)final { return a_CDMax * (100.0f / (100.0f + m_status.skillHaste)); }
 	//装備のポインタをセットする関数
-	virtual void SetGearA(std::unique_ptr<C_GearBase> a_pGear)final;
-	virtual void SetGearB(std::unique_ptr<C_GearBase> a_pGear)final;
-	virtual void SetGearC(std::unique_ptr<C_GearBase> a_pGear)final;
-	virtual void SetGearD(std::unique_ptr<C_GearBase> a_pGear)final;
-	virtual void SetGearE(std::unique_ptr<C_GearBase> a_pGear)final;
-	virtual void SetGearF(std::unique_ptr<C_GearBase> a_pGear)final;
+	virtual void SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGear)final;
 
 	//参照する外部クラス
 	virtual void SetHitClass(C_Hit* a_pHit) final { m_pHit = a_pHit; }
@@ -264,12 +254,7 @@ protected:
 	std::unique_ptr<C_SkillBase> m_pSkillA;
 
 	//装備用
-	std::unique_ptr<C_GearBase> m_pGearA;
-	std::unique_ptr<C_GearBase> m_pGearB;
-	std::unique_ptr<C_GearBase> m_pGearC;
-	std::unique_ptr<C_GearBase> m_pGearD;
-	std::unique_ptr<C_GearBase> m_pGearE;
-	std::unique_ptr<C_GearBase> m_pGearF;
+	std::unique_ptr<C_GearBase> m_pGear[PLAYER_GEAR_NUM];
 	
 	//状態異常用
 	C_Effect m_effect;

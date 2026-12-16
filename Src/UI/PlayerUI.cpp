@@ -38,8 +38,8 @@ void C_PlayerUI::Draw()
 	DrawGrowEffect();
 	DrawPlayerHpGauge();
 	DrawPlayerSkill();
-	DrawPlayerGear(*(m_pPlayer->GetGearA()), m_gearAPos);
-	DrawPlayerGear(*(m_pPlayer->GetGearB()), m_gearBPos);
+	DrawPlayerGear(*(m_pPlayer->GetGear(0)), m_gearAPos);
+	DrawPlayerGear(*(m_pPlayer->GetGear(1)), m_gearBPos);
 	DrawPlayerStatusBar();
 }
 
@@ -144,8 +144,8 @@ void C_PlayerUI::DrawPlayerSkill()
 	SHADER.m_spriteShader.DrawTex(&m_playerSkillCDTex, 0, 0, &Math::Rectangle(0, 0, cdRect.width, cdRect.height * skillCDGauge), &Math::Color(1.0f, 1.0f, 1.0f, 0.4f));
 	DrawTexFromTex(&m_playerSkillFrameTex, m_skillGaugePos);
 	//keyUI‚Ì•`‰æ
-	if (!m_pPlayer->GetGearA()->get()->GetPassiveOnly())DrawTexFromTex(&m_playerSkillQKeyUITex, { m_gearAPos.x , m_gearAPos.y + 42 });
-	if (!m_pPlayer->GetGearB()->get()->GetPassiveOnly())DrawTexFromTex(&m_playerSkillEKeyUITex, { m_gearBPos.x , m_gearBPos.y + 42 });
+	if (!m_pPlayer->GetGear(0)->get()->GetPassiveOnly())DrawTexFromTex(&m_playerSkillQKeyUITex, { m_gearAPos.x , m_gearAPos.y + 42 });
+	if (!m_pPlayer->GetGear(1)->get()->GetPassiveOnly())DrawTexFromTex(&m_playerSkillEKeyUITex, { m_gearBPos.x , m_gearBPos.y + 42 });
 	DrawTexFromTex(&m_playerSkillShiftKeyUITex, {m_skillGaugePos.x, m_skillGaugePos.y+42});
 	//CDƒ^ƒCƒ}[(”Žš)‚Ì•`‰æ
 	if (cdNum > 1 && cdNum < 10) {

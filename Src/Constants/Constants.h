@@ -156,6 +156,11 @@ struct S_Status
 		return *this;
 	}
 };
+//プレイヤーのギア定数=============================
+
+static const int PLAYER_GEAR_NUM = 6;
+
+
 //ボス定数======================================
 
 const std::string BOSS_TEX_PATH = "Src/Boss/Texture/";

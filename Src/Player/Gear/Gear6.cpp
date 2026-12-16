@@ -9,7 +9,7 @@ void C_Gear6::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_bHavePassiveCD = false;
 	m_bWaitActiveTimer = false;
 	//装備のステータスを設定
-	m_status.increasedASP = 30;
+	m_status.increasedASP = 80;
 	m_status.crtRate = 30;
 }
 
