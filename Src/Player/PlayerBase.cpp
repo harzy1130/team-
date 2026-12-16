@@ -607,7 +607,7 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
         }
         return false; // HP・ノックバック・毒針の中毒処理へ進めない。
     }
-	if (m_bParry) { PlayerParry(a_pHit); m_damageInvincibleFrames = 30; return true; }
+	//if (m_bParry) { PlayerParry(a_pHit); m_damageInvincibleFrames = 30; return true; }
  	if(m_damageInvincibleFrames > 0)
 	{
 		m_damageInvincibleFrames -= a_invincibleTime / 2.0f;

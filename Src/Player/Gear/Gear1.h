@@ -25,9 +25,9 @@ private:
 	const float m_crtBonus = 100;
 	const float m_atkBonusP = 30;
 
-	const float m_onHitDmg = 10;
+	const float m_onHitDmg = 0;
 
-	const float m_onHurtDmg = 8;
+	const float m_onHurtDmg = 0;
 	
 	//参照クラスポインタ
 	C_Effect* m_pEffect = nullptr;

@@ -1,49 +1,49 @@
-ï»¿#include "main.h"
+#include "main.h"
 
 #include "Scene.h"
 #include "SE/SE.h"
 
 //===================================================================
-// ãƒ¡ã‚¤ãƒ³
+// ƒƒCƒ“
 //===================================================================
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInst, LPSTR lpszArgs, int nWinMode)
 {
-	// ãƒ¡ãƒ¢ãƒªãƒªãƒ¼ã‚¯ã‚’çŸ¥ã‚‰ã›ã‚‹
+	// ƒƒ‚ƒŠƒŠ[ƒN‚ğ’m‚ç‚¹‚é
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-	// COMåˆæœŸåŒ–
+	// COM‰Šú‰»
 	CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-	// mbstowcs_sé–¢æ•°ã§æ—¥æœ¬èªå¯¾å¿œã«ã™ã‚‹ãŸã‚ã«å‘¼ã¶
+	// mbstowcs_sŠÖ”‚Å“ú–{Œê‘Î‰‚É‚·‚é‚½‚ß‚ÉŒÄ‚Ô
 	setlocale(LC_ALL, "japanese");
 
 	//===================================================================
-	// å®Ÿè¡Œ
+	// Às
 	//===================================================================
 	APP.Execute();
 
-	// COMè§£æ”¾
+	// COM‰ğ•ú
 	CoUninitialize();
 
 	return 0;
 }
 
 
-// ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³åˆæœŸè¨­å®š
+// ƒAƒvƒŠƒP[ƒVƒ‡ƒ“‰Šúİ’è
 bool Application::Init(int w, int h)
 {
 
 	//===================================================================
-	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ä½œæˆ
+	// ƒEƒBƒ“ƒhƒEì¬
 	//===================================================================
-	if (m_window.Create(w, h, "DirectX", "Window") == false) {
-		MessageBoxA(nullptr, "ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ä½œæˆã«å¤±æ•—", "ã‚¨ãƒ©ãƒ¼", MB_OK);
+	if (m_window.Create(w, h, "ZODIAC VANQUISH", "Window") == false) {
+		MessageBoxA(nullptr, "ƒEƒBƒ“ƒhƒEì¬‚É¸”s", "ƒGƒ‰[", MB_OK);
 		return false;
 	}
 
 	//===================================================================
-	// ãƒ•ãƒ«ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ç¢ºèª
+	// ƒtƒ‹ƒXƒNƒŠ[ƒ“Šm”F
 	//===================================================================
 	bool bFullScreen = false;
-	/*if (MessageBoxA(m_window.GetWndHandle(), "ãƒ•ãƒ«ã‚¹ã‚¯ãƒªãƒ¼ãƒ³ã«ã—ã¾ã™ã‹ï¼Ÿ", "ç¢ºèª", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
+	/*if (MessageBoxA(m_window.GetWndHandle(), "ƒtƒ‹ƒXƒNƒŠ[ƒ“‚É‚µ‚Ü‚·‚©H", "Šm”F", MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
 		bFullScreen = true;
 	}*/
 
@@ -52,25 +52,25 @@ bool Application::Init(int w, int h)
 	// Direct3D
 	//===================================================================
 
-	// ãƒ‡ãƒã‚¤ã‚¹ã®ãƒ‡ãƒãƒƒã‚°ãƒ¢ãƒ¼ãƒ‰ã‚’æœ‰åŠ¹ã«ã™ã‚‹
+	// ƒfƒoƒCƒX‚ÌƒfƒoƒbƒOƒ‚[ƒh‚ğ—LŒø‚É‚·‚é
 	bool deviceDebugMode = false;
 	#ifdef _DEBUG
 	deviceDebugMode = true;
 	#endif
 
-	// Direct3DåˆæœŸåŒ–
+	// Direct3D‰Šú‰»
 	std::string errorMsg;
 	if (D3D.Init(m_window.GetWndHandle(), w, h, deviceDebugMode, errorMsg) == false) {
-		MessageBoxA(m_window.GetWndHandle(), errorMsg.c_str(), "Direct3DåˆæœŸåŒ–å¤±æ•—", MB_OK | MB_ICONSTOP);
+		MessageBoxA(m_window.GetWndHandle(), errorMsg.c_str(), "Direct3D‰Šú‰»¸”s", MB_OK | MB_ICONSTOP);
 		return false;
 	}
 
-	// ãƒ•ãƒ«ã‚¹ã‚¯ãƒªãƒ¼ãƒ³è¨­å®š
+	// ƒtƒ‹ƒXƒNƒŠ[ƒ“İ’è
 	if (bFullScreen) {
 		D3D.GetSwapChain()->SetFullscreenState(TRUE, 0);
 	}
 
-	// ã‚·ã‚§ãƒ¼ãƒ€ãƒ¼åˆæœŸåŒ–
+	// ƒVƒF[ƒ_[‰Šú‰»
 	SHADER.Init();
 
 	//===================================================================
@@ -78,7 +78,7 @@ bool Application::Init(int w, int h)
 	//===================================================================
 	if (AUDIO.Init() == false)
 	{
-		MessageBoxA(m_window.GetWndHandle(), errorMsg.c_str(), "ã‚µã‚¦ãƒ³ãƒ‰åˆæœŸåŒ–å¤±æ•—", MB_OK | MB_ICONSTOP);
+		MessageBoxA(m_window.GetWndHandle(), errorMsg.c_str(), "ƒTƒEƒ“ƒh‰Šú‰»¸”s", MB_OK | MB_ICONSTOP);
 		return false;
 	}
 
@@ -88,7 +88,7 @@ bool Application::Init(int w, int h)
 	}
 
 	//===================================================================
-	// imguiåˆæœŸè¨­å®š
+	// imgui‰Šúİ’è
 	//===================================================================
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -101,7 +101,7 @@ bool Application::Init(int w, int h)
 	ImGui_ImplDX11_Init(D3D.GetDev(), D3D.GetDevContext());
 
 	{
-		// æ—¥æœ¬èªå¯¾å¿œ
+		// “ú–{Œê‘Î‰
 		#include "imgui/ja_glyph_ranges.h"
 		ImFontConfig config;
 		config.MergeMode = true;
@@ -112,36 +112,36 @@ bool Application::Init(int w, int h)
 	return true;
 }
 
-// ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³çµ‚äº†
+// ƒAƒvƒŠƒP[ƒVƒ‡ƒ“I—¹
 void Application::Release()
 {
 	D3D.GetSwapChain()->SetFullscreenState(FALSE, 0);
 
-	// imguiè§£æ”¾
+	// imgui‰ğ•ú
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
 
-	// ã‚·ã‚§ãƒ¼ãƒ€è§£æ”¾
+	// ƒVƒF[ƒ_‰ğ•ú
 	SHADER.Release();
 
-	// Direct3Dè§£æ”¾
+	// Direct3D‰ğ•ú
 	D3D.Release();
 
-	// XAudio2è§£æ”¾
+	// XAudio2‰ğ•ú
 	SE.Release();
 	AUDIO.Release();
 
-	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦å‰Šé™¤
+	// ƒEƒBƒ“ƒhƒEíœ
 	m_window.Release();
 
 }
 
-// ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³å®Ÿè¡Œ
+// ƒAƒvƒŠƒP[ƒVƒ‡ƒ“Às
 void Application::Execute()
 {
 	//===================================================================
-	// åˆæœŸè¨­å®š(ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ä½œæˆã€Direct3DåˆæœŸåŒ–ãªã©)
+	// ‰Šúİ’è(ƒEƒBƒ“ƒhƒEì¬ADirect3D‰Šú‰»‚È‚Ç)
 	//===================================================================
 	if (APP.Init(1280, 720) == false) {
 		return;
@@ -149,24 +149,24 @@ void Application::Execute()
 
 
 	//===================================================================
-	// ã‚²ãƒ¼ãƒ ãƒ«ãƒ¼ãƒ—
+	// ƒQ[ƒ€ƒ‹[ƒv
 	//===================================================================
 
-	// ã‚²ãƒ¼ãƒ ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹
+	// ƒQ[ƒ€ƒCƒ“ƒXƒ^ƒ“ƒX
 	SCENE.Init();
 
-	// æ™‚é–“
+	// ŠÔ
 	DWORD baseTime = timeGetTime();
 	int count = 0;
 
-	// ãƒ«ãƒ¼ãƒ—
+	// ƒ‹[ƒv
 	while (1)
 	{
 
-		// å‡¦ç†é–‹å§‹æ™‚é–“Get
+		// ˆ—ŠJnŠÔGet
 		DWORD st = timeGetTime();
 
-		// ã‚²ãƒ¼ãƒ çµ‚äº†æŒ‡å®šãŒã‚ã‚‹ã¨ãã¯ãƒ«ãƒ¼ãƒ—çµ‚äº†
+		// ƒQ[ƒ€I—¹w’è‚ª‚ ‚é‚Æ‚«‚Íƒ‹[ƒvI—¹
 		if (m_endFlag)
 		{ 
 			break;
@@ -174,14 +174,14 @@ void Application::Execute()
 
 		//=========================================
 		//
-		// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦é–¢ä¿‚ã®å‡¦ç†
+		// ƒEƒBƒ“ƒhƒEŠÖŒW‚Ìˆ—
 		//
 		//=========================================
 
-		// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’å‡¦ç†ã™ã‚‹
+		// ƒEƒBƒ“ƒhƒE‚ÌƒƒbƒZ[ƒW‚ğˆ—‚·‚é
 		m_window.ProcessMessage();
 
-		// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãŒç ´æ£„ã•ã‚Œã¦ã‚‹ãªã‚‰ãƒ«ãƒ¼ãƒ—çµ‚äº†
+		// ƒEƒBƒ“ƒhƒE‚ª”jŠü‚³‚ê‚Ä‚é‚È‚çƒ‹[ƒvI—¹
 		if (m_window.IsCreated() == false)
 		{
 			break;
@@ -189,39 +189,39 @@ void Application::Execute()
 
 		//=========================================
 		//
-		// ã‚ªãƒ¼ãƒ‡ã‚£ã‚ªå‡¦ç†
+		// ƒI[ƒfƒBƒIˆ—
 		//
 		//=========================================
 		AUDIO.Update();
 
 		//=========================================
 		//
-		// ã‚²ãƒ¼ãƒ å‡¦ç†
+		// ƒQ[ƒ€ˆ—
 		//
 		//=========================================
 
-		// ãƒãƒƒã‚¯ãƒãƒƒãƒ•ã‚¡ã‚¯ãƒªã‚¢
+		// ƒoƒbƒNƒoƒbƒtƒ@ƒNƒŠƒA
 		D3D.GetDevContext()->ClearRenderTargetView(D3D.GetBackBuffer(), Math::Color(0.3f, 0.3f, 0.5f, 1));
-		// Zãƒãƒƒãƒ•ã‚¡ã‚¯ãƒªã‚¢
+		// Zƒoƒbƒtƒ@ƒNƒŠƒA
 		D3D.GetDevContext()->ClearDepthStencilView(D3D.GetZBuffer(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
 
-		// ã‚²ãƒ¼ãƒ æ›´æ–°å‡¦ç†
+		// ƒQ[ƒ€XVˆ—
 		SCENE.Update();
 
-		// ã‚²ãƒ¼ãƒ æç”»å‡¦ç†
+		// ƒQ[ƒ€•`‰æˆ—
 		SHADER.m_spriteShader.Begin();
 		SCENE.Draw2D();
 		SHADER.m_spriteShader.End();
 
 
-		//ãƒªãƒªãƒ¼ã‚¹æ™‚ã¯ImGuiã®éƒ¨åˆ†ã¯é€šã‚‰ãªã„ã‚ˆã†ã«ã™ã‚‹
-		// ImGuié–‹å§‹
+		//ƒŠƒŠ[ƒX‚ÍImGui‚Ì•”•ª‚Í’Ê‚ç‚È‚¢‚æ‚¤‚É‚·‚é
+		// ImGuiŠJn
 		ImGui_ImplDX11_NewFrame();
 		ImGui_ImplWin32_NewFrame();
 		ImGui::NewFrame();
-		// ImGuiå‡¦ç†
+		// ImGuiˆ—
 		SCENE.ImGuiUpdate();
-		// GUIæç”»å®Ÿè¡Œ
+		// GUI•`‰æÀs
 		ImGui::Render();
 		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 		//---------------------
@@ -233,19 +233,19 @@ void Application::Execute()
 
 		//=========================================
 		//
-		// ãƒ•ãƒ¬ãƒ¼ãƒ ãƒ¬ãƒ¼ãƒˆåˆ¶å¾¡
+		// ƒtƒŒ[ƒ€ƒŒ[ƒg§Œä
 		//
 		//=========================================
-		// å‡¦ç†çµ‚äº†æ™‚é–“Get
+		// ˆ—I—¹ŠÔGet
 		DWORD et = timeGetTime();
-		// Fpsåˆ¶å¾¡
+		// Fps§Œä
 		DWORD ms = 1000 / m_maxFps;
 		if (et - st < ms)
 		{
-			Sleep(ms - (et - st));	// é€Ÿã™ããŸã‚‰å¾…ã¤
+			Sleep(ms - (et - st));	// ‘¬‚·‚¬‚½‚ç‘Ò‚Â
 		}
 
-		// FPSè¨ˆæ¸¬
+		// FPSŒv‘ª
 		count++;
 		if (st - baseTime >= 1000)
 		{
@@ -256,12 +256,12 @@ void Application::Execute()
 
 	}
 
-	// ã‚²ãƒ¼ãƒ è§£æ”¾
+	// ƒQ[ƒ€‰ğ•ú
 	SCENE.Release();
 
 
 	//===================================================================
-	// ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³è§£æ”¾
+	// ƒAƒvƒŠƒP[ƒVƒ‡ƒ“‰ğ•ú
 	//===================================================================
 	Release();
 }

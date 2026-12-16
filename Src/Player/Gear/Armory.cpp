@@ -68,12 +68,11 @@ void C_Armory::Update()
 {
 	DisplayArmory();
 	
+	if (!m_bArmoryOpen)return;
+	m_mousePos = m_pCursor->GetMousePos();
 	MouseModeUpdate();
 	MouseLongPressCheckUpdate();
 	MouseSetGear();
-
-	m_mousePos = m_pCursor->GetMousePos();
-	if (!m_bArmoryOpen)return;
 	CreateGearStatusUI();
 	MatrixUpdate();
 }
@@ -222,6 +221,10 @@ void C_Armory::Release()
 	}
 	m_gearNullTex.Release();
 	m_gearFrameTex.Release();
+	m_gearFrameGTex.Release();
+	m_playerTex.Release();
+	m_QUiTex.Release();
+	m_EUiTex.Release();
 }
 
 void C_Armory::DisplayArmory()
@@ -230,13 +233,18 @@ void C_Armory::DisplayArmory()
 	if (GetAsyncKeyState(VK_TAB) & 0x8000 && !m_kyDown) {
 		if (m_bArmoryOpen) {
 			ReflectGear();
+			MouseIndexDelete();
 			m_pPlayer->StatusUpdate();
 			m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
 		}
 		else
 		{
-			m_playerGear[0].index = m_pPlayer->GetGearA()->get()->GetGearNumber();
-			m_playerGear[1].index = m_pPlayer->GetGearB()->get()->GetGearNumber();
+			if(m_pPlayer->GetGearA()->get() != nullptr) m_playerGear[0].index = m_pPlayer->GetGearA()->get()->GetGearNumber();
+			if(m_pPlayer->GetGearB()->get() != nullptr) m_playerGear[1].index = m_pPlayer->GetGearB()->get()->GetGearNumber();
+			if(m_pPlayer->GetGearC()->get() != nullptr) m_playerGear[2].index = m_pPlayer->GetGearC()->get()->GetGearNumber();
+			if(m_pPlayer->GetGearD()->get() != nullptr) m_playerGear[3].index = m_pPlayer->GetGearD()->get()->GetGearNumber();
+			if(m_pPlayer->GetGearE()->get() != nullptr) m_playerGear[4].index = m_pPlayer->GetGearE()->get()->GetGearNumber();
+			if(m_pPlayer->GetGearF()->get() != nullptr) m_playerGear[5].index = m_pPlayer->GetGearF()->get()->GetGearNumber();
 			m_mouseMode = Normal;
 			m_pUIManager->ClearPlayerStatusChips();
 		}
@@ -682,6 +690,30 @@ void C_Armory::MouseSetGear()
 void C_Armory::GearSetCheck()
 {
 
+}
+
+void C_Armory::MouseIndexDelete()
+{
+	for (int i = 0; i < m_PlayerGearNum; i++)
+	{
+		if (m_bMouseLongPressPlayerGear[i]) {
+			m_playerGear[i].index = 0;
+			m_bMouseLongPressPlayerGear[i] = false;
+			m_bMouseLongPress = false;
+			m_mouseMode = Normal;
+			return;
+		}
+	}
+	for(int i = 0; i < m_GearNum; i++)
+	{
+		if (m_bMouseLongPressGear[i]) {
+			m_playerGear[i].index = 0;
+			m_bMouseLongPressGear[i] = false;
+			m_bMouseLongPress = false;
+			m_mouseMode = Normal;
+			return;
+		}
+	}
 }
 
 bool C_Armory::ButtonCheck(Math::Vector2 a_pos, Math::Vector2 a_size)
