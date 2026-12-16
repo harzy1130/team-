@@ -33,7 +33,7 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 		}
 	}
 	
-	for(int i = 0; i < m_PlayerGearNum; i++)
+	for(int i = 0; i < PLAYER_GEAR_NUM; i++)
 	{
 		static int j = 0;
 		static int w = 0;
@@ -93,7 +93,7 @@ void C_Armory::Draw()
 	SHADER.m_spriteShader.DrawTex(&m_playerTex, 0, 0, &srcRect, &color);
 
 	//ギア(プレイヤーが装備している)
-	for (int i = 0; i < m_PlayerGearNum; i++) {
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
 		if (!m_playerGear[i].bGearOpen || m_playerGear[i].index <= 0 || m_playerGear[i].index > m_GearNum) {
 			SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
 			srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
@@ -156,7 +156,7 @@ void C_Armory::Draw()
 		{
 			if (m_bMouseLongPressGear[i])
 			{
-				for (int j = 0; j < m_PlayerGearNum; j++) {
+				for (int j = 0; j < PLAYER_GEAR_NUM; j++) {
 					if (ButtonCheck(m_playerGear[j].pos, { 64, 64 }))
 					{
 						color = { 1,1,1,0.6 };
@@ -171,10 +171,10 @@ void C_Armory::Draw()
 				goto MouseDrawEND;
 			}
 		}
-		for(int i=0;i<m_PlayerGearNum;i++)
+		for(int i=0;i<PLAYER_GEAR_NUM;i++)
 		{
 			if (m_bMouseLongPressPlayerGear[i]) {
-				for (int j = 0; j < m_PlayerGearNum; j++) {
+				for (int j = 0; j < PLAYER_GEAR_NUM; j++) {
 					if (ButtonCheck(m_playerGear[j].pos, { 64, 64 }))
 					{
 						color = { 1,1,1,0.6 };
@@ -239,18 +239,11 @@ void C_Armory::DisplayArmory()
 		}
 		else
 		{
-			if(m_pPlayer->GetGearA()->get() != nullptr) m_playerGear[0].index = m_pPlayer->GetGearA()->get()->GetGearNumber();
-			else m_playerGear[0].index = 0;
-			if(m_pPlayer->GetGearB()->get() != nullptr) m_playerGear[1].index = m_pPlayer->GetGearB()->get()->GetGearNumber();
-			else m_playerGear[1].index = 0;
-			if(m_pPlayer->GetGearC()->get() != nullptr) m_playerGear[2].index = m_pPlayer->GetGearC()->get()->GetGearNumber();
-			else m_playerGear[2].index = 0;
-			if(m_pPlayer->GetGearD()->get() != nullptr) m_playerGear[3].index = m_pPlayer->GetGearD()->get()->GetGearNumber();
-			else m_playerGear[3].index = 0;
-			if(m_pPlayer->GetGearE()->get() != nullptr) m_playerGear[4].index = m_pPlayer->GetGearE()->get()->GetGearNumber();
-			else m_playerGear[4].index = 0;
-			if(m_pPlayer->GetGearF()->get() != nullptr) m_playerGear[5].index = m_pPlayer->GetGearF()->get()->GetGearNumber();
-			else m_playerGear[5].index = 0;
+			for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
+				if (m_pPlayer->GetGear(i)->get() != nullptr) m_playerGear[i].index = m_pPlayer->GetGear(i)->get()->GetGearNumber();
+				else m_playerGear[i].index = 0;
+			}
+			
 			m_mouseMode = Normal;
 			m_pUIManager->ClearPlayerStatusChips();
 		}
@@ -268,178 +261,36 @@ void C_Armory::DisplayArmory()
 void C_Armory::ReflectGear()
 {
 	//ギアの装備
-	switch (m_playerGear[0].index)
-	{
-	case 0:
-		m_pPlayer->SetGearA(std::make_unique<C_Gear0>());
-		break;
-	case 1:
-		m_pPlayer->SetGearA(std::make_unique<C_Gear1>());
-		break;
-	case 2:
-		m_pPlayer->SetGearA(std::make_unique<C_Gear2>());
-		break;
-	case 3:
-		m_pPlayer->SetGearA(std::make_unique<C_Gear3>());
-		break;
-	case 4:
-		m_pPlayer->SetGearA(std::make_unique<C_Gear4>());
-		break;
-	case 5:
-		m_pPlayer->SetGearA(std::make_unique<C_Gear5>());
-		break;
-	case 6:
-		m_pPlayer->SetGearA(std::make_unique<C_Gear6>());
-		break;
-	default:
-		m_pPlayer->SetGearA(std::make_unique<C_Gear0>());
-		break;
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
+		switch (m_playerGear[i].index)
+		{
+		case 0:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear0>());
+			break;
+		case 1:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear1>());
+			break;
+		case 2:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear2>());
+			break;
+		case 3:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear3>());
+			break;
+		case 4:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear4>());
+			break;
+		case 5:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear5>());
+			break;
+		case 6:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear6>());
+			break;
+		default:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear0>());
+			break;
+		}
 	}
-
-	//ギアBの装備
-	switch (m_playerGear[1].index)
-	{
-	case 0:
-		m_pPlayer->SetGearB(std::make_unique<C_Gear0>());
-		break;
-	case 1:
-		m_pPlayer->SetGearB(std::make_unique<C_Gear1>());
-		break;
-	case 2:
-		m_pPlayer->SetGearB(std::make_unique<C_Gear2>());
-		break;
-	case 3:
-		m_pPlayer->SetGearB(std::make_unique<C_Gear3>());
-		break;
-	case 4:
-		m_pPlayer->SetGearB(std::make_unique<C_Gear4>());
-		break;
-	case 5:
-		m_pPlayer->SetGearB(std::make_unique<C_Gear5>());
-		break;
-	case 6:
-		m_pPlayer->SetGearB(std::make_unique<C_Gear6>());
-		break;
-	default:
-		m_pPlayer->SetGearB(std::make_unique<C_Gear0>());
-		break;
-	}
-
-	//ギアCの装備
-	switch (m_playerGear[2].index)
-	{
-	case 0:
-		m_pPlayer->SetGearC(std::make_unique<C_Gear0>());
-		break;
-	case 1:
-		m_pPlayer->SetGearC(std::make_unique<C_Gear1>());
-		break;
-	case 2:
-		m_pPlayer->SetGearC(std::make_unique<C_Gear2>());
-		break;
-	case 3:
-		m_pPlayer->SetGearC(std::make_unique<C_Gear3>());
-		break;
-	case 4:
-		m_pPlayer->SetGearC(std::make_unique<C_Gear4>());
-		break;
-	case 5:
-		m_pPlayer->SetGearC(std::make_unique<C_Gear5>());
-		break;
-	case 6:
-		m_pPlayer->SetGearC(std::make_unique<C_Gear6>());
-		break;
-	default:
-		m_pPlayer->SetGearC(std::make_unique<C_Gear0>());
-		break;
-	}
-
-	//ギアDの装備
-	switch (m_playerGear[3].index)
-	{
-	case 0:
-		m_pPlayer->SetGearD(std::make_unique<C_Gear0>());
-		break;
-	case 1:
-		m_pPlayer->SetGearD(std::make_unique<C_Gear1>());
-		break;
-	case 2:
-		m_pPlayer->SetGearD(std::make_unique<C_Gear2>());
-		break;
-	case 3:
-		m_pPlayer->SetGearD(std::make_unique<C_Gear3>());
-		break;
-	case 4:
-		m_pPlayer->SetGearD(std::make_unique<C_Gear4>());
-		break;
-	case 5:
-		m_pPlayer->SetGearD(std::make_unique<C_Gear5>());
-		break;
-	case 6:
-		m_pPlayer->SetGearD(std::make_unique<C_Gear6>());
-		break;
-	default:
-		m_pPlayer->SetGearD(std::make_unique<C_Gear0>());
-		break;
-	}
-
-	//ギアEの装備
-	switch (m_playerGear[4].index)
-	{
-	case 0:
-		m_pPlayer->SetGearE(std::make_unique<C_Gear0>());
-		break;
-	case 1:
-		m_pPlayer->SetGearE(std::make_unique<C_Gear1>());
-		break;
-	case 2:
-		m_pPlayer->SetGearE(std::make_unique<C_Gear2>());
-		break;
-	case 3:
-		m_pPlayer->SetGearE(std::make_unique<C_Gear3>());
-		break;
-	case 4:
-		m_pPlayer->SetGearE(std::make_unique<C_Gear4>());
-		break;
-	case 5:
-		m_pPlayer->SetGearE(std::make_unique<C_Gear5>());
-		break;
-	case 6:
-		m_pPlayer->SetGearE(std::make_unique<C_Gear6>());
-		break;
-	default:
-		m_pPlayer->SetGearE(std::make_unique<C_Gear0>());
-		break;
-	}
-
-	//ギアFの装備
-	switch (m_playerGear[5].index)
-	{
-	case 0:
-		m_pPlayer->SetGearF(std::make_unique<C_Gear0>());
-		break;
-	case 1:
-		m_pPlayer->SetGearF(std::make_unique<C_Gear1>());
-		break;
-	case 2:
-		m_pPlayer->SetGearF(std::make_unique<C_Gear2>());
-		break;
-	case 3:
-		m_pPlayer->SetGearF(std::make_unique<C_Gear3>());
-		break;
-	case 4:
-		m_pPlayer->SetGearF(std::make_unique<C_Gear4>());
-		break;
-	case 5:
-		m_pPlayer->SetGearF(std::make_unique<C_Gear5>());
-		break;
-	case 6:
-		m_pPlayer->SetGearF(std::make_unique<C_Gear6>());
-		break;
-	default:
-		m_pPlayer->SetGearF(std::make_unique<C_Gear0>());
-		break;
-	}
+	
 }
 
 void C_Armory::MatrixUpdate()
@@ -465,7 +316,7 @@ void C_Armory::MatrixUpdate()
 
 
 	//ギア(プレイヤーが装備している)
-	for (int i = 0; i < m_PlayerGearNum; i++)
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 	{
 		m_transMat = Math::Matrix::CreateTranslation(
 			m_playerGear[i].pos.x, m_playerGear[i].pos.y, 0);
@@ -500,7 +351,7 @@ void C_Armory::MouseModeUpdate()
 	//ギアどうしを入れ替える処理
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 && !m_bMouseDown) {
 		if (m_mouseMode != Normal) {
-			for (int i = 0; i < m_PlayerGearNum; i++)
+			for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 			{
 				if (i == m_mouseMode) continue;
 				if (ButtonCheck(m_playerGear[i].pos, { 64, 64 }))
@@ -584,7 +435,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 				}
 			}
 		}
-		for(int i = 0; i < m_PlayerGearNum; i++)
+		for(int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if(!m_bMouseLongPressPlayerGear[i]&&!m_bMouseLongPress&&m_playerGear[i].index != 0)
 			{
@@ -604,10 +455,10 @@ void C_Armory::MouseLongPressCheckUpdate()
 		{
 			if (m_bMouseLongPressGear[i])
 			{
-				for (int j = 0; j < m_PlayerGearNum; j++) {
+				for (int j = 0; j < PLAYER_GEAR_NUM; j++) {
 					if (ButtonCheck(m_playerGear[j].pos, { 64, 64 }))
 					{
-						for (int t = 0; t < m_PlayerGearNum; t++)
+						for (int t = 0; t < PLAYER_GEAR_NUM; t++)
 						{
 							if (m_playerGear[t].index == i) {
 								std::swap(m_playerGear[t].index, m_playerGear[j].index);
@@ -628,7 +479,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 			}
 		}
 		//プレイヤーが装備しているギアの長押し処理
-		for (int i = 0; i < m_PlayerGearNum; i++)
+		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (m_bMouseLongPressPlayerGear[i]) {
 				if(ButtonCheck(m_playerGear[i].pos, { 64, 64 }))
@@ -640,9 +491,10 @@ void C_Armory::MouseLongPressCheckUpdate()
 				}
 				else
 				{
-					for(int j = 0; j < m_PlayerGearNum; j++)
+					for(int j = 0; j < PLAYER_GEAR_NUM; j++)
 					{
 						if (ButtonCheck(m_playerGear[j].pos, { 64, 64 })) {
+							//プレイヤーが装備しているギア同士の入れ替え
 							std::swap(m_playerGear[i].index, m_playerGear[j].index);
 							m_bMouseLongPressPlayerGear[i] = false;
 							m_bMouseLongPress = false;
@@ -654,6 +506,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 					m_bMouseLongPressPlayerGear[i] = false;
 					m_bMouseLongPress = false;
 					m_mouseMode = Normal;
+					ReflectGear();
 					return;
 				}
 			}
@@ -666,14 +519,14 @@ void C_Armory::MouseSetGear()
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 ) {
 		m_bMouseDown = true;
 		//ギア設定時の処理
-		for (int i = 0; i < m_PlayerGearNum; i++)
+		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (i != m_mouseMode)continue;
 			for (int j = 1; j < m_GearNum; j++)
 			{
 				if (ButtonCheck(m_gearPos[j], { 64, 64 }))
 				{	
-					for(int t = 0; t < m_PlayerGearNum; t++)
+					for(int t = 0; t < PLAYER_GEAR_NUM; t++)
 					{
 						if (m_playerGear[t].index == j) {
 							std::swap(m_playerGear[t].index, m_playerGear[i].index);
@@ -700,7 +553,7 @@ void C_Armory::GearSetCheck()
 
 void C_Armory::MouseIndexDelete()
 {
-	for (int i = 0; i < m_PlayerGearNum; i++)
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 	{
 		if (m_bMouseLongPressPlayerGear[i]) {
 			m_playerGear[i].index = 0;
@@ -737,13 +590,10 @@ void C_Armory::CreateGearStatusUI()
 {
 	m_gearStatusSum = { 0,0,0,0,0,0,0,0,0,0,0,0 };
 	
-	if(m_pPlayer->GetGearA()->get())m_gearStatusSum += m_pPlayer->GetGearA()->get()->GetGearStatus();
-	if(m_pPlayer->GetGearB()->get())m_gearStatusSum += m_pPlayer->GetGearB()->get()->GetGearStatus();
-	if(m_pPlayer->GetGearC()->get())m_gearStatusSum += m_pPlayer->GetGearC()->get()->GetGearStatus();
-	if(m_pPlayer->GetGearD()->get())m_gearStatusSum += m_pPlayer->GetGearD()->get()->GetGearStatus();
-	if(m_pPlayer->GetGearE()->get())m_gearStatusSum += m_pPlayer->GetGearE()->get()->GetGearStatus();
-	if(m_pPlayer->GetGearF()->get())m_gearStatusSum += m_pPlayer->GetGearF()->get()->GetGearStatus();
-
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
+		if(m_pPlayer->GetGear(i)->get())m_gearStatusSum += m_pPlayer->GetGear(i)->get()->GetGearStatus();
+	}
+	
 	//装備の増加ステータス表示
 	Math::Vector2 size = { 0.6f, 0.6f };
 	//MaxHP

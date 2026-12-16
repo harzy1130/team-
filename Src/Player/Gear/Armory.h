@@ -88,9 +88,8 @@ private:
 	KdTexture m_playerTex;
 	
 	//ギア(プレイヤーが装備している)
-	static const int m_PlayerGearNum = 6;
-	bool m_bMouseLongPressPlayerGear[m_PlayerGearNum];
-	S_PlayerGear m_playerGear[m_PlayerGearNum];
+	bool m_bMouseLongPressPlayerGear[PLAYER_GEAR_NUM];
+	S_PlayerGear m_playerGear[PLAYER_GEAR_NUM];
 
 	//112 336
 	//装備の増加ステータス表示

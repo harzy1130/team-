@@ -40,12 +40,9 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_angle = 0.0f;
 	SetUIManagerClass(a_pUIManager);
 	//装備
-	m_pGearA=nullptr;
-	m_pGearB=nullptr;
-	m_pGearC = nullptr;
-	m_pGearD = nullptr;
-	m_pGearE = nullptr;
-	m_pGearF = nullptr;
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
+		m_pGear[i] = nullptr;
+	}
 	//スキル
 	m_pSkillA = nullptr;
 	//状態異常
@@ -108,40 +105,40 @@ void C_PlayerBase::GearUpdate()
 {
 	m_gearStatus = { 0,0,0,0,0,0,0,0 };
 
-	if (m_pGearA == nullptr) goto EndA;
-	if(m_pGearA->PassiveTiming()) m_pGearA->OncePassiveGear();
-	if(GetAsyncKeyState('Q') & 0x8000)m_pGearA->OpeningActiveGear();
-	m_pGearA->WhileActiveGear();
-	m_pGearA->WhilePassiveGear();
-	m_pGearA->UpdateCD();
+	if (m_pGear[0] == nullptr) goto EndA;
+	if(m_pGear[0]->PassiveTiming()) m_pGear[0]->OncePassiveGear();
+	if(GetAsyncKeyState('Q') & 0x8000)m_pGear[0]->OpeningActiveGear();
+	m_pGear[0]->WhileActiveGear();
+	m_pGear[0]->WhilePassiveGear();
+	m_pGear[0]->UpdateCD();
 EndA:;
 
-	if(m_pGearB == nullptr) goto EndB;
-	if(m_pGearB->PassiveTiming()) m_pGearB->OncePassiveGear();
-	if (GetAsyncKeyState('E') & 0x8000)m_pGearB->OpeningActiveGear();
-	m_pGearB->WhileActiveGear();
-	m_pGearB->WhilePassiveGear();
-	m_pGearB->UpdateCD();
+	if(m_pGear[1] == nullptr) goto EndB;
+	if(m_pGear[1]->PassiveTiming()) m_pGear[1]->OncePassiveGear();
+	if (GetAsyncKeyState('E') & 0x8000)m_pGear[1]->OpeningActiveGear();
+	m_pGear[1]->WhileActiveGear();
+	m_pGear[1]->WhilePassiveGear();
+	m_pGear[1]->UpdateCD();
 EndB:;
-	if (m_pGearC == nullptr) goto EndC;
-	if (m_pGearC->PassiveTiming()) m_pGearC->OncePassiveGear();
-	m_pGearC->WhilePassiveGear();
-	m_pGearC->UpdateCD();
+	if (m_pGear[2] == nullptr) goto EndC;
+	if (m_pGear[2]->PassiveTiming()) m_pGear[2]->OncePassiveGear();
+	m_pGear[2]->WhilePassiveGear();
+	m_pGear[2]->UpdateCD();
 EndC:;
-	if (m_pGearD == nullptr) goto EndD;
-	if (m_pGearD->PassiveTiming()) m_pGearD->OncePassiveGear();
-	m_pGearD->WhilePassiveGear();
-	m_pGearD->UpdateCD();
+	if (m_pGear[3] == nullptr) goto EndD;
+	if (m_pGear[3]->PassiveTiming()) m_pGear[3]->OncePassiveGear();
+	m_pGear[3]->WhilePassiveGear();
+	m_pGear[3]->UpdateCD();
 EndD:;
-	if (m_pGearE == nullptr) goto EndE;
-	if (m_pGearE->PassiveTiming()) m_pGearE->OncePassiveGear();
-	m_pGearE->WhilePassiveGear();
-	m_pGearE->UpdateCD();
+	if (m_pGear[4] == nullptr) goto EndE;
+	if (m_pGear[4]->PassiveTiming()) m_pGear[4]->OncePassiveGear();
+	m_pGear[4]->WhilePassiveGear();
+	m_pGear[4]->UpdateCD();
 EndE:;
-	if (m_pGearF == nullptr) goto EndF;
-	if (m_pGearF->PassiveTiming()) m_pGearF->OncePassiveGear();
-	m_pGearF->WhilePassiveGear();
-	m_pGearF->UpdateCD();
+	if (m_pGear[5] == nullptr) goto EndF;
+	if (m_pGear[5]->PassiveTiming()) m_pGear[5]->OncePassiveGear();
+	m_pGear[5]->WhilePassiveGear();
+	m_pGear[5]->UpdateCD();
 EndF:;
 }
 
@@ -149,23 +146,10 @@ EndF:;
 void C_PlayerBase::GearOnHitBoss(C_BossBase* a_pBoss)
 {
 	int  dmg = 0;
-	if (m_pGearA != nullptr) {
-		dmg += m_pGearA->OnBossHitGear(a_pBoss);
-	}
-	if (m_pGearB != nullptr) {
-		dmg += m_pGearB->OnBossHitGear(a_pBoss);
-	}
-	if (m_pGearC != nullptr) {
-		dmg += m_pGearC->OnBossHitGear(a_pBoss);
-	}
-	if (m_pGearD != nullptr) {
-		dmg += m_pGearD->OnBossHitGear(a_pBoss);
-	}
-	if (m_pGearE != nullptr) {
-		dmg += m_pGearE->OnBossHitGear(a_pBoss);
-	}
-	if (m_pGearF != nullptr) {
-		dmg += m_pGearF->OnBossHitGear(a_pBoss);
+	for(int i = 0; i < PLAYER_GEAR_NUM; i++) {
+		if (m_pGear[i] != nullptr) {
+			dmg += m_pGear[i]->OnBossHitGear(a_pBoss);
+		}
 	}
 	Math::Vector2 uiPos = (a_pBoss->GetPos() + m_pos) * 0.5f;
 	bool direction = a_pBoss->GetPos().x > m_pos.x;
@@ -175,23 +159,10 @@ void C_PlayerBase::GearOnHitBoss(C_BossBase* a_pBoss)
 void C_PlayerBase::GearOnHitEnemy(EnemyBase* a_pEnemy)
 {
 	int  dmg = 0;
-	if (m_pGearA != nullptr) {
-		dmg += m_pGearA->OnEnemyHitGear(a_pEnemy);
-	}
-	if (m_pGearB != nullptr) {
-		dmg += m_pGearB->OnEnemyHitGear(a_pEnemy);
-	}
-	if (m_pGearC != nullptr) {
-		dmg += m_pGearC->OnEnemyHitGear(a_pEnemy);
-	}
-	if (m_pGearD != nullptr) {
-		dmg += m_pGearD->OnEnemyHitGear(a_pEnemy);
-	}
-	if (m_pGearE != nullptr) {
-		dmg += m_pGearE->OnEnemyHitGear(a_pEnemy);
-	}
-	if (m_pGearF != nullptr) {
-		dmg += m_pGearF->OnEnemyHitGear(a_pEnemy);
+	for(int i = 0; i < PLAYER_GEAR_NUM; i++) {
+		if (m_pGear[i] != nullptr) {
+			dmg += m_pGear[i]->OnEnemyHitGear(a_pEnemy);
+		}
 	}
 	Math::Vector2 uiPos = (a_pEnemy->GetPos() + m_pos) * 0.5f;
 	bool direction = a_pEnemy->GetPos().x > m_pos.x;
@@ -257,63 +228,24 @@ float C_PlayerBase::CrtDmgCalc()
 	}
 }
 
-//攻撃ダメージ計算
+//攻撃ダメージ計算(クリティカル)
 float C_PlayerBase::DmageCalc(bool a_isCritical)
 {
 	if (a_isCritical)
 	{
 		return m_status.atk* (m_status.crtDmgP / 100);
 	}
-	return m_status.atk;;
+	return m_status.atk;
 }
 
 //装備のポインタをセットする関数
-void C_PlayerBase::SetGearA(std::unique_ptr<C_GearBase> a_pGear)
+void C_PlayerBase::SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGear)
 {
-	m_pGearA.reset();
-	m_pGearA = nullptr;
-	m_pGearA = std::move(a_pGear);
-	m_pGearA->Init(this, m_pUIManager);
-}
-
-void C_PlayerBase::SetGearB(std::unique_ptr<C_GearBase> a_pGear)
-{
-	m_pGearB.reset();
-	m_pGearB = nullptr;
-	m_pGearB = std::move(a_pGear);
-	m_pGearB->Init(this, m_pUIManager);
-}
-
-void C_PlayerBase::SetGearC(std::unique_ptr<C_GearBase> a_pGear)
-{
-	m_pGearC.reset();
-	m_pGearC = nullptr;
-	m_pGearC = std::move(a_pGear);
-	m_pGearC->Init(this, m_pUIManager);
-}
-
-void C_PlayerBase::SetGearD(std::unique_ptr<C_GearBase> a_pGear)
-{
-	m_pGearD.reset();
-	m_pGearD = nullptr;
-	m_pGearD = std::move(a_pGear);
-	m_pGearD->Init(this, m_pUIManager);
-}
-
-void C_PlayerBase::SetGearE(std::unique_ptr<C_GearBase> a_pGear)
-{
-	m_pGearE.reset();
-	m_pGearE = nullptr;
-	m_pGearE = std::move(a_pGear);
-	m_pGearE->Init(this, m_pUIManager);
-}
-
-void C_PlayerBase::SetGearF(std::unique_ptr<C_GearBase> a_pGear)
-{
-	m_pGearF.reset();
-	m_pGearF = nullptr;
-	m_pGearF = std::move(a_pGear);
-	m_pGearF->Init(this, m_pUIManager);
+	if (a_index < 0 || a_index >= PLAYER_GEAR_NUM) return;
+	m_pGear[a_index].reset();
+	m_pGear[a_index] = nullptr;
+	m_pGear[a_index] = std::move(a_pGear);
+	m_pGear[a_index]->Init(this, m_pUIManager);
 }
 
 
@@ -561,24 +493,13 @@ void C_PlayerBase::StatusUpdate()
 void C_PlayerBase::CalcGearStatus()
 {
 	m_gearStatus = { 0,0,0,0,0,0,0,0 };
-	if (m_pGearA == nullptr) goto EndA;
-	m_gearStatus += m_pGearA->GetGearStatus();
-EndA:;
-	if (m_pGearB == nullptr) goto EndB;
-	m_gearStatus += m_pGearB->GetGearStatus();
-EndB:;
-	if (m_pGearC == nullptr) goto EndC;
-	m_gearStatus += m_pGearC->GetGearStatus();
-EndC:;
-	if (m_pGearD == nullptr) goto EndD;
-	m_gearStatus += m_pGearD->GetGearStatus();
-EndD:;
-	if (m_pGearE == nullptr) goto EndE;
-	m_gearStatus += m_pGearE->GetGearStatus();
-EndE:;
-	if (m_pGearF == nullptr) goto EndF;
-	m_gearStatus += m_pGearF->GetGearStatus();
-EndF:;
+	for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
+	{
+		if (m_pGear[i] != nullptr)
+		{
+			m_gearStatus += m_pGear[i]->GetGearStatus();
+		}
+	}
 }
 
 void C_PlayerBase::MoveUpDate()
@@ -640,21 +561,23 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 	
 	if (EnemyBase* pEnemy = dynamic_cast<EnemyBase*>(a_pHit))
 	{
-		if (m_pGearA != nullptr)m_pGearA->OnHurtEnemyGear(pEnemy);
-		if (m_pGearB != nullptr)m_pGearB->OnHurtEnemyGear(pEnemy);
-		if (m_pGearC != nullptr)m_pGearC->OnHurtEnemyGear(pEnemy);
-		if (m_pGearD != nullptr)m_pGearD->OnHurtEnemyGear(pEnemy);
-		if (m_pGearE != nullptr)m_pGearE->OnHurtEnemyGear(pEnemy);
-		if (m_pGearF != nullptr)m_pGearF->OnHurtEnemyGear(pEnemy);
+		for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
+		{
+			if (m_pGear[i] != nullptr)
+			{
+				m_pGear[i]->OnHurtEnemyGear(pEnemy);
+			}
+		}
 	}
 	if (C_BossBase* pBoss = dynamic_cast<C_BossBase*>(a_pHit))
 	{
-		if (m_pGearA != nullptr)m_pGearA->OnHurtBossGear(pBoss);
-		if (m_pGearB != nullptr)m_pGearB->OnHurtBossGear(pBoss);
-		if (m_pGearC != nullptr)m_pGearC->OnHurtBossGear(pBoss);
-		if (m_pGearD != nullptr)m_pGearD->OnHurtBossGear(pBoss);
-		if (m_pGearE != nullptr)m_pGearE->OnHurtBossGear(pBoss);
-		if (m_pGearF != nullptr)m_pGearF->OnHurtBossGear(pBoss);
+		for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
+		{
+			if (m_pGear[i] != nullptr)
+			{
+				m_pGear[i]->OnHurtBossGear(pBoss);
+			}
+		}
 	}
 	if (m_Hp == 0)
 	{
