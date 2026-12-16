@@ -45,6 +45,7 @@ private:
 	Math::Vector2 m_jumpVelocity{ 0,0 };
 	int m_shotCnt = 0;
 	int m_shotWait = 10;
+	int m_hitResetCnt = 0;
 
 	std::vector<std::unique_ptr<C_EnemyProjectile>> m_projectiles;
 };

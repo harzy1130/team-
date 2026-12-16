@@ -12,7 +12,8 @@ void C_Boss2::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, 
 	m_texture.Load(BOSS_TEX_PATH + "Aphrodite.png");
 	m_projectileTex.Load("Texture/Chara.png");
 	LoadHitBox("AphroditeTest");
-	m_hp = 450;
+	m_maxHp = 450;
+	m_hp = m_maxHp;
 	m_atk = 30;
 	m_rawMove = { 0,0 };
 	m_jumpVelocity = { 0,0 };
@@ -32,8 +33,12 @@ void C_Boss2::Update()
 	Move();
 	MatrixUpdate();
 	m_pHit->PlayerHitCheck(this);
-	ResetAlreadyHit();
-
+	m_hitResetCnt--;
+	if (m_hitResetCnt <= 0)
+	{
+		m_hitResetCnt = 30;
+		ResetAlreadyHit();
+	}
 	ProjectileUpdate();
 }
 
@@ -63,6 +68,7 @@ void C_Boss2::Move()
 	Dive();
 	SetJump();
 	JumpAttack();
+	
 	m_move += m_rawMove;
 }
 
@@ -197,5 +203,5 @@ void C_Boss2::JumpAttack()
 
 void C_Boss2::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
-	a_pPlayer->TakeDamage(m_atk, this);
+	a_pPlayer->TakeDamage(m_atk, this, 30);
 }

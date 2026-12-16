@@ -258,7 +258,7 @@ void C_GameStateManager::UpdateSceneTrans()
 			m_pMap->Create();
 			m_pPlayer->SetPos(0, 0);
 			if (m_nextStage == StageNum::Tutorial) PlaceTutorialPlayer();
-			if (m_nextStage == StageNum::stageSelect) m_pBossManager->SetBoss(0);
+			if (m_nextStage == StageNum::stageSelect) m_pBossManager->AddBoss(0);
 			m_bTransScene = false;
 			m_transState = TransInfo::Open;
 
@@ -319,12 +319,15 @@ void C_GameStateManager::UpdateState()
 		if (m_pMap->GetStageNum() == StageNum::stage1
 			&& !GetClearStage(StageNum::stage1))
 		{
-			auto* boss = m_pBossManager->GetBoss();
-
-			if (boss && !boss->GetAlive() && boss->GetHp() <= 0)
+			for (int i = 0; i < m_pBossManager->GetBossCount(); i++)
 			{
-				SetClearStage(StageNum::stage1, true);
-				SetUnlockStage(StageNum::stage2, true);
+				auto* boss = m_pBossManager->GetBoss(i);
+
+				if (boss && !boss->GetAlive() && boss->GetHp() <= 0 && boss->IsMainBoss())
+				{
+					SetClearStage(StageNum::stage1, true);
+					SetUnlockStage(StageNum::stage2, true);
+				}
 			}
 		}
 
@@ -392,6 +395,7 @@ void C_GameStateManager::StageTrans()
 
 	if (foundGate && GetAsyncKeyState('F') & 0x8000 && m_transState == TransInfo::NotTrans)
 	{
+		m_pBossManager->ClearBosses();
 		m_nextStage = nearestGate;
 		//セレクトならプレイヤーに一番近い解放されているステージに入る
 		if (inSelect)
@@ -403,7 +407,8 @@ void C_GameStateManager::StageTrans()
 					if (stage.second.unlock == false)return;
 				}
 			}
-			m_pBossManager->SetBoss(m_nextStage == StageNum::Tutorial ? 0 : m_nextStage);
+			m_pBossManager->AddBoss(m_nextStage == StageNum::Tutorial ? 0 : m_nextStage);
+			m_pBossManager->AddBoss(2);
 		}
 		//ゲームでクリアしていたらセレクトに戻る
 		if (inGame)
@@ -453,7 +458,7 @@ void C_GameStateManager::DebugKey()
 		m_pMap->SetStageNum(StageNum::stageSelect);
 		m_pMap->Load();
 		m_pMap->Create();
-		m_pBossManager->SetBoss(0);
+		m_pBossManager->ClearBosses();
 	}
 	// リザルト画面
 	// そのままセレクトステージへ
@@ -470,7 +475,7 @@ void C_GameStateManager::DebugKey()
 		{
 			m_gameState = GameState::Result;
 		}
-		m_pBossManager->SetBoss(0);
+		m_pBossManager->ClearBosses();
 	}
 	//	テストステージ
 	if (GetAsyncKeyState('1') & 0x8000)
@@ -496,7 +501,7 @@ bool C_GameStateManager::EnterFromTitle(int stage)
 	if (stage != 0 && stage != 1 && stage != 2 && stage != 10 && stage != StageNum::Tutorial) return false;
 	std::ifstream stageFile("Src/Map/MapData/Stage" + std::to_string(stage) + ".csv");
 	if (!stageFile) return false;
-	m_pBossManager->SetBoss(0);
+	m_pBossManager->AddBoss(0);
 	m_pEnemy->Update(nullptr, false);
 	m_pMap->SetStageNum(stage); m_pMap->Load(); m_pMap->Create();
 	m_pPlayer->SetAFlg(true); m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
@@ -505,7 +510,7 @@ bool C_GameStateManager::EnterFromTitle(int stage)
 	m_pUIManager->CloseDialogue();
 	m_bTransScene = false; m_sceneTransCnt = 0; m_loadCnt = 0; m_alpha = 0;
 	m_gameState = stage == StageNum::stageSelect ? GameState::Select : GameState::Game;
-	if (m_gameState == GameState::Game) m_pBossManager->SetBoss(stage == StageNum::Tutorial || stage == StageNum::Test ? 0 : stage);
+	if (m_gameState == GameState::Game) m_pBossManager->AddBoss(stage == StageNum::Tutorial || stage == StageNum::Test ? 0 : stage);
 	if (stage == StageNum::Tutorial) PlaceTutorialPlayer();
 	if (stage == StageNum::stage1)
 		SetClearStage(StageNum::stage1, false);

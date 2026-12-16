@@ -9,71 +9,87 @@ void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPl
 	m_pUIManager = a_pUIManager;
 
     RecordDefeat();
-	if (m_pBoss != nullptr)m_pBoss->Release();
-	m_pBoss.reset();
+	if (m_pBoss.size() > 0) for(auto& boss : m_pBoss) boss->Release();
+	m_pBoss.clear();
     m_bossId = a_bossNum; m_clearRecorded = false;
+	unique_ptr<C_BossBase> boss;
 	switch (a_bossNum)
 	{
 	case 1:
-		m_pBoss = std::make_unique<C_Boss>();
+		boss = std::make_unique<C_Boss>();
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		m_pBoss.push_back(std::move(boss));
 		break;
 	case 2:
-		m_pBoss = std::make_unique<C_Boss2>();
+		boss = std::make_unique<C_Boss2>();
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		m_pBoss.push_back(std::move(boss));
 		break;
 	default:
-		m_pBoss = nullptr;
-		return;
+		break;
 	}
-	if (m_pBoss != nullptr)m_pBoss->Init(a_pHit, a_pCamera, a_pPlayer, m_pUIManager);
 }
 
-void C_BossManager::SetBoss(int a_bossNum)
+void C_BossManager::AddBoss(int a_bossNum)
 {
     RecordDefeat();
-	if (m_pBoss != nullptr)m_pBoss->Release();
-	m_pBoss.reset();
     m_bossId = a_bossNum; m_clearRecorded = false;
+	unique_ptr<C_BossBase> boss;
 	switch (a_bossNum)
 	{
 	case 1:
-		m_pBoss = std::make_unique<C_Boss>();
+		boss = std::make_unique<C_Boss>();
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		m_pBoss.push_back(std::move(boss));
 		break;
-	//case 2:
-	//	m_pBoss = std::make_unique<C_Boss2>();
-	//	break;
+	case 2:
+		boss = std::make_unique<C_Boss2>();
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		m_pBoss.push_back(std::move(boss));
+		break;
 	default:
-		m_pBoss = nullptr;
-		return;
+		break;
 	}
-	if (m_pBoss != nullptr)m_pBoss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 }
 
 
 void C_BossManager::Draw()
 {
-	if (m_pBoss == nullptr) return;
-	m_pBoss->Draw();
+	if (m_pBoss.size() == 0) return;
+	for (auto& boss : m_pBoss) boss->Draw();
 }
 
 void C_BossManager::RecordDefeat()
 {
-    if (m_pBoss != nullptr && !m_clearRecorded && !m_pBoss->GetAlive() && m_pBoss->GetHp() <= 0)
-    {
-        GameProgress::GetInstance().RecordBossDefeat(m_bossId);
-        m_clearRecorded = true;
-    }
+	for (auto& boss : m_pBoss)
+	{
+		if (boss != nullptr && !m_clearRecorded && !boss->GetAlive() && boss->GetHp() <= 0)
+		{
+			int id;
+			C_BossBase* bossPtr = boss.get();
+			if (dynamic_cast<C_Boss*>(bossPtr))id = 1;
+			else if (dynamic_cast<C_Boss2*>(bossPtr))id = 2;
+			else return;
+			GameProgress::GetInstance().RecordBossDefeat(id);
+			if(boss->IsMainBoss()) m_clearRecorded = true;
+		}
+	}
 }
 
 void C_BossManager::Update()
 {
     RecordDefeat();
-    if (m_pBoss != nullptr) m_pBoss->Update();
+    if (m_pBoss.empty()) return;
+    for (auto& boss : m_pBoss)
+	{
+		boss->Update();
+	}
     RecordDefeat();
 }
 
 void C_BossManager::Release()
 {
     RecordDefeat();
-    if (m_pBoss != nullptr) m_pBoss->Release();
-    m_pBoss.reset(); m_bossId=0; m_clearRecorded=false;
+	for(auto& boss : m_pBoss) boss->Release();
+    m_pBoss.clear(); m_bossId=0; m_clearRecorded=false;
 }

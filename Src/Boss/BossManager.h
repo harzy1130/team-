@@ -13,14 +13,16 @@ public:
 	void Draw();
 	void Release();
 	
-	void SetBoss(int a_bossNum);
-	
-	C_BossBase* GetBoss() { return m_pBoss.get(); }
+	void AddBoss(int a_bossNum);
+	void ClearBosses() { for(auto& boss : m_pBoss) boss->Release(); m_pBoss.clear(); }
+
+	size_t GetBossCount() { return m_pBoss.size(); }
+	C_BossBase* GetBoss(size_t index) {if(index < m_pBoss.size()) return m_pBoss[index].get(); else return nullptr; }
 private:
     void RecordDefeat();
     int m_bossId = 0;
     bool m_clearRecorded = false;
-	std::unique_ptr<C_BossBase> m_pBoss = nullptr;
+	std::vector<std::unique_ptr<C_BossBase>> m_pBoss;
 	C_Hit* m_pHit = nullptr;
 	C_Camera* m_pCamera = nullptr;
 	C_PlayerBase* m_pPlayer = nullptr;

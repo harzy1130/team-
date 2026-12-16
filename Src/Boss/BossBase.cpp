@@ -102,6 +102,7 @@ void C_BossBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlaye
 	m_pos = { 1500,0 };
 	m_move = { 0,0 };
 	m_draw = { 0,0 };
+	m_mainBoss = false;
 	m_bAlive = true;
 	m_angle = 0;
 	m_animationCnt = 0;

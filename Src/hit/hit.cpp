@@ -91,30 +91,34 @@ bool C_Hit::EnemyHitCheck(HitBase* a_pHitBase)
 
 bool C_Hit::BossHitCheck(HitBase* a_pHitBase)
 {
+	bool bHit = false;
 	if (m_pBoss == nullptr)return false;
-	C_BossBase* boss = m_pBoss->GetBoss();
-	if (boss == nullptr)return false;
-	if (!boss->GetAlive())return false;
-	if (a_pHitBase->GetAlreadyHit(boss))return false;
-	//すべての当たり判定をチェック
-	bool isHit = CheckHitBox(a_pHitBase, boss);
-	if(!isHit)
+	for (int i = 0; i < m_pBoss->GetBossCount(); i++)
 	{
-		for (int i = 0; i < boss->GetParentCount(); i++)
+		C_BossBase* boss = m_pBoss->GetBoss(i);
+		if (boss == nullptr)continue;
+		if (!boss->GetAlive())continue;
+		if (a_pHitBase->GetAlreadyHit(boss))continue;
+		//すべての当たり判定をチェック
+		bool isHit = CheckHitBox(a_pHitBase, boss);
+		if (!isHit)
 		{
-			C_BossBase* parent = boss->GetParent(i);
-			if (parent == nullptr || !parent->GetAlive()) continue;
-			isHit = CheckHitBox(a_pHitBase, parent);
-			if (isHit) break;
+			for (int i = 0; i < boss->GetParentCount(); i++)
+			{
+				C_BossBase* parent = boss->GetParent(i);
+				if (parent == nullptr || !parent->GetAlive()) continue;
+				isHit = CheckHitBox(a_pHitBase, parent);
+				if (isHit) break;
+			}
+		}
+		if (isHit)
+		{
+			a_pHitBase->SetAlreadyHit(boss);
+			a_pHitBase->IfHitBoss(boss);
+			bHit = true;
 		}
 	}
-	if (isHit)
-	{
-		a_pHitBase->SetAlreadyHit(boss);
-		a_pHitBase->IfHitBoss(boss);
-		return true;
-	}
-	return false;
+	return bHit;
 }
 
 bool C_Hit::PlayerHitCheck(HitBase* a_pHitBase)
