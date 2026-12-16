@@ -50,6 +50,7 @@ public:
 	int GetInvincibleFrames() { return m_invincibleFrames; };
 	int GetLR() { return m_lr; };
 	int GetParentCount() { return m_parents.size(); }
+	bool IsMainBoss() { return m_mainBoss; }
 	C_BossBase* GetParent(int a_index) { if (a_index < 0 || a_index >= static_cast<int>(m_parents.size())) return nullptr; return m_parents[a_index]; }
 	
 private:
@@ -71,6 +72,8 @@ protected:
 
 	//状態
 	bool m_bAlive;
+	int m_invincibleFrames = 0;
+	//アニメーション用
 	float m_animationCnt;
 	int m_animationWait;
 	int m_animationFrame;
@@ -81,13 +84,14 @@ protected:
 	KdTexture m_texture;
 	vector<vector<unique_ptr<KdTexture>>> m_textureArray;
 
-	int m_hp = 500;
+	int m_hp = 0;
+	int m_maxHp = 0;
 	int m_atk = 20;
-	int m_invincibleFrames = 0;
 	int m_moveState;
 	int m_lr;
 	float m_size;
 	float m_moveSpeed = 5;
+	bool m_mainBoss = false;
 	
 	Math::Vector2 m_skillMove{0,0};
 	Math::Vector2 m_rawMove{ 0,0 };

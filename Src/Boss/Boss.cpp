@@ -20,7 +20,8 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C
 	m_size = 1.0f;
 	m_scale = { m_size, m_size };
 	if (LoadHitBox("Capricorn"));
-	m_hp = 1500;
+	m_maxHp = 1500;
+	m_hp = m_maxHp;
 	m_atk = 30;
 	m_moveSpeed = 5.0f;
 	m_moveState = State::walk;
@@ -36,7 +37,7 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C
 	m_meteorStrikeCD = 0;
 	m_bSlam = false;
 	MatrixUpdate();
-
+	m_mainBoss = true;
 	m_handle = m_particle.PublishHandle();
 }
 

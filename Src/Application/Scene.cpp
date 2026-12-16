@@ -62,7 +62,10 @@ void Scene::Update()
     if (inGame && (m_slowMotion.IsActive() || m_player.IsDashing()) && m_player.GetAFlg())
     {
         m_enemies.CheckRealtimePlayerHits(&m_player, previousPlayerPosition);
-        if (auto* boss = m_bossManager.GetBoss()) boss->CheckRealtimePlayerHits(previousPlayerPosition);
+		for(int i = 0; i < m_bossManager.GetBossCount(); i++)
+        {
+            if (auto* boss = m_bossManager.GetBoss(i)) boss->CheckRealtimePlayerHits(previousPlayerPosition);
+        }
     }
 	if (worldStep && !m_bSlowMotion)
 	{
@@ -80,14 +83,25 @@ void Scene::Update()
 	m_ui.Update(static_cast<GameState>(m_game.GetGameState()), m_map.GetStageNum());
     m_event.Update(static_cast<GameState>(m_game.GetGameState()), m_map.GetStageNum(),
         m_player.GetAFlg() && !m_armory.GetArmoryOpen());
-    const auto gameState = m_game.GetGameState();
-    auto* boss = m_bossManager.GetBoss();
-    const auto bgmContext = gameState == GameState::Title ? C_SE::BgmContext::Title
-        : gameState == GameState::Select ? C_SE::BgmContext::StageSelect
-        : gameState == GameState::Game && boss != nullptr && boss->GetAlive()
-            ? C_SE::BgmContext::BossBattle : C_SE::BgmContext::Field;
-    SE.UpdateBgm(bgmContext, gameState == GameState::Game
-        && m_player.GetAFlg() && m_enemies.HasEngagedEnemy());
+	const auto gameState = m_game.GetGameState();
+
+	C_SE::BgmContext bgmContext = C_SE::BgmContext::Field;
+	if (gameState == GameState::Title)       bgmContext = C_SE::BgmContext::Title;
+	else if (gameState == GameState::Select) bgmContext = C_SE::BgmContext::StageSelect;
+	else if (gameState == GameState::Game)
+	{
+		for (int i = 0; i < m_bossManager.GetBossCount(); i++)
+		{
+			auto* boss = m_bossManager.GetBoss(i);
+			if (boss != nullptr && boss->GetAlive())
+			{
+				bgmContext = C_SE::BgmContext::BossBattle;
+				break;
+			}
+		}
+	}
+	SE.UpdateBgm(bgmContext, gameState == GameState::Game
+		&& m_player.GetAFlg() && m_enemies.HasEngagedEnemy());
 }
 
 void Scene::StartDodgeSlowMotion()
