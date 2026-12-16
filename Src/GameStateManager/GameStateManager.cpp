@@ -120,10 +120,10 @@ void C_GameStateManager::SceneTransDraw()
 void C_GameStateManager::GetStageGUI()
 {
 
-	return;
+	//return;
 
 	ImGui::SetNextWindowPos(ImVec2(800, 20), ImGuiSetCond_Once);
-	ImGui::SetNextWindowSize(ImVec2(230, 170), ImGuiSetCond_Once);
+	ImGui::SetNextWindowSize(ImVec2(230, 260), ImGuiSetCond_Once);
 	if (ImGui::Begin(u8"stageinfo"))
 	{
 		if (ImGui::Button(u8"tr clear"))SetClearStage(StageNum::Tutorial, (!GetClearStage(StageNum::Tutorial)));
@@ -135,6 +135,12 @@ void C_GameStateManager::GetStageGUI()
 		if (ImGui::Button(u8"s2 clear"))SetClearStage(StageNum::stage2, (!GetClearStage(StageNum::stage2)));
 		ImGui::SameLine();
 		ImGui::Text(u8"stage2 %s", (GetClearStage(StageNum::stage2) ? "cleared" : "not cleared"));
+		if (ImGui::Button(u8"s3 clear"))SetClearStage(StageNum::stage3, (!GetClearStage(StageNum::stage3)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage3 %s", (GetClearStage(StageNum::stage3) ? "cleared" : "not cleared"));
+		if (ImGui::Button(u8"s4 clear"))SetClearStage(StageNum::stage4, (!GetClearStage(StageNum::stage4)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage4 %s", (GetClearStage(StageNum::stage4) ? "cleared" : "not cleared"));
 
 		if (ImGui::Button(u8"tr unlock"))SetUnlockStage(StageNum::Tutorial, (!GetUnlockStage(StageNum::Tutorial)));
 		ImGui::SameLine();
@@ -145,6 +151,12 @@ void C_GameStateManager::GetStageGUI()
 		if (ImGui::Button(u8"s2 unlock"))SetUnlockStage(StageNum::stage2, (!GetUnlockStage(StageNum::stage2)));
 		ImGui::SameLine();
 		ImGui::Text(u8"stage2 %s", (GetUnlockStage(StageNum::stage2) ? "Unlocked" : "not Unlocked"));
+		if (ImGui::Button(u8"s3 unlock"))SetUnlockStage(StageNum::stage3, (!GetUnlockStage(StageNum::stage3)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage3 %s", (GetUnlockStage(StageNum::stage3) ? "Unlocked" : "not Unlocked"));
+		if (ImGui::Button(u8"s4 unlock"))SetUnlockStage(StageNum::stage4, (!GetUnlockStage(StageNum::stage4)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage4 %s", (GetUnlockStage(StageNum::stage4) ? "Unlocked" : "not Unlocked"));
 	}
 	ImGui::End();
 }
@@ -241,6 +253,25 @@ void C_GameStateManager::SceneTransEffect()
 	if (m_alpha < 0.0f)m_alpha = 0.0f;
 }
 
+void C_GameStateManager::DefeatBoss()
+{
+	//ボス撃破判定
+	if (!GetClearStage(static_cast<StageNum>(m_pMap->GetStageNum())))
+	{
+		for (int i = 0; i < m_pBossManager->GetBossCount(); i++)
+		{
+			auto* boss = m_pBossManager->GetBoss(i);
+
+			if (boss && !boss->GetAlive() && boss->GetHp() <= 0 && boss->IsMainBoss())
+			{
+				SetClearStage(static_cast<StageNum>(m_pMap->GetStageNum()), true);
+				if (m_pMap->GetStageNum() == StageNum::stage4)return;
+				SetUnlockStage(static_cast<StageNum>(m_pMap->GetStageNum() + 1), true);
+			}
+		}
+	}
+}
+
 
 void C_GameStateManager::UpdateSceneTrans()
 {
@@ -264,8 +295,12 @@ void C_GameStateManager::UpdateSceneTrans()
 
 			if (m_nextStage == StageNum::stageSelect)m_gameState = GameState::Select;
 			else m_gameState = GameState::Game;
-			if (m_nextStage == StageNum::stage1)
-				SetClearStage(StageNum::stage1, false);
+
+			//入るたびにクリアリセット
+			if (m_nextStage == StageNum::stage1)SetClearStage(StageNum::stage1, false);
+			if (m_nextStage == StageNum::stage2)SetClearStage(StageNum::stage2, false);
+			if (m_nextStage == StageNum::stage3)SetClearStage(StageNum::stage3, false);
+			if (m_nextStage == StageNum::stage4)SetClearStage(StageNum::stage4, false);
 			m_particle.RebuildPortal();
 		}
 		break;
@@ -315,21 +350,7 @@ void C_GameStateManager::UpdateState()
 			SetUnlockStage(StageNum::stage1, true);
 		}
 
-		// ボス撃破判定
-		if (m_pMap->GetStageNum() == StageNum::stage1
-			&& !GetClearStage(StageNum::stage1))
-		{
-			for (int i = 0; i < m_pBossManager->GetBossCount(); i++)
-			{
-				auto* boss = m_pBossManager->GetBoss(i);
-
-				if (boss && !boss->GetAlive() && boss->GetHp() <= 0 && boss->IsMainBoss())
-				{
-					SetClearStage(StageNum::stage1, true);
-					SetUnlockStage(StageNum::stage2, true);
-				}
-			}
-		}
+		DefeatBoss();
 
 		StageTrans();
 		break;
@@ -380,6 +401,12 @@ void C_GameStateManager::StageTrans()
 			case MapChip::gate2:
 				SearchNearGate(h, w, StageNum::stage2, nearestGateDist, nearestGate, foundGate);
 				break;
+			case MapChip::gate3:
+				SearchNearGate(h, w, StageNum::stage3, nearestGateDist, nearestGate, foundGate);
+				break;
+			case MapChip::gate4:
+				SearchNearGate(h, w, StageNum::stage4, nearestGateDist, nearestGate, foundGate);
+				break;
 			case MapChip::gateTutorial:
 				SearchNearGate(h, w, StageNum::Tutorial, nearestGateDist, nearestGate, foundGate);
 				break;
@@ -407,8 +434,8 @@ void C_GameStateManager::StageTrans()
 					if (stage.second.unlock == false)return;
 				}
 			}
-			m_pBossManager->AddBoss(m_nextStage == StageNum::Tutorial ? 0 : m_nextStage);
-			m_pBossManager->AddBoss(2);
+			m_pBossManager->AddBoss(m_nextStage == StageNum::Tutorial ? 0 : 1);
+			//m_pBossManager->AddBoss(2);
 		}
 		//ゲームでクリアしていたらセレクトに戻る
 		if (inGame)

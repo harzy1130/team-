@@ -81,7 +81,9 @@ const enum MapChip
 	bottomWall = 14,
 	gate1 = 50,
 	gate2 = 51,
-	gateTutorial = 52,
+	gate3 = 52,
+	gate4 = 53,
+	gateTutorial = 54,
 	exitGate = 60,
 	transWall = 100,
 };
@@ -89,10 +91,12 @@ const enum MapChip
 const enum StageNum
 {
 	stageSelect = 0,
-	stage1      = 1,
-	stage2      = 2,
-    Tutorial    = 3,
-	Test        = 10,
+	stage1		= 1,
+	stage2		= 2,
+	stage3		= 3,
+	stage4		= 4,
+	Tutorial	= 5,
+	Test		= 10,
 };
 
 //ƒvƒŒƒCƒ„[’è”================================

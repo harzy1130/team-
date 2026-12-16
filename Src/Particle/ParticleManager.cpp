@@ -475,6 +475,12 @@ void C_ParticleManager::RebuildPortal()
 				case MapChip::gate2:
 					CreatePortal(MapChip::gate2, StageNum::stage2, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 25.0f });
 					break;
+				case MapChip::gate3:
+					CreatePortal(MapChip::gate3, StageNum::stage3, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 25.0f });
+					break;
+				case MapChip::gate4:
+					CreatePortal(MapChip::gate3, StageNum::stage4, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 25.0f });
+					break;
 				case MapChip::gateTutorial:
 					CreatePortal(MapChip::gateTutorial, StageNum::Tutorial, { m_pMap->GetPosition(h, w).x,m_pMap->GetPosition(h, w).y + 25.0f });
 					break;

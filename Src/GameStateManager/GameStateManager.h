@@ -70,6 +70,8 @@ private:
 
 	void SceneTransEffect();
 
+	void DefeatBoss();
+
 	void UpdateSceneTrans();
 	void UpdateState();
 	void PlaceTutorialPlayer();

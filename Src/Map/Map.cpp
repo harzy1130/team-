@@ -155,6 +155,8 @@ void C_Map::Load()
 				tempData != MapChip::bottomRightCorner &&
 				tempData != MapChip::gate1 &&
 				tempData != MapChip::gate2 &&
+				tempData != MapChip::gate3 &&
+				tempData != MapChip::gate4 &&
 				tempData != MapChip::gateTutorial &&
 				tempData != MapChip::exitGate)tempCollFlg = true;
 			else tempCollFlg = false;
