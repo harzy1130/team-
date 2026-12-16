@@ -411,7 +411,7 @@ void Enemy2::Draw()
         (m_spriteFrame / 4) * SpriteHeight, SpriteWidth, SpriteHeight);
     DrawSpriteFrame(source, SpriteWidth, SpriteHeight, true, FootPadding);
     for (const auto& projectile : m_projectiles) projectile.Draw(m_pCamera, &m_needleTexture);
-	DrawHitBox();
+    //DrawHitBox();
 }
 
 void Enemy2::Release()

@@ -10,6 +10,7 @@ public:
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
 	void Draw()override;
 
+	void OpeningActiveGear()override;
 	void OnceActiveGear()override;
 	void WhileActiveGear()override;
 	void EndActiveGear()override;

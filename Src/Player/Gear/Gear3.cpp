@@ -28,6 +28,21 @@ void C_Gear3::Draw()
 	}
 }
 
+void C_Gear3::OpeningActiveGear()
+{
+	if (m_bPassiveOnly)return;
+	if (m_activeCD > 0)return;
+	if (m_bWhileActive)return;
+	if (!m_pPlayer->GetHitRect().bottom)return;
+	m_bWhileActive = true;
+	m_activeTimer = m_activeTimerMax;
+	if (!m_bWaitActiveTimer)
+	{
+		m_activeCD = m_pPlayer->CalcSkillHaste(m_activeCDMax);
+	}
+	OnceActiveGear();	
+}
+
 void C_Gear3::OnceActiveGear()
 {
 	//’nk‚ğ”­¶‚³‚¹‚é

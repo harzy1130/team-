@@ -112,8 +112,12 @@ bool Event::ShowTutorialDialogue()
         "アドルフ・ヒトラー（虐殺行為はNO）\f"
         "なんつってる間に4時っすよ(笑)\n"
         "あ～あ、義務教育の辛いとこね、これ\n"*/
-        "test test123\n",
-        "LIBRA", "Src/Event/Texture/LibraPortrait.png", 1.8f);
+        "星座たちが、暴れ始めた……\f"
+        "救世主よ。\f"
+        "彼らの怒りを鎮め、\n"
+        "その力を一つに束ねよ。\f"
+        "そして、この世界を救うのだ。",
+        "ローブの男", "Src/Event/Texture/LibraPortrait.png", 1.8f);
 }
 //bool Event::ShowTeleportDialogue()
 //{

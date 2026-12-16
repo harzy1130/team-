@@ -122,6 +122,9 @@ private:
 	//ギアの重複装備防止
 	void GearSetCheck();
 
+	//mouseのインデックス削除
+	void MouseIndexDelete();
+
 	//判定用
 	bool ButtonCheck(Math::Vector2 a_pos, Math::Vector2 a_size);
 
