@@ -326,7 +326,7 @@ void C_GameStateManager::UpdateState()
 			auto& progress = GameProgress::GetInstance();
 			if (action == TitleUI::Action::Start)
 			{
-				if (EnterFromTitle(StageNum::stageSelect)) progress.RememberStage(StageNum::stageSelect);
+				if (EnterFromTitle(StageNum::Tutorial)) progress.RememberStage(StageNum::Tutorial);
 			}
 			else if (action == TitleUI::Action::Load)
 			{

@@ -17,13 +17,13 @@ namespace
     constexpr int TopMargin = 8;
     constexpr int SideMargin = 8;
     constexpr int KeyTravel = 5;
-    // Stage3.csv の最初の山（0始まり18列目）の一歩手前で表示を切り替える。
+    // Stage5.csv の最初の山（0始まり18列目）の一歩手前で表示を切り替える。
     const float TutorialJumpDashStartX = LEFT_EDGE + CHIP_SIZE * 17.0f;
     // 対岸の山は34列目、戦闘用の平地は42列目から始まる。
     const float TutorialLandingStartX = LEFT_EDGE + CHIP_SIZE * 34.0f - CHIP_RADIUS;
     const float TutorialCombatStartX = LEFT_EDGE + CHIP_SIZE * 42.0f;
     // 敵集団の手前へ到達した時だけ追加し、後退しても表示を戻さない。
-    const float TutorialSkillStartX = LEFT_EDGE + CHIP_SIZE * 64.0f;
+    const float TutorialSkillStartX = LEFT_EDGE + CHIP_SIZE * TutorialCombat::SkillStartColumn;
 
     const Math::Rectangle PanelSource{59, 171, 2054, 371};
     const Math::Rectangle KeyASource{233, 259, 812, 774};
@@ -129,11 +129,9 @@ void HintUI::UpdateTutorialPhase(bool inGame)
         m_tutorialPhase = TutorialPhase::MoveJump;
         return;
     }
-    // 先頭の武器練習用の山羊を除き、最後の山羊2体とサソリ2体の撃破を確認する。
+    // 集団警戒と同じ出現グループを参照し、武器練習の敵は含めない。
     if (m_enemies != nullptr && m_enemies->GetStage() == StageNum::Tutorial
-        && m_enemies->GetSpawnCount() >= 5
-        && m_enemies->IsSpawnDefeated(1) && m_enemies->IsSpawnDefeated(2)
-        && m_enemies->IsSpawnDefeated(3) && m_enemies->IsSpawnDefeated(4))
+        && m_enemies->IsGroupDefeated(TutorialCombat::FinalGroup))
         m_tutorialPhase = TutorialPhase::Completed;
     if (m_tutorialPhase == TutorialPhase::Completed) return;
 
@@ -147,7 +145,12 @@ void HintUI::UpdateTutorialPhase(bool inGame)
     if (m_tutorialPhase == TutorialPhase::AfterGap && x >= TutorialCombatStartX)
         m_tutorialPhase = TutorialPhase::Weapon;
     if (m_tutorialPhase == TutorialPhase::Weapon && x >= TutorialSkillStartX)
-        m_tutorialPhase = TutorialPhase::WeaponSkill;
+    {
+        // 集団戦を配置しなかった場合も、移動や武器の練習までは表示する。
+        const bool empty = m_enemies && m_enemies->GetStage() == StageNum::Tutorial
+            && m_enemies->GetGroupSize(TutorialCombat::FinalGroup) == 0;
+        m_tutorialPhase = empty ? TutorialPhase::Completed : TutorialPhase::WeaponSkill;
+    }
 }
 
 void HintUI::UpdateMovementHints(bool acceptsInput)

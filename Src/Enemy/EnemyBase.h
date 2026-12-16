@@ -19,8 +19,7 @@ public:
     // speed は固定更新 1 回あたりの移動量（ピクセル）を表す。
     // テクスチャの読み込みに失敗した場合は false を返す。
     bool Init(C_Hit* a_pHit = nullptr, C_Camera* a_pCamera = nullptr, float x = 0.0f, float y = 0.0f,
-        float leftX = -200.0f, float rightX = 200.0f,
-        float speed = 2.0f, const char* texturePath = "Texture/Chara.png");
+        float speed = 2.0f, const char* texturePath = "Texture/Chara.png", bool patrol = true);
     void Update();
     void CalcMat();
     virtual void Draw();
@@ -50,7 +49,6 @@ public:
     bool IsInvincible() const { return m_invincibleFrames > 0; }
     bool IsHurt() const { return m_hurtFrames > 0; }
 
-    void SetPatrolRange(float leftX, float rightX);
     void SetHp(int hp);
     void SetAtk(int atk);
     void SetMoveSpeed(float speed);
@@ -124,10 +122,11 @@ private:
 
     Math::Matrix m_mat;
     bool m_bAlive = false;
+    bool m_patrol = true;
     float m_spawnX = 0.0f;
     float m_spawnSearchY = 0.0f; // この高さより下にある地面を探す。
-    float m_leftX = -200.0f;
-    float m_rightX = 200.0f;
+    float m_leftX = 0.0f;
+    float m_rightX = 0.0f;
     int m_hp = 100;
     int m_atk = 10;
     float m_moveSpeed = 2.0f;

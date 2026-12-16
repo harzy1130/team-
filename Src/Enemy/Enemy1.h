@@ -1,25 +1,24 @@
-ï»¿#pragma once
+#pragma once
 #include "EnemyBase.h"
 #include "Particle/EnemyDustParticles.h"
 #include "Skill/EnemySkill.h"
 
 class C_PlayerBase;
 
-// Enemy1 å›ºæœ‰ã®åˆæœŸè¨­å®šã¨ä½¿ç”¨ã‚¹ã‚­ãƒ«ã‚’ç®¡ç†ã™ã‚‹ã€‚
-// å…±é€šã®ç§»å‹•ãƒ»æç”»ãƒ»å½“ãŸã‚Šåˆ¤å®šãƒ»å„ç¨®ã‚¢ã‚¯ã‚»ã‚µãƒ¼ã¯åŸºåº•ã‚¯ãƒ©ã‚¹ã‹ã‚‰ç¶™æ‰¿ã™ã‚‹ã€‚
+// Enemy1 ŒÅ—L‚Ì‰Šúİ’è‚Æg—pƒXƒLƒ‹‚ğŠÇ—‚·‚éB
+// ‹¤’Ê‚ÌˆÚ“®E•`‰æE“–‚½‚è”»’èEŠeíƒAƒNƒZƒT[‚ÍŠî’êƒNƒ‰ƒX‚©‚çŒp³‚·‚éB
 class Enemy1 : public EnemyBase
 {
 public:
-    // åŒã˜ç¨®é¡ã®æ•µã§ã‚‚ã€é…ç½®ã¨å·¡å›ç¯„å›²ã¯å€‹ä½“ã”ã¨ã«è¨­å®šã™ã‚‹ã€‚
+    // “¯‚¶í—Ş‚Ì“G‚Å‚àA”z’u‚Æ„‰ñ‚Ì—L–³‚ÍŒÂ‘Ì‚²‚Æ‚Éİ’è‚·‚éB
     struct SpawnSettings
     {
         float x = LEFT_EDGE + 2.5f * PTEX_SIZE;
-        float y = 0.0f; // åœ°é¢æ¢ç´¢ã®åŸºæº–ã¨ãªã‚‹é«˜ã•
-        float leftX = LEFT_EDGE + PTEX_SIZE + PTEX_SIZE / 4.0f;
-        float rightX = LEFT_EDGE + 6.0f * PTEX_SIZE - PTEX_SIZE / 2.0f;
+        float y = 0.0f; // ’n–Ê’Tõ‚ÌŠî€‚Æ‚È‚é‚‚³
+        bool patrol = true;
     };
     
-    // ã‚²ãƒ¼ãƒ é–‹å§‹å‰ã«ä¸€åº¦ã ã‘ã‚³ãƒã‚’æ•´ãˆã€ã‚¹ãƒ†ãƒ¼ã‚¸å†å…¥å ´ã§ã‚‚çµæœã‚’ä¿æŒã™ã‚‹ã€‚
+    // ƒQ[ƒ€ŠJn‘O‚Éˆê“x‚¾‚¯ƒRƒ}‚ğ®‚¦AƒXƒe[ƒWÄ“üê‚Å‚àŒ‹‰Ê‚ğ•Û‚·‚éB
     static bool PreloadSprites();
     bool Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map = nullptr);
     bool Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSettings& spawn);
@@ -37,7 +36,7 @@ public:
     }
     bool IsRetreating() const { return m_spacingState == SpacingState::Retreat; }
     bool IsWaitingToAttack() const { return m_spacingState == SpacingState::Wait; }
-    // Scene ã‹ã‚‰æœ‰åŠ¹çŠ¶æ…‹ã¨ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã‚’å—ã‘å–ã‚Šã€ã‚¹ãƒ†ãƒ¼ã‚¸çŠ¶æ…‹ã¯ã“ã®ã‚¯ãƒ©ã‚¹ã§ç®¡ç†ã™ã‚‹ã€‚
+    // Scene ‚©‚ç—LŒøó‘Ô‚Æƒ^[ƒQƒbƒg‚ğó‚¯æ‚èAƒXƒe[ƒWó‘Ô‚Í‚±‚ÌƒNƒ‰ƒX‚ÅŠÇ—‚·‚éB
     void Update(C_PlayerBase* target, bool active);
     bool HasUsedOpening() const { return m_openingSkill.HasUsedOpening(); }
     bool IsOpeningWindup() const { return m_openingSkill.IsWindingUp(); }
@@ -48,7 +47,7 @@ protected:
 
 private:
     enum class NormalState { Ready, Windup, Strike, Recovery };
-    // æ”»æ’ƒå¾Œã«è·é›¢ã‚’å–ã‚Šã€å†æ”»æ’ƒãŒå¯èƒ½ã«ãªã‚‹ã¾ã§ã¯è¿½è·¡ã‚’æ­¢ã‚ã‚‹ã€‚
+    // UŒ‚Œã‚É‹——£‚ğæ‚èAÄUŒ‚‚ª‰Â”\‚É‚È‚é‚Ü‚Å‚Í’ÇÕ‚ğ~‚ß‚éB
     enum class SpacingState { Approach, Retreat, Wait };
     void BeginRetreat();
     void ResetCombatSpacing();
