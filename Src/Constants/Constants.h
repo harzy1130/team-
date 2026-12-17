@@ -171,7 +171,7 @@ struct S_Status
 };
 //プレイヤーのギア定数=============================
 
-static const int PLAYER_GEAR_NUM = 6;
+static const int PLAYER_GEAR_NUM = 8;
 
 
 //ボス定数======================================
