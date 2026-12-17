@@ -258,7 +258,7 @@ float C_PlayerBase::MoveSpeedCalc(float a_speed, float a_MS)
 //攻撃速度計算
 float C_PlayerBase::AtkSpeedCalc()
 {
-	return 60/(m_atkSpeed + (m_atkSpeed*m_LevelUpAtkSpeedP * (m_Level - 1))) + (m_atkSpeed * m_status.increasedASP/100);
+	return 60/(m_atkSpeed + m_atkSpeed * m_status.increasedASP/100);
 }
 
 //キー操作

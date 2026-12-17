@@ -45,6 +45,7 @@ public:
 	bool GetAlive(){return m_bAlive;}
 	float GetAngle(){return m_angle;}
 	float GetSize() { return m_size; }
+	int GetMaxHp() { return m_maxHp; };
 	int GetHp() { return m_hp; };
 	int GetAtk() { return m_atk; };
 	int GetInvincibleFrames() { return m_invincibleFrames; };

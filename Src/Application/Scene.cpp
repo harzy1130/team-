@@ -148,7 +148,7 @@ void Scene::Init()
 	m_game.SetTexture(&m_blackTex);
 	m_map.Init(&m_camera);
 	m_camera.Init(&m_map);
-	m_ui.Init(&m_player, &m_camera, &m_enemies);
+	m_ui.Init(&m_player, &m_camera, &m_enemies, &m_bossManager);
 
 	m_player.Init(&m_hit,&m_camera, &m_cursor, &m_ui);
 	m_armory.Init(&m_player, &m_cursor, &m_ui);

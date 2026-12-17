@@ -10,6 +10,10 @@ void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_U
 	m_pGear[0]->Init(this, a_pUIManager);
 	m_pGear[1] = std::make_unique<C_Gear2>();
 	m_pGear[1]->Init(this, a_pUIManager);
+	for (int i = 2; i < PLAYER_GEAR_NUM; i++) {
+		m_pGear[i] = std::make_unique<C_Gear0>();
+		m_pGear[i]->Init(this, a_pUIManager);
+	}
 	//ÉXÉLÉã
 	m_pSkillA = std::make_unique<C_DashSkill>();
 	m_pSkillA->Init(this);
@@ -37,7 +41,7 @@ void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_U
 	SetRect(PTEX_RADIUS, 60);
 	SetRadius(PTEX_RADIUS);
 	//NewRectObjects({ 0, -6 }, { -16, 54,16,-54});
-	m_ObbObjects.clear();
+	m_obbObjects.clear();
 	NewObbObjects({ 0, -6 }, 6, 54, 0);
 	m_hitRange = PTEX_SIZE;
 	//ïêäÌ

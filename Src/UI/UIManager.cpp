@@ -1,6 +1,6 @@
 #include"UIManager.h"
 
-void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies)
+void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies, C_BossManager* a_pBossManager)
 {
     m_titleUI.Init();
 	m_hintUI.Init(a_pPlayerBase, a_pCamera, enemies);
@@ -25,7 +25,7 @@ void C_UIManager::Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const E
 		m_gearStatusUI[i].SetFrameTexture(&m_numberFrameTex);
 	}
 	m_aoeUI.Init(a_pCamera);
-	m_bossUI.Init(nullptr, this);
+	m_bossUI.Init(a_pBossManager, this);
 }
 
 void C_UIManager::Update(GameState gameState, int stage)
@@ -63,7 +63,7 @@ void C_UIManager::Draw()
 	m_recoveryUI.Draw();
 	m_damageUI.Draw();
 	m_playerUI.Draw();
-	//m_bossUI.Draw();
+	m_bossUI.Draw();
 	m_hintUI.Draw();
 	for (int i = 0; i < m_maxNumberUI; i++)
 	{

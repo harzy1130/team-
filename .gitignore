@@ -33,3 +33,4 @@ Src/System/Shader/SpriteShader/KdSpriteShader_PS.inc
 Src/System/Shader/SpriteShader/KdSpriteShader_VS.inc
 Src/System/Shader/StandardShader/KdStandardShader_PS.inc
 Src/System/Shader/StandardShader/KdStandardShader_VS.inc
+Save/Progress.dat

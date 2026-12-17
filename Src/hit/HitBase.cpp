@@ -47,7 +47,7 @@ void HitBase::DrawHitBox()
 	SHADER.m_spriteShader.DrawCircle(m_draw.x, m_draw.y, m_hitRange * zoom, &color, false);
     color = { 1.0, 0, 0, 1.0 };
 	//登録されている円形当たり判定
-    for (int i = 0; i < m_CircleObjects.size(); i++)
+    for (int i = 0; i < m_circleObjects.size(); i++)
     {
 		S_CircleObjects hitCircle = GetCircleObjects(i);
 		hitCircle.gap = (hitCircle.gap - m_pos) * zoom + m_draw;
@@ -56,7 +56,7 @@ void HitBase::DrawHitBox()
             hitCircle.gap.y, 
             hitCircle.radius * zoom,&color,false);
     }
-	for (auto const hitRect : m_RectObjects)
+	for (auto const hitRect : m_rectObjects)
 	{
 		int lr = GetSign(m_scale.x);
 		Math::Vector2 pos = { m_draw.x + hitRect.gap.x * lr, m_draw.y + hitRect.gap.y };
@@ -66,7 +66,7 @@ void HitBase::DrawHitBox()
 		SHADER.m_spriteShader.DrawLine((pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.top) * zoom,     (pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.bottom) * zoom, &color);
 
 	}
-	for (int i = 0; i < m_ObbObjects.size(); i++)
+	for (int i = 0; i < m_obbObjects.size(); i++)
 	{
 		S_ObbObjects obb = GetObbObjects(i);
 		obb.center = (obb.center - m_pos) * zoom + m_draw;
@@ -187,52 +187,52 @@ void HitBase::SetMapHitBottom(float a_y)
 void HitBase::NewCircleObjects(Math::Vector2 a_gap, float a_radius)
 {
     S_CircleObjects hitObj = { a_gap,a_radius };
-    m_CircleObjects.push_back(hitObj);
+    m_circleObjects.push_back(hitObj);
 }
 
 void HitBase::DeleteCircleObjects(std::size_t index)
 {
-    if (index > m_CircleObjects.size())return;
-    auto itr = m_CircleObjects.begin();
+    if (index > m_circleObjects.size())return;
+    auto itr = m_circleObjects.begin();
     itr += index;
-    itr = m_CircleObjects.erase(itr);
+    itr = m_circleObjects.erase(itr);
     return;
 }
 
 void HitBase::NewRectObjects(Math::Vector2 a_gap, RECT a_rect)
 {
     S_RectObjects hitObj = { a_gap,a_rect };
-    m_RectObjects.push_back(hitObj);
+    m_rectObjects.push_back(hitObj);
 }
 
 void HitBase::DeleteRectObjects(std::size_t index)
 {
-    if (index > m_CircleObjects.size())return;
-    auto itr = m_RectObjects.begin();
+    if (index > m_rectObjects.size())return;
+    auto itr = m_rectObjects.begin();
     itr += index;
-    itr = m_RectObjects.erase(itr);
+    itr = m_rectObjects.erase(itr);
     return;
 }
 
 void HitBase::NewObbObjects(Math::Vector2 a_center, long a_halfWidth, long a_halfHeight, float a_angle)
 {
 	S_ObbObjects hitObj = { a_center,{ float(a_halfWidth),float(a_halfHeight) },a_angle };
-	m_ObbObjects.push_back(hitObj);
+	m_obbObjects.push_back(hitObj);
 }
 
 void HitBase::DeleteObbObjects(std::size_t index)
 {
-    if (index > m_ObbObjects.size())return;
-    auto itr = m_ObbObjects.begin();
+    if (index > m_obbObjects.size())return;
+    auto itr = m_obbObjects.begin();
     itr += index;
-    itr = m_ObbObjects.erase(itr);
+    itr = m_obbObjects.erase(itr);
     return;
 }
 
 S_CircleObjects HitBase::GetCircleObjects(std::size_t index)
 {
-    if (index > m_CircleObjects.size())return S_CircleObjects{ { 0,0 },0 };
-    S_CircleObjects hitObj = m_CircleObjects[index];
+    if (index > m_circleObjects.size())return S_CircleObjects{ { 0,0 },0 };
+    S_CircleObjects hitObj = m_circleObjects[index];
     hitObj.gap.x *= GetSign(m_scale.x);
 	hitObj.gap = {
 		m_pos.x + cosf(ToRadians(m_angle)) * hitObj.gap.x - sinf(ToRadians(m_angle)) * hitObj.gap.y,
@@ -244,8 +244,8 @@ S_CircleObjects HitBase::GetCircleObjects(std::size_t index)
 
 S_RectObjects HitBase::GetRectObjects(std::size_t index)
 {
-    if (index > m_RectObjects.size())return S_RectObjects{ { 0,0 },{ 0,0,0,0 } };
-    S_RectObjects hitObj = m_RectObjects[index];
+    if (index > m_rectObjects.size())return S_RectObjects{ { 0,0 },{ 0,0,0,0 } };
+    S_RectObjects hitObj = m_rectObjects[index];
     hitObj.gap.x *= GetSign(m_scale.x);
     hitObj.gap += m_pos;
     return hitObj;
@@ -253,8 +253,8 @@ S_RectObjects HitBase::GetRectObjects(std::size_t index)
 
 S_ObbObjects HitBase::GetObbObjects(std::size_t index)
 {
-	if (index > m_ObbObjects.size())return S_ObbObjects{ { 0,0 },{ 0,0 },0 };
-	S_ObbObjects hitObj = m_ObbObjects[index];
+	if (index > m_obbObjects.size())return S_ObbObjects{ { 0,0 },{ 0,0 },0 };
+	S_ObbObjects hitObj = m_obbObjects[index];
 	hitObj.halfSize.x = fabsf(hitObj.halfSize.x);
 	hitObj.halfSize.y = fabsf(hitObj.halfSize.y);
 	hitObj.center.x *= GetSign(m_scale.x);
@@ -277,8 +277,8 @@ void HitBase::SetAlreadyHit(HitBase* a_pHitBase)
 
 void HitBase::SetCircleObjectsGap(Math::Vector2 a_gap, std::size_t index)
 {
-    if (index > m_CircleObjects.size())return;
-    m_CircleObjects[index].gap = a_gap;
+    if (index > m_circleObjects.size())return;
+    m_circleObjects[index].gap = a_gap;
 }
 
 // すでに当たっているオブジェクト記録をリセット
@@ -402,7 +402,7 @@ bool HitBase::LoadHitBox(const std::string& a_filePath)
 					getline(iss, gapY, ',');
 					getline(iss, radius, ',');
 					Math::Vector2 gap = { stof(gapX) * m_scale.x, stof(gapY) * m_scale.y };
-                    m_CircleObjects.push_back({gap, stof(radius) * m_scale.x});
+                    m_circleObjects.push_back({gap, stof(radius) * m_scale.x});
 				}
 				if (label == "Rect")
 				{
@@ -415,7 +415,7 @@ bool HitBase::LoadHitBox(const std::string& a_filePath)
 					getline(iss, bottom, ',');
 					Math::Vector2 gap = { stof(gapX) * m_scale.x, stof(gapY) * m_scale.y };
 					Math::Vector2 halfSize = {stof(right) * m_scale.x, stof(bottom) * m_scale.y};
-					m_ObbObjects.push_back({ gap, halfSize, 0 });
+					m_obbObjects.push_back({ gap, halfSize, 0 });
 				}
 			}
 		}

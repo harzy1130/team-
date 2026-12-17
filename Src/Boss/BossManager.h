@@ -16,7 +16,7 @@ public:
 	void AddBoss(int a_bossNum);
 	void ClearBosses() { for(auto& boss : m_pBoss) boss->Release(); m_pBoss.clear(); }
 
-	size_t GetBossCount() { return m_pBoss.size(); }
+	int GetBossCount() { return m_pBoss.size(); }
 	C_BossBase* GetBoss(size_t index) {if(index < m_pBoss.size()) return m_pBoss[index].get(); else return nullptr; }
 private:
     void RecordDefeat();

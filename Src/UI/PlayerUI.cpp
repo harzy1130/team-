@@ -40,6 +40,10 @@ void C_PlayerUI::Draw()
 	DrawPlayerSkill();
 	DrawPlayerGear(*(m_pPlayer->GetGear(0)), m_gearAPos);
 	DrawPlayerGear(*(m_pPlayer->GetGear(1)), m_gearBPos);
+	DrawPlayerGear(*(m_pPlayer->GetGear(2)), m_gearCPos);
+	DrawPlayerGear(*(m_pPlayer->GetGear(3)), m_gearDPos);
+	DrawPlayerGear(*(m_pPlayer->GetGear(4)), m_gearEPos);
+	DrawPlayerGear(*(m_pPlayer->GetGear(5)), m_gearFPos);
 	DrawPlayerStatusBar();
 }
 
@@ -92,6 +96,7 @@ void C_PlayerUI::DrawPlayerHpGauge()
 	pos = { m_hpGaugePos.x - gaugeRect.width / 2.0f + gaugeWidth + headRect.width / 2.0f, m_hpGaugePos.y };
 	DrawTexFromTex(&m_playerHpHeadTex, pos, { 1.0f, 1.0f }, 0.0f, gaugeColor);
 DrawGaugeEnd:;
+	//ゲージの目盛り描画
 	SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
 	for (int i = 0; i <= m_pPlayer->GetMAXHP(); i += 10)
 	{
@@ -99,8 +104,10 @@ DrawGaugeEnd:;
 		int thic = i % m_hpScaleLine == 0 ? 1 : 1;
 		float alpha = i % m_hpScaleLine == 0 ? 0.4f : 0.2f;
 		thic = i % m_hpBorderLine == 0 && i != 0 ? 2 : thic;
+		int y = thic == 1 && alpha <= 0.2f ? m_hpGaugePos.y + gaugeRect.height / 6 : m_hpGaugePos.y;
+		int length = thic == 1 && alpha <= 0.2f ? gaugeRect.height / 3 : gaugeRect.height / 2;
 		//alpha = i % m_hpBorderLine == 0 && i != 0 ? 0.6f : alpha;
-		SHADER.m_spriteShader.DrawBox(x, m_hpGaugePos.y, thic, gaugeRect.height / 2, &Math::Color{ 0,0,0,alpha });
+		SHADER.m_spriteShader.DrawBox(x, y, thic, length, &Math::Color{ 0,0,0,alpha });
 	}
 	//枠の描画
 	DrawTexFromTex(&m_playerHpFrameTex, m_hpGaugePos, { 1.0f, 1.0f }, 0.0f);
@@ -159,6 +166,7 @@ void C_PlayerUI::DrawPlayerSkill()
 
 void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vector2 a_pos)
 {
+	if (!a_pGear)return;
 	C_GearBase* gear = a_pGear.get();
 	//クールダウンとアクティブゲージのサイズを計算
 	float gearCDGaugeRatio;
