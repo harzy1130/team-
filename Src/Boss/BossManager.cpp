@@ -24,6 +24,10 @@ void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPl
 		boss = std::make_unique<C_Boss2>();
 		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 		m_pBoss.push_back(std::move(boss));
+	case 4:
+		boss = std::make_unique<C_Boss4>();
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		m_pBoss.push_back(std::move(boss));
 		break;
 	default:
 		break;
@@ -44,6 +48,11 @@ void C_BossManager::AddBoss(int a_bossNum)
 		break;
 	case 2:
 		boss = std::make_unique<C_Boss2>();
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		m_pBoss.push_back(std::move(boss));
+		break;
+	case 4:
+		boss = std::make_unique<C_Boss4>();
 		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 		m_pBoss.push_back(std::move(boss));
 		break;
@@ -69,6 +78,7 @@ void C_BossManager::RecordDefeat()
 			C_BossBase* bossPtr = boss.get();
 			if (dynamic_cast<C_Boss*>(bossPtr))id = 1;
 			else if (dynamic_cast<C_Boss2*>(bossPtr))id = 2;
+			else if (dynamic_cast<C_Boss4*>(bossPtr))id = 4;
 			else return;
 			GameProgress::GetInstance().RecordBossDefeat(id);
 			if(boss->IsMainBoss()) m_clearRecorded = true;

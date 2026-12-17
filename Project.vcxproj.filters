@@ -330,6 +330,12 @@
     <ClInclude Include="Src\Player\Gear\Gear6.h">
       <Filter>Src\Player\Gear</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Boss\Boss4.h">
+      <Filter>Src\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\projectile\Bottle.h">
+      <Filter>Src\projectile</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -526,6 +532,12 @@
     </ClCompile>
     <ClCompile Include="Src\Player\Gear\Gear6.cpp">
       <Filter>Src\Player\Gear</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Boss\Boss4.cpp">
+      <Filter>Src\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\projectile\Bottle.cpp">
+      <Filter>Src\projectile</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

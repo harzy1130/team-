@@ -436,6 +436,7 @@ void C_GameStateManager::StageTrans()
 			}
 			m_pBossManager->AddBoss(m_nextStage == StageNum::Tutorial ? 0 : 1);
 			m_pBossManager->AddBoss(2);
+			m_pBossManager->AddBoss(4);
 		}
 		//ゲームでクリアしていたらセレクトに戻る
 		if (inGame)
