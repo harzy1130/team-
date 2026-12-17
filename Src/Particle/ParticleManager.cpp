@@ -117,6 +117,8 @@ void C_ParticleManager::ResetBossParticle(int a_handle)
 	UpdateEmitterRequest(ParticleType::deadBoss, a_handle, false, { 0,0 }, { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::meteorStrikeFall, a_handle, false, { 0,0 }, { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::meteorStrikeFallShok, a_handle, false, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::surfingTrail, a_handle, false, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::puddle, a_handle, false, { 0,0 }, { 0,0 }, 0);
 }
 
 void C_ParticleManager::UpdatePortal()

@@ -45,7 +45,7 @@ void C_Boss4::Update()
 	ThrowBottleUpdate();
 	if (GetAsyncKeyState('B'))
 	{
-		//m_particle.ResetBossParticle(m_handle);
+		m_particle.ResetBossParticle(m_handle);
 		Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 	}
 }
@@ -54,7 +54,7 @@ void C_Boss4::BossUpdate()
 {
 	if (!m_bAlive)
 	{
-		//m_particle.ResetBossParticle(m_handle);
+		m_particle.ResetBossParticle(m_handle);
 		return;
 	}
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
@@ -229,7 +229,7 @@ void C_Boss4::StartSurfingCharge()
 	m_moveState = State::surfingCharge;
 	ResetAlreadyHit();
 	m_moveCnt = 90;
-	m_skillMove.x = 10;
+	m_skillMove.x = 15;
 }
 
 void C_Boss4::SurfingCharge()
@@ -254,8 +254,8 @@ void C_Boss4::StartThrowBottle()
 	if (m_throwBottleCD > 0)return;
 	m_moveState = State::throwBottle;
 	SetAnimationPattern(AnimationPattern::Stomp);
-	m_throwDestPosX = 100;
-	m_moveCnt = 90;
+	m_throwDestPosX = 200;
+	m_moveCnt = 100;
 	m_throwBottleCD = 480;
 	m_useCnt++;
 }
@@ -341,7 +341,7 @@ void C_Boss4::IfHitPlayer(C_PlayerBase* a_pPlayer)
 
 void C_Boss4::Release()
 {
-	//m_particle.ResetBossParticle(m_handle);
+	m_particle.ResetBossParticle(m_handle);
 	//for (auto& icon : m_attackIcons) icon.Release();
 	C_BossBase::Release();
 }
