@@ -14,10 +14,6 @@ public:
 	void Release()override;
 	void Move()override;
 
-	void ProjectileUpdate();
-	void ProjectileDraw();
-	void AddProjectile(Math::Vector2 a_pos, Math::Vector2 a_vec, float a_speed, int a_damage);
-
 	void StartWalk();
 	void Walk();
 
@@ -46,6 +42,4 @@ private:
 	int m_shotCnt = 0;
 	int m_shotWait = 10;
 	int m_hitResetCnt = 0;
-
-	std::vector<std::unique_ptr<C_EnemyProjectile>> m_projectiles;
 };

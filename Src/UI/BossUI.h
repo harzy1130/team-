@@ -2,6 +2,7 @@
 
 class C_BossManager;
 class C_UIManager;
+class C_BossBase;
 class C_BossUI
 {
 public:
@@ -14,7 +15,7 @@ public:
 private:
 	C_BossManager* m_pBossManager;
 	C_UIManager* m_pUIManager;
-
+	C_BossBase* m_pBoss;
 	KdTexture m_bossHpGaugeTex;
 	KdTexture m_bossHpHeadTex;
 	KdTexture m_bossHpTailTex;
