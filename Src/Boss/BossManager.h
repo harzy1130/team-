@@ -12,16 +12,17 @@ public:
 	void Update();
 	void Draw();
 	void Release();
-	
+
 	void AddBoss(int a_bossNum);
-	void ClearBosses() { for(auto& boss : m_pBoss) boss->Release(); m_pBoss.clear(); }
+	void ClearBosses() { for (auto& boss : m_pBoss) boss->Release(); m_pBoss.clear(); }
 
 	int GetBossCount() { return m_pBoss.size(); }
-	C_BossBase* GetBoss(size_t index) {if(index < m_pBoss.size()) return m_pBoss[index].get(); else return nullptr; }
+	int GetAliveBossCount() { int count = 0; for (auto& boss : m_pBoss) if (boss->GetAlive()) count++; return count; }
+	C_BossBase* GetBoss(size_t index) { if (index < m_pBoss.size()) return m_pBoss[index].get(); else return nullptr; }
 private:
-    void RecordDefeat();
-    int m_bossId = 0;
-    bool m_clearRecorded = false;
+	void RecordDefeat();
+	int m_bossId = 0;
+	bool m_clearRecorded = false;
 	std::vector<std::unique_ptr<C_BossBase>> m_pBoss;
 	C_Hit* m_pHit = nullptr;
 	C_Camera* m_pCamera = nullptr;
