@@ -76,7 +76,7 @@ private:
 	float m_backStep;
 
 	//行動パターン
-	float m_chargeRange = CHIP_SIZE * 8;
+	float m_chargeRange = CHIP_SIZE * 6;
 	float m_throwRange = CHIP_SIZE * 15;
 	std::vector<unique_ptr<C_Bottle>> m_bottle;
 

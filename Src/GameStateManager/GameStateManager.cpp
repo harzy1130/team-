@@ -34,24 +34,24 @@ void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossMana
 	m_ren.angle = 0.0f;
 	m_ren.anglePow = 0.0f;
 
-	for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
-	{
-		if (i == StageNum::Tutorial)
-		{
-			m_stageInfo[static_cast<StageNum>(i)].unlock = true;
-			m_stageInfo[static_cast<StageNum>(i)].clear = false;
-			continue;
-		}
-		m_stageInfo[static_cast<StageNum>(i)].unlock = false;
-		m_stageInfo[static_cast<StageNum>(i)].clear = false;
-	}
-
-	//全部解放、クリア
 	//for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
 	//{
-	//	m_stageInfo[static_cast<StageNum>(i)].unlock = true;
-	//	SetClearStage(static_cast<StageNum>(i), i != StageNum::Tutorial);
+	//	if (i == StageNum::Tutorial)
+	//	{
+	//		m_stageInfo[static_cast<StageNum>(i)].unlock = true;
+	//		m_stageInfo[static_cast<StageNum>(i)].clear = false;
+	//		continue;
+	//	}
+	//	m_stageInfo[static_cast<StageNum>(i)].unlock = false;
+	//	m_stageInfo[static_cast<StageNum>(i)].clear = false;
 	//}
+
+	//全部解放、クリア
+	for (int i = StageNum::stageSelect;i <= StageNum::Tutorial;++i)
+	{
+		m_stageInfo[static_cast<StageNum>(i)].unlock = true;
+		SetClearStage(static_cast<StageNum>(i), i != StageNum::Tutorial);
+	}
 }
 
 void C_GameStateManager::Draw()
