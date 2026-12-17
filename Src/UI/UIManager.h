@@ -20,7 +20,7 @@ public:
 	C_UIManager() {};
 	~C_UIManager() {};
 
-	void Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies = nullptr);
+	void Init(C_PlayerBase* a_pPlayerBase, C_Camera* a_pCamera, const EnemyManager* enemies = nullptr, C_BossManager* a_pBossManager = nullptr);
 	void Update(GameState gameState, int stage);
 	void Draw();
     TitleUI::Action ConsumeTitleAction() { return m_titleUI.ConsumeAction(); }

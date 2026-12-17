@@ -300,9 +300,9 @@ void EnemyBase::Release()
     m_knockbackX = 0.0f;
     m_velocityY = 0.0f;
     SetMove(0.0f, 0.0f);
-    m_CircleObjects.clear();
-    m_RectObjects.clear();
-    m_ObbObjects.clear();
+    m_circleObjects.clear();
+    m_rectObjects.clear();
+    m_obbObjects.clear();
     ResetAlreadyHit();
     m_hitRange = 0.0f;
     m_texture.Release();

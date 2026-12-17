@@ -70,6 +70,10 @@ private:
 	Math::Vector2 m_skillGaugePos{ 0, -325 };
 	Math::Vector2 m_gearAPos{ -70, -325 };
 	Math::Vector2 m_gearBPos{ 70, -325 };
+	Math::Vector2 m_gearCPos{ 210., -325 };
+	Math::Vector2 m_gearDPos{ 280, -325 };
+	Math::Vector2 m_gearEPos{ 350, -325 };
+	Math::Vector2 m_gearFPos{ 420, -325 };
 	Math::Vector2 m_statusBarHeadPos{ -350.0, -310 };
 
 	//======================================================

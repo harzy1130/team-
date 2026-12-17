@@ -85,15 +85,15 @@ public:
     // 当たり判定用の円を呼び出す
     S_CircleObjects GetCircleObjects(std::size_t index);
     // 当たり判定用の円の総数を呼び出す
-    std::size_t GetCircleObjectsCount() { return m_CircleObjects.size(); }
+    std::size_t GetCircleObjectsCount() { return m_circleObjects.size(); }
 
     S_RectObjects GetRectObjects(std::size_t index);
 
-    std::size_t GetRectObjectsCount() { return m_RectObjects.size(); }
+    std::size_t GetRectObjectsCount() { return m_rectObjects.size(); }
 
     S_ObbObjects GetObbObjects(std::size_t index);
 
-    std::size_t GetObbObjectsCount() { return m_ObbObjects.size(); }
+    std::size_t GetObbObjectsCount() { return m_obbObjects.size(); }
 
     float GetHitRange() { return m_hitRange; }
 
@@ -137,9 +137,9 @@ public:
 
 protected:
     RECT m_rect{};
-    std::vector<S_CircleObjects> m_CircleObjects;
-    std::vector<S_RectObjects> m_RectObjects;
-	std::vector<S_ObbObjects> m_ObbObjects;
+    std::vector<S_CircleObjects> m_circleObjects;
+    std::vector<S_RectObjects> m_rectObjects;
+	std::vector<S_ObbObjects> m_obbObjects;
     S_HitRect m_bHitRect;
     Math::Vector2 m_pos{ 0.0f, 0.0f };
     Math::Vector2 m_draw{ 0.0f, 0.0f };

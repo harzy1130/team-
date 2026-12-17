@@ -6,6 +6,7 @@
 #include"Hit/HitBase.h"
 #include"Hit/Hit.h"
 #include"Effect/effect.h"
+#include "Gear/Gear0.h"
 #include "Gear/Gear1.h"
 #include "Gear/Gear2.h"
 #include "Gear/Gear3.h"
