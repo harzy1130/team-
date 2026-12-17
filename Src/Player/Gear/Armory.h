@@ -72,11 +72,12 @@ private:
 	Math::Matrix m_Mat;
 
 	//装備管理
-	static const int m_GearNum = 21;
+	static const int m_GearNum = 48 + 1;//ギアの種類数(＋ギア０)
 	bool m_bGearOpen[m_GearNum];
 	bool m_bMouseLongPressGear[m_GearNum];
 	KdTexture m_gearTex[m_GearNum];
 	KdTexture m_gearNullTex;
+	KdTexture m_gearRockTex;
 
 	//ギアの描画位置
 	Math::Vector2 m_gearPos[m_GearNum];
@@ -84,7 +85,7 @@ private:
 
 	//プレイヤー情報
 	Math::Matrix m_playerMat;
-	Math::Vector2 m_playerPos = { -250, 100 };
+	Math::Vector2 m_playerPos = { -300, 120 };
 	KdTexture m_playerTex;
 	
 	//ギア(プレイヤーが装備している)
@@ -93,7 +94,7 @@ private:
 
 	//112 336
 	//装備の増加ステータス表示
-	static const int m_GearStatusNum = 12;
+	static const int m_GearStatusNum = 10;
 	Math::Vector2 m_gearStatusPos[m_GearStatusNum]; //= {-368, -48};
 	Math::Vector2 m_iconPos[m_GearStatusNum];//12/08
 	Math::Matrix m_gearStatusMat[m_GearStatusNum];

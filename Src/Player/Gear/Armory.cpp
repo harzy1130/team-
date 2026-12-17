@@ -10,8 +10,9 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	m_pCursor = a_pCursor;
 	m_pUIManager = a_pUIManager;
 	std::string path= "Src/Player/Gear/ArmoryTexture/";
-	m_ArmoryBackTex.Load(path + "armory.png");
+	m_ArmoryBackTex.Load(path + "amm.png");
 	m_gearNullTex.Load(path + "gearNull.png");
+	m_gearRockTex.Load(path + "gearRock.png");
 	m_gearFrameTex.Load(path + "gearFrame.png");
 	m_gearFrameGTex.Load(path + "gearFrameG.png");
 	m_playerTex.Load(path + "player1.png");
@@ -25,9 +26,9 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 		m_gearTex[i].Load(path + "gear" + std::to_string(i) + ".png");
 		static int j = 0;
 		static int w = 0;
-		m_gearPos[i] = { (float)(105 + j * 75), (float)(180 - w * 75) }; // 仮の位置設定
+		m_gearPos[i] = { (float)(105 + j * 85), (float)(220 - w * 70) }; // 仮の位置設定
 		j++;
-		if (j >= 5) {
+		if (j >= 6) {
 			j = 0;
 			w++;
 		}
@@ -39,25 +40,38 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 		static int w = 0;
 		m_playerGear[i].bGearOpen = true;
 		m_playerGear[i].index = 0;
-		m_playerGear[i].pos = { (float)(-380+w*300), (float)(180-j*75) }; // 仮の位置設定
+		if (i < 2) {
+			m_playerGear[i].pos.x = m_playerPos.x - 100;
+		}
+		else if (i < 5) {
+			m_playerGear[i].pos.x = m_playerPos.x - 200;
+		}
+		else if (i < 8){
+			m_playerGear[i].pos.x = m_playerPos.x + 170;
+		}
+		m_playerGear[i].pos = { (m_playerGear[i].pos.x), (float)(180 - j * 75)}; // 仮の位置設定
 		m_bMouseLongPressPlayerGear[i] = false;
 		j++;
-		if (j >= 3) {	
+		if (i == 1||i==4||i==7) {	
 			j = 0;
 			w++;
 		}
 	}
 
+	//デバックギアロック確認用
+	m_playerGear[6].bGearOpen = false;
+	m_playerGear[7].bGearOpen = false;
+
 	for (int i = 0; i < m_GearStatusNum; i++)
 	{
 		static int j = 0;
 		static int w = 0;
-		m_gearStatusPos[i] = { (float)(-300)+w*128, (float)(-48 - j * 48)	}; // 位置設定
+		m_gearStatusPos[i] = { (float)(-380)+w*258, (float)(-58 - j * 48)	}; // 位置設定
 		//ステータスUIの初期化
-		m_iconPos[i] = { (m_gearStatusPos[i].x - 82), (m_gearStatusPos[i].y) }; // 位置設定
+		m_iconPos[i] = { (m_gearStatusPos[i].x - 132), (m_gearStatusPos[i].y) }; // 位置設定
 		m_gearStatusTex[i].Load(path + "status" + std::to_string(i+1) + ".png");
 		j++;
-		if (j >= 4) {
+		if (j >= 5) {
 			j = 0;
 			w++;
 		}
@@ -82,7 +96,7 @@ void C_Armory::Draw()
 	if(!m_bArmoryOpen) return;
 	//枠
 	SHADER.m_spriteShader.SetMatrix(m_Mat);
-	Math::Rectangle srcRect = { 0,0,960,576 };	//テクスチャ座標
+	Math::Rectangle srcRect = { 0,0,1280,720 };	//テクスチャ座標
 	Math::Color color = { 1,1,1,1 };
 	SHADER.m_spriteShader.DrawTex(&m_ArmoryBackTex, 0, 0, &srcRect, &color);
 
@@ -94,7 +108,13 @@ void C_Armory::Draw()
 
 	//ギア(プレイヤーが装備している)
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
-		if (!m_playerGear[i].bGearOpen || m_playerGear[i].index <= 0 || m_playerGear[i].index > m_GearNum) {
+		if (!m_playerGear[i].bGearOpen) {
+			SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
+			srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
+			SHADER.m_spriteShader.DrawTex(&m_gearRockTex, 0, 0, &srcRect, &color);
+		}
+		else if (m_playerGear[i].index <= 0 || m_playerGear[i].index > m_GearNum)
+		{
 			SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
 			srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
 			SHADER.m_spriteShader.DrawTex(&m_gearNullTex, 0, 0, &srcRect, &color);
@@ -595,32 +615,33 @@ void C_Armory::CreateGearStatusUI()
 	}
 	
 	//装備の増加ステータス表示
-	Math::Vector2 size = { 0.6f, 0.6f };
+	Math::Vector2 size = { 0.9f, 0.9f };
 	//MaxHP
+	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.maxHp, m_gearStatusPos[0], size, {0.196, 0.803, 0.196, 1}, {0, 0, 0, 1}, 2.0f, false, false);
 	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.maxHp, m_gearStatusPos[0], size, {0.196, 0.803, 0.196, 1}, {0, 0, 0, 1}, 2.0f, false, false);
-	//Atk
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.atk, m_gearStatusPos[1], size, {1, 0.647, 0, 1}, {0, 0, 0, 1}	, 2.0f, false, false);
-	//Def
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.def, m_gearStatusPos[2], size, {0, 0.749, 1, 1}, {0, 0, 0, 1}	, 2.0f, false, false);
 	//HPRegene
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.hpRegene, m_gearStatusPos[4], size, {0, 1, 0, 1}, {0, 0, 0, 1}	, 2.0f, true, false);
-	//msUP
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.msUP, m_gearStatusPos[3], size, {0.876, 1, 1, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.hpRegene, m_gearStatusPos[1], size, { 0, 1, 0, 1 }, {0, 0, 0, 1}	, 2.0f, true, false);
+	//Atk{1, 0.647, 0, 1}
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.atk, m_gearStatusPos[2], size, {1, 0.647, 0, 1}, {0, 0, 0, 1}	, 2.0f, false, false);
+	//def
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.def, m_gearStatusPos[3], size, { 0, 0.749, 1, 1 }, {0, 0, 0, 1}, 2.0f, false, false);
+	//スキルヘイスト
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.skillHaste, m_gearStatusPos[4], size, { 0.345, 0.635, 0.760, 1 }, {0, 0, 0, 1}	, 2.0f, false, false);
 	//Increased ASP
 	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.increasedASP, m_gearStatusPos[5], size, {1, 0.945, 0.559, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
 	//Critical Rate
 	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.crtRate, m_gearStatusPos[6], size, { 1,0.27f,0,1 }, {0, 0, 0, 1}	, 2.0f, false, true);
-	//Critical Damage
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.crtDmgP, m_gearStatusPos[7], size, { 1,0.27f,0,1 }, {0, 0, 0, 1}	, 2.0f, false, true);
-	//Life Steal
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.lifStl, m_gearStatusPos[8], size, {0.56, 0.16, 0.274, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
+	//Life Steal { 1,0.27f,0,1 }
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.lifStl, m_gearStatusPos[7], size, { 0.56, 0.16, 0.274, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
+	//移動速度UP{0.876, 1, 1, 1}
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.msUP, m_gearStatusPos[8], size, {0.876, 1, 1, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
+	
 	//状態異常耐性は未実装
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.effectResistance, m_gearStatusPos[9], size, { 0.549, 0.458, 0.788, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
+	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.effectResistance, m_gearStatusPos[9], size, { 0.549, 0.458, 0.788, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
 	//ドロップ率UPは未実装
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[10], size, { 0.443, 0.172, 0.411, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
-	//スキルヘイスト
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.skillHaste, m_gearStatusPos[11], size, {0.345, 0.635, 0.760, 1}, {0, 0, 0, 1}, 2.0f, false, false);
-
+	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[10], size, { 0.443, 0.172, 0.411, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
+	//ドロップ率UP
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[9], size, { 0.925,0.368,0.792, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
 }
 
 
