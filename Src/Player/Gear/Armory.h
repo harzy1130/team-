@@ -8,6 +8,7 @@
 #include"Gear4.h"
 #include"Gear5.h"
 #include"Gear6.h"
+#include"Gear12.h"
 
 enum E_MouseMode
 {

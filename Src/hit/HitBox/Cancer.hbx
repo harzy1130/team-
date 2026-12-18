@@ -1,0 +1,11 @@
+FileName,Cancer
+TextureName,Cancer
+TexturePath,C:/ゲーム開発1/チーム作業！！！/Src/Boss/Texture/
+TexSize,250,130
+Gap,5,8
+HitRange,160
+MapHitBox,-124,58,124,-58
+Circle,0,1,39
+Rect,-70,20,-44,50,44,-50
+Rect,81,20,-44,50,44,-50
+Rect,3,-42,-78,11,78,-11

@@ -6,7 +6,7 @@
 #include"UI/UIManager.h"
 #include"Particle/ParticleManager.h"
 
-C_Bottle::C_Bottle() :m_particle(C_ParticleManager::GetInstance()){}
+C_Bottle::C_Bottle() :m_particle(C_ParticleManager::GetInstance()) {}
 
 void C_Bottle::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_gravity, float a_speed, float a_throwAngle)
 {
@@ -28,6 +28,7 @@ void C_Bottle::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math
 	m_lifeTimer = a_lifeTime;
 	m_speed = a_speed;
 	m_gravity = a_gravity;
+	landingPos = { 0,0 };
 	m_throwAngle = a_throwAngle;
 	m_vector = { m_speed * cosf(m_throwAngle),m_speed * sinf(m_throwAngle) };
 	m_pos.y -= m_rect.bottom;
@@ -54,7 +55,7 @@ void C_Bottle::CheckRealtimePlayerHits(C_PlayerBase* player)
 
 void C_Bottle::Draw()
 {
-	//DrawHitBox();
+	DrawHitBox();
 	//for (auto& particle : m_earthEdgeParticles)
 	//{
 	//	particle->Draw();
@@ -67,32 +68,36 @@ void C_Bottle::Draw()
 
 void C_Bottle::Release()
 {
-	m_particle.UpdateEmitterRequest(ParticleType::puddle, m_handle, false, { 0, 0 }, { 0,0 }, 0);
+	m_particle.ResetBossParticle(m_handle);
 }
 
 void C_Bottle::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
 	if (!landing)return;
-	a_pPlayer->TakeDamage(5, this, 0, { 2.0f * GetSign(m_speed), 0.5f }, 0);
+	a_pPlayer->TakeDamage(10, this, 0, { 2.0f * GetSign(m_speed), 0.5f }, 0);
 }
 
 void C_Bottle::IfHitBoss(C_BossBase* a_pBoss)
 {
 	if (!landing)return;
 	a_pBoss->TakeDamage(5 + m_pPlayer->GetATK());
-	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(5 + m_pPlayer->GetATK(), { (a_pBoss->GetPos().x + m_pos.x) * 0.5f, (a_pBoss->GetPos().y + m_pos.y) * 0.5f }, a_pBoss->GetLR() > 0, false);
+	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(20 + m_pPlayer->GetATK(), { (a_pBoss->GetPos().x + m_pos.x) * 0.5f, (a_pBoss->GetPos().y + m_pos.y) * 0.5f }, a_pBoss->GetLR() > 0, false);
 }
 
 void C_Bottle::IfHitEnemy(EnemyBase* a_pEnemy)
 {
 	if (!landing)return;
 	a_pEnemy->TakeDamage(5 + m_pPlayer->GetATK(), a_pEnemy->GetDirection());
-	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(5 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
+	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(20 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
 }
 
 bool C_Bottle::HitBoxUpdate()
 {
-	if (m_lifeTimer <= 0)return false;
+	if (m_lifeTimer <= 0)
+	{
+		m_particle.ResetBossParticle(m_handle);
+		return false;
+	}
 	m_lifeTimer--;
 	if (GetDist(m_startPos, m_pos) > m_maxRange) return false;
 
@@ -102,12 +107,12 @@ bool C_Bottle::HitBoxUpdate()
 		m_move.x = m_vector.x;
 		m_angle += 10 * GetSign(m_speed);
 	}
-	else 
+	else
 	{
-		m_pos.y = m_pColler->GetHitBottom() + 10.0f;
+
 		m_angle = 0;
 		landing = true;
-		puddlePos = m_pos;
+		m_pos = { landingPos.x,landingPos.y - 10.0f };
 		m_move = { 0,0 };
 
 		m_particle.UpdateEmitterRequest(ParticleType::puddle, m_handle, true, m_pos, { 0,0 }, 0);
@@ -129,10 +134,12 @@ bool C_Bottle::HitBoxUpdate()
 	{
 		m_wallCnt = 0;
 	}
-	
+
 	m_drawMatrix = CalcDrawMatrix();
 	m_pHit->MapHitCheck(this);
+	if (!landing)landingPos = m_pos;
 	m_pos += m_move;
+
 
 	m_hitResetTimer--;
 	if (m_hitResetTimer <= 0)

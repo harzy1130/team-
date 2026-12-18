@@ -29,7 +29,7 @@ private:
 	bool IsBodyAttackActive() const;
 
 	void ThrowBottleUpdate();
-	void CauseThrowBottle(float a_range, float a_time,float a_gravity, float a_speed, float a_throwAngle);
+	void CauseThrowBottle(float a_range, float a_time, float a_gravity, float a_speed, float a_throwAngle);
 	void OnDeath() override;
 	void ChangeChargeStance();
 	void ChargeStance();
@@ -64,7 +64,7 @@ private:
 	int m_useCnt;
 
 	const float BOTTLE_GRAVITY = 0.5;
-	const float BOTTLE_SPEED= 20.0f;
+	const float BOTTLE_SPEED = 20.0f;
 	float m_throwAngle;
 	float m_throwDestPosX = 0;
 

@@ -310,6 +310,9 @@ void C_Armory::ReflectGear()
 		case C_Gear9::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear9>());
 			break;
+		case 12:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear12>());
+			break;
 		default:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear0>());
 			break;

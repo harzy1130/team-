@@ -3,7 +3,8 @@
 #include"Particle/ParticleManager.h"
 
 void C_Boss4::OnDeath()
-{}
+{
+}
 
 C_Boss4::C_Boss4() :m_particle(C_ParticleManager::GetInstance()) {}
 
@@ -12,7 +13,7 @@ void C_Boss4::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, 
 	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
 	//m_animationMaxFrame = 6;
 	//m_animationWait = 8;
-	 m_texture.Load(BOSS_TEX_PATH + "Aquarius.png");
+	m_texture.Load(BOSS_TEX_PATH + "Aquarius.png");
 	LoadTextureArray(BOSS_TEX_PATH + "Aquarius");
 	m_size = 1.0f;
 	m_scale = { m_size, m_size };
@@ -63,7 +64,7 @@ void C_Boss4::BossUpdate()
 	//デバッグ用
 	//m_pos = { 400, 0 };
 	//m_move = { 0, 0 };
-	if (GetAsyncKeyState('J')) 
+	if (GetAsyncKeyState('J'))
 	{
 		m_move.x = -5;
 	}
@@ -71,19 +72,19 @@ void C_Boss4::BossUpdate()
 	{
 		m_move.y = 5;
 	}
-	if(GetAsyncKeyState('L'))
+	if (GetAsyncKeyState('L'))
 	{
 		m_move.x = 5;
 	}
-	if(GetAsyncKeyState('K'))
+	if (GetAsyncKeyState('K'))
 	{
 		m_move.y = -5;
 	}
-	if(GetAsyncKeyState('U'))
+	if (GetAsyncKeyState('U'))
 	{
 		m_angle += 1;
 	}
-	if(GetAsyncKeyState('O'))
+	if (GetAsyncKeyState('O'))
 	{
 		m_angle -= 1;
 	}
@@ -94,7 +95,7 @@ void C_Boss4::BossUpdate()
 
 bool C_Boss4::IsBodyAttackActive() const
 {
-	 //通常更新で接触判定する攻撃と、スロー中の即時判定を一致させる。
+	//通常更新で接触判定する攻撃と、スロー中の即時判定を一致させる。
 	return m_moveState == State::surfingCharge;
 	return false;
 }
@@ -143,6 +144,7 @@ void C_Boss4::Move()
 
 void C_Boss4::Draw()
 {
+	DrawHitBox();
 	C_BossBase::Draw();
 	for (auto itr = m_bottle.begin(); itr != m_bottle.end(); ++itr)
 	{
@@ -269,7 +271,7 @@ void C_Boss4::ThrowBottle()
 	m_moveCnt--;
 	if (m_moveCnt % 10 == 0 && m_moveCnt < 30)
 	{
-		CauseThrowBottle(CHIP_SIZE * 30, 300,BOTTLE_GRAVITY, BOTTLE_SPEED, CalcThrowAngle(m_throwDestPosX, m_lr));
+		CauseThrowBottle(CHIP_SIZE * 30, 300, BOTTLE_GRAVITY, BOTTLE_SPEED, CalcThrowAngle(m_throwDestPosX, m_lr));
 		m_throwDestPosX += 200;
 	}
 	if (m_moveCnt <= 0)
@@ -316,61 +318,18 @@ void C_Boss4::IfHitPlayer(C_PlayerBase* a_pPlayer)
 	a_pPlayer->TakeDamage(m_atk, this, 30, { 5.0f * m_lr, 0.5f }, 10);
 }
 
-//void C_Boss4::InitAttackWarnings()
-//{
-//	const char* warningFiles[] = {
-//		"Src/Boss/Texture/Warning/BossWarning_Dash.png",
-//		"Src/Boss/Texture/Warning/BossWarning_Jump.png",
-//		"Src/Boss/Texture/Warning/BossWarning_Earthquake.png",
-//		"Src/Boss/Texture/Warning/BossWarning_LandShake.png",
-//	};
-//	static_assert(std::size(warningFiles) == std::tuple_size<decltype(m_attackIcons)>::value, "Warning texture count mismatch");
-//	// 初期化時に準備し、攻撃中や描画中には読み込まない。
-//	for (size_t i = 0; i < m_attackIcons.size(); ++i)
-//	{
-//		m_attackIcons[i].Release();
-//		if (!m_attackIcons[i].Load(warningFiles[i]))
-//		{
-//			OutputDebugStringA("Goat attack warning texture load failed: ");
-//			OutputDebugStringA(warningFiles[i]);
-//			OutputDebugStringA("\n");
-//		}
-//	}
-//}
-
-
 void C_Boss4::Release()
 {
+	for (auto itr = m_bottle.begin(); itr != m_bottle.end(); )
+	{
+		(*itr)->Release();
+
+		if (itr == m_bottle.end())
+		{
+			break;
+		}
+		++itr;
+	}
 	m_particle.ResetBossParticle(m_handle);
-	//for (auto& icon : m_attackIcons) icon.Release();
 	C_BossBase::Release();
 }
-
-
-//KdTexture* C_Boss4::GetAttackWarningTexture()
-//{
-//	switch (GetAttackWarningType())
-//	{
-//	case BossAttackWarningType::Dash: return &m_attackIcons[0];
-//	case BossAttackWarningType::Jump: return &m_attackIcons[1];
-//	case BossAttackWarningType::Earthquake: return &m_attackIcons[2];
-//	case BossAttackWarningType::LandShake: return &m_attackIcons[3];
-//	default: return nullptr;
-//	}
-//}
-
-
-//BossAttackWarningType C_Boss4::GetAttackWarningType() const
-//{
-//	if (!m_bAlive || m_hp <= 0) return BossAttackWarningType::None;
-//	switch (m_moveState)
-//	{
-//	case State::stance:
-//		return m_nextChargeState == State::jumpCharge ? BossAttackWarningType::Jump : BossAttackWarningType::Dash;
-//	case State::dashCharge: return BossAttackWarningType::Dash;
-//	case State::jumpCharge: return BossAttackWarningType::Jump;
-//	case State::earthquake: return BossAttackWarningType::Earthquake;
-//	case State::landShake: return BossAttackWarningType::LandShake;
-//	default: return BossAttackWarningType::None;
-//	}
-//}
