@@ -136,7 +136,6 @@ void C_Boss5::SunFireAuraUpdate()
 	{
 		m_sunFireAuraTick--;
 		m_sunFireAuraTick = std::max(m_sunFireAuraTick, 10);
-		m_sunFireAura.SetTick(m_sunFireAuraTick);
 		m_sunFireAura.SetResetCnt(m_sunFireAuraTick);
 		m_tickResetTimer = 180;
 	}
@@ -145,9 +144,11 @@ void C_Boss5::SunFireAuraUpdate()
 		m_tickResetTimer--;
 		if(m_tickResetTimer <= 0)
 		{
-			m_sunFireAuraTick = m_baseTickRate;
+			m_sunFireAuraTick++;
+			m_sunFireAuraTick = std::min((float)m_sunFireAuraTick, m_baseTickRate);
 		}
 	}
+	m_sunFireAura.SetTick(m_sunFireAuraTick);
 }
 
 void C_Boss5::Draw()
