@@ -1,4 +1,6 @@
 #include "GearBase.h"
+#include "Cursor/Cursor.h"
+#include <cmath>
 #include"Player/PlayerBase.h"
 #include "UI/UIManager.h"
 #include "Boss/BossBase.h"
@@ -43,15 +45,29 @@ void C_GearBase::OpeningActiveGear()
 	OnceActiveGear();
 }
 
+Math::Vector2 C_GearBase::MouseWorldPosition() const
+{
+	auto* camera = m_pPlayer->GetCameraClass();
+	auto* cursor = m_pPlayer->GetCursorClass();
+	if (camera && cursor && std::isfinite(camera->GetZoomSize()) && camera->GetZoomSize() > 0)
+	{
+		const auto target = camera->GetPos() + cursor->GetMousePos() * (1.0f / camera->GetZoomSize());
+		if (std::isfinite(target.x) && std::isfinite(target.y)) return target;
+	}
+	return m_pPlayer->GetPos() + Math::Vector2(static_cast<float>(m_pPlayer->GetDirection()), 0);
+}
+
 void C_GearBase::OnceActiveGear()
 {
-	if (m_bPassiveOnly)return;
-	if (m_activeCD > 0)return;
-	m_bWhileActive = true;
-	m_activeTimer = m_activeTimerMax;
-	if (!m_bWaitActiveTimer) 
+	// 入力とクールダウンは本体だけ。両方の発射位置から同じワールド座標を狙う。
+	const auto target = MouseWorldPosition();
+	CastFrom(*m_pPlayer, target);
+	for (int slot = 0; slot < 2; ++slot)
 	{
-		m_activeCD = m_pPlayer->CalcSkillHaste(m_activeCDMax);
+		const auto& gear = *m_pPlayer->GetGear(slot);
+		if (!gear || gear.get() == this) continue;
+		if (const auto* clone = gear->GetCloneCaster())
+			CastFrom(*clone, target);
 	}
 }
 

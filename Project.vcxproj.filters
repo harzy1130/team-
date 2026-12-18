@@ -246,6 +246,9 @@
     <ClInclude Include="Src\Player\Player1.h">
       <Filter>Src\Player</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Player\PlayerClone.h">
+      <Filter>Src\Player</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Player\Sword.h">
       <Filter>Src\Player</Filter>
     </ClInclude>
@@ -328,6 +331,9 @@
       <Filter>Src\UI</Filter>
     </ClInclude>
     <ClInclude Include="Src\Player\Gear\Gear6.h">
+      <Filter>Src\Player\Gear</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Player\Gear\Gear9.h">
       <Filter>Src\Player\Gear</Filter>
     </ClInclude>
     <ClInclude Include="Src\Boss\Boss4.h">
@@ -458,6 +464,9 @@
     <ClCompile Include="Src\Player\Player1.cpp">
       <Filter>Src\Player</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Player\PlayerClone.cpp">
+      <Filter>Src\Player</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Player\Sword.cpp">
       <Filter>Src\Player</Filter>
     </ClCompile>
@@ -540,6 +549,9 @@
       <Filter>Src\UI</Filter>
     </ClCompile>
     <ClCompile Include="Src\Player\Gear\Gear6.cpp">
+      <Filter>Src\Player\Gear</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Player\Gear\Gear9.cpp">
       <Filter>Src\Player\Gear</Filter>
     </ClCompile>
     <ClCompile Include="Src\Boss\Boss4.cpp">

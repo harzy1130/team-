@@ -195,6 +195,7 @@ void C_Map::Load()
 }
 void C_Map::Create()
 {
+	++m_revision;
 	m_posList.clear();
 	m_matList.clear();
 	m_drawList.clear();

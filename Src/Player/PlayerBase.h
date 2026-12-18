@@ -86,6 +86,8 @@ public:
 	//gear関係
 	virtual std::unique_ptr<C_GearBase>* GetGear(int index) final { return &m_pGear[index]; }
 	//クラス参照関係
+	C_Cursor* GetCursorClass() const { return m_pCursor; }
+	KdTexture* GetPlayerTexture() const { return m_pTex; }
 	virtual C_Hit* GetHitClass()final { return m_pHit; }
 	virtual C_Camera* GetCameraClass()final { return m_pCamera; }
 	virtual C_UIManager* GetUIManagerClass()final { return m_pUIManager; }
@@ -154,7 +156,7 @@ protected:
 
 
 	//画像用
-	KdTexture* m_pTex;
+	KdTexture* m_pTex = nullptr;
 	Math::Matrix m_mat;
 	Math::Matrix m_transMat;
 	Math::Matrix m_scaleMat;
@@ -202,7 +204,7 @@ protected:
 	float m_ParrytimeMax = 20.0f;
 
 	//参照するクラスのポインタ
-	C_Cursor* m_pCursor;
+	C_Cursor* m_pCursor = nullptr;
 	C_UIManager* m_pUIManager;
 	Scene* m_pScene = nullptr;
 

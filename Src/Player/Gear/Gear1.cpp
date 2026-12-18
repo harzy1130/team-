@@ -7,7 +7,7 @@
 
 C_Gear1::~C_Gear1()
 {
-	m_pUIManager->RemovePlayerStatusChip("CrtUp");
+	if (m_pUIManager) m_pUIManager->RemovePlayerStatusChip("CrtUp");
 }
 
 void C_Gear1::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
@@ -15,6 +15,7 @@ void C_Gear1::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	C_GearBase::Init(a_pPlayer, a_pUIManager);
 	m_gearNumber = 1;
 	m_status.atk = m_atkStatus;
+	m_status.increasedASP = 100;
 	m_activeCDMax = 60 * 8;
 	m_activeTimerMax = 60 * 4;
 	m_bHavePassiveCD = true;

@@ -1,4 +1,5 @@
 #include "Sword.h"
+#include "SE/SE.h"
 #include "Player1.h"
 #include"Boss/BossBase.h"
 #include"Enemy/EnemyBase.h"
@@ -20,9 +21,11 @@ void C_Sword::Update()
 	m_pos = m_pPlayer->GetPos();
 	m_pos += m_gap;
 	m_draw = (m_pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
-	if(m_pPlayer->GetAtkFlg()&&!m_bAtkHit)
+	const bool startedSwing = m_pPlayer->GetAtkFlg() && !m_bAtkHit;
+	if (startedSwing)
 	{
 		// 攻撃時の処理
+		SE.PlayAttackSword();
 		ResetAlreadyHit();
 		m_hitRange = 60;
 		NewCircleObjects({0,0}, 50.0f);
@@ -41,6 +44,16 @@ void C_Sword::Update()
 		m_pHit->EnemyHitCheck(this);
 		
 	}
+	// 通常攻撃の開始時に一度だけ通知する。空振りでも発動する。
+	if (startedSwing)
+	{
+		for (int slot = 0; slot < PLAYER_GEAR_NUM; ++slot)
+		{
+			const auto& gear = *m_pPlayer->GetGear(slot);
+			if (gear) gear->OnAttackGear(m_pPlayer, *this);
+		}
+	}
+	if (!m_bossHits.empty()) ResolveBossHits();
 	MatrixUpdate();
 }
 
@@ -61,17 +74,54 @@ void C_Sword::Draw(KdTexture* a_pTex)
 	//	a_pTex, Math::Rectangle(0, 0, 64, 64), 1.0f);
 }
 
-void C_Sword::IfHitBoss(C_BossBase* a_pBoss)
+C_Sword::BossHit& C_Sword::HitFor(C_BossBase* boss)
 {
-	//クリティカルかどうか判定
-	bool isCritical = m_pPlayer->isCritical();
+	for (auto& hit : m_bossHits)
+		if (hit.boss == boss) return hit;
 
-	//UIが飛ぶ方向を判定
-	bool direction=a_pBoss->GetPos().x > m_pPlayer->GetPos().x;
+	m_bossHits.push_back({ boss });
+	return m_bossHits.back();
+}
 
-	a_pBoss->TakeDamage((int)m_pPlayer->DmageCalc(isCritical));
-	m_pUIManager->CreateDamageUI((int)m_pPlayer->DmageCalc(isCritical),(a_pBoss->GetPos()+m_pPlayer->GetPos())*0.5f, direction, isCritical);
-	m_pPlayer->GearOnHitBoss(a_pBoss);
+void C_Sword::IfHitBoss(C_BossBase* boss)
+{
+	auto& hit = HitFor(boss);
+	hit.critical = m_pPlayer->isCritical();
+	hit.swordDamage = static_cast<int>(m_pPlayer->DmageCalc(hit.critical));
+}
+
+void C_Sword::AddGearBossHit(C_BossBase* boss, int damage, Math::Vector2 origin)
+{
+	auto& hit = HitFor(boss);
+	hit.gearDamage += damage;
+	hit.gearOrigin = origin;
+}
+
+void C_Sword::ResolveBossHits()
+{
+	for (const auto& hit : m_bossHits)
+	{
+		auto* boss = hit.boss;
+		const auto pos = boss->GetPos();
+		// 無敵判定とHP更新は一度だけ行い、ダメージ表示は分ける。
+		if (!boss->TakeDamage(hit.swordDamage + hit.gearDamage)) continue;
+
+		if (hit.swordDamage > 0)
+		{
+			const auto playerPos = m_pPlayer->GetPos();
+			m_pUIManager->CreateDamageUI(static_cast<float>(hit.swordDamage),
+				(pos + playerPos) * 0.5f, pos.x > playerPos.x, hit.critical);
+			m_pPlayer->GearOnHitBoss(boss);
+		}
+		if (hit.gearDamage > 0)
+		{
+			auto uiPos = (pos + hit.gearOrigin) * 0.5f;
+			if (hit.swordDamage > 0) uiPos.y += 48.0f;
+			m_pUIManager->CreateGearDamageUI(static_cast<float>(hit.gearDamage),
+				uiPos, pos.x > hit.gearOrigin.x, false);
+		}
+	}
+	m_bossHits.clear();
 }
 
 void C_Sword::IfHitEnemy(EnemyBase* a_pEnemy)

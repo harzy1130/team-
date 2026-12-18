@@ -11,15 +11,15 @@ public:
 	void Draw()override;
 
 	void OpeningActiveGear()override;
-	void OnceActiveGear()override;
 	void WhileActiveGear()override;
 	void EndActiveGear()override;
 
 	//固有アクション地震
 	void EarthquakeUpdate();
-	void CauseEarthquake(float a_range, float a_time, float a_speed);
+
 
 private:
+	void CastFrom(const HitBase& caster, const Math::Vector2& target) override;
 	const float m_atkStatus = 20;
 	const float m_crtBonus = 100;
 	const float m_atkBonusP = 30;

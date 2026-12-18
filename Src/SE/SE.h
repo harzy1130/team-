@@ -11,6 +11,7 @@ public:
     bool Init(const char* titleBgmPath = nullptr);
     void Release();
     void PlayBoss1Defeat();
+	void PlayAttackSword();
     void SetBgmVolume(float volume);
     void SetSeVolume(float volume);
     float GetBgmVolume() const { return m_bgmVolume; }
@@ -32,6 +33,7 @@ private:
     std::shared_ptr<KdSoundInstance> m_normalBgm;
     std::shared_ptr<KdSoundInstance> m_battleBgm;
     std::shared_ptr<KdSoundInstance> m_bossBattleBgm;
+    std::shared_ptr<KdSoundInstance> m_attackSword;
     BgmTrack m_currentBgm = BgmTrack::None;
     int m_combatReleaseFramesRemaining = 0;
     int m_bgmFadeFrames = 0;
