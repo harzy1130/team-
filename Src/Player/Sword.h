@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include"Hit/HitBase.h"
 
 class C_Player1;
@@ -23,7 +24,22 @@ public:
 	void IfHitBoss(C_BossBase* a_pBoss);
 	void IfHitEnemy(EnemyBase* a_pEnemy);
 
+	void AddGearBossHit(C_BossBase* boss, int damage, Math::Vector2 origin);
+
 private:
+	// 同じフレームで命中した剣と分身のダメージをボスごとにまとめる。
+	struct BossHit
+	{
+		C_BossBase* boss;
+		int swordDamage = 0;
+		bool critical = false;
+		int gearDamage = 0;
+		Math::Vector2 gearOrigin{ 0, 0 };
+	};
+	std::vector<BossHit> m_bossHits;
+	BossHit& HitFor(C_BossBase* boss);
+	void ResolveBossHits();
+
 	Math::Vector2 m_gap;
 	bool m_bAtkHit = false;
 

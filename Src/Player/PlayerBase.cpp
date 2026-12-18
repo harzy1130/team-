@@ -105,41 +105,19 @@ void C_PlayerBase::GearUpdate()
 {
 	m_gearStatus = { 0,0,0,0,0,0,0,0 };
 
-	if (m_pGear[0] == nullptr) goto EndA;
-	if(m_pGear[0]->PassiveTiming()) m_pGear[0]->OncePassiveGear();
-	if(GetAsyncKeyState('Q') & 0x8000)m_pGear[0]->OpeningActiveGear();
-	m_pGear[0]->WhileActiveGear();
-	m_pGear[0]->WhilePassiveGear();
-	m_pGear[0]->UpdateCD();
-EndA:;
+	// Q・E の発動を先に確定し、分身の着地・消滅フレームがスロット順に依存しないようにする。
+	if (m_pGear[0] && (GetAsyncKeyState('Q') & 0x8000)) m_pGear[0]->OpeningActiveGear();
+	if (m_pGear[1] && (GetAsyncKeyState('E') & 0x8000)) m_pGear[1]->OpeningActiveGear();
 
-	if(m_pGear[1] == nullptr) goto EndB;
-	if(m_pGear[1]->PassiveTiming()) m_pGear[1]->OncePassiveGear();
-	if (GetAsyncKeyState('E') & 0x8000)m_pGear[1]->OpeningActiveGear();
-	m_pGear[1]->WhileActiveGear();
-	m_pGear[1]->WhilePassiveGear();
-	m_pGear[1]->UpdateCD();
-EndB:;
-	if (m_pGear[2] == nullptr) goto EndC;
-	if (m_pGear[2]->PassiveTiming()) m_pGear[2]->OncePassiveGear();
-	m_pGear[2]->WhilePassiveGear();
-	m_pGear[2]->UpdateCD();
-EndC:;
-	if (m_pGear[3] == nullptr) goto EndD;
-	if (m_pGear[3]->PassiveTiming()) m_pGear[3]->OncePassiveGear();
-	m_pGear[3]->WhilePassiveGear();
-	m_pGear[3]->UpdateCD();
-EndD:;
-	if (m_pGear[4] == nullptr) goto EndE;
-	if (m_pGear[4]->PassiveTiming()) m_pGear[4]->OncePassiveGear();
-	m_pGear[4]->WhilePassiveGear();
-	m_pGear[4]->UpdateCD();
-EndE:;
-	if (m_pGear[5] == nullptr) goto EndF;
-	if (m_pGear[5]->PassiveTiming()) m_pGear[5]->OncePassiveGear();
-	m_pGear[5]->WhilePassiveGear();
-	m_pGear[5]->UpdateCD();
-EndF:;
+	for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
+	{
+		auto& gear = m_pGear[i];
+		if (!gear) continue;
+		if (gear->PassiveTiming()) gear->OncePassiveGear();
+		if (i < 2) gear->WhileActiveGear();
+		gear->WhilePassiveGear();
+		gear->UpdateCD();
+	}
 }
 
 //装備が攻撃HIT時に発動する処理

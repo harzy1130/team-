@@ -1,4 +1,5 @@
 #include "Armory.h"
+#include "Gear9.h"
 #include"Player/PlayerBase.h"
 #include"Cursor/Cursor.h"
 #include"UI/UIManager.h"
@@ -19,6 +20,7 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	m_QUiTex.Load(path + "QUi.png");
 	m_EUiTex.Load(path + "EUi.png");	
 	m_armoryPos = { 0,0 };
+	m_bMouseLongPressGear[0] = false;
 	for (int i = 1; i < m_GearNum; i++)
 	{
 		m_bGearOpen[i] = true;
@@ -305,6 +307,9 @@ void C_Armory::ReflectGear()
 		case 6:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear6>());
 			break;
+		case C_Gear9::Number:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear9>());
+			break;
 		default:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear0>());
 			break;
@@ -442,7 +447,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 {
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) 
 	{
-		for(int i = 0; i < m_GearNum; i++)
+		for(int i = 1; i < m_GearNum; i++)
 		{
 			if(!m_bMouseLongPressGear[i]&&!m_bMouseLongPress)
 			{
@@ -490,6 +495,8 @@ void C_Armory::MouseLongPressCheckUpdate()
 							}
 						}
 						m_playerGear[j].index = i;
+						m_bMouseLongPressGear[i] = false;
+						m_bMouseLongPress = false;
 						ReflectGear();
 						return;
 					}

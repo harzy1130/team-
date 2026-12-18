@@ -175,6 +175,8 @@ void Scene::Release()
 	m_enemies.Release();
 	m_blackTex.Release();
 	m_skillIconTex.Release();
+	// ギアの破棄時にステータスアイコンを外すため、UI より先に解放する。
+	for (int i = 0; i < PLAYER_GEAR_NUM; ++i) m_player.GetGear(i)->reset();
 	m_ui.Release();
 	m_bossManager.Release();
 	m_backgroundManager.Release();

@@ -22,6 +22,7 @@ public:
 	Math::Vector2 GetPosition(int h, int w);
 	bool GetCollisionFlg(int h, int w);
 	int GetData(int h, int w) { return m_dataList[h][w]; }
+	unsigned int GetRevision() const { return m_revision; }
 	int GetStageNum() { return m_stageNum; }
 
 	//firstが横、secondが縦
@@ -42,6 +43,7 @@ private:
 	std::vector<std::vector<bool>> m_collusionFlgList;
 	std::vector<std::vector<int>>  m_dataList;
 	int m_stageNum;
+	unsigned int m_revision = 0; // 同じステージの再生成も識別する。
 
 	//参照する別クラスのポインタ
 	C_Camera* m_pCamera;

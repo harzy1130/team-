@@ -30,23 +30,8 @@ void C_Gear3::Draw()
 
 void C_Gear3::OpeningActiveGear()
 {
-	if (m_bPassiveOnly)return;
-	if (m_activeCD > 0)return;
-	if (m_bWhileActive)return;
-	if (!m_pPlayer->GetHitRect().bottom)return;
-	m_bWhileActive = true;
-	m_activeTimer = m_activeTimerMax;
-	if (!m_bWaitActiveTimer)
-	{
-		m_activeCD = m_pPlayer->CalcSkillHaste(m_activeCDMax);
-	}
-	OnceActiveGear();	
-}
-
-void C_Gear3::OnceActiveGear()
-{
-	//地震を発生させる
-	CauseEarthquake(CHIP_SIZE * 15, 180, 8);
+	if (!m_pPlayer->GetHitRect().bottom) return;
+	C_GearBase::OpeningActiveGear();
 }
 
 void C_Gear3::WhileActiveGear()
@@ -80,9 +65,13 @@ void C_Gear3::EarthquakeUpdate()
 	}
 }
 
-void C_Gear3::CauseEarthquake(float a_range, float a_time, float a_speed)
+void C_Gear3::CastFrom(const HitBase& caster, const Math::Vector2& target)
 {
-	unique_ptr<C_Earthquake> quake = std::make_unique<C_Earthquake>();
-	quake->Init(m_pPlayer->GetCameraClass(), m_pPlayer, m_pPlayer->GetHitClass(), { m_pPlayer->GetPos().x , m_pPlayer->GetPos().y+m_pPlayer->GetRect().bottom}, a_range, a_time, a_speed*m_pPlayer->GetDirection());
+	const Math::Vector2 origin(caster.GetPos().x, caster.GetHitBottom());
+	const int direction = target.x == origin.x ? m_pPlayer->GetDirection() : (target.x > origin.x ? 1 : -1);
+	// 発生位置だけを変え、攻撃力やバフは命中時に本体から取得する。
+	auto quake = std::make_unique<C_Earthquake>();
+	quake->Init(m_pPlayer->GetCameraClass(), m_pPlayer, m_pPlayer->GetHitClass(),
+		origin, CHIP_SIZE * 15, 180, 8.0f * direction);
 	m_quake.push_back(std::move(quake));
 }

@@ -2,6 +2,8 @@
 #include"Constants/Constants.h"
 
 
+class HitBase;
+class C_Sword;
 class C_PlayerBase;
 class C_UIManager;
 class C_BossBase;
@@ -14,7 +16,7 @@ public:
 	{
 		m_gearIconTex.Load(a_texturePath);
 	};
-	~C_GearBase() 
+	virtual ~C_GearBase() 
 	{
 		m_gearIconTex.Release();
 	};
@@ -32,7 +34,7 @@ public:
 	virtual float OnEnemyHitGear(EnemyBase* a_pEnemy);
 
 	//攻撃時（当たらなくても）
-	virtual void OnAttackGear(C_PlayerBase* a_pPlayer) {};
+	virtual void OnAttackGear(C_PlayerBase* a_pPlayer, C_Sword& sword) {};
 
 	//攻撃された時（防御時）
 	virtual float OnHurtEnemyGear(EnemyBase* a_pEnemy);
@@ -75,6 +77,11 @@ public:
 	//const関数で返すと、呼び出し元でconstを付ける必要があるため、constを外して返す
 	virtual KdTexture* GetGearIconTex() const final { return const_cast<KdTexture*>(&m_gearIconTex); }
 protected:
+	// 位置を持つスキルは CastFrom、所有者だけの効果は OnceActiveGear を実装する。
+	virtual void CastFrom(const HitBase&, const Math::Vector2&) {}
+	virtual const HitBase* GetCloneCaster() const { return nullptr; }
+	Math::Vector2 MouseWorldPosition() const;
+
 	//装備が持つ増加ステータス
 	S_Status m_status;
 	int m_gearNumber;

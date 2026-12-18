@@ -25,16 +25,18 @@ bool C_SE::Init(const char* titleBgmPath)
     Release();
     // 交戦開始時の読み込み停止を避けるため、起動時に全音源を用意する。
     m_boss1Defeat = LoadSound("Sound/Boss1Defeat.wav");
-    if (m_boss1Defeat) m_boss1Defeat->SetVolume(m_seVolume);
     m_stageSelectBgm = LoadSound("Sound/BGM/01_Solemn_Theme.wav");
     m_normalBgm = LoadSound("Sound/BGM/02_Exploration_Stars.wav");
     m_battleBgm = LoadSound("Sound/BGM/03_Battle.wav");
     m_bossBattleBgm = LoadSound("Sound/BGM/04_Boss_Battle.wav");
+    m_attackSword = LoadSound("Sound/Attack_Sword.wav");
+    SetSeVolume(m_seVolume);
     // 音源だけを準備し、再生する曲は Scene の状態から選ぶ。
     if (titleBgmPath != nullptr && titleBgmPath[0] != '\0')
         m_titleBgm = LoadSound(titleBgmPath);
     return m_boss1Defeat != nullptr && m_stageSelectBgm != nullptr
-        && m_normalBgm != nullptr && m_battleBgm != nullptr && m_bossBattleBgm != nullptr;
+        && m_normalBgm != nullptr && m_battleBgm != nullptr && m_bossBattleBgm != nullptr
+        && m_attackSword != nullptr;
 }
 
 void C_SE::UpdateBgm(BgmContext context, bool inCombat)
@@ -114,12 +116,19 @@ void C_SE::PlayBoss1Defeat()
     //if (m_boss1Defeat) m_boss1Defeat->Play(false);
 }
 
+void C_SE::PlayAttackSword()
+{
+    if (m_attackSword) m_attackSword->Play(false);
+}
+
 void C_SE::Release()
 {
     StopBgm();
     m_combatReleaseFramesRemaining = 0;
     if (m_boss1Defeat) m_boss1Defeat->Stop();
     m_boss1Defeat.reset();
+    if (m_attackSword) m_attackSword->Stop();
+    m_attackSword.reset();
     m_titleBgm.reset();
     m_stageSelectBgm.reset();
     m_normalBgm.reset();
@@ -137,4 +146,5 @@ void C_SE::SetSeVolume(float volume)
     if (!std::isfinite(volume)) return;
     m_seVolume=std::max(0.0f,std::min(volume,1.0f));
     if (m_boss1Defeat) m_boss1Defeat->SetVolume(m_seVolume);
+    if (m_attackSword) m_attackSword->SetVolume(m_seVolume);
 }
