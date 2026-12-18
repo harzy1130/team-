@@ -165,6 +165,7 @@
     <ClInclude Include="Src\Boss\Boss2.h" />
     <ClInclude Include="Src\Boss\Boss3.h" />
     <ClInclude Include="Src\Boss\Boss4.h" />
+    <ClInclude Include="Src\Boss\Boss5.h" />
     <ClInclude Include="Src\Boss\BossBase.h" />
     <ClInclude Include="Src\Boss\BossManager.h" />
     <ClInclude Include="Src\Boss\BossParts.h" />
@@ -200,8 +201,10 @@
     <ClInclude Include="Src\Map\StringUtility.h" />
     <ClInclude Include="Src\Player\Player1.h" />
     <ClInclude Include="Src\Player\PlayerBase.h" />
+    <ClInclude Include="Src\Skill\BossNormalAttack.h" />
     <ClInclude Include="Src\Skill\DashSkill.h" />
     <ClInclude Include="Src\Skill\SkillBase.h" />
+    <ClInclude Include="Src\Skill\SunFireAura.h" />
     <ClInclude Include="Src\System\Audio\KdAudio.h" />
     <ClInclude Include="src\System\Direct3D\KdDirect3D.h" />
     <ClInclude Include="Src\System\Direct3D\KdDirect3DHelper.h" />
@@ -240,6 +243,7 @@
     <ClCompile Include="Src\Boss\Boss2.cpp" />
     <ClCompile Include="Src\Boss\Boss3.cpp" />
     <ClCompile Include="Src\Boss\Boss4.cpp" />
+    <ClCompile Include="Src\Boss\Boss5.cpp" />
     <ClCompile Include="Src\Boss\BossBase.cpp" />
     <ClCompile Include="Src\Boss\BossManager.cpp" />
     <ClCompile Include="Src\Boss\BossParts.cpp" />
@@ -271,8 +275,10 @@
     <ClCompile Include="Src\Map\Map.cpp" />
     <ClCompile Include="Src\Player\Player1.cpp" />
     <ClCompile Include="Src\Player\PlayerBase.cpp" />
+    <ClCompile Include="Src\Skill\BossNormalAttack.cpp" />
     <ClCompile Include="Src\Skill\DashSkill.cpp" />
     <ClCompile Include="Src\Skill\SkillBase.cpp" />
+    <ClCompile Include="Src\Skill\SunFireAura.cpp" />
     <ClCompile Include="Src\System\Audio\KdAudio.cpp" />
     <ClCompile Include="src\System\Direct3D\KdDirect3D.cpp" />
     <ClCompile Include="Src\System\Direct3D\KdDirect3DHelper.cpp" />

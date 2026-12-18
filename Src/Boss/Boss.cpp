@@ -26,7 +26,6 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C
 	m_moveSpeed = 5.0f;
 	m_moveState = State::walk;
 	m_nextChargeState = State::dashCharge;
-	m_angle = 0;
 	m_moveCnt = 0;
 	m_useCnt = 0;
 	m_backStep = 1;
@@ -212,10 +211,7 @@ void C_Boss::Walk()
 	bool chargeDist = m_chargeRange > GetDist(m_pos, m_pPlayer->GetPos());
 	bool earthquakeDist = m_quakeRange > GetDist(m_pos, m_pPlayer->GetPos());
 	bool landShakeDist = m_landShakeRange > GetDist(m_pos, m_pPlayer->GetPos());
-	if (GetAsyncKeyState('M'))
-	{
-		StartMeteorStrike();
-	}
+
 	if (m_chargeRange * 0.6 > GetDist(m_pos, m_pPlayer->GetPos()) && m_backStep >= 1)
 	{
 		m_backStep = -0.6;

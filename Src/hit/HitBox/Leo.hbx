@@ -1,0 +1,11 @@
+FileName,Leo
+TextureName,Leo
+TexturePath,C:/âÊëúëfçﬁ/
+TexSize,280,266
+Gap,-20,20
+HitRange,156
+MapHitBox,-128,95,128,-95
+Circle,38,53,69
+Rect,-22,0,-102,42,102,-42
+Rect,-75,-67,-37,28,37,-28
+Rect,8,-69,-40,27,40,-27
