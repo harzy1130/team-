@@ -514,7 +514,7 @@ void C_PlayerBase::MoveUpDate()
 	m_move += m_skillMove;
 }
 
-bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower)
+bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower, bool a_trueDmg)
 {
 	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_status.def)) return false;
     if (IsDashing())
@@ -537,16 +537,16 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 		return false;
 	}
 	m_damageInvincibleFrames = std::max(a_invincibleTime, m_damageInvincibleFrames);
-	float damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
+	float damage;
 	const int oldHp = m_Hp;
 	//ガード時ダメージを軽減
 	if (m_bDef)
 	{
-		damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f) / 2.0f;
+		damage = a_trueDmg ? rawDamage : DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f) / 2.0f;
 	}
 	else
 	{
-		damage = DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
+		damage = a_trueDmg ? rawDamage : DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
 	}
 	m_Hp = std::max(0, m_Hp - (int)damage);
 	const int actualDamage = oldHp - m_Hp;

@@ -1,0 +1,33 @@
+#pragma once
+#include "hit/HitBase.h"
+
+
+class C_SunFireAura : public HitBase
+{
+public:
+	void Init(HitBase* a_pParent, C_Hit* a_pHit, float a_radius, float a_damage, int a_tick);
+	bool Update();
+	void Draw();
+
+	void SetSize(float a_radius);
+	void  SetDamage(float a_damage) { m_damage = a_damage; }
+	void  SetTick(int a_tick) { m_tick = a_tick; }
+	void SetResetCnt(int a_resetCnt) { m_resetCnt = a_resetCnt; }
+
+	int GetTick() { return m_tick; }
+	int GetResetCnt() { return m_resetCnt; }
+	bool IsHitTiming() { return m_resetCnt == 0; }
+
+	void IfHitPlayer(C_PlayerBase* a_pPlayer) override;
+	void IfHitEnemy(EnemyBase* a_pEnemy) override;
+	void IfHitBoss(C_BossBase* a_pBoss) override;
+
+private:
+	KdTexture m_tex;
+	HitBase* m_pParent = nullptr;
+	Math::Matrix m_mat;
+	int m_tick = 0;
+	int m_resetCnt = 0;
+	float m_radius = 0;
+	float m_damage = 0;
+};

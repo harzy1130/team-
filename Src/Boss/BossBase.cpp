@@ -112,7 +112,9 @@ void C_BossBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlaye
 	m_pUIManager = a_pUIManager;
 	m_animationFrame = 0;
 	m_animationPattern = 0;
+	m_mainBoss = false;
 	m_mat = CalcDrawMatrix();
+	ResetAlreadyHit();
 	SetHitClass(a_pHit);
 	SetCameraClass(a_pCamera);
 	SetPlayerClass(a_pPlayer);

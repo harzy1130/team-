@@ -45,7 +45,7 @@ public:
 
     // 被ダメージの共通処理。防御力・無敵時間・HP 減少・死亡を処理する。
     //bool TakeDamage(float rawDamage, HitBase* a_pHit);
-    bool TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime = 0, Math::Vector2 a_knockBackVec = {0,0}, float a_knockBackPower = 0);
+    bool TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime = 0, Math::Vector2 a_knockBackVec = {0,0}, float a_knockBackPower = 0, bool a_trueDmg = false);
     bool IsDamageInvincible() const { return m_damageInvincibleFrames > 0; }
     bool IsDashing() const;
     // 新しい Dash が発動したときだけ、スローの使用記録を戻す。
