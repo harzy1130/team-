@@ -34,10 +34,10 @@ private:
 	int m_lifeTimer;
 	float m_speed;
 	float m_gravity;
+	Math::Vector2 landingPos;
 	float m_throwAngle;
 	float m_maxRange;
 	Math::Vector2 m_startPos;
-	Math::Vector2 puddlePos;
 	Math::Vector2 m_vector;
 	Math::Matrix m_drawMatrix;
 	int m_wallCnt = 0;

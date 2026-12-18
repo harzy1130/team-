@@ -109,6 +109,13 @@ void C_ParticleManager::Release()
 	m_rockTex.Release();
 }
 
+void C_ParticleManager::ClearParticle()
+{
+	m_emitter.clear();
+	m_particles.clear();
+	m_playedTypes.clear();
+}
+
 void C_ParticleManager::ResetBossParticle(int a_handle)
 {
 	UpdateEmitterRequest(ParticleType::dushChargeStance, a_handle, false, { 0,0 }, { 0,0 }, 0);
@@ -255,6 +262,10 @@ void C_ParticleManager::LoadConfig()
 		config.IsFollow = vec[41] == "TRUE" ? true : false;
 		config.rotate = vec[42] == "TRUE" ? true : false;
 		config.IsRepeat = vec[43] == "TRUE" ? true : false;
+		config.IsAnime = vec[44] == "TRUE" ? true : false;
+		config.mode = static_cast<AnimeMode>(stoi(vec[45]));
+		config.animeSpeed = stof(vec[46]);
+		config.columnFrames = stoi(vec[47]);
 		m_config.push_back(config);
 		vec.clear();
 	}
@@ -300,6 +311,8 @@ void C_ParticleManager::UpdatePlayer()
 		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, false, { 0,0 }, { 0,0 }, GetPlayerDirection());
 		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
 	}
+
+	UpdateEmitterRequest(ParticleType::feel, m_playerHandle, true, m_pPlayer->GetPos(), {0,0}, -GetPlayerDirection());
 
 	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, m_pPlayer->GetPos(), m_pPlayer->GetMove(), -GetPlayerDirection());
 	UpdateEmitterRequest(ParticleType::dead, m_playerHandle, dead, m_pPlayer->GetPos(), m_pPlayer->GetMove(), 0);
@@ -674,10 +687,29 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	if (config->rotate)mat = sMat * rMat * tMat;
 	else mat = sMat * tMat;
 
-	D3D.SetBlendState(config->blend);
-	SHADER.m_spriteShader.SetMatrix(mat);
-	SHADER.m_spriteShader.DrawTex(config->tex, 0, 0, &rect, &color);
-	D3D.SetBlendState(BlendMode::Alpha);
+	int frame = static_cast<int>(particle.age * config->animeSpeed);
+
+	if (!config->IsAnime)
+	{
+		D3D.SetBlendState(config->blend);
+		SHADER.m_spriteShader.SetMatrix(mat);
+		SHADER.m_spriteShader.DrawTex(config->tex, 0, 0, &rect, &color);
+		D3D.SetBlendState(BlendMode::Alpha);
+	}
+	else
+	{
+		SHADER.m_spriteShader.SetMatrix(mat);
+		//frame = std::min(frame, static_cast<int>(config->columnFrames) - 1);
+
+		if (config->mode == 0)frame = Clamp(frame, static_cast<int>(config->columnFrames) - 1, 0);
+		else frame %= config->columnFrames;
+
+		D3D.SetBlendState(config->blend);
+		rect.x += rect.width * frame;
+		SHADER.m_spriteShader.DrawTex(config->tex, 0, 0, &Math::Rectangle(rect.x, rect.y, rect.width, rect.height), &color);
+		D3D.SetBlendState(BlendMode::Alpha);
+	}
+
 }
 
 const S_Config* C_ParticleManager::GetConfig(ParticleType a_type)

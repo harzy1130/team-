@@ -166,6 +166,7 @@
     <ClInclude Include="Src\Boss\Boss3.h" />
     <ClInclude Include="Src\Boss\Boss4.h" />
     <ClInclude Include="Src\Boss\Boss5.h" />
+    <ClInclude Include="Src\Boss\Boss6.h" />
     <ClInclude Include="Src\Boss\BossBase.h" />
     <ClInclude Include="Src\Boss\BossManager.h" />
     <ClInclude Include="Src\Boss\BossParts.h" />
@@ -181,6 +182,7 @@
     <ClInclude Include="Src\Player\Gear\Armory.h" />
     <ClInclude Include="Src\Player\Gear\Gear0.h" />
     <ClInclude Include="Src\Player\Gear\Gear1.h" />
+    <ClInclude Include="Src\Player\Gear\Gear12.h" />
     <ClInclude Include="Src\Player\Gear\Gear2.h" />
     <ClInclude Include="Src\Player\Gear\Gear3.h" />
     <ClInclude Include="Src\Player\Gear\Gear4.h" />
@@ -246,6 +248,7 @@
     <ClCompile Include="Src\Boss\Boss3.cpp" />
     <ClCompile Include="Src\Boss\Boss4.cpp" />
     <ClCompile Include="Src\Boss\Boss5.cpp" />
+    <ClCompile Include="Src\Boss\Boss6.cpp" />
     <ClCompile Include="Src\Boss\BossBase.cpp" />
     <ClCompile Include="Src\Boss\BossManager.cpp" />
     <ClCompile Include="Src\Boss\BossParts.cpp" />
@@ -260,6 +263,7 @@
     <ClCompile Include="Src\Player\Gear\Armory.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear0.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear1.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear12.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear2.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear3.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear4.cpp" />

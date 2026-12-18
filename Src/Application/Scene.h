@@ -35,7 +35,7 @@ private:
 	C_Camera m_camera;
 	C_Hit m_hit;
     CharacterGUI m_gui;
-	C_Cursor m_cursor;
+	C_Cursor& m_cursor = C_Cursor::GetInstance();
 	C_UIManager m_ui;
     Event m_event;
 	C_Armory m_armory;

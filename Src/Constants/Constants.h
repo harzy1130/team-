@@ -293,6 +293,13 @@ enum ParticleType
 	earthquakeRock = 29,
 	surfingTrail = 30,
 	puddle = 31,
+	feel = 32,
+};
+
+enum AnimeMode
+{
+	Once = 0,
+	Loop = 1
 };
 
 struct S_Config
@@ -333,6 +340,10 @@ struct S_Config
 	bool IsFollow;
 	bool rotate;
 	bool IsRepeat;
+	bool IsAnime;
+	AnimeMode mode;
+	float animeSpeed;
+	int columnFrames;
 };
 
 struct S_Emitter
