@@ -2,13 +2,14 @@
 #include "hit/HitBase.h"
 
 class C_ParticleManager;
+class C_UIManager;
 class C_SunFireAura : public HitBase
 {
 public:
 	C_SunFireAura();
 	~C_SunFireAura() {};
 
-	void Init(HitBase* a_pParent, C_Hit* a_pHit, float a_radius, float a_damage, int a_tick);
+	void Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManager, float a_radius, float a_damage, int a_tick);
 	void Release();
 	bool Update();
 	void Draw();
@@ -37,4 +38,5 @@ private:
 	int m_resetCnt = 0;
 	float m_radius = 0;
 	float m_damage = 0;
+	C_UIManager* m_pUIManager = nullptr;
 };

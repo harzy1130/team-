@@ -1,18 +1,23 @@
 #include "SunFireAura.h"
 #include "Player/PlayerBase.h"
+#include "Enemy/EnemyBase.h"
+#include "Boss/BossBase.h"
+#include "UI/UIManager.h"
 #include"Particle/ParticleManager.h"
 
 C_SunFireAura::C_SunFireAura() :m_particle(C_ParticleManager::GetInstance()) {}
 
-void C_SunFireAura::Init(HitBase* a_pParent, C_Hit* a_pHit, float a_radius, float a_damage, int a_tick)
+void C_SunFireAura::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManager, float a_radius, float a_damage, int a_tick)
 {
 	m_pParent = a_pParent;
 	m_pHit = a_pHit;
+	m_pUIManager = a_pUIManager;
 	m_radius = a_radius;
 	m_hitRange = a_radius;
 	m_damage = a_damage;
 	m_tick = a_tick;
 	m_resetCnt = 0;
+	m_pCamera = a_pParent->GetCameraClass();
 	m_tex.Load("Src/Skill/Texture/SunFireAura.png");
 	NewCircleObjects({ 0,0 }, m_radius);
 	m_handle = m_particle.PublishHandle();
@@ -58,23 +63,34 @@ bool C_SunFireAura::Update()
 		m_resetCnt = m_tick;
 	}
 	else m_resetCnt--;
-	return m_pHit->PlayerHitCheck(this);
+	if(C_PlayerBase* pPlayer = dynamic_cast<C_PlayerBase*>(m_pParent))
+	{
+		return m_pHit->EnemyHitCheck(this) || m_pHit->BossHitCheck(this);
+	}
+	else
+	{
+		return m_pHit->PlayerHitCheck(this);
+	}
 }
 
 void C_SunFireAura::Draw()
 {
 	m_scale = { m_radius / 225.0f, m_radius / 225.0f };
 	m_mat = CalcDrawMatrix();
+	Math::Color color = { 0.2, 0.3, 0.8,1.0 };
+	if (C_PlayerBase* pPlayer = dynamic_cast<C_PlayerBase*>(m_pParent))
+		color = { 0.8, 0.3, 0.0,1.0 };
 	D3D.SetBlendState(BlendMode::Add);
-	DrawTexFromTex(&m_tex, m_mat, { 0.3, 0.4, 0.8,1.0 });
+	DrawTexFromTex(&m_tex, m_mat, color);
 	D3D.SetBlendState(BlendMode::Alpha);
-	//DrawHitBox();
+	DrawHitBox();
 }
 
 void C_SunFireAura::SetSize(float a_radius)
 {
 	if (a_radius > 0 && a_radius != m_radius)
 	{
+		ClearHitObjects();
 		m_radius = a_radius;
 		m_hitRange = a_radius;
 		m_scale = { m_radius / 225.0f, m_radius / 225.0f };
@@ -89,8 +105,12 @@ void C_SunFireAura::IfHitPlayer(C_PlayerBase* a_pPlayer)
 
 void C_SunFireAura::IfHitEnemy(EnemyBase* a_pEnemy)
 {
+	a_pEnemy->TakeDamage(m_damage, m_pos.x);
+	m_pUIManager->CreateGearDamageUI((int)m_damage, a_pEnemy->GetPos(), m_pParent->GetPos().x < a_pEnemy->GetPos().x, false);
 }
 
 void C_SunFireAura::IfHitBoss(C_BossBase* a_pBoss)
 {
+	a_pBoss->TakeDamage(m_damage);
+	m_pUIManager->CreateGearDamageUI((int)m_damage, a_pBoss->GetPos(), m_pParent->GetPos().x < a_pBoss->GetPos().x, false);
 }

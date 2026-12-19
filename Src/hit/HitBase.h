@@ -82,6 +82,8 @@ public:
     RECT GetFutureRect(Math::Vector2 a_move) const;
     // 物体を中心とした円の半径を返す
     float GetRadius()const { return m_radius; }
+	// すべての当たり判定を削除する。矩形・円・回転矩形すべてを削除する。
+    void ClearHitObjects();
     // 当たり判定用の円を呼び出す
     S_CircleObjects GetCircleObjects(std::size_t index);
     // 当たり判定用の円の総数を呼び出す
@@ -134,6 +136,8 @@ public:
 
     void SetHitClass(C_Hit* a_pHit) { m_pHit = a_pHit; };
     void SetCameraClass(C_Camera* a_pCamera) { m_pCamera = a_pCamera; };
+    C_Hit* GetHitClass() { return m_pHit; };
+    C_Camera* GetCameraClass() { return m_pCamera; };
 
 protected:
     RECT m_rect{};
