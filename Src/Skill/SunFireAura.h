@@ -1,11 +1,15 @@
 #pragma once
 #include "hit/HitBase.h"
 
-
+class C_ParticleManager;
 class C_SunFireAura : public HitBase
 {
 public:
+	C_SunFireAura();
+	~C_SunFireAura() {};
+
 	void Init(HitBase* a_pParent, C_Hit* a_pHit, float a_radius, float a_damage, int a_tick);
+	void Release();
 	bool Update();
 	void Draw();
 
@@ -23,6 +27,9 @@ public:
 	void IfHitBoss(C_BossBase* a_pBoss) override;
 
 private:
+	C_ParticleManager& m_particle;
+	int m_handle;
+
 	KdTexture m_tex;
 	HitBase* m_pParent = nullptr;
 	Math::Matrix m_mat;

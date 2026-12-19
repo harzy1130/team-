@@ -35,6 +35,7 @@ void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_Playe
 	m_fireTex.Load(path + "fire.png");
 	m_lightningTex.Load(path + "lightning.png");
 	m_rockTex.Load(path + "rock.png");
+	m_auraTex.Load(path + "aura.png");
 
 	LoadConfig();
 
@@ -107,6 +108,7 @@ void C_ParticleManager::Release()
 	m_fireTex.Release();
 	m_lightningTex.Release();
 	m_rockTex.Release();
+	m_auraTex.Release();
 }
 
 void C_ParticleManager::ClearParticle()
@@ -220,6 +222,7 @@ void C_ParticleManager::LoadConfig()
 		else if (vec[1] == "fire")tex = &m_fireTex;
 		else if (vec[1] == "lightning")tex = &m_lightningTex;
 		else if (vec[1] == "rock")tex = &m_rockTex;
+		else if (vec[1] == "aura")tex = &m_auraTex;
 
 		BlendMode blend = BlendMode::Alpha;
 		if (vec[2] == "Alpha")blend = BlendMode::Alpha;
@@ -369,6 +372,7 @@ void C_ParticleManager::startEmitter(ParticleType a_type, int handle, Math::Vect
 	emitter.IsActive = true;
 	emitter.IsRepeat = config->IsRepeat;
 	emitter.IsFollow = config->IsFollow;
+	emitter.displacePos = { 0,0 };
 	m_emitter.push_back(emitter);
 }
 
@@ -518,6 +522,7 @@ void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, 
 		{
 			if (emitter.type == a_type && emitter.handle == a_handle)
 			{
+				emitter.displacePos = a_pos - emitter.pos;
 				if (config->IsFollow)emitter.pos = a_pos;
 				emitter.sourceAngle = direction;
 				if (a_type == ParticleType::dust)
@@ -648,6 +653,29 @@ void C_ParticleManager::UpdateParticle()
 					particle.move = { 0,1 };
 				}
 			}
+
+			for (auto& emitter : m_emitter)
+			{
+				if (particle.type == emitter.type && emitter.handle == particle.handle)
+				{
+					if (ParticleType::sunfireAura == particle.type)
+					{
+						particle.pos += emitter.displacePos;
+						particle.BasePos += emitter.displacePos;
+					}
+					if (ParticleType::sunfireAuraMiddle == particle.type)
+					{
+						particle.pos += emitter.displacePos;
+						particle.BasePos += emitter.displacePos;
+					}
+					if (ParticleType::sunfireAuraHigh == particle.type)
+					{
+						particle.pos += emitter.displacePos;
+						particle.BasePos += emitter.displacePos;
+					}
+				}
+			}
+
 			particle.lifeSpan--;
 			particle.age++;
 		}

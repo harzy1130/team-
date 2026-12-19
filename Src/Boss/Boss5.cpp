@@ -34,6 +34,7 @@ void C_Boss5::Update()
 	if (!m_bAlive)
 	{
 		m_particle.ResetBossParticle(m_handle);
+		m_sunFireAura.Release();
 		return;
 	}
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
