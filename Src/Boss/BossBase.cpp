@@ -185,7 +185,7 @@ void C_BossBase::Animation(float a_speed, bool a_loop)
 
 bool C_BossBase::TakeDamage(int a_damage)
 {
-	if (!m_bAlive || a_damage <= 0 || m_invincibleFrames > 0)return false;
+	if (!m_bAlive || a_damage <= 0 /* || m_invincibleFrames > 0*/)return false;
 	SetHp(m_hp - std::min(a_damage, m_hp));
 	if (!m_bAlive)return true;
 	m_invincibleFrames = 30;
