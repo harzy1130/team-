@@ -36,6 +36,7 @@ public:
 	virtual void GearUpdate();
 	virtual void GearOnHitBoss(C_BossBase* a_pBoss);
 	virtual void GearOnHitEnemy(EnemyBase* a_pEnemy);
+	void ResetGearStage();
 
 	//ƒXƒLƒ‹ŠÖŒW
 	virtual void SkillUpdate();

@@ -9,7 +9,7 @@ public:
 	C_Gear12();
 	~C_Gear12() {};
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
-	void Release();
+	void ResetStage()override;
 	void Draw()override;
 
 	void OpeningActiveGear()override;

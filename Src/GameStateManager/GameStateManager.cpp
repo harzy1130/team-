@@ -89,15 +89,15 @@ void C_GameStateManager::SceneTransDraw()
 				Math::Vector2 diff = m_spiralPos - centorPos;
 				Math::Vector2 spiralCentorPos = centorPos + diff;
 				//タイルの中心座標
-				Math::Vector2 tilePos = { -640.0f + x + tileWidth / 2.0f,
-										   360.0f - y - tileHeight / 2.0f };
+				Math::Vector2 tilePos = { LEFT_EDGE + x + tileWidth / 2.0f,
+										   TOP_EDGE - y - tileHeight / 2.0f };
 
 				Math::Vector2 vector = tilePos - spiralCentorPos;
 
 
 				float dist = sqrt(pow(vector.x, 2.0f) + pow(vector.y, 2.0f));
 				float rad = DirectX::XMConvertToRadians(m_ren.angle * (dist * 0.02f));
-
+				//回転行列でタイルごとに回転させる
 				float convertX = vector.x * cos(rad) - vector.y * sin(rad);
 				float convertY = vector.x * sin(rad) + vector.y * cos(rad);
 
@@ -171,7 +171,6 @@ bool C_GameStateManager::GetTransScene()
 
 void C_GameStateManager::Update()
 {
-	//============================================================
 	// デバッグ用
 	// T : タイトル
 	// R : セレクトステージ
@@ -301,6 +300,7 @@ void C_GameStateManager::UpdateSceneTrans()
 			if (m_nextStage == StageNum::stage2)SetClearStage(StageNum::stage2, false);
 			if (m_nextStage == StageNum::stage3)SetClearStage(StageNum::stage3, false);
 			if (m_nextStage == StageNum::stage4)SetClearStage(StageNum::stage4, false);
+			m_pPlayer->ResetGearStage();
 			m_particle.RebuildPortal();
 		}
 		break;
@@ -360,6 +360,7 @@ void C_GameStateManager::UpdateState()
 		m_pMap->Create();
 
 		m_gameState = GameState::Select;
+		m_pPlayer->ResetGearStage();
 		m_particle.RebuildPortal();
 		break;
 	default:
@@ -499,6 +500,14 @@ void C_GameStateManager::DebugKey()
 		m_pPlayer->SetAFlg(true);
 		m_bTransScene = false;
 		m_transState = TransInfo::NotTrans;
+
+		m_ren.scale = 1.0f;
+		m_pCamera->Zoom(1.0f);
+		m_ren.scalePow = 0.0f;
+		m_ren.angle = 0.0f;
+		m_ren.anglePow = 0.0f;
+		m_loadCnt = 0.0f;
+
 		m_alpha = 0.0f;
 		m_sceneTransCnt = 0;
 		if (m_gameState == GameState::Game)
@@ -517,6 +526,9 @@ void C_GameStateManager::DebugKey()
 			m_pMap->Load();
 			m_pMap->Create();
 
+			m_pBossManager->AddBoss(5);
+
+			m_pPlayer->ResetGearStage();
 			m_particle.RebuildPortal();
 
 			SetGameState(GameState::Game);
@@ -545,6 +557,7 @@ bool C_GameStateManager::EnterFromTitle(int stage)
 	if (stage == StageNum::stage1)
 		SetClearStage(StageNum::stage1, false);
 	m_transState = TransInfo::NotTrans;
+	m_pPlayer->ResetGearStage();
 	m_particle.RebuildPortal();
 	m_pPlayer->SelectCameraTarget();
 	return true;
