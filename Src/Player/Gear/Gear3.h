@@ -7,6 +7,9 @@ class C_Gear3 : public C_GearBase
 public:
 	C_Gear3() : C_GearBase("Src/Player/Gear/ArmoryTexture/gear3.png") {};
 	~C_Gear3() {};
+
+	static const int Number = 3;
+
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
 	void ResetStage()override;
 	void Draw()override;

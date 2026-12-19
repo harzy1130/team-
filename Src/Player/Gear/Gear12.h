@@ -6,8 +6,10 @@ class C_Cursor;
 class C_Gear12 : public C_GearBase
 {
 public:
+	
 	C_Gear12();
 	~C_Gear12() {};
+	static const int Number = 12;
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
 	void ResetStage()override;
 	void Draw()override;

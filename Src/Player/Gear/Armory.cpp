@@ -18,7 +18,14 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	m_gearFrameGTex.Load(path + "gearFrameG.png");
 	m_playerTex.Load(path + "player1.png");
 	m_QUiTex.Load(path + "QUi.png");
-	m_EUiTex.Load(path + "EUi.png");	
+	m_EUiTex.Load(path + "EUi.png");
+	m_gearExplanationBoxTex.Load(path + "gearExplanationBox.png");
+	m_gearExpIconStetusBackTex.Load(path + "gearExpIconStetusBack.png");
+	m_gearNameTestTex.Load(path + "gear.Name.png");
+	//マウス画像
+	m_mouseHandTex.Load(path + "mouseHand.png");
+	m_mouseLongPressTex.Load(path + "mouseLongPress.png");
+
 	m_armoryPos = { 0,0 };
 	m_bMouseLongPressGear[0] = false;
 	for (int i = 1; i < m_GearNum; i++)
@@ -46,10 +53,10 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 			m_playerGear[i].pos.x = m_playerPos.x - 100;
 		}
 		else if (i < 5) {
-			m_playerGear[i].pos.x = m_playerPos.x - 200;
+			m_playerGear[i].pos.x = m_playerPos.x + 170;
 		}
 		else if (i < 8){
-			m_playerGear[i].pos.x = m_playerPos.x + 170;
+			m_playerGear[i].pos.x = m_playerPos.x + 250;
 		}
 		m_playerGear[i].pos = { (m_playerGear[i].pos.x), (float)(180 - j * 75)}; // 仮の位置設定
 		m_bMouseLongPressPlayerGear[i] = false;
@@ -78,6 +85,8 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 			w++;
 		}
 	}
+	//ギア説明UIの初期化
+	m_gearExplanationBoxIndex = 3;
 }
 
 void C_Armory::Update()
@@ -90,6 +99,9 @@ void C_Armory::Update()
 	MouseLongPressCheckUpdate();
 	MouseSetGear();
 	CreateGearStatusUI();
+	ChangeGearExplanationBoxIndex();
+	CreateGearExplanationUI();
+
 	MatrixUpdate();
 }
 
@@ -123,9 +135,15 @@ void C_Armory::Draw()
 		}
 		else
 		{
-			SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
-			srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
-			SHADER.m_spriteShader.DrawTex(&m_gearTex[m_playerGear[i].index], 0, 0, &srcRect, &color);
+			//ギアの描画(発動のみサイズ変更予定)
+			if (i < 2) {
+				DrawTexFromTex(&m_gearTex[m_playerGear[i].index], { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, { 1.0, 1.0 }, 0, color);
+			}
+			else {
+				SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
+				srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
+				SHADER.m_spriteShader.DrawTex(&m_gearTex[m_playerGear[i].index], 0, 0, &srcRect, &color);
+			}
 		}
 		//ギアの枠
 		SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
@@ -172,6 +190,34 @@ void C_Armory::Draw()
 		SHADER.m_spriteShader.DrawTex(&m_gearStatusTex[i], 0, 0, &srcRect, &color);
 	}
 
+	//ギア説明UI
+	color = { 1 , 1 , 1 ,1 };
+	srcRect = { 0, 0, 600, 300 };
+	SHADER.m_spriteShader.SetMatrix(m_gearExplanationBoxMat);
+	//SHADER.m_spriteShader.DrawBox(m_gearDescriptionPos.x, m_gearDescriptionPos.y, 250, 100, &color, true);
+	SHADER.m_spriteShader.DrawTex(&m_gearExplanationBoxTex, 0, 0, &srcRect, &color);
+	//ギア説明UIのステータス背景描画
+	//SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
+	//SHADER.m_spriteShader.DrawBox(m_gearExpIconStetusBackPos.x, m_gearExpIconStetusBackPos.y, 65, 70, &color, true);
+	DrawTexFromTex(&m_gearExpIconStetusBackTex, { m_gearExpIconStetusBackPos.x, m_gearExpIconStetusBackPos.y }, { 1.0, 0.85 }, 0, color);
+	//ギア名の描画
+	DrawTexFromTex(&m_gearNameTestTex, { m_gearNamePos.x, m_gearNamePos.y }, 1.0, 0, color);
+	//ギア説明UIのアイコン描画
+	Math::Vector2 size = { 1.8, 1.8 };
+	DrawTexFromTex(&m_gearTex[m_gearExplanationBoxIndex], { m_gearExpIconPos.x, m_gearExpIconPos.y }, size, 0, color);
+	DrawTexFromTex(&m_gearFrameTex, { m_gearExpIconPos.x, m_gearExpIconPos.y }, size, 0, color);
+	//ギア説明UIステータスUIのアイコン描画
+	size = { 1.0, 1.0 };
+	int count = 0;
+	for (int i = 0; i < m_GearStatusNum; i++)
+	{
+		if (m_gearStatusIconDrowFlg[i])
+		{
+			DrawTexFromTex(&m_gearStatusTex[i], { m_gearStatusIconPos[count].x, m_gearStatusIconPos[count].y }, size, 0, color);
+			count++;
+		}
+	}
+
 	//マウスカーソル
 	if (m_bMouseLongPress) {
 		for (int i = 0;i < m_GearNum;i++)
@@ -213,24 +259,13 @@ void C_Armory::Draw()
 		}
 	}
 MouseDrawEND:
-	SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
-	if(m_mouseMode == Normal)
-	{
-		color = { 1,0,0,1 };
-	}
-	else if (m_mouseMode == SetGearA)
-	{
-		color = { 0,1,0,1 };
-	}
-	else if (m_mouseMode == SetGearB)
-	{
-		color = { 0,0,1,1 };
+	if (m_bMouseLongPress) {
+		DrawTexFromTex(&m_mouseLongPressTex, { m_mousePos.x, m_mousePos.y }, 1.0, 0, color);
 	}
 	else
 	{
-
+		DrawTexFromTex(&m_mouseHandTex, { m_mousePos.x, m_mousePos.y }, 1.0, 0, color);
 	}
-	SHADER.m_spriteShader.DrawCircle(m_mousePos.x, m_mousePos.y, 5, &color);
 }
 
 void C_Armory::Release()
@@ -247,6 +282,14 @@ void C_Armory::Release()
 	m_playerTex.Release();
 	m_QUiTex.Release();
 	m_EUiTex.Release();
+	m_gearExplanationBoxTex.Release();
+	for (int i = 0; i < m_GearStatusNum; i++)
+	{
+		m_gearStatusTex[i].Release();
+	}
+	m_mouseHandTex.Release();
+	m_mouseLongPressTex.Release();
+	m_gearExpIconStetusBackTex.Release();
 }
 
 void C_Armory::DisplayArmory()
@@ -287,32 +330,29 @@ void C_Armory::ReflectGear()
 
 		//装備が同じなら処理を飛ばす
 		auto& gear = *m_pPlayer->GetGear(i);
-		if (gear && gear->GetGearNumber() == m_playerGear[i].index)
-		{
-			continue;
-		}
+		if(gear&&gear->GetGearNumber() == m_playerGear[i].index) continue;
 
 		switch (m_playerGear[i].index)
 		{
-		case 0:
+		case C_Gear0::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear0>());
 			break;
-		case 1:
+		case C_Gear1::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear1>());
 			break;
-		case 2:
+		case C_Gear2::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear2>());
 			break;
-		case 3:
+		case C_Gear3::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear3>());
 			break;
-		case 4:
+		case C_Gear4::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear4>());
 			break;
-		case 5:
+		case C_Gear5::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear5>());
 			break;
-		case 6:
+		case C_Gear6::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear6>());
 			break;
 		case C_Gear9::Number:
@@ -321,7 +361,7 @@ void C_Armory::ReflectGear()
 		case C_Gear10::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear10>());
 			break;
-		case 12:
+		case C_Gear12::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear12>());
 			break;
 		default:
@@ -381,6 +421,13 @@ void C_Armory::MatrixUpdate()
 		m_scaleMat = Math::Matrix::CreateScale(size.x, size.y, 1.0f);
 		m_gearStatusMat[i] = m_scaleMat * m_transMat;
 	}
+
+	//ギア説明UI用
+	m_transMat = Math::Matrix::CreateTranslation(
+		m_gearDescriptionPos.x, m_gearDescriptionPos.y, 0);
+	m_scaleMat = Math::Matrix::CreateScale(1.0, 1.0, 1.0f);
+	m_gearExplanationBoxMat = m_scaleMat * m_transMat;
+
 }
 
 void C_Armory::MouseModeUpdate()
@@ -639,31 +686,189 @@ void C_Armory::CreateGearStatusUI()
 	Math::Vector2 size = { 0.9f, 0.9f };
 	//MaxHP
 	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.maxHp, m_gearStatusPos[0], size, {0.196, 0.803, 0.196, 1}, {0, 0, 0, 1}, 2.0f, false, false);
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.maxHp, m_gearStatusPos[0], size, {0.196, 0.803, 0.196, 1}, {0, 0, 0, 1}, 2.0f, false, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.maxHp, m_gearStatusPos[0], size, m_statusColor[E_StatusUI::maxHp], {0, 0, 0, 1}, 2.0f, false, false);
 	//HPRegene
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.hpRegene, m_gearStatusPos[1], size, { 0, 1, 0, 1 }, {0, 0, 0, 1}	, 2.0f, true, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.hpRegene, m_gearStatusPos[1], size, m_statusColor[E_StatusUI::hpRegene], {0, 0, 0, 1}	, 2.0f, true, false);
 	//Atk{1, 0.647, 0, 1}
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.atk, m_gearStatusPos[2], size, {1, 0.647, 0, 1}, {0, 0, 0, 1}	, 2.0f, false, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.atk, m_gearStatusPos[2], size, m_statusColor[E_StatusUI::atk], {0, 0, 0, 1}	, 2.0f, false, false);
 	//def
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.def, m_gearStatusPos[3], size, { 0, 0.749, 1, 1 }, {0, 0, 0, 1}, 2.0f, false, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.def, m_gearStatusPos[3], size, m_statusColor[E_StatusUI::def], {0, 0, 0, 1}, 2.0f, false, false);
 	//スキルヘイスト
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.skillHaste, m_gearStatusPos[4], size, { 0.345, 0.635, 0.760, 1 }, {0, 0, 0, 1}	, 2.0f, false, false);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.skillHaste, m_gearStatusPos[4], size, m_statusColor[E_StatusUI::sukillHaste], {0, 0, 0, 1}	, 2.0f, false, false);
 	//Increased ASP
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.increasedASP, m_gearStatusPos[5], size, {1, 0.945, 0.559, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.increasedASP, m_gearStatusPos[5], size, m_statusColor[E_StatusUI::increasedASP], {0, 0, 0, 1}	, 2.0f, false, true);
 	//Critical Rate
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.crtRate, m_gearStatusPos[6], size, { 1,0.27f,0,1 }, {0, 0, 0, 1}	, 2.0f, false, true);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.crtRate, m_gearStatusPos[6], size, m_statusColor[E_StatusUI::crtRate], {0, 0, 0, 1}	, 2.0f, false, true);
 	//Life Steal { 1,0.27f,0,1 }
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.lifStl, m_gearStatusPos[7], size, { 0.56, 0.16, 0.274, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.lifStl, m_gearStatusPos[7], size, m_statusColor[E_StatusUI::lifStl], { 0, 0, 0, 1 }, 2.0f, false, true);
 	//移動速度UP{0.876, 1, 1, 1}
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.msUP, m_gearStatusPos[8], size, {0.876, 1, 1, 1}, {0, 0, 0, 1}	, 2.0f, false, true);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.msUP, m_gearStatusPos[8], size, m_statusColor[E_StatusUI::msUP], {0, 0, 0, 1}	, 2.0f, false, true);
 	
 	//状態異常耐性は未実装
 	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.effectResistance, m_gearStatusPos[9], size, { 0.549, 0.458, 0.788, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
 	//ドロップ率UPは未実装
 	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[10], size, { 0.443, 0.172, 0.411, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
 	//ドロップ率UP
-	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[9], size, { 0.925,0.368,0.792, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
+	m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[9], size, m_statusColor[E_StatusUI::dopRateBoostP], { 0, 0, 0, 1 }, 2.0f, false, true);
 }
 
+void C_Armory::CreateGearExplanationUI()
+{
+	if (m_gearExplanationBoxIndex > m_GearNum)return;
+	//ギアステータス確認用ギアポインタ生成
+	m_pGearExplanationIcon.reset();
+	m_pGearExplanationIcon = nullptr;
+	switch (m_gearExplanationBoxIndex)
+	{
+	case C_Gear0::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear0>();
+		break;
+	case C_Gear1::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear1>();
+		break;
+	case C_Gear2::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear2>();
+		break;
+	case C_Gear3::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear3>();
+		break;
+	case C_Gear4::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear4>();
+		break;
+	case C_Gear5::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear5>();
+		break;
+	case C_Gear6::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear6>();
+		break;
+	case C_Gear9::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear9>();
+		break;
+	case C_Gear10::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear10>();
+		break;
+	case C_Gear12::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear12>();
+		break;
+	default:
+		m_pGearExplanationIcon = std::make_unique<C_Gear0>();
+		break;
+	}
 
+	if (m_pGearExplanationIcon)
+	{
+		//ギアステータス確認用ギアポインタ初期化
+		m_pGearExplanationIcon->Init(m_pPlayer, m_pUIManager);
+	}
+	else
+	{
+		//nullptrの場合
+		return;
+	}
+
+	for (int i = 0; i < m_GearStatusNum; i++)
+	{
+		m_gearStatusIconDrowFlg[i] = false;
+	}
+
+	S_Status gearStatus = m_pGearExplanationIcon->GetGearStatus();
+	int stc = 0;
+	Math::Vector2 size = { 0.8f, 0.8f };
+	float dif = 33.0f;
+	float xdif = 90.0f;
+	//MaxHP
+	if (gearStatus.maxHp > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.maxHp, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::maxHp], { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::maxHp] = true;
+		stc++;
+	}
+	//HPRegene
+	if (gearStatus.hpRegene > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.hpRegene, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::hpRegene], { 0, 0, 0, 1 }, 2.0f, true, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::hpRegene] = true;
+		stc++;
+	}
+	//Attack
+	if (gearStatus.atk > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.atk, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::atk], { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::atk] = true;
+		stc++;
+	}
+	//Def
+	if (gearStatus.def > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.def, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::def], { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::def] = true;
+		stc++;
+	}
+	//スキルヘイスト
+	if (gearStatus.skillHaste > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.skillHaste, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::sukillHaste], { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::sukillHaste] = true;
+		stc++;
+	}
+	//Increased ASP
+	if (gearStatus.increasedASP > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.increasedASP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::increasedASP], { 0, 0, 0, 1 }, 2.0f, false, true);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::increasedASP] = true;
+		stc++;
+	}
+	//Critical Rate
+	if (gearStatus.crtRate > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.crtRate, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::crtRate], { 0, 0, 0, 1 }, 2.0f, false, true);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::crtRate] = true;
+		stc++;
+	}
+	//Life Steal
+	if (gearStatus.lifStl > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.lifStl, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::lifStl], { 0, 0, 0, 1 }, 2.0f, false, true);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::lifStl] = true;
+		stc++;
+	}
+	//移動速度UP
+	if (gearStatus.msUP > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.msUP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::msUP], { 0, 0, 0, 1 }, 2.0f, false, true);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::msUP] = true;
+		stc++;
+	}
+	//ドロップ率UP
+	if (gearStatus.dropRateBoostP > 0) {
+		m_pUIManager->CreateGearStatusUI(gearStatus.dropRateBoostP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::dopRateBoostP], { 0, 0, 0, 1 }, 2.0f, false, true);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::dopRateBoostP] = true;
+		stc++;
+	}
+	//m_pUIManager->CreateGearStatusUI(999, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, { 1, 0, 1, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
+	//m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+	//m_gearStatusIconDrowFlg[E_StatusUI::dopRateBoostP] = true;
+}
+
+void C_Armory::ChangeGearExplanationBoxIndex()
+{
+	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
+		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
+		{
+			if (m_playerGear[i].index <= 0 || !m_playerGear[i].bGearOpen) continue;
+			if (ButtonCheck(m_playerGear[i].pos, { 64, 64 })) {
+				m_gearExplanationBoxIndex = m_playerGear[i].index;
+				return;
+			}
+		}
+		for (int i = 0; i < m_GearNum; i++)
+		{
+			if (ButtonCheck(m_gearPos[i], { 64, 64 })) {
+				m_gearExplanationBoxIndex = i;
+				return;
+			}
+		}
+	}
+}
 

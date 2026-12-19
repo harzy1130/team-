@@ -7,6 +7,7 @@ public:
 	C_Gear0() : C_GearBase("Texture/gearNull.png") {};
 	~C_Gear0() {};
 
+	static const int Number = 0;
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
 
 	void OnceActiveGear()override {};
