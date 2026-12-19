@@ -8,6 +8,9 @@ class C_Gear1 : public C_GearBase
 public:
 	C_Gear1(): C_GearBase("Src/Player/Gear/ArmoryTexture/gear1.png") {};
 	~C_Gear1();
+
+	static const int Number = 1;
+
 	void Init(C_PlayerBase* a_pPlayer,C_UIManager* a_pUIManager)override;
 
 	void OnceActiveGear()override;

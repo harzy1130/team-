@@ -8,7 +8,7 @@
 #include"Gear4.h"
 #include"Gear5.h"
 #include"Gear6.h"
-#include"Gear10.h" 
+#include"Gear10.h"
 #include"Gear12.h"
 
 enum E_MouseMode
@@ -20,6 +20,20 @@ enum E_MouseMode
 	SetGearD,
 	SetGearE,
 	SetGearF
+};
+
+enum E_StatusUI
+{
+	maxHp,
+	hpRegene,
+	atk,
+	def,
+	sukillHaste,
+	increasedASP,
+	crtRate,
+	lifStl,
+	msUP,
+	dopRateBoostP
 };
 
 struct S_PlayerGear
@@ -44,12 +58,7 @@ public:
 	void Draw();
 	void Release();
 
-	void DisplayArmory();
-
-	//ギアの装備
-	void ReflectGear();
-
-	void MatrixUpdate();
+	
 		
 	bool GetArmoryOpen() { return m_bArmoryOpen; }
 	//ギアのインデックス取得
@@ -58,6 +67,13 @@ public:
 
 private:
 	
+	void DisplayArmory();
+
+	//ギアの装備
+	void ReflectGear();
+
+	void MatrixUpdate();
+
 	bool m_bArmoryOpen = false;
 	bool m_kyDown = false;
 	int m_keyDownCount = 0;
@@ -87,7 +103,7 @@ private:
 
 	//プレイヤー情報
 	Math::Matrix m_playerMat;
-	Math::Vector2 m_playerPos = { -300, 120 };
+	Math::Vector2 m_playerPos = { -380, 120 };
 	KdTexture m_playerTex;
 	
 	//ギア(プレイヤーが装備している)
@@ -104,8 +120,23 @@ private:
 	S_Status m_gearStatusSum;
 	
 
-	//装備画面管理
-	
+	//装備説明UI
+	KdTexture m_gearNameTex[m_GearNum];
+	KdTexture m_gearNameTestTex;
+	//説明UIの位置
+	int m_gearExplanationBoxIndex = 0;
+	KdTexture m_gearExplanationBoxTex;
+	KdTexture m_gearExpIconStetusBackTex;
+	Math::Matrix m_gearExplanationBoxMat;
+	Math::Vector2 m_gearDescriptionPos = { 318,-190 };
+	Math::Vector2 m_gearNamePos = { m_gearDescriptionPos.x - 115, m_gearDescriptionPos.y + 70 };
+	Math::Vector2 m_gearExpIconPos = { m_gearDescriptionPos.x - 180, m_gearDescriptionPos.y - 20 };
+	Math::Vector2 m_gearExpIconStetusPos = { m_gearDescriptionPos.x , m_gearDescriptionPos.y + 26 };
+	Math::Vector2 m_gearExpIconStetusBackPos = { m_gearDescriptionPos.x - 48 , m_gearDescriptionPos.y - 25 };
+	std::unique_ptr<C_GearBase> m_pGearExplanationIcon;
+	//ギアステータスUIのアイコン位置
+	Math::Vector2 m_gearStatusIconPos[m_GearStatusNum];
+	bool m_gearStatusIconDrowFlg[m_GearStatusNum];
 
 	//参照クラスポインタ
 	C_PlayerBase* m_pPlayer = nullptr;
@@ -121,6 +152,22 @@ private:
 	void MouseSetGear();
 	bool m_bMouseDown = false;
 	bool m_bMouseLongPress = false;
+	KdTexture m_mouseLongPressTex;
+	KdTexture m_mouseHandTex;
+
+	//ステータスカラー
+	Math::Color m_statusColor[m_GearStatusNum] = {
+		{ 0.196, 0.803, 0.196, 1 },//maxHp
+		{ 0, 1, 0, 1 },//hpRegene
+		{ 1, 0.647, 0, 1 },//atk
+		{ 0, 0.749, 1, 1 },//def
+		{ 0.345, 0.635, 0.760, 1 },//sukillHaste
+		{ 1, 0.945, 0.559, 1 },//increasedASP
+		{ 1,0.27f,0,1 },//crtRate
+		{ 0.56, 0.16, 0.274, 1 },//lifStl
+		{ 0.876, 1, 1, 1 },//msUP
+		{ 0.925,0.368,0.792, 1 }//dopRateBoostP
+	};
 
 	//ギアの重複装備防止
 	void GearSetCheck();
@@ -133,4 +180,10 @@ private:
 
 	//ギアステータスUIの生成
 	void CreateGearStatusUI();
+
+	//ギア説明UIの生成
+	void CreateGearExplanationUI();
+
+	//ギアの説明UIのインデックス変更
+	void ChangeGearExplanationBoxIndex();
 };
