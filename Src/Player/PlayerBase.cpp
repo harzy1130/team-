@@ -233,6 +233,11 @@ float C_PlayerBase::DmageCalc(bool a_isCritical)
 void C_PlayerBase::SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGear)
 {
 	if (a_index < 0 || a_index >= PLAYER_GEAR_NUM) return;
+	if (m_pGear[a_index])
+	{
+		m_pGear[a_index]->ResetStage();
+	}
+
 	m_pGear[a_index].reset();
 	m_pGear[a_index] = nullptr;
 	m_pGear[a_index] = std::move(a_pGear);

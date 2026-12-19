@@ -8,7 +8,7 @@
 
 C_Bottle::C_Bottle() :m_particle(C_ParticleManager::GetInstance()) {}
 
-void C_Bottle::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_gravity, float a_speed, float a_throwAngle)
+void C_Bottle::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_gravity, float a_speed, float a_throwAngle, BottleOwner a_owner)
 {
 	std::string path = "Src/Projectile/Texture/";
 	m_bottleTex.Load(path + "Bottle.png");
@@ -34,6 +34,8 @@ void C_Bottle::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math
 	m_pos.y -= m_rect.bottom;
 	m_startPos = m_pos;
 	m_emitCnt = 0;
+	m_owner = a_owner;
+	m_particleColor = a_owner == BottleOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 1.0f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
 
 	m_handle = m_particle.PublishHandle();
 }
@@ -115,7 +117,7 @@ bool C_Bottle::HitBoxUpdate()
 		m_pos = { landingPos.x,landingPos.y - 10.0f };
 		m_move = { 0,0 };
 
-		m_particle.UpdateEmitterRequest(ParticleType::puddle, m_handle, true, m_pos, { 0,0 }, 0);
+		m_particle.UpdateEmitterRequest(ParticleType::puddle, m_handle, true, m_pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), &m_particleColor);
 	}
 
 	m_vector.y -= m_gravity;
