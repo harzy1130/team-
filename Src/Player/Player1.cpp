@@ -55,7 +55,6 @@ void C_Player1::Update()
 	m_move.x = 0.0f;
 	m_move.y -= GRAVITY;
 	SkillUpdate();
-	GearUpdate();
 	PlayerInput();
 	UpdateAtk();
 	UpdateDef();
@@ -85,6 +84,7 @@ void C_Player1::Update()
 	m_AtkPos = { m_pos.x + (m_scale.x * 55),m_pos.y };
 
 	MatrixUpdate();
+	GearUpdate();
 	m_sword.Update();
 }
 
@@ -92,6 +92,10 @@ void C_Player1::Draw()
 {
 	
 	if (!m_bAlive)return;
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
+	{
+		if (m_pGear[i]) m_pGear[i]->DrawBackLayer();
+	}
 	//if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
 	//ƒJƒƒ‰À•WC³
 	SHADER.m_spriteShader.SetMatrix(m_mat);
@@ -107,6 +111,8 @@ void C_Player1::Draw()
 	//m_sword.Draw(m_pAtkTex);
 
 	//ƒMƒA‚Ì•`‰æ
-	if (m_pGear[0])m_pGear[0]->Draw();
-	if (m_pGear[1])m_pGear[1]->Draw();
+	for(int i = 0; i < PLAYER_GEAR_NUM; i++)
+	{
+		if (m_pGear[i]) m_pGear[i]->Draw();
+	}
 }

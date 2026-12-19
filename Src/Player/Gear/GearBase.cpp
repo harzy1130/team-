@@ -26,11 +26,6 @@ void C_GearBase::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_bWhilePassive = false;
 }
 
-void C_GearBase::Draw()
-{
-		
-}
-
 void C_GearBase::OpeningActiveGear()
 {
 	if (m_bPassiveOnly)return;

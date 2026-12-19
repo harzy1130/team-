@@ -69,6 +69,9 @@ public:
 	virtual float GetDEF()final { return m_status.def; }
 	virtual float GetATK()final { return m_status.atk; }
 	virtual float GetAS()final { return m_atkSpeed; }
+	virtual float GetCalcAS()final { return m_atkSpeed * (1 + m_status.increasedASP / 100.0f); }
+	virtual float GetCalcMS()final { return m_status.msUP; }
+	virtual float GetHPRegene()final { return m_status.hpRegene; }
 	//特殊ステータス
 	virtual float GetLifStl()final { return m_status.lifStl; }
 	virtual float GetMS()final { return m_status.msUP; }

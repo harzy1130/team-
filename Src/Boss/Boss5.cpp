@@ -13,7 +13,7 @@ void C_Boss5::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, 
 	m_size = 1.0f;
 	m_scale = { m_size, m_size };
 	m_sunFireAuraTick = m_baseTickRate;
-	m_sunFireAura.Init(this, m_pHit, 300.0f, 1, m_sunFireAuraTick);
+	m_sunFireAura.Init(this, m_pHit, m_pUIManager, 300.0f, 1, m_sunFireAuraTick);
 	m_sunFireAura.SetCameraClass(m_pCamera);
 	m_normalAttack.Init(m_pHit, this, m_atk, CHIP_SIZE, { CHIP_SIZE * 3,0 });
 	m_normalAttack.SetCameraClass(m_pCamera);

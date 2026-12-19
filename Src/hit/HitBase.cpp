@@ -229,6 +229,13 @@ void HitBase::DeleteObbObjects(std::size_t index)
     return;
 }
 
+void HitBase::ClearHitObjects()
+{
+	m_circleObjects.clear();
+	m_rectObjects.clear();
+	m_obbObjects.clear();
+}
+
 S_CircleObjects HitBase::GetCircleObjects(std::size_t index)
 {
     if (index > m_circleObjects.size())return S_CircleObjects{ { 0,0 },0 };
@@ -239,7 +246,6 @@ S_CircleObjects HitBase::GetCircleObjects(std::size_t index)
 		m_pos.y + sinf(ToRadians(m_angle)) * hitObj.gap.x + cosf(ToRadians(m_angle)) * hitObj.gap.y
 	};
 	return hitObj;
-    return hitObj;
 }
 
 S_RectObjects HitBase::GetRectObjects(std::size_t index)
