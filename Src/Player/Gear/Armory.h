@@ -169,6 +169,9 @@ private:
 		{ 0.925,0.368,0.792, 1 }//dopRateBoostP
 	};
 
+	//ステータス説明UI
+	KdTexture m_StatusExplanationTex[m_GearStatusNum];
+
 	//ギアの重複装備防止
 	void GearSetCheck();
 
