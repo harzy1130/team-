@@ -147,6 +147,19 @@ void C_PlayerBase::GearOnHitEnemy(EnemyBase* a_pEnemy)
 	m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
 }
 
+void C_PlayerBase::ResetGearStage()
+{
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
+	{
+		{
+			if (m_pGear[i] != nullptr)
+			{
+				m_pGear[i]->ResetStage();
+			}
+		}
+	}
+}
+
 
 //スキル更新
 void C_PlayerBase::SkillUpdate()

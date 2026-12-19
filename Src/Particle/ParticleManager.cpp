@@ -8,7 +8,7 @@ C_ParticleManager::C_ParticleManager()
 
 void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_Camera* a_pCamera)
 {
-	srand(time(0));
+	srand(timeGetTime());
 	m_pGame = a_pGame;
 	m_pMap = a_pMap;
 	m_pPlayer = a_pPlayer;
@@ -298,24 +298,24 @@ void C_ParticleManager::UpdatePlayer()
 	if (m_pGame->GetGameState() == GameState::Game)
 	{
 		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
-		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), 0);
+		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
 
 		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
 		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
 	}
 	if (m_pGame->GetGameState() == GameState::Select)
 	{
-		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
-		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), 0);
+		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, GetPlayerDirection());
+		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
 
 		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, false, { 0,0 }, { 0,0 }, GetPlayerDirection());
 		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
 	}
 
-	UpdateEmitterRequest(ParticleType::feel, m_playerHandle, true, m_pPlayer->GetPos(), {0,0}, -GetPlayerDirection());
+	//UpdateEmitterRequest(ParticleType::feel, m_playerHandle, true, m_pPlayer->GetPos(), {0,0}, -GetPlayerDirection());
 
-	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, m_pPlayer->GetPos(), m_pPlayer->GetMove(), -GetPlayerDirection());
-	UpdateEmitterRequest(ParticleType::dead, m_playerHandle, dead, m_pPlayer->GetPos(), m_pPlayer->GetMove(), 0);
+	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, m_pPlayer->GetPos(), { 0,0 }, -GetPlayerDirection());
+	UpdateEmitterRequest(ParticleType::dead, m_playerHandle, dead, m_pPlayer->GetPos(), { 0,0 }, 0);
 
 	UpdateEmitterRequest(ParticleType::atkUp, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 	UpdateEmitterRequest(ParticleType::atkUp2, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
@@ -375,6 +375,7 @@ void C_ParticleManager::startEmitter(ParticleType a_type, int handle, Math::Vect
 void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction)
 {
 	const auto* config = GetConfig(a_type);
+	if (config == nullptr)return;
 
 	float randomOffsetX = (config->randomOffsetX.second + Rnd() * (config->randomOffsetX.first - config->randomOffsetX.second));
 	float randomOffsetY = (config->randomOffsetY.second + Rnd() * (config->randomOffsetY.first - config->randomOffsetY.second));
@@ -389,7 +390,7 @@ void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::V
 	particle.handle = a_handle;
 	particle.pos = { a_pos.x + randomOffsetX,   a_pos.y + randomOffsetY };
 	particle.BasePos = particle.pos;
-	particle.move = { speed * cos(DirectX::XMConvertToRadians(angle)),speed * sin(DirectX::XMConvertToRadians(angle)) + randomOffsetRiseSpeed };
+	particle.move = { speed * cos(ToRadians(angle)),speed * sin(ToRadians(angle)) + randomOffsetRiseSpeed };
 	particle.BaseMove = particle.move;
 	particle.size = config->size;
 	particle.currentAcceleration = config->acceleration;
@@ -436,7 +437,8 @@ void C_ParticleManager::UpdateEmitter()
 {
 	for (auto& emitter : m_emitter)
 	{
-		const auto config = GetConfig(emitter.type);
+		const auto* config = GetConfig(emitter.type);
+		if (config == nullptr)return;
 		if (!emitter.IsActive)continue;
 
 		emitter.generateIntervalTime--;
@@ -449,6 +451,7 @@ void C_ParticleManager::UpdateEmitter()
 			emitter.generateIntervalTime = config->generateInterval;
 		}
 
+		//繰り返しなしのときだけ連続生成時間を使う
 		emitter.elapsedTime++;
 		if (emitter.elapsedTime >= config->generateTime)
 		{
@@ -457,23 +460,12 @@ void C_ParticleManager::UpdateEmitter()
 	}
 }
 
-void C_ParticleManager::StopPortalEmitter()
-{
-	for (auto& portal : m_portal)
-	{
-		UpdateEmitterRequest(ParticleType::portalGrain, portal.handle, false, { 0,0 }, { 0,0 }, 0);
-		UpdateEmitterRequest(ParticleType::grow, portal.handle, false, { 0,0 }, { 0,0 }, 0);
-		UpdateEmitterRequest(ParticleType::portal1, portal.handle, false, { 0,0 }, { 0,0 }, 0);
-		UpdateEmitterRequest(ParticleType::portal2, portal.handle, false, { 0,0 }, { 0,0 }, 0);
-	}
-}
-
 void C_ParticleManager::RebuildPortal()
 {
 	const bool inSelect = m_pMap->GetStageNum() == StageNum::stageSelect;
 	const bool inGame = m_pMap->GetStageNum() != StageNum::stageSelect;
 
-	StopPortalEmitter();
+	ClearParticle();
 	m_portal.clear();
 
 	for (int h = 0; h < m_pMap->GetHeight(); h++)
@@ -553,7 +545,7 @@ void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, 
 			if (!IsPlaying(a_type, a_handle))startEmitter(a_type, a_handle, a_pos, direction);
 		}
 		//繰り返しなしのとき
-		//m_playedTypesに{a_type , a_handle}がなければエミッターを作り記録する
+		//再生済みリストm_playedTypesになければエミッターを作り記録する
 		else
 		{
 			if (std::find(m_playedTypes.begin(), m_playedTypes.end(), m_playedType) == m_playedTypes.end())
@@ -574,7 +566,8 @@ void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, 
 				emitter.IsActive = false;
 			}
 		}
-		//m_playedTypesから一致するペアを削除
+		//再生済みリストm_playedTypesをリセット
+		//いらなくなった要素の戦闘イテレータを返して、そこから末尾まで削除してる
 		m_playedTypes.erase(std::remove_if(m_playedTypes.begin(), m_playedTypes.end(),
 			[m_playedType](const std::pair<ParticleType, int>& playedType)
 			{
@@ -601,7 +594,7 @@ void C_ParticleManager::UpdateParticle()
 {
 	for (auto& particle : m_particles)
 	{
-		const auto config = GetConfig(particle.type);
+		const auto* config = GetConfig(particle.type);
 		if (config == nullptr)return;
 
 		if (particle.lifeSpan >= 0)
@@ -625,9 +618,6 @@ void C_ParticleManager::UpdateParticle()
 				if (particle.age <= halfLife)alpha = (particle.age / halfLife) * 0.3f;
 				else alpha = (particle.lifeSpan / halfLife) * 0.3f;
 				particle.alpha = Clamp(alpha, 0.3f, 0.0f);
-			}
-			if (particle.type == ParticleType::heal3)
-			{
 			}
 
 			if (particle.type == ParticleType::dust)ToAmplitudeY(particle);
@@ -682,7 +672,7 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	Math::Matrix mat;
 
 	sMat = Math::Matrix::CreateScale(particle.scale * config->scale.x * m_pCamera->GetZoomSize(), particle.scale * config->scale.y * m_pCamera->GetZoomSize(), 1);
-	if (config->rotate)rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(particle.angle));
+	if (config->rotate)rMat = Math::Matrix::CreateRotationZ(ToRadians(particle.angle));
 	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
 	if (config->rotate)mat = sMat * rMat * tMat;
 	else mat = sMat * tMat;
@@ -699,7 +689,6 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	else
 	{
 		SHADER.m_spriteShader.SetMatrix(mat);
-		//frame = std::min(frame, static_cast<int>(config->columnFrames) - 1);
 
 		if (config->mode == 0)frame = Clamp(frame, static_cast<int>(config->columnFrames) - 1, 0);
 		else frame %= config->columnFrames;
@@ -764,7 +753,7 @@ void C_ParticleManager::ToAmplitudeY(S_Particle& particle)
 
 bool C_ParticleManager::IsPlaying(ParticleType a_type, int a_handle)
 {
-	// 再生中のエミッターがあるかどうかを確認する
+	// アクティブなエミッターがあるかどうかを確認する
 	return std::any_of(m_emitter.begin(), m_emitter.end(),
 		[a_type, a_handle](S_Emitter m_emitter)
 		{return m_emitter.type == a_type && m_emitter.handle == a_handle && m_emitter.IsActive == true;});

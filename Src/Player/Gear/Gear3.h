@@ -8,6 +8,7 @@ public:
 	C_Gear3() : C_GearBase("Src/Player/Gear/ArmoryTexture/gear3.png") {};
 	~C_Gear3() {};
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
+	void ResetStage()override;
 	void Draw()override;
 
 	void OpeningActiveGear()override;

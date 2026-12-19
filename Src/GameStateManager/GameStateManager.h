@@ -38,6 +38,7 @@ public:
 	bool GetUnlockStage(StageNum a_stage) { return m_stageInfo[a_stage].unlock; }
 	const std::map<StageNum, S_StageProgress> GetGateInfo() { return m_stageInfo; }
 
+	//’ñoÁ‚·*****************************************************
 	void GetStageGUI();
 
 	int GetGameState() { return m_gameState; }

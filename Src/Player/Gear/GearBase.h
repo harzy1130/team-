@@ -22,6 +22,7 @@ public:
 	};
 
 	virtual void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager);
+	virtual void ResetStage() {};
 	virtual void Draw();
 
 	virtual void OpeningActiveGear();

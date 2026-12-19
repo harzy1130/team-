@@ -20,6 +20,21 @@ void C_Gear3::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_status.hpRegene = 0.5;
 }
 
+void C_Gear3::ResetStage()
+{
+	for (auto itr = m_quake.begin(); itr != m_quake.end(); )
+	{
+		(*itr)->Release();
+
+		if (itr == m_quake.end())
+		{
+			break;
+		}
+		++itr;
+	}
+	m_quake.clear();
+}
+
 void C_Gear3::Draw()
 {
 	for (auto itr = m_quake.begin(); itr != m_quake.end(); ++itr)

@@ -23,7 +23,7 @@ void C_Gear12::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_status.maxHp = 50;
 }
 
-void C_Gear12::Release()
+void C_Gear12::ResetStage()
 {
 	for (auto itr = m_bottle.begin(); itr != m_bottle.end(); )
 	{
@@ -35,6 +35,7 @@ void C_Gear12::Release()
 		}
 		++itr;
 	}
+	m_bottle.clear();
 }
 
 void C_Gear12::Draw()
