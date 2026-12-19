@@ -258,6 +258,10 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	D3D.SetBlendState(BlendMode::Add);
 	DrawTexFromTex(&m_renderTex, a_pos, { 1.0f, 1.0f }, 0.0f, Math::Color{ 1.0f, 0.5f, 0.0f, 1.0f });
 	D3D.SetBlendState(BlendMode::Alpha);
+	if(gear->GetUseGearCnt())
+	{
+		m_pUIManager->CreateGearStatusUI(gear->GetGearCnt(), { a_pos.x + 20, a_pos.y - 20 }, { 0.5f, 0.5f }, { 1.0f, 1.0f, 1.0f, 1 }, { 0, 0, 0, 1 }, 1.0f, false,false);
+	}
 }
 
 

@@ -48,7 +48,7 @@ void C_Gear1::EndActiveGear()
 float C_Gear1::OnBossHitGear(C_BossBase* a_pBoss)
 {
 	a_pBoss->TakeDamage(m_onHitDmg);
-	//m_pUIManager->CreateGearDamageUI((int)m_onHitDmg, a_pBoss->GetPos(), m_pPlayer->GetPos().x < a_pBoss->GetPos().x, false);
+	m_pUIManager->CreateGearDamageUI((int)m_onHitDmg, a_pBoss->GetPos(), m_pPlayer->GetPos().x < a_pBoss->GetPos().x, false);
 	return m_onHitDmg;
 }
 
