@@ -82,6 +82,7 @@ private:
     KdTexture m_lightningTex;
     KdTexture m_rockTex;
     KdTexture m_dushTex;
+    KdTexture m_auraTex;
 
     std::vector<S_Portal> m_portal;
     void CreatePortal(MapChip a_chip, StageNum a_stage, Math::Vector2 a_pos);

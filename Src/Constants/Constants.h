@@ -294,6 +294,9 @@ enum ParticleType
 	surfingTrail = 30,
 	puddle = 31,
 	feel = 32,
+	sunfireAura = 33,
+	sunfireAuraMiddle = 34,
+	sunfireAuraHigh = 35,
 };
 
 enum AnimeMode
@@ -351,6 +354,7 @@ struct S_Emitter
 	ParticleType type;
 	int handle;
 	Math::Vector2 pos;
+	Math::Vector2 displacePos;
 	//Œo‰ßŠÔ
 	int elapsedTime;
 	//¶¬ŠÔŠuŠÔ
