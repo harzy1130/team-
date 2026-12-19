@@ -25,6 +25,10 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	//マウス画像
 	m_mouseHandTex.Load(path + "mouseHand.png");
 	m_mouseLongPressTex.Load(path + "mouseLongPress.png");
+	for (int i = 0; i < m_GearStatusNum; i++)
+	{
+		m_StatusExplanationTex[i].Load(path + "statusExplain" + std::to_string(i + 1) + ".png");
+	}
 
 	m_armoryPos = { 0,0 };
 	m_bMouseLongPressGear[0] = false;
@@ -188,6 +192,10 @@ void C_Armory::Draw()
 		SHADER.m_spriteShader.SetMatrix(m_gearStatusMat[i]);
 		srcRect = { 0, 0, 34, 34 };	//テクスチャ座標
 		SHADER.m_spriteShader.DrawTex(&m_gearStatusTex[i], 0, 0, &srcRect, &color);
+		if (ButtonCheck(m_iconPos[i], { 34, 34 }))
+		{
+			DrawTexFromTex(&m_StatusExplanationTex[i], { m_iconPos[i].x, m_iconPos[i].y+34 }, 1.0, 0, color);
+		}
 	}
 
 	//ギア説明UI
@@ -290,6 +298,10 @@ void C_Armory::Release()
 	m_mouseHandTex.Release();
 	m_mouseLongPressTex.Release();
 	m_gearExpIconStetusBackTex.Release();
+	for (int i = 0; i < m_GearStatusNum; i++)
+	{
+		m_StatusExplanationTex[i].Release();
+	}
 }
 
 void C_Armory::DisplayArmory()
