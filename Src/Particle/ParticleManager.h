@@ -29,7 +29,7 @@ public:
     void RebuildPortal();
 
     //EmitterÇÃê∂ê¨óvãÅÇéÛÇØéÊÇÈä÷êî
-    void UpdateEmitterRequest(ParticleType a_type, int a_handle, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction);
+    void UpdateEmitterRequest(ParticleType a_type, int a_handle, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction, std::pair<float, float> a_scale = { 1,1 }, const Math::Color* a_color = nullptr);
     int PublishHandle() { return handleCnt++; }
 
     void SpawnEnemyDeath(Math::Vector2 pos, int dir, int handle, int enemyType);
@@ -38,6 +38,7 @@ public:
 
     void Release();
     void ClearParticle();
+    void ClearByHandle(int a_handle);
 
     void ResetBossParticle(int a_handle);
 
@@ -83,8 +84,10 @@ private:
     KdTexture m_rockTex;
     KdTexture m_dushTex;
     KdTexture m_auraTex;
+    KdTexture m_bubbleTex;
 
     std::vector<S_Portal> m_portal;
+    //Ç±Ç±Ç…colorì¸ÇÍÇÈ
     void CreatePortal(MapChip a_chip, StageNum a_stage, Math::Vector2 a_pos);
     void UpdatePortal();
     void StopPortalEmitter();
@@ -103,8 +106,8 @@ private:
 
     void UpdatePlayer();
 
-    void startEmitter(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction);
-    void spawnParticle(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction);
+    void startEmitter(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction, std::pair<float, float> scale = { 1,1 }, const Math::Color* color = nullptr);
+    void spawnParticle(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction, const S_Emitter& emitter);
     void UpdateParticle();
     void UpdateEmitter();
 

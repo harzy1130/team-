@@ -355,6 +355,9 @@ struct S_Emitter
 	int handle;
 	Math::Vector2 pos;
 	Math::Vector2 displacePos;
+	std::pair<float, float> renderScale = { 1,1 };
+	bool hasColor = false;
+	Math::Color color = { 1,1,1,1 };
 	//åoâﬂéûä‘
 	int elapsedTime;
 	//ê∂ê¨ä‘äuéûä‘
@@ -384,6 +387,7 @@ struct S_Particle
 	float angleSpeed;
 	float scale;
 	float randomScale;
+	std::pair<float, float> renderScale = { 1,1 };
 	float alpha;
 	float lifeSpan;
 	bool IsActive;

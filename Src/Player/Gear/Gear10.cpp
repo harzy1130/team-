@@ -10,7 +10,7 @@ void C_Gear10::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_radius = a_pPlayer->GetMAXHP();
 	m_damage = a_pPlayer->GetHPRegene() * 2 + 1;
 	m_tick = m_baseTick;
-	m_sunFireAura.Init(a_pPlayer,a_pPlayer->GetHitClass(),a_pUIManager, m_radius, m_damage, m_tick);
+	m_sunFireAura.Init(a_pPlayer, a_pPlayer->GetHitClass(), a_pUIManager, m_radius, m_damage, m_tick, SunFireAuraOwner::Player);
 	m_bHavePassiveCD = false;
 	m_bWaitPassiveTimer = false;
 	m_bPassiveOnly = true;

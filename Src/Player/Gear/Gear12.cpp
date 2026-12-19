@@ -108,7 +108,7 @@ float C_Gear12::CalcThrowAngle(float a_destPosX, float dir) const
 void C_Gear12::CauseThrowBottle(float a_range, float a_time, float a_gravity, float a_speed, float a_throwAngle)
 {
 	unique_ptr<C_Bottle> bottle = std::make_unique<C_Bottle>();
-	bottle->Init(m_pPlayer->GetCameraClass(), m_pPlayer, m_pPlayer->GetHitClass(), { m_pPlayer->GetPos().x + (m_pPlayer->GetRect().right * GetDir()), m_pPlayer->GetPos().y }, a_range, a_time, a_gravity, a_speed * GetDir(), a_throwAngle);
+	bottle->Init(m_pPlayer->GetCameraClass(), m_pPlayer, m_pPlayer->GetHitClass(), { m_pPlayer->GetPos().x + (m_pPlayer->GetRect().right * GetDir()), m_pPlayer->GetPos().y }, a_range, a_time, a_gravity, a_speed * GetDir(), a_throwAngle,BottleOwner::Player);
 	m_bottle.push_back(std::move(bottle));
 }
 

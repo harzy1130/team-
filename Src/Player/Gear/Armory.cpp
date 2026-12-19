@@ -284,6 +284,14 @@ void C_Armory::ReflectGear()
 {
 	//ƒMƒA‚Ì‘•”õ
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
+
+		//‘•”õ‚ª“¯‚¶‚È‚çˆ—‚ğ”ò‚Î‚·
+		auto& gear = *m_pPlayer->GetGear(i);
+		if (gear && gear->GetGearNumber() == m_playerGear[i].index)
+		{
+			continue;
+		}
+
 		switch (m_playerGear[i].index)
 		{
 		case 0:

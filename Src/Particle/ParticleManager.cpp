@@ -36,6 +36,7 @@ void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_Playe
 	m_lightningTex.Load(path + "lightning.png");
 	m_rockTex.Load(path + "rock.png");
 	m_auraTex.Load(path + "aura.png");
+	m_bubbleTex.Load(path + "bubble.png");
 
 	LoadConfig();
 
@@ -109,6 +110,7 @@ void C_ParticleManager::Release()
 	m_lightningTex.Release();
 	m_rockTex.Release();
 	m_auraTex.Release();
+	m_bubbleTex.Release();
 }
 
 void C_ParticleManager::ClearParticle()
@@ -118,16 +120,43 @@ void C_ParticleManager::ClearParticle()
 	m_playedTypes.clear();
 }
 
+void C_ParticleManager::ClearByHandle(int a_handle)
+{
+	m_particles.erase(
+		std::remove_if(m_particles.begin(), m_particles.end(),
+			[a_handle](const S_Particle& p)
+			{
+				return p.handle == a_handle;
+			}),
+		m_particles.end());
+
+	m_emitter.erase(
+		std::remove_if(m_emitter.begin(), m_emitter.end(),
+			[a_handle](const S_Emitter& e)
+			{
+				return e.handle == a_handle;
+			}),
+		m_emitter.end());
+
+	m_playedTypes.erase(
+		std::remove_if(m_playedTypes.begin(), m_playedTypes.end(),
+			[a_handle](const std::pair<ParticleType, int>& p)
+			{
+				return p.second == a_handle;
+			}),
+		m_playedTypes.end());
+}
+
 void C_ParticleManager::ResetBossParticle(int a_handle)
 {
-	UpdateEmitterRequest(ParticleType::dushChargeStance, a_handle, false, { 0,0 }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::meteorStrikeTrail, a_handle, false, { 0,0 }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::meteorStrikeSmoke, a_handle, false, { 0,0 }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::deadBoss, a_handle, false, { 0,0 }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::meteorStrikeFall, a_handle, false, { 0,0 }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::meteorStrikeFallShok, a_handle, false, { 0,0 }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::surfingTrail, a_handle, false, { 0,0 }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::puddle, a_handle, false, { 0,0 }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::dushChargeStance, a_handle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::meteorStrikeTrail, a_handle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::meteorStrikeSmoke, a_handle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::deadBoss, a_handle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::meteorStrikeFall, a_handle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::meteorStrikeFallShok, a_handle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::surfingTrail, a_handle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::puddle, a_handle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 }
 
 void C_ParticleManager::UpdatePortal()
@@ -142,19 +171,19 @@ void C_ParticleManager::UpdatePortal()
 		{
 			portal.isActive = m_pGame->GetUnlockStage(portal.stageNum);
 			portal.drawPos = portal.pos - m_pCamera->GetPos();
-			UpdateEmitterRequest(ParticleType::portalGrain, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0);
-			UpdateEmitterRequest(ParticleType::grow, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0);
-			UpdateEmitterRequest(ParticleType::portal1, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0);
-			UpdateEmitterRequest(ParticleType::portal2, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0);
+			UpdateEmitterRequest(ParticleType::portalGrain, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+			UpdateEmitterRequest(ParticleType::grow, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+			UpdateEmitterRequest(ParticleType::portal1, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+			UpdateEmitterRequest(ParticleType::portal2, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 		}
 		else if (inGame)
 		{
 			portal.isActive = m_pGame->GetClearStage(portal.stageNum);
 			portal.drawPos = portal.pos - m_pCamera->GetPos();
-			UpdateEmitterRequest(ParticleType::portalGrain, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0);
-			UpdateEmitterRequest(ParticleType::grow, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0);
-			UpdateEmitterRequest(ParticleType::portal1, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0);
-			UpdateEmitterRequest(ParticleType::portal2, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0);
+			UpdateEmitterRequest(ParticleType::portalGrain, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+			UpdateEmitterRequest(ParticleType::grow, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+			UpdateEmitterRequest(ParticleType::portal1, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+			UpdateEmitterRequest(ParticleType::portal2, portal.handle, portal.isActive, portal.pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 		}
 
 		if (!portal.isActive)continue;
@@ -223,6 +252,7 @@ void C_ParticleManager::LoadConfig()
 		else if (vec[1] == "lightning")tex = &m_lightningTex;
 		else if (vec[1] == "rock")tex = &m_rockTex;
 		else if (vec[1] == "aura")tex = &m_auraTex;
+		else if (vec[1] == "bubble")tex = &m_bubbleTex;
 
 		BlendMode blend = BlendMode::Alpha;
 		if (vec[2] == "Alpha")blend = BlendMode::Alpha;
@@ -300,39 +330,38 @@ void C_ParticleManager::UpdatePlayer()
 	//着地のときのパーティクル
 	if (m_pGame->GetGameState() == GameState::Game)
 	{
-		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
-		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
-
-		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
-		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
+		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection(), make_pair(1.0f, 1.0f), nullptr);
+		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 	}
 	if (m_pGame->GetGameState() == GameState::Select)
 	{
-		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, GetPlayerDirection());
-		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
+		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, GetPlayerDirection(), make_pair(1.0f, 1.0f), nullptr);
+		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 
-		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, false, { 0,0 }, { 0,0 }, GetPlayerDirection());
-		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, false, { 0,0 }, { 0,0 }, 0);
+		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, false, { 0,0 }, { 0,0 }, GetPlayerDirection(), make_pair(1.0f, 1.0f), nullptr);
+		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, false, { 0,0 }, { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 	}
 
 	//UpdateEmitterRequest(ParticleType::feel, m_playerHandle, true, m_pPlayer->GetPos(), {0,0}, -GetPlayerDirection());
 
-	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, m_pPlayer->GetPos(), { 0,0 }, -GetPlayerDirection());
-	UpdateEmitterRequest(ParticleType::dead, m_playerHandle, dead, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, m_pPlayer->GetPos(), { 0,0 }, -GetPlayerDirection(), make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::dead, m_playerHandle, dead, m_pPlayer->GetPos(), { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 
-	UpdateEmitterRequest(ParticleType::atkUp, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::atkUp2, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::atkUp, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::atkUp2, m_playerHandle, AtkUp, m_pPlayer->GetPos(), { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 
 	//UpdateEmitterRequest(ParticleType::defUp1, m_playerHandle, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 	//UpdateEmitterRequest(ParticleType::defUp2, m_playerHandle, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::poison, m_playerHandle, poisning, m_pPlayer->GetPos(), { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::poison2, m_playerHandle, poisning, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::poison, m_playerHandle, poisning, m_pPlayer->GetPos(), { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
+	UpdateEmitterRequest(ParticleType::poison2, m_playerHandle, poisning, m_pPlayer->GetPos(), { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 
 	//UpdateEmitterRequest(ParticleType::heal, m_playerHandle, debug, m_pPlayer->GetPos(), { 0,0 }, 0);
 	//UpdateEmitterRequest(ParticleType::heal2, m_playerHandle, debug, { 0,0 }, { 0,0 }, 0);
 	//UpdateEmitterRequest(ParticleType::heal3, m_playerHandle, debug, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::burn, m_playerHandle, burn, m_pPlayer->GetPos(), { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::burn, m_playerHandle, burn, m_pPlayer->GetPos(), { 0,0 }, 0, make_pair(1.0f, 1.0f), nullptr);
 
 	//UpdateEmitterRequest(ParticleType::atkDown, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
 	//UpdateEmitterRequest(ParticleType::atkDown2, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
@@ -357,7 +386,7 @@ void C_ParticleManager::UpdatePlayer()
 
 }
 
-void C_ParticleManager::startEmitter(ParticleType a_type, int handle, Math::Vector2 a_pos, float direction)
+void C_ParticleManager::startEmitter(ParticleType a_type, int handle, Math::Vector2 a_pos, float direction, std::pair<float, float> scale, const Math::Color* color)
 {
 	const auto* config = GetConfig(a_type);
 	if (config == nullptr)return;
@@ -373,10 +402,13 @@ void C_ParticleManager::startEmitter(ParticleType a_type, int handle, Math::Vect
 	emitter.IsRepeat = config->IsRepeat;
 	emitter.IsFollow = config->IsFollow;
 	emitter.displacePos = { 0,0 };
+	emitter.renderScale = scale;
+	emitter.hasColor = color != nullptr;
+	if (color) emitter.color = *color;
 	m_emitter.push_back(emitter);
 }
 
-void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction)
+void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::Vector2 a_pos, float direction, const S_Emitter& emitter)
 {
 	const auto* config = GetConfig(a_type);
 	if (config == nullptr)return;
@@ -392,6 +424,8 @@ void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::V
 	S_Particle particle;
 	particle.type = a_type;
 	particle.handle = a_handle;
+	particle.renderScale = emitter.renderScale;
+	particle.color = emitter.hasColor ? emitter.color : config->color;
 	particle.pos = { a_pos.x + randomOffsetX,   a_pos.y + randomOffsetY };
 	particle.BasePos = particle.pos;
 	particle.move = { speed * cos(ToRadians(angle)),speed * sin(ToRadians(angle)) + randomOffsetRiseSpeed };
@@ -450,7 +484,7 @@ void C_ParticleManager::UpdateEmitter()
 		{
 			for (int i = 0;i < config->generateNum;i++)
 			{
-				spawnParticle(emitter.type, emitter.handle, emitter.pos, emitter.sourceAngle);
+				spawnParticle(emitter.type, emitter.handle, emitter.pos, emitter.sourceAngle, emitter);
 			}
 			emitter.generateIntervalTime = config->generateInterval;
 		}
@@ -508,7 +542,7 @@ void C_ParticleManager::RebuildPortal()
 	}
 }
 
-void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction)
+void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, bool IsRequested, Math::Vector2 a_pos, Math::Vector2 a_move, float direction, std::pair<float, float> a_scale, const Math::Color* a_color)
 {
 	const auto config = GetConfig(a_type);
 	if (config == nullptr)return;
@@ -522,6 +556,9 @@ void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, 
 		{
 			if (emitter.type == a_type && emitter.handle == a_handle)
 			{
+				emitter.renderScale = a_scale;
+				emitter.hasColor = a_color != nullptr;
+				if (a_color) emitter.color = *a_color;
 				emitter.displacePos = a_pos - emitter.pos;
 				if (config->IsFollow)emitter.pos = a_pos;
 				emitter.sourceAngle = direction;
@@ -547,7 +584,7 @@ void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, 
 					}
 				}
 			}
-			if (!IsPlaying(a_type, a_handle))startEmitter(a_type, a_handle, a_pos, direction);
+			if (!IsPlaying(a_type, a_handle))startEmitter(a_type, a_handle, a_pos, direction, a_scale, a_color);
 		}
 		//繰り返しなしのとき
 		//再生済みリストm_playedTypesになければエミッターを作り記録する
@@ -555,7 +592,7 @@ void C_ParticleManager::UpdateEmitterRequest(ParticleType a_type, int a_handle, 
 		{
 			if (std::find(m_playedTypes.begin(), m_playedTypes.end(), m_playedType) == m_playedTypes.end())
 			{
-				startEmitter(a_type, a_handle, a_pos, direction);
+				startEmitter(a_type, a_handle, a_pos, direction, a_scale, a_color);
 				m_playedTypes.push_back(m_playedType);
 			}
 		}
@@ -689,8 +726,8 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	if (config == nullptr)return;
 
 	Math::Vector2 draw = (particle.pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
-	float alpha = config->color.A() * particle.alpha;
-	Math::Color color = { config->color.R(),config->color.G(),config->color.B(),alpha };
+	float alpha = particle.color.A() * particle.alpha;
+	Math::Color color = { particle.color.R(),particle.color.G(),particle.color.B(),alpha };
 	Math::Rectangle rect = config->rect;
 	if (particle.type == ParticleType::dust)if (particle.data == 0)return;
 	if (particle.type == ParticleType::dust)rect = { CHIP_SIZE * particle.data,0,particle.size.first,particle.size.second };
@@ -699,7 +736,7 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	Math::Matrix tMat;
 	Math::Matrix mat;
 
-	sMat = Math::Matrix::CreateScale(particle.scale * config->scale.x * m_pCamera->GetZoomSize(), particle.scale * config->scale.y * m_pCamera->GetZoomSize(), 1);
+	sMat = Math::Matrix::CreateScale(particle.scale * config->scale.x * particle.renderScale.first * m_pCamera->GetZoomSize(), particle.scale * config->scale.y * particle.renderScale.second * m_pCamera->GetZoomSize(), 1);
 	if (config->rotate)rMat = Math::Matrix::CreateRotationZ(ToRadians(particle.angle));
 	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
 	if (config->rotate)mat = sMat * rMat * tMat;
