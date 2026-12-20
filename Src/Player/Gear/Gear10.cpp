@@ -17,6 +17,11 @@ void C_Gear10::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_bUseGearCnt = true;
 }
 
+void C_Gear10::ResetStage()
+{
+	m_sunFireAura.Release();
+}
+
 void C_Gear10::WhilePassiveGear()
 {
 	m_bWhilePassive = true;

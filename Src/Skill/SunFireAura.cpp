@@ -11,7 +11,7 @@ void C_SunFireAura::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIMa
 {
 	m_pParent = a_pParent;
 	m_owner = a_owner;
-	m_particleColor = a_owner == SunFireAuraOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 1.0f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
+	m_particleColor = a_owner == SunFireAuraOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 0.65f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
 	m_pHit = a_pHit;
 	m_pUIManager = a_pUIManager;
 	m_radius = a_radius;

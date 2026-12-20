@@ -10,6 +10,7 @@ public:
 
 	static constexpr int Number = 10;
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager) override;
+	void ResetStage()override;
 	void DrawBackLayer() override {m_sunFireAura.Draw();}
 	void WhilePassiveGear() override;
 
