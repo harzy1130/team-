@@ -14,8 +14,10 @@ void Scene::Draw2D()
 		m_map.Draw();
 		m_ui.DrawAoE();
 		m_particle.MiddleDrawParticle();
+		m_player.DrawBackLayer();
 		if (inGame)
 		{
+			
 			m_bossManager.Draw();
 			m_enemies.Draw();
             m_event.Draw();

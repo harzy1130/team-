@@ -28,12 +28,12 @@ void C_Gear2::OncePassiveGear()
 void C_Gear2::WhilePassiveGear()
 {
 	if (m_bWhilePassive) {
-		m_status.def = m_defBonus;
+		m_bounusStatus.def = m_defBonus;
 	}
 }
 
 void C_Gear2::EndPassiveGear()
 {
-	m_status.def = 0;
+	m_bounusStatus.def = 0;
 	C_GearBase::EndPassiveGear();
 }

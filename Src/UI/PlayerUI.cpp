@@ -233,6 +233,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	SHADER.m_spriteShader.SetMatrix(mat);
 	SHADER.m_spriteShader.DrawTex(&m_playerSkillCDTex, 0, 0, &Math::Rectangle(0, 0, cdRect.width, cdRect.height * gearCDGaugeRatio), &Math::Color(1.0f, 1.0f, 1.0f, 0.4f));
 	//CDタイマー(数字)の描画
+	if (effectTimeNum > 0) goto EndCDNum;
 	if (cdNum > 1 && cdNum < 10) {
 		m_pUIManager->CreateNumberUI(cdNum, a_pos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
@@ -240,6 +241,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	{
 		m_pUIManager->CreateNumberUI(cdNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
+EndCDNum:;
 	//アクティブタイマー(数字)の描画
 	if (effectTimeNum > 1 && effectTimeNum < 10)
 	{

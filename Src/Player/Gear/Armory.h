@@ -9,8 +9,9 @@
 #include"Gear5.h"
 #include"Gear6.h"
 #include"Gear10.h"
+#include"Gear11.h"
 #include"Gear12.h"
-
+// ‘•”õ‚ğ’Ç‰Á‚·‚é‚Æ‚«‚ÍCreateGearExplanationUI‚ÆReflectGearŠÖ”‚É’Ç‰Á‚·‚é‚±‚Æ
 enum E_MouseMode
 {
 	Normal=-1,

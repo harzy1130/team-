@@ -32,8 +32,8 @@ void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_U
 	m_atkSpeed = 1.2;
 	//装備ステータス
 	CalcGearStatus();
-	m_status = m_playerStatus + m_gearStatus;
-	m_Hp = m_status.maxHp;
+	m_totalStatus = m_playerStatus + m_gearStatus;
+	m_Hp = m_totalStatus.maxHp;
 	//通常攻撃
 	InitAtk();
 	InitDef();
@@ -92,10 +92,6 @@ void C_Player1::Draw()
 {
 	
 	if (!m_bAlive)return;
-	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
-	{
-		if (m_pGear[i]) m_pGear[i]->DrawBackLayer();
-	}
 	//if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
 	//カメラ座標修正
 	SHADER.m_spriteShader.SetMatrix(m_mat);

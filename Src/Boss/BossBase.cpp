@@ -48,14 +48,16 @@ void C_BossBase::MapCollision()
 void C_BossBase::Draw()
 {
 	if (!m_bAlive)return;
-	if (m_invincibleFrames > 0 && (m_invincibleFrames / 4) % 2 == 0) return;
+	Math::Color color = { 1,1,1,1 };
+	if (m_invincibleFrames > 0)color = { 0.5, 0.3, 0.3, 1 };
+
 	m_mat = CalcDrawMatrix();
 	if (m_textureArray.empty())
 	{
 		// 既存のボス・部位は従来の横並び画像をそのまま使用する。
 		SHADER.m_spriteShader.SetMatrix(m_mat);
-		SHADER.m_spriteShader.DrawTex(&m_texture,
-			Math::Rectangle(m_texWidth * m_animationFrame, 0, m_texWidth, m_texHeight), 1.0f);
+		SHADER.m_spriteShader.DrawTex(&m_texture, 0,0,
+			&Math::Rectangle(m_texWidth * m_animationFrame, 0, m_texWidth, m_texHeight), &color);
 	}
 	else
 	{
@@ -67,7 +69,7 @@ void C_BossBase::Draw()
 		{
 			const int frame = m_animationFrame >= 0 && m_animationFrame < static_cast<int>(frames.size())
 				? m_animationFrame : 0;
-			DrawTexFromTex(frames[frame].get(), m_mat);
+			DrawTexFromTex(frames[frame].get(), m_mat, color);
 		}
 	}
 	//DrawHitBox();
@@ -188,7 +190,7 @@ bool C_BossBase::TakeDamage(int a_damage)
 	if (!m_bAlive || a_damage <= 0 /* || m_invincibleFrames > 0*/)return false;
 	SetHp(m_hp - std::min(a_damage, m_hp));
 	if (!m_bAlive)return true;
-	m_invincibleFrames = 30;
+	m_invincibleFrames = 5;
 	return true;
 }
 

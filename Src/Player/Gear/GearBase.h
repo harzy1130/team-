@@ -74,6 +74,7 @@ public:
 	virtual bool GetPassiveOnly()final { return m_bPassiveOnly; }
 
 	virtual S_Status GetGearStatus()final { return m_status; }
+	virtual S_Status GetGearBonusStatus()final { return m_bounusStatus; }
 	virtual int GetGearNumber()final { return m_gearNumber; }
 	virtual int GetGearCnt()final { return m_gearCnt; }
 	virtual bool GetUseGearCnt()final { return m_bUseGearCnt; }
@@ -88,6 +89,7 @@ protected:
 
 	//装備が持つ増加ステータス
 	S_Status m_status;
+	S_Status m_bounusStatus;				//装備が持つ増加ステータスのうち、装備効果で一時的に増加するステータス
 	int m_gearNumber;
 	int m_gearCnt = 0;						//装備が持つ固有のカウンター
 	bool m_bUseGearCnt = false;				//装備が持つ固有のカウンターを使用する場合にTrueにすることでUIに表示されるようになる。
