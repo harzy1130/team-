@@ -31,7 +31,7 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_playerStatus.increasedASP = 0;
 	m_playerStatus.effectResistance = 0;
 	m_playerStatus.dropRateBoostP = 0;
-	m_status = { 0,0,0,0,0,0,0,0,0,0,0,0 };
+	m_totalStatus = { 0,0,0,0,0,0,0,0,0,0,0,0 };
 	m_gearStatus = { 0,0,0,0,0,0,0,0,0,0,0,0 };
 	//クラスポイント
 	SetHitClass(a_pHit);
@@ -103,8 +103,6 @@ void C_PlayerBase::Draw()
 
 void C_PlayerBase::GearUpdate()
 {
-	m_gearStatus = { 0,0,0,0,0,0,0,0 };
-
 	// Q・E の発動を先に確定し、分身の着地・消滅フレームがスロット順に依存しないようにする。
 	if (m_pGear[0] && (GetAsyncKeyState('Q') & 0x8000)) m_pGear[0]->OpeningActiveGear();
 	if (m_pGear[1] && (GetAsyncKeyState('E') & 0x8000)) m_pGear[1]->OpeningActiveGear();
@@ -185,7 +183,7 @@ void C_PlayerBase::HPRegeneCalc()
 	}
 	if (m_HPRegeneCD > 0)return;
 
-	m_hpRegeneBuffer += m_status.hpRegene;
+	m_hpRegeneBuffer += m_totalStatus.hpRegene;
 	if(m_hpRegeneBuffer >= 1.0f)
 	{
 		Heal((int)m_hpRegeneBuffer);
@@ -198,7 +196,7 @@ void C_PlayerBase::HPRegeneCalc()
 //クリティカルかどうか判定
 bool C_PlayerBase::isCritical()
 {
-	if (rand() % 100 + 1 <= m_status.crtRate) {
+	if (rand() % 100 + 1 <= m_totalStatus.crtRate) {
 		return true;
 	}
 	else
@@ -210,12 +208,12 @@ bool C_PlayerBase::isCritical()
 //クリティカル
 float C_PlayerBase::CrtDmgCalc()
 {
-	if (rand() % 100 + 1 <= m_status.crtRate) {
-		return m_status.atk * (m_status.crtDmgP / 100);
+	if (rand() % 100 + 1 <= m_totalStatus.crtRate) {
+		return m_totalStatus.atk * (m_totalStatus.crtDmgP / 100);
 	}
 	else
 	{
-		return m_status.atk;
+		return m_totalStatus.atk;
 	}
 }
 
@@ -224,9 +222,9 @@ float C_PlayerBase::DmageCalc(bool a_isCritical)
 {
 	if (a_isCritical)
 	{
-		return m_status.atk* (m_status.crtDmgP / 100);
+		return m_totalStatus.atk* (m_totalStatus.crtDmgP / 100);
 	}
-	return m_status.atk;
+	return m_totalStatus.atk;
 }
 
 //装備のポインタをセットする関数
@@ -254,7 +252,7 @@ float C_PlayerBase::MoveSpeedCalc(float a_speed, float a_MS)
 //攻撃速度計算
 float C_PlayerBase::AtkSpeedCalc()
 {
-	return 60/(m_atkSpeed + m_atkSpeed * m_status.increasedASP/100);
+	return 60/(m_atkSpeed + m_atkSpeed * m_totalStatus.increasedASP/100);
 }
 
 //キー操作
@@ -477,12 +475,13 @@ void C_PlayerBase::StatusUpdate()
 	m_playerStatus.maxHp = m_baseHp + (m_Level - 1) * m_LevelUpHp;
 	m_playerStatus.atk = m_baseAtk + (m_Level - 1) * m_LevelUpAtk;
 	m_playerStatus.def = m_baseDef + (m_Level - 1) * m_LevelUpDef;
-	m_status = m_playerStatus + m_gearStatus;
+	m_baseStatus = m_playerStatus + m_gearStatus;
+	m_totalStatus = m_baseStatus + m_gearBonusStatus;
 	//HPリジェネ
 	HPRegeneCalc();
 
-	m_status.atk *= m_effect.GetAtkRatio();
-	m_status.def *= m_effect.GetDefRatio();
+	m_totalStatus.atk *= m_effect.GetAtkRatio();
+	m_totalStatus.def *= m_effect.GetDefRatio();
 	
 }
 
@@ -494,6 +493,14 @@ void C_PlayerBase::CalcGearStatus()
 		if (m_pGear[i] != nullptr)
 		{
 			m_gearStatus += m_pGear[i]->GetGearStatus();
+		}
+	}
+	m_gearBonusStatus = { 0,0,0,0,0,0,0,0 };
+	for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
+	{
+		if (m_pGear[i] != nullptr)
+		{
+			m_gearBonusStatus += m_pGear[i]->GetGearBonusStatus();
 		}
 	}
 }
@@ -512,7 +519,7 @@ void C_PlayerBase::MoveUpDate()
 
 bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower, bool a_trueDmg)
 {
-	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_status.def)) return false;
+	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_totalStatus.def)) return false;
     if (IsDashing())
     {
         // 既存の無敵やパリィを除き、1回の Dash につき一度だけ直接開始する。
@@ -538,11 +545,11 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 	//ガード時ダメージを軽減
 	if (m_bDef)
 	{
-		damage = a_trueDmg ? rawDamage : DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f) / 2.0f;
+		damage = a_trueDmg ? rawDamage : DefCalc(rawDamage, std::max(0.0f, m_totalStatus.def), 0.0f) / 2.0f;
 	}
 	else
 	{
-		damage = a_trueDmg ? rawDamage : DefCalc(rawDamage, std::max(0.0f, m_status.def), 0.0f);
+		damage = a_trueDmg ? rawDamage : DefCalc(rawDamage, std::max(0.0f, m_totalStatus.def), 0.0f);
 	}
 	m_Hp = std::max(0, m_Hp - (int)damage);
 	const int actualDamage = oldHp - m_Hp;
@@ -588,8 +595,8 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 bool C_PlayerBase::Heal(float a_heal)
 {
 	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(a_heal) || !(a_heal > 0)) return false;
-	m_Hp = std::min(m_status.maxHp, m_Hp + (int)a_heal);
-	if(m_Hp == m_status.maxHp)
+	m_Hp = std::min(m_totalStatus.maxHp, m_Hp + (int)a_heal);
+	if(m_Hp == m_totalStatus.maxHp)
 	{
 		return true;
 	}

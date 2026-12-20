@@ -31,6 +31,7 @@ public:
 
 	virtual void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor*a_pCursor, C_UIManager* a_pUIManager);
 	virtual void Update();
+	virtual void DrawBackLayer() { for (int i = 0; i < PLAYER_GEAR_NUM; ++i) { if (m_pGear[i] != nullptr) { m_pGear[i]->DrawBackLayer(); } } };
 	virtual void Draw();
 	//装備関係
 	virtual void GearUpdate();
@@ -65,19 +66,24 @@ public:
 	virtual S_HitRect GetHitRect()final { return m_bHitRect; }
 	//基本ステータス
 	virtual float GetHP()final { return m_Hp; }
-	virtual float GetMAXHP()final { return m_status.maxHp; }
-	virtual float GetDEF()final { return m_status.def; }
-	virtual float GetATK()final { return m_status.atk; }
+	virtual float GetMAXHP()final { return m_totalStatus.maxHp; }
+	virtual float GetDEF()final { return m_totalStatus.def; }
+	virtual float GetATK()final { return m_totalStatus.atk; }
 	virtual float GetAS()final { return m_atkSpeed; }
-	virtual float GetCalcAS()final { return m_atkSpeed * (1 + m_status.increasedASP / 100.0f); }
-	virtual float GetCalcMS()final { return m_status.msUP; }
-	virtual float GetHPRegene()final { return m_status.hpRegene; }
+	virtual float GetCalcAS()final { return m_atkSpeed * (1 + m_totalStatus.increasedASP / 100.0f); }
+	virtual float GetCalcMS()final { return m_totalStatus.msUP; }
+	virtual float GetHPRegene()final { return m_totalStatus.hpRegene; }
 	//特殊ステータス
-	virtual float GetLifStl()final { return m_status.lifStl; }
-	virtual float GetMS()final { return m_status.msUP; }
-	virtual float GetCrtDmg()final { return m_status.crtDmgP; }
-	virtual float GetCrtRate()final { return m_status.crtRate; }
-	virtual float GetSkillHaste()final { return m_status.skillHaste; }
+	virtual float GetLifStl()final { return m_totalStatus.lifStl; }
+	virtual float GetMS()final { return m_totalStatus.msUP; }
+	virtual float GetCrtDmg()final { return m_totalStatus.crtDmgP; }
+	virtual float GetCrtRate()final { return m_totalStatus.crtRate; }
+	virtual float GetSkillHaste()final { return m_totalStatus.skillHaste; }
+
+	S_Status GetTotalStatus() { return m_totalStatus; }
+	S_Status GetGearStatus() { return m_gearStatus; }
+	S_Status GetGearBonusStatus() { return m_gearBonusStatus; }
+	S_Status GetBaseStatus() { return m_baseStatus; }
 	//攻撃関係
 	virtual bool GetAtkFlg()final { return m_bAtk; }
 	//スキル関係
@@ -116,22 +122,22 @@ public:
 
 	//基本ステータス
 	virtual void SetHP(float a_HP)final { m_Hp = a_HP; }
-	virtual void SetMAXHP(float a_MAXHP)final { m_status.maxHp = a_MAXHP; }
-	virtual void SetDEF(float a_DEF)final { m_status.def = a_DEF; }
-	virtual void SetATK(float a_ATK)final { m_status.atk = a_ATK; }
+	virtual void SetMAXHP(float a_MAXHP)final { m_totalStatus.maxHp = a_MAXHP; }
+	virtual void SetDEF(float a_DEF)final { m_totalStatus.def = a_DEF; }
+	virtual void SetATK(float a_ATK)final { m_totalStatus.atk = a_ATK; }
 	virtual void SetAS(float a_AS)final { m_atkSpeed = a_AS; }
 	//特殊ステータス
-	virtual void SetLifStl(float a_LS)final { m_status.lifStl = a_LS; }
-	virtual void SetMS(float a_MS)final { m_status.msUP = a_MS; }
-	virtual void SetHPRegene(float a_HPR)final { m_status.hpRegene = a_HPR; }
-	virtual void SetCrtDmg(float a_CD)final { m_status.crtDmgP = a_CD; }
-	virtual void SetCrtRate(float a_CR)final { m_status.crtRate = a_CR; }
+	virtual void SetLifStl(float a_LS)final { m_totalStatus.lifStl = a_LS; }
+	virtual void SetMS(float a_MS)final { m_totalStatus.msUP = a_MS; }
+	virtual void SetHPRegene(float a_HPR)final { m_totalStatus.hpRegene = a_HPR; }
+	virtual void SetCrtDmg(float a_CD)final { m_totalStatus.crtDmgP = a_CD; }
+	virtual void SetCrtRate(float a_CR)final { m_totalStatus.crtRate = a_CR; }
 	//計算関数(クリティカル、攻撃関係)
 	virtual bool isCritical()final;
 	virtual float CrtDmgCalc()final;
 	virtual float DmageCalc(bool a_isCritical)final;
 	//スキルのクールタイム計算
-	virtual float CalcSkillHaste(float a_CDMax)final { return a_CDMax * (100.0f / (100.0f + m_status.skillHaste)); }
+	virtual float CalcSkillHaste(float a_CDMax)final { return a_CDMax * (100.0f / (100.0f + m_totalStatus.skillHaste)); }
 	//装備のポインタをセットする関数
 	virtual void SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGear)final;
 
@@ -173,9 +179,11 @@ protected:
 	int m_ExpUp = 30;
 	int m_Hp;		//現在体力
 	float m_atkSpeed;//攻撃速度
-	S_Status m_playerStatus;
-	S_Status m_gearStatus;
-	S_Status m_status;
+	S_Status m_playerStatus;		//プレイヤー本体ステータス
+	S_Status m_gearStatus;			//装備が持つ基本ステータス
+	S_Status m_gearBonusStatus;		//装備効果で一時的に増加するステータス
+	S_Status m_baseStatus;			//m_gearBonusStatusを除いた、プレイヤー本体ステータスと装備が持つ基本ステータスを合計したステータス
+	S_Status m_totalStatus;				//装備が持つ増加ステータスを含めたプレイヤーの最終ステータス
 
 	//基礎ステータス(1レベル時のステータス)
 	int m_baseHp=100;
