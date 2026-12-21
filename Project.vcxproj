@@ -185,6 +185,7 @@
     <ClInclude Include="Src\Player\Gear\Gear10.h" />
     <ClInclude Include="Src\Player\Gear\Gear11.h" />
     <ClInclude Include="Src\Player\Gear\Gear12.h" />
+    <ClInclude Include="Src\Player\Gear\Gear13.h" />
     <ClInclude Include="Src\Player\Gear\Gear2.h" />
     <ClInclude Include="Src\Player\Gear\Gear3.h" />
     <ClInclude Include="Src\Player\Gear\Gear4.h" />
@@ -207,6 +208,7 @@
     <ClInclude Include="Src\Player\Player1.h" />
     <ClInclude Include="Src\Player\PlayerClone.h" />
     <ClInclude Include="Src\Player\PlayerBase.h" />
+    <ClInclude Include="Src\Skill\Barrier.h" />
     <ClInclude Include="Src\Skill\BossNormalAttack.h" />
     <ClInclude Include="Src\Skill\DashSkill.h" />
     <ClInclude Include="Src\Skill\SkillBase.h" />
@@ -268,6 +270,7 @@
     <ClCompile Include="Src\Player\Gear\Gear10.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear11.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear12.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear13.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear2.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear3.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear4.cpp" />
@@ -287,6 +290,7 @@
     <ClCompile Include="Src\Player\Player1.cpp" />
     <ClCompile Include="Src\Player\PlayerClone.cpp" />
     <ClCompile Include="Src\Player\PlayerBase.cpp" />
+    <ClCompile Include="Src\Skill\Barrier.cpp" />
     <ClCompile Include="Src\Skill\BossNormalAttack.cpp" />
     <ClCompile Include="Src\Skill\DashSkill.cpp" />
     <ClCompile Include="Src\Skill\SkillBase.cpp" />

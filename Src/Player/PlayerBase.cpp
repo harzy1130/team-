@@ -145,6 +145,16 @@ void C_PlayerBase::GearOnHitEnemy(EnemyBase* a_pEnemy)
 	m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
 }
 
+bool C_PlayerBase::TryBlockHitWithGear()
+{
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
+	{
+		if (m_pGear[i] == nullptr)continue;
+		if (m_pGear[i]->TryBlockIncomingHit())return true;
+	}
+	return false;
+}
+
 void C_PlayerBase::ResetGearStage()
 {
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
@@ -531,6 +541,10 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
         }
         return false; // HP・ノックバック・毒針の中毒処理へ進めない。
     }
+
+	//trueだったらダメージくらわない
+	if (TryBlockHitWithGear())return false;
+
 	//if (m_bParry) { PlayerParry(a_pHit); m_damageInvincibleFrames = 30; return true; }
  	if(m_damageInvincibleFrames > 0)
 	{

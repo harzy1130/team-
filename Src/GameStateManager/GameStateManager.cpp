@@ -526,7 +526,7 @@ void C_GameStateManager::DebugKey()
 			m_pMap->Load();
 			m_pMap->Create();
 
-			m_pBossManager->AddBoss(5);
+			m_pBossManager->AddBoss(6);
 
 			m_pPlayer->ResetGearStage();
 			m_particle.RebuildPortal();

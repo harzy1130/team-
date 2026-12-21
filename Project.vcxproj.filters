@@ -363,6 +363,12 @@
     <ClInclude Include="Src\Player\Gear\Gear11.h">
       <Filter>Src\Player\Gear</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Skill\Barrier.h">
+      <Filter>Src\Skill</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Player\Gear\Gear13.h">
+      <Filter>Src\Player\Gear</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -591,6 +597,12 @@
       <Filter>Src\Player\Gear</Filter>
     </ClCompile>
     <ClCompile Include="Src\Player\Gear\Gear11.cpp">
+      <Filter>Src\Player\Gear</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Skill\Barrier.cpp">
+      <Filter>Src\Skill</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Player\Gear\Gear13.cpp">
       <Filter>Src\Player\Gear</Filter>
     </ClCompile>
   </ItemGroup>
