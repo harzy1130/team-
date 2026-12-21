@@ -1,7 +1,7 @@
 #pragma once
 #include "BossBase.h"
 #include "SE/SE.h"
-#include "Skill/SunFireAura.h"
+#include "Skill/Barrier.h"
 #include "Skill/BossNormalAttack.h"
 
 class C_ParticleManager;
@@ -16,7 +16,7 @@ public:
 	void Move()override;
 	void Draw()override;
 	void IfHitPlayer(C_PlayerBase* a_pPlayer)override;
-
+	bool TryBlockIncomingHit()override;
 private:
 	void StartWalk();
 	void Walk();
@@ -24,16 +24,24 @@ private:
 	void StartNormalAttack();
 	void NormalAttack();
 
-	const float m_attackRange = CHIP_SIZE * 3.5;
-	C_ParticleManager& m_particle;
-	int m_moveCnt = 0;
+	void startBarrier();
+	void Barrier();
 
-	float m_baseAtk = 10;
-	float m_baseTickRate = 60;
+	const float m_attackRange = CHIP_SIZE * 4;
+	const float m_leaveRange = CHIP_SIZE * 6;
+	C_ParticleManager& m_particle;
+	int m_moveCnt;
+	int m_useCnt;
+
+	float m_backStep;
+
+	float m_baseAtk = 15;
 	enum State {
 		walk,
 		normalAttack,
+		barrier
 	};
 	int m_handle;
 	C_BossNormalAttack m_normalAttack;
+	C_Barrier m_barrier;
 };

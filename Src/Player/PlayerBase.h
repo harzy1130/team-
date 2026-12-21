@@ -37,6 +37,8 @@ public:
 	virtual void GearUpdate();
 	virtual void GearOnHitBoss(C_BossBase* a_pBoss);
 	virtual void GearOnHitEnemy(EnemyBase* a_pEnemy);
+	//ギアによるヒットブロック
+	bool TryBlockHitWithGear();
 	void ResetGearStage();
 
 	//スキル関係

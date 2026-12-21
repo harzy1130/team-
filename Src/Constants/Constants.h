@@ -297,6 +297,7 @@ enum ParticleType
 	sunfireAura = 33,
 	sunfireAuraMiddle = 34,
 	sunfireAuraHigh = 35,
+	bubblePop = 36
 };
 
 enum AnimeMode

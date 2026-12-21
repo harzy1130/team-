@@ -34,6 +34,8 @@ public:
 	//攻撃HIT時
 	virtual float OnBossHitGear(C_BossBase* a_pBoss);
 	virtual float OnEnemyHitGear(EnemyBase* a_pEnemy);
+	//次の攻撃をブロックするか
+	virtual bool TryBlockIncomingHit() { return false; }
 
 	//攻撃時（当たらなくても）
 	virtual void OnAttackGear(C_PlayerBase* a_pPlayer, C_Sword& sword) {};

@@ -33,6 +33,8 @@ public:
 	virtual BossAttackWarningType GetAttackWarningType() const { return BossAttackWarningType::None; }
 	virtual bool IsAttackWarningActive() const { return GetAttackWarningType() != BossAttackWarningType::None; }
 
+	//Ÿ‚ÌUŒ‚‚ğƒuƒƒbƒN‚·‚é‚©
+	virtual bool TryBlockIncomingHit() { return false; }
 
 	bool TakeDamage(int a_damage);
 	bool AddParent(C_BossBase* a_pParent);
