@@ -209,6 +209,7 @@
     <ClInclude Include="Src\Player\Player1.h" />
     <ClInclude Include="Src\Player\PlayerClone.h" />
     <ClInclude Include="Src\Player\PlayerBase.h" />
+    <ClInclude Include="Src\projectile\Ray.h" />
     <ClInclude Include="Src\Skill\Barrier.h" />
     <ClInclude Include="Src\Skill\BossNormalAttack.h" />
     <ClInclude Include="Src\Skill\DashSkill.h" />
@@ -292,6 +293,7 @@
     <ClCompile Include="Src\Player\Player1.cpp" />
     <ClCompile Include="Src\Player\PlayerClone.cpp" />
     <ClCompile Include="Src\Player\PlayerBase.cpp" />
+    <ClCompile Include="Src\projectile\Ray.cpp" />
     <ClCompile Include="Src\Skill\Barrier.cpp" />
     <ClCompile Include="Src\Skill\BossNormalAttack.cpp" />
     <ClCompile Include="Src\Skill\DashSkill.cpp" />
