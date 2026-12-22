@@ -70,7 +70,7 @@ void C_Player1::Update()
 	
 	MoveUpDate();
 	//当たり判定
-	m_pHit->MapHitCheck(this);
+	if (m_bMapHitFlg)m_pHit->MapHitCheck(this);
 	m_bJump = !m_bHitRect.bottom;
 	m_pHit->EnemyHitCheck(this);
 	m_pHit->BossHitCheck(this);
@@ -90,8 +90,8 @@ void C_Player1::Update()
 
 void C_Player1::Draw()
 {
-	
 	if (!m_bAlive)return;
+	if (!m_bCanInput) goto DrawEnd;
 	//if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
 	//カメラ座標修正
 	SHADER.m_spriteShader.SetMatrix(m_mat);
@@ -101,7 +101,7 @@ void C_Player1::Draw()
 	if (m_damageInvincibleFrames > 0 )color = { 0.5,0.5,0.9,1 };
 	Math::Rectangle srcRect = { 600 * (int)m_moveAnimCount,600 * m_moveMode,600,600 };	//テクスチャ座標
 	SHADER.m_spriteShader.DrawTex(m_pTex, 0, 0, &srcRect, &color);
-
+DrawEnd:;
 	//DrawAtk();
 	DrawHitBox();
 	//m_sword.Draw(m_pAtkTex);

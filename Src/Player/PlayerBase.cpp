@@ -54,7 +54,7 @@ void C_PlayerBase::Update()
     if (!m_bAlive) { m_move = { 0, 0 }; return; }
     if (m_damageInvincibleFrames > 0) --m_damageInvincibleFrames;
 	m_move.x = 0.0f;
-	m_move.y -= GRAVITY;
+	if(m_bMapHitFlg)m_move.y -= GRAVITY;
 
 	GearUpdate();
 	PlayerInput();
@@ -73,7 +73,7 @@ void C_PlayerBase::Update()
 	m_knockBackMove = {0,0};
 	m_move += m_skillMove;
 	//当たり判定
-	m_pHit->MapHitCheck(this);
+	if(m_bMapHitFlg)m_pHit->MapHitCheck(this);
 	m_bJump = !m_bHitRect.bottom;
 	m_pHit->EnemyHitCheck(this);
 	m_pHit->BossHitCheck(this);
@@ -91,8 +91,8 @@ void C_PlayerBase::Update()
 
 void C_PlayerBase::Draw()
 {
-	if (!m_bAlive)return;
-    if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
+	if (!m_bAlive || !m_bDrawFlg)return;
+	if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
 	//カメラ座標修正
 
 	SHADER.m_spriteShader.SetMatrix(m_mat);
@@ -104,9 +104,10 @@ void C_PlayerBase::Draw()
 void C_PlayerBase::GearUpdate()
 {
 	// Q・E の発動を先に確定し、分身の着地・消滅フレームがスロット順に依存しないようにする。
+	if(!m_bCanInput)goto GearInputEnd;
 	if (m_pGear[0] && (GetAsyncKeyState('Q') & 0x8000)) m_pGear[0]->OpeningActiveGear();
 	if (m_pGear[1] && (GetAsyncKeyState('E') & 0x8000)) m_pGear[1]->OpeningActiveGear();
-
+GearInputEnd:;
 	for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
 	{
 		auto& gear = m_pGear[i];
@@ -270,6 +271,7 @@ void C_PlayerBase::PlayerInput()
 {
 	if (!m_bAlive)return;
 	if (m_bDef)return;
+	if (!m_bCanInput)return;
 	if ((GetAsyncKeyState(VK_RIGHT) & 0x8000)||(GetAsyncKeyState('D') & 0x8000))
 	{
 		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense)
@@ -298,7 +300,7 @@ void C_PlayerBase::PlayerInput()
 		}
 	}
 	if (GetAsyncKeyState(VK_SHIFT) & 0x8000) {
-
+		
 		if(m_pSkillA) m_pSkillA->OnceActiveSkill();
 	}
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000&& m_AttackDelay==0)
@@ -529,7 +531,7 @@ void C_PlayerBase::MoveUpDate()
 
 bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower, bool a_trueDmg)
 {
-	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_totalStatus.def)) return false;
+	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_totalStatus.def) || m_bInvincible) return false;
     if (IsDashing())
     {
         // 既存の無敵やパリィを除き、1回の Dash につき一度だけ直接開始する。

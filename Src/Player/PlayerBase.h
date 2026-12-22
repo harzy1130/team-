@@ -60,12 +60,19 @@ public:
 	//ゲッター
 	//生存
 	virtual bool GetAFlg()final { return m_bAlive; }
+	virtual bool GetDrawFlg()final { return m_bDrawFlg; }
+	virtual bool GetDefFlg()final { return m_bDef; }
+	virtual bool GetCanInputFlg()final { return m_bCanInput; }
+	virtual bool GetMapHitFlg()final { return m_bMapHitFlg; }
+	virtual bool GetInvincibleFlg()final { return m_bInvincible; }
+
 	//移動
 	virtual Math::Vector2 GetSkillMove()final { return m_skillMove; }
 	virtual bool GetJumpFlg()final { return m_bJump; }
 	virtual float GetScaleX()final { return m_scale.x; }
 	virtual int GetDirection()final { return m_scale.x >= 0 ? 1 : -1; }
 	virtual S_HitRect GetHitRect()final { return m_bHitRect; }
+	virtual float GetSpeed()final { return m_speed; }
 	//基本ステータス
 	virtual float GetHP()final { return m_Hp; }
 	virtual float GetMAXHP()final { return m_totalStatus.maxHp; }
@@ -107,6 +114,10 @@ public:
 	//セッター
 	//生存
 	virtual void SetAFlg(bool a_flg)final { m_bAlive = a_flg; }
+	virtual void SetDrawFlg(bool a_flg)final { m_bDrawFlg = a_flg; }
+	virtual void SetCanInputFlg(bool a_flg)final { m_bCanInput = a_flg; }
+	virtual void SetMapHitFlg(bool a_flg)final { m_bMapHitFlg = a_flg; }
+	virtual void SetInvincibleFlg(bool a_flg)final { m_bInvincible = a_flg; }
 	//画像
 	virtual void SetTex(KdTexture* a_tex)final { m_pTex = a_tex; }
 	virtual void SetAtkTex(KdTexture* a_tex)final { m_pAtkTex = a_tex; }
@@ -155,6 +166,10 @@ protected:
     bool m_dashDodged = false;
 	//生存
 	bool m_bAlive;
+	bool m_bDrawFlg = true;
+	bool m_bCanInput = true;
+	bool m_bMapHitFlg = true;
+	bool m_bInvincible = false;
 
 	//移動用
 	Math::Vector2 m_skillMove;
@@ -185,7 +200,7 @@ protected:
 	S_Status m_gearStatus;			//装備が持つ基本ステータス
 	S_Status m_gearBonusStatus;		//装備効果で一時的に増加するステータス
 	S_Status m_baseStatus;			//m_gearBonusStatusを除いた、プレイヤー本体ステータスと装備が持つ基本ステータスを合計したステータス
-	S_Status m_totalStatus;				//装備が持つ増加ステータスを含めたプレイヤーの最終ステータス
+	S_Status m_totalStatus;			//装備が持つ増加ステータスを含めたプレイヤーの最終ステータス
 
 	//基礎ステータス(1レベル時のステータス)
 	int m_baseHp=100;
