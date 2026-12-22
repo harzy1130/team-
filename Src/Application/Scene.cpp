@@ -188,6 +188,7 @@ void Scene::Release()
 void Scene::ImGuiUpdate()
 {
 	m_game.GetStageGUI();
+	m_game.TestAddBoss();
 	m_gui.Draw(m_player, m_enemies, m_game, m_map);
 } 
 

@@ -234,8 +234,8 @@ Math::Vector2 C_Map::GetPosition(int h, int w)
 std::pair<int, int> C_Map::GetIndex(Math::Vector2 a_pos)
 {
 	std::pair<int, int> index;
-	index.first = (a_pos.x - LEFT_EDGE) / CHIP_SIZE;
-	index.second = (TOP_EDGE - a_pos.y) / CHIP_SIZE;
+	index.first = std::floor((a_pos.x - LEFT_EDGE + CHIP_RADIUS) / CHIP_SIZE);
+	index.second = std::floor((TOP_EDGE - a_pos.y + CHIP_RADIUS) / CHIP_SIZE);
 
 	return index;
 }
@@ -243,8 +243,8 @@ std::pair<int, int> C_Map::GetIndex(Math::Vector2 a_pos)
 std::pair<int, int> C_Map::GetIndex(float x, float y)
 {
 	std::pair<int, int> index;
-	index.first = (x - LEFT_EDGE) / CHIP_SIZE;
-	index.second = (TOP_EDGE - y) / CHIP_SIZE;
+	index.first = std::floor((x - LEFT_EDGE + CHIP_RADIUS) / CHIP_SIZE);
+	index.second = std::floor((TOP_EDGE - y + CHIP_RADIUS) / CHIP_SIZE);
 
 	return index;
 }

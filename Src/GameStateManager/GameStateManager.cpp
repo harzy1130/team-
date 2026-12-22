@@ -117,50 +117,6 @@ void C_GameStateManager::SceneTransDraw()
 
 }
 
-void C_GameStateManager::GetStageGUI()
-{
-
-	//return;
-
-	ImGui::SetNextWindowPos(ImVec2(800, 20), ImGuiSetCond_Once);
-	ImGui::SetNextWindowSize(ImVec2(230, 260), ImGuiSetCond_Once);
-	if (ImGui::Begin(u8"stageinfo"))
-	{
-		if (ImGui::Button(u8"tr clear"))SetClearStage(StageNum::Tutorial, (!GetClearStage(StageNum::Tutorial)));
-		ImGui::SameLine();
-		ImGui::Text(u8"tr %s", (GetClearStage(StageNum::Tutorial) ? "cleared" : "not cleared"));
-		if (ImGui::Button(u8"s1 clear"))SetClearStage(StageNum::stage1, (!GetClearStage(StageNum::stage1)));
-		ImGui::SameLine();
-		ImGui::Text(u8"stage1 %s", (GetClearStage(StageNum::stage1) ? "cleared" : "not cleared"));
-		if (ImGui::Button(u8"s2 clear"))SetClearStage(StageNum::stage2, (!GetClearStage(StageNum::stage2)));
-		ImGui::SameLine();
-		ImGui::Text(u8"stage2 %s", (GetClearStage(StageNum::stage2) ? "cleared" : "not cleared"));
-		if (ImGui::Button(u8"s3 clear"))SetClearStage(StageNum::stage3, (!GetClearStage(StageNum::stage3)));
-		ImGui::SameLine();
-		ImGui::Text(u8"stage3 %s", (GetClearStage(StageNum::stage3) ? "cleared" : "not cleared"));
-		if (ImGui::Button(u8"s4 clear"))SetClearStage(StageNum::stage4, (!GetClearStage(StageNum::stage4)));
-		ImGui::SameLine();
-		ImGui::Text(u8"stage4 %s", (GetClearStage(StageNum::stage4) ? "cleared" : "not cleared"));
-
-		if (ImGui::Button(u8"tr unlock"))SetUnlockStage(StageNum::Tutorial, (!GetUnlockStage(StageNum::Tutorial)));
-		ImGui::SameLine();
-		ImGui::Text(u8"tr %s", (GetUnlockStage(StageNum::Tutorial) ? "Unlocked" : "not Unlocked"));
-		if (ImGui::Button(u8"s1 unlock"))SetUnlockStage(StageNum::stage1, (!GetUnlockStage(StageNum::stage1)));
-		ImGui::SameLine();
-		ImGui::Text(u8"stage1 %s", (GetUnlockStage(StageNum::stage1) ? "Unlocked" : "not Unlocked"));
-		if (ImGui::Button(u8"s2 unlock"))SetUnlockStage(StageNum::stage2, (!GetUnlockStage(StageNum::stage2)));
-		ImGui::SameLine();
-		ImGui::Text(u8"stage2 %s", (GetUnlockStage(StageNum::stage2) ? "Unlocked" : "not Unlocked"));
-		if (ImGui::Button(u8"s3 unlock"))SetUnlockStage(StageNum::stage3, (!GetUnlockStage(StageNum::stage3)));
-		ImGui::SameLine();
-		ImGui::Text(u8"stage3 %s", (GetUnlockStage(StageNum::stage3) ? "Unlocked" : "not Unlocked"));
-		if (ImGui::Button(u8"s4 unlock"))SetUnlockStage(StageNum::stage4, (!GetUnlockStage(StageNum::stage4)));
-		ImGui::SameLine();
-		ImGui::Text(u8"stage4 %s", (GetUnlockStage(StageNum::stage4) ? "Unlocked" : "not Unlocked"));
-	}
-	ImGui::End();
-}
-
 bool C_GameStateManager::GetTransScene()
 {
 	bool transScene = false;
@@ -526,7 +482,7 @@ void C_GameStateManager::DebugKey()
 			m_pMap->Load();
 			m_pMap->Create();
 
-			m_pBossManager->AddBoss(6);
+			m_pBossManager->AddBoss(BossNum);
 
 			m_pPlayer->ResetGearStage();
 			m_particle.RebuildPortal();
@@ -577,4 +533,82 @@ void C_GameStateManager::PlaceTutorialPlayer()
 		m_pPlayer->SetPos(0.0f, floor - m_pPlayer->GetRect().bottom);
 		break;
 	}
+}
+
+
+void C_GameStateManager::GetStageGUI()
+{
+
+	//return;
+
+	ImGui::SetNextWindowPos(ImVec2(800, 20), ImGuiSetCond_Once);
+	ImGui::SetNextWindowSize(ImVec2(230, 260), ImGuiSetCond_Once);
+	if (ImGui::Begin(u8"stageinfo"))
+	{
+		if (ImGui::Button(u8"tr clear"))SetClearStage(StageNum::Tutorial, (!GetClearStage(StageNum::Tutorial)));
+		ImGui::SameLine();
+		ImGui::Text(u8"tr %s", (GetClearStage(StageNum::Tutorial) ? "cleared" : "not cleared"));
+		if (ImGui::Button(u8"s1 clear"))SetClearStage(StageNum::stage1, (!GetClearStage(StageNum::stage1)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage1 %s", (GetClearStage(StageNum::stage1) ? "cleared" : "not cleared"));
+		if (ImGui::Button(u8"s2 clear"))SetClearStage(StageNum::stage2, (!GetClearStage(StageNum::stage2)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage2 %s", (GetClearStage(StageNum::stage2) ? "cleared" : "not cleared"));
+		if (ImGui::Button(u8"s3 clear"))SetClearStage(StageNum::stage3, (!GetClearStage(StageNum::stage3)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage3 %s", (GetClearStage(StageNum::stage3) ? "cleared" : "not cleared"));
+		if (ImGui::Button(u8"s4 clear"))SetClearStage(StageNum::stage4, (!GetClearStage(StageNum::stage4)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage4 %s", (GetClearStage(StageNum::stage4) ? "cleared" : "not cleared"));
+
+		if (ImGui::Button(u8"tr unlock"))SetUnlockStage(StageNum::Tutorial, (!GetUnlockStage(StageNum::Tutorial)));
+		ImGui::SameLine();
+		ImGui::Text(u8"tr %s", (GetUnlockStage(StageNum::Tutorial) ? "Unlocked" : "not Unlocked"));
+		if (ImGui::Button(u8"s1 unlock"))SetUnlockStage(StageNum::stage1, (!GetUnlockStage(StageNum::stage1)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage1 %s", (GetUnlockStage(StageNum::stage1) ? "Unlocked" : "not Unlocked"));
+		if (ImGui::Button(u8"s2 unlock"))SetUnlockStage(StageNum::stage2, (!GetUnlockStage(StageNum::stage2)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage2 %s", (GetUnlockStage(StageNum::stage2) ? "Unlocked" : "not Unlocked"));
+		if (ImGui::Button(u8"s3 unlock"))SetUnlockStage(StageNum::stage3, (!GetUnlockStage(StageNum::stage3)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage3 %s", (GetUnlockStage(StageNum::stage3) ? "Unlocked" : "not Unlocked"));
+		if (ImGui::Button(u8"s4 unlock"))SetUnlockStage(StageNum::stage4, (!GetUnlockStage(StageNum::stage4)));
+		ImGui::SameLine();
+		ImGui::Text(u8"stage4 %s", (GetUnlockStage(StageNum::stage4) ? "Unlocked" : "not Unlocked"));
+	}
+	ImGui::End();
+}
+
+void C_GameStateManager::TestAddBoss()
+{
+	ImGui::SetNextWindowPos(ImVec2(20, 20), ImGuiSetCond_Once);
+	ImGui::SetNextWindowSize(ImVec2(220, 260), ImGuiSetCond_Once);
+	if (ImGui::Begin("Boss Test"))
+	{
+		const int bossIds[] = { 1, 2, 4, 5, 6,7,8 };
+		bool validSelection = false;
+		for (int id : bossIds)
+		{
+			if (ImGui::RadioButton((u8"ボス " + std::to_string(id)).c_str(), BossNum == id))
+				BossNum = id;
+			if (BossNum == id) validSelection = true;
+		}
+
+		if (!validSelection) BossNum = 1;
+		ImGui::Separator();
+		ImGui::Text(u8"選んだボスの番号%d", BossNum);
+		ImGui::TextWrapped(u8"１：でテストステージ");
+		const bool inTest = m_gameState == GameState::Game
+			&& m_pMap->GetStageNum() == StageNum::Test;
+		if (inTest)
+		{
+			ImGui::Text(u8"ボス数: %d", m_pBossManager->GetBossCount());
+			if (ImGui::Button(u8"選んだボス追加"))
+				m_pBossManager->AddBoss(BossNum);
+			if (ImGui::Button(u8"ボス消去"))
+				m_pBossManager->ClearBosses();
+		}
+	}
+	ImGui::End();
 }
