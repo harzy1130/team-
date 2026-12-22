@@ -6,6 +6,7 @@
 #include"Boss4.h"
 #include "Boss5.h"
 #include"Boss6.h"
+#include"Boss8.h"
 
 class C_BossBase;
 class C_BossManager

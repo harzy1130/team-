@@ -167,6 +167,7 @@
     <ClInclude Include="Src\Boss\Boss4.h" />
     <ClInclude Include="Src\Boss\Boss5.h" />
     <ClInclude Include="Src\Boss\Boss6.h" />
+    <ClInclude Include="Src\Boss\Boss8.h" />
     <ClInclude Include="Src\Boss\BossBase.h" />
     <ClInclude Include="Src\Boss\BossManager.h" />
     <ClInclude Include="Src\Boss\BossParts.h" />
@@ -253,6 +254,7 @@
     <ClCompile Include="Src\Boss\Boss4.cpp" />
     <ClCompile Include="Src\Boss\Boss5.cpp" />
     <ClCompile Include="Src\Boss\Boss6.cpp" />
+    <ClCompile Include="Src\Boss\Boss8.cpp" />
     <ClCompile Include="Src\Boss\BossBase.cpp" />
     <ClCompile Include="Src\Boss\BossManager.cpp" />
     <ClCompile Include="Src\Boss\BossParts.cpp" />

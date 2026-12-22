@@ -38,11 +38,14 @@ public:
 	bool GetUnlockStage(StageNum a_stage) { return m_stageInfo[a_stage].unlock; }
 	const std::map<StageNum, S_StageProgress> GetGateInfo() { return m_stageInfo; }
 
-	//提出時消す*****************************************************
-	void GetStageGUI();
-
 	int GetGameState() { return m_gameState; }
 	bool GetTransScene();
+
+
+	//提出時消す*****************************************************
+	void GetStageGUI();
+	void TestAddBoss();
+	//提出時消す*****************************************************
 private:
 	C_Map* m_pMap;
 	C_PlayerBase* m_pPlayer;
@@ -83,5 +86,9 @@ private:
 	void SearchNearGate(int h, int w, StageNum stage, float& nearestGateDist, StageNum& nearestGate, bool& foundGate);
 	Math::Vector2 GetGatePos();
 
-	void DebugKey();//********************:::提出時消す
+	//提出時消す*****************************************************
+	void DebugKey();
+	int BossNum = 0;
+	//提出時消す*****************************************************
+
 };

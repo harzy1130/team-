@@ -1,0 +1,11 @@
+FileName,Taurus
+TextureName,Taurus
+TexturePath,C:/ゲーム開発1/チーム作業！！！/Src/Boss/Texture/
+TexSize,322,168
+Gap,5,-3
+HitRange,184
+MapHitBox,-140,87,140,-87
+Circle,-130,-36,30
+Rect,29,60,-51,18,51,-18
+Rect,4,2,-119,40,119,-40
+Rect,-28,-64,-102,25,102,-25
