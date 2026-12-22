@@ -1,4 +1,5 @@
 #pragma once
+#include"Constants/Constants.h"
 class C_Cursor
 {
 public:
@@ -16,10 +17,15 @@ public:
         return instance;
     }
 
+	E_CursorMode GetCursorMode() { return m_mode; } 
+	void SetCursorMode(E_CursorMode mode) {m_mode = mode;}
+
 private:
     C_Cursor() {};
     ~C_Cursor() {};
 
     Math::Vector2 m_pos;
+
+	E_CursorMode m_mode = E_CursorMode::normal;
 };
 

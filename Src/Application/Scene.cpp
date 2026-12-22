@@ -31,6 +31,7 @@ void Scene::Draw2D()
 		m_ui.ArmoryUIDraw();
 	}
     if (m_game.GetGameState() == GameState::Title) m_ui.Draw();
+	m_cursorDraw.Draw();
 	m_game.SceneTransDraw();
 }
 
@@ -151,6 +152,7 @@ void Scene::Init()
 	m_map.Init(&m_camera);
 	m_camera.Init(&m_map);
 	m_ui.Init(&m_player, &m_camera, &m_enemies, &m_bossManager);
+	m_cursorDraw.Init(m_cursor);
 
 	m_player.Init(&m_hit,&m_camera, &m_cursor, &m_ui);
 	m_armory.Init(&m_player, &m_cursor, &m_ui);

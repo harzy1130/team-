@@ -151,6 +151,8 @@ public:
 	virtual float DmageCalc(bool a_isCritical)final;
 	//スキルのクールタイム計算
 	virtual float CalcSkillHaste(float a_CDMax)final { return a_CDMax * (100.0f / (100.0f + m_totalStatus.skillHaste)); }
+	//ライフスティール処理
+	virtual void LifeSteal(float a_damage)final;
 	//装備のポインタをセットする関数
 	virtual void SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGear)final;
 
@@ -247,7 +249,7 @@ protected:
 	//計算関数
 	virtual float DefCalc(float a_DMG, float a_DEF,float a_penet)final;
 	virtual void HPRegeneCalc()final;
-	virtual float MoveSpeedCalc(float a_speed, float a_MS)final;
+	virtual Math::Vector2 MoveSpeedCalc(Math::Vector2 a_move)final;
 	virtual float AtkSpeedCalc()final;
 	
 	//操作

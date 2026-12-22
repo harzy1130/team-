@@ -112,6 +112,7 @@ void C_Sword::ResolveBossHits()
 			m_pUIManager->CreateDamageUI(static_cast<float>(hit.swordDamage),
 				(pos + playerPos) * 0.5f, pos.x > playerPos.x, hit.critical);
 			m_pPlayer->GearOnHitBoss(boss);
+			m_pPlayer->LifeSteal(hit.swordDamage);
 		}
 		if (hit.gearDamage > 0)
 		{
@@ -136,4 +137,5 @@ void C_Sword::IfHitEnemy(EnemyBase* a_pEnemy)
 
 	m_pUIManager->CreateDamageUI(damage, (enemyPos + playerPos) * 0.5f, enemyPos.x > playerPos.x, isCritical ,backstab);
 	m_pPlayer->GearOnHitEnemy(a_pEnemy);
+	m_pPlayer->LifeSteal(damage);
 }

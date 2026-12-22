@@ -230,6 +230,16 @@ struct S_ShakeData
 	float power;
 	int time;
 };
+//カーソル定数==============================
+
+enum E_CursorMode
+{
+	normal,
+	hand,
+	grasp,
+	inGame,
+};
+
 //UI用定数====================================
 
 static const Math::Color VALID_COLOR = Math::Color{ 1.0, 1.0, 1.0, 1.0f };

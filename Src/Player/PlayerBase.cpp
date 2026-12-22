@@ -204,6 +204,11 @@ void C_PlayerBase::HPRegeneCalc()
 	return;
 }
 
+Math::Vector2 C_PlayerBase::MoveSpeedCalc(Math::Vector2 a_move)
+{
+	return {a_move.x * (1+m_totalStatus.msUP / 100.0f), a_move.y};
+}
+
 //クリティカルかどうか判定
 bool C_PlayerBase::isCritical()
 {
@@ -238,6 +243,12 @@ float C_PlayerBase::DmageCalc(bool a_isCritical)
 	return m_totalStatus.atk;
 }
 
+void C_PlayerBase::LifeSteal(float a_damage)
+{
+	if((a_damage * (m_totalStatus.lifStl / 100.0f)) <= 0) return;
+	Heal(a_damage * (m_totalStatus.lifStl / 100.0f));
+}
+
 //装備のポインタをセットする関数
 void C_PlayerBase::SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGear)
 {
@@ -253,12 +264,6 @@ void C_PlayerBase::SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGea
 	m_pGear[a_index]->Init(this, m_pUIManager);
 }
 
-
-//スピード加速
-float C_PlayerBase::MoveSpeedCalc(float a_speed, float a_MS)
-{
-	return a_speed*(a_MS/100);
-}
 
 //攻撃速度計算
 float C_PlayerBase::AtkSpeedCalc()
@@ -526,6 +531,8 @@ void C_PlayerBase::MoveUpDate()
 	if (fabsf(m_knockBackMove.x) < 1.0f)m_knockBackMove.x = 0.0f;
 	m_knockBackMove.y = std::max(m_knockBackMove.y, 0.0f);
 	m_move += m_knockBackMove;
+	//MoveSpeedCalc(m_move, m_totalStatus.msUP);
+	m_move = MoveSpeedCalc(m_move);
 	m_move += m_skillMove;
 }
 
@@ -611,11 +618,11 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 bool C_PlayerBase::Heal(float a_heal)
 {
 	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(a_heal) || !(a_heal > 0)) return false;
-	m_Hp = std::min(m_totalStatus.maxHp, m_Hp + (int)a_heal);
-	if(m_Hp == m_totalStatus.maxHp)
+	if (m_Hp == m_totalStatus.maxHp)
 	{
 		return true;
 	}
+	m_Hp = std::min(m_totalStatus.maxHp, m_Hp + (int)a_heal);
 	if (m_pUIManager != nullptr)
 		m_pUIManager->CreateRecoveryUI(a_heal, { m_pos.x, m_pos.y + 20 });
 	return false;
