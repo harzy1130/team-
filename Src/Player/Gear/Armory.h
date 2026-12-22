@@ -78,9 +78,18 @@ private:
 
 	void MatrixUpdate();
 
+
+	//星屑（通貨）
+	int m_starDust = 9999;
+	Math::Vector2 m_starDustPos = { -120, 250 };
+	KdTexture m_starDustTex;
+	KdTexture m_starDustBackTex;
+
+	//管理用
 	bool m_bArmoryOpen = false;
-	bool m_kyDown = false;
+	bool m_keyDown = false;
 	int m_keyDownCount = 0;
+	KdTexture m_unlockTex;
 
 	//装備画面
 	Math::Vector2 m_armoryPos;
@@ -112,9 +121,11 @@ private:
 	
 	//ギア(プレイヤーが装備している)
 	bool m_bMouseLongPressPlayerGear[PLAYER_GEAR_NUM];
+	int m_playerGearPrice[PLAYER_GEAR_NUM];
 	S_PlayerGear m_playerGear[PLAYER_GEAR_NUM];
+	bool m_bUnlockPlayerGear[PLAYER_GEAR_NUM];
 
-	//112 336
+	
 	//装備の増加ステータス表示
 	static const int m_GearStatusNum = 10;
 	Math::Vector2 m_gearStatusPos[m_GearStatusNum]; //= {-368, -48};
@@ -193,4 +204,13 @@ private:
 
 	//ギアの説明UIのインデックス変更
 	void ChangeGearExplanationBoxIndex();
+
+	//星屑（通貨）管理
+	void StarDustManagement();
+
+	//プレイヤーのギアアンロック
+	//void PlayerGearUnlock();
+
+	//ギアのアンロック
+	void GearUnlockUpdate();
 };
