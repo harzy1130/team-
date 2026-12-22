@@ -1,4 +1,5 @@
 #include "BossUI.h"
+#include "Boss/Boss9.h"
 #include "Boss/BossBase.h"
 #include "Boss/BossManager.h"
 #include "UIManager.h"
@@ -20,12 +21,25 @@ void C_BossUI::Init(C_BossManager* a_pBossManager, C_UIManager* a_pUIManager)
 
 void C_BossUI::Update()
 {
+	if (!m_pBossManager->GetBossCount()) { m_pBoss = nullptr; m_hpBuf = 0.0f; return; }
+	if (auto* twins = C_Boss9::FindGaugeOwner(*m_pBossManager))
+	{
+		m_pBoss = nullptr;
+		twins->UpdateTwinGauges();
+		return;
+	}
 	if (m_pBossManager->GetAliveBossCount() <= 0 && m_hpBuf <= 0)m_hpGaugePos.y += (TOP_EDGE + m_bossHpFrameBodyTex.GetInfo().Height - m_hpGaugePos.y) * 0.05f;
 	else m_hpGaugePos = { 0, 280 };
 }
 
 void C_BossUI::Draw()
 {
+	if (m_pBossManager->GetBossCount() <= 0) return;
+	if (auto* twins = C_Boss9::FindGaugeOwner(*m_pBossManager))
+	{
+		twins->DrawTwinGauges(*this);
+		return;
+	}
 	float hpRatio = 0.0f;
 	float bufHpRatio = 0.0f;
 	float gaugeSize = 2.0f;
