@@ -1,52 +1,20 @@
 #include "BossManager.h"
 #include "System/SaveData/GameProgress.h"
 
-void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, int a_bossNum)
+void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager,EnemyManager* a_pEnemyManager, int a_bossNum)
 {
 	m_pHit = a_pHit;
 	m_pCamera = a_pCamera;
 	m_pPlayer = a_pPlayer;
 	m_pUIManager = a_pUIManager;
+	m_pEnemyManager = a_pEnemyManager;
 
     RecordDefeat();
 	if (m_pBoss.size() > 0) for(auto& boss : m_pBoss) boss->Release();
 	m_pBoss.clear();
     m_bossId = a_bossNum; m_clearRecorded = false;
 	unique_ptr<C_BossBase> boss;
-	switch (a_bossNum)
-	{
-	case 1:
-		boss = std::make_unique<C_Boss>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
-		m_pBoss.push_back(std::move(boss));
-		break;
-	case 2:
-		boss = std::make_unique<C_Boss2>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
-		m_pBoss.push_back(std::move(boss));
-	case 4:
-		boss = std::make_unique<C_Boss4>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
-		m_pBoss.push_back(std::move(boss));
-		break;
-	case 5:
-		boss = std::make_unique<C_Boss5>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
-		m_pBoss.push_back(std::move(boss));
-		break;
-	case 6:
-		boss = std::make_unique<C_Boss6>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
-		m_pBoss.push_back(std::move(boss));
-		break;
-	case 8:
-		boss = std::make_unique<C_Boss8>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
-		m_pBoss.push_back(std::move(boss));
-		break;
-	default:
-		break;
-	}
+	AddBoss(a_bossNum);
 }
 
 void C_BossManager::AddBoss(int a_bossNum)
@@ -78,6 +46,11 @@ void C_BossManager::AddBoss(int a_bossNum)
 		break;
 	case 6:
 		boss = std::make_unique<C_Boss6>();
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		m_pBoss.push_back(std::move(boss));
+		break;
+	case 7:
+		boss = std::make_unique<C_Boss7>(m_pEnemyManager);
 		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 		m_pBoss.push_back(std::move(boss));
 		break;

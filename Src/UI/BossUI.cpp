@@ -15,6 +15,7 @@ void C_BossUI::Init(C_BossManager* a_pBossManager, C_UIManager* a_pUIManager)
 	m_pBossManager = a_pBossManager;
 	m_pUIManager = a_pUIManager;
 	m_pBoss = nullptr;
+	m_hpBuf = 0.0f;
 }
 
 void C_BossUI::Update()
@@ -25,21 +26,29 @@ void C_BossUI::Update()
 
 void C_BossUI::Draw()
 {
-	if (m_pBossManager->GetBossCount() <= 0) return;
 	float hpRatio = 0.0f;
 	float bufHpRatio = 0.0f;
 	float gaugeSize = 2.0f;
 
+	C_BossBase* currentBoss = nullptr;
 	C_BossBase* pBoss = nullptr;
-	if (m_pBoss && !m_pBoss->GetAlive() && m_pBoss->GetHp() <= 0 && m_hpBuf > 0)goto SelectBossEnd;
 	for (int i = 0; i < m_pBossManager->GetBossCount(); i++)
 	{
-		m_pBoss = m_pBossManager->GetBoss(i);
-		if (!m_pBoss->GetAlive())continue;
-		if (pBoss == nullptr) pBoss = m_pBoss;
-		if (m_pBoss->IsMainBoss())break;
+		C_BossBase* candidate = m_pBossManager->GetBoss(i);
+		if (candidate == m_pBoss) currentBoss = candidate;
+		if (!candidate || !candidate->GetAlive())continue;
+		if (!pBoss || (!pBoss->IsMainBoss() && candidate->IsMainBoss())) pBoss = candidate;
 	}
-SelectBossEnd:;
+	m_pBoss = currentBoss;
+	if (!(m_pBoss && !m_pBoss->GetAlive() && m_pBoss->GetHp() <= 0 && m_hpBuf > 0))
+	{
+		if (pBoss)
+		{
+			if (!m_pBoss) m_hpBuf = static_cast<float>(pBoss->GetHp());
+			m_pBoss = pBoss;
+		}
+	}
+	if (!m_pBoss)return;
 	m_pBoss->IsMainBoss() ? gaugeSize = 3.0f : gaugeSize = 2.0f;
 
 	//â∫ínÇÃï`âÊ
@@ -50,8 +59,8 @@ SelectBossEnd:;
 	//íÜêgÇÃï`âÊ
 	hpRatio = static_cast<float>(m_pBoss->GetHp()) / static_cast<float>(m_pBoss->GetMaxHp());
 	m_hpBuf -= (m_hpBuf - m_pBoss->GetHp()) * 0.1f;
-	bufHpRatio = m_hpBuf / static_cast<float>(m_pBoss->GetMaxHp());
 	if (fabsf(m_hpBuf - m_pBoss->GetHp()) < 1.0f)m_hpBuf = static_cast<float>(m_pBoss->GetHp());
+	bufHpRatio = m_hpBuf / static_cast<float>(m_pBoss->GetMaxHp());
 	m_hpOffset = hpRatio > 0 ? m_bossHpHeadTex.GetInfo().Width + m_bossHpTailTex.GetInfo().Width : m_hpOffset * 0.9f;
 	float gaugeOffset = std::max(m_hpOffset - m_bossHpHeadTex.GetInfo().Width, 0.0f);
 	int headOffset = gaugeOffset <= 0 ? m_bossHpHeadTex.GetInfo().Width - m_hpOffset : 0;

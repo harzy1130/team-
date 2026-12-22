@@ -64,7 +64,6 @@ void HitBase::DrawHitBox()
 		SHADER.m_spriteShader.DrawLine((pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.bottom) * zoom,  (pos.x + hitRect.rect.right) * zoom, (pos.y + hitRect.rect.bottom) * zoom, &color);
 		SHADER.m_spriteShader.DrawLine((pos.x + hitRect.rect.right) * zoom, (pos.y + hitRect.rect.top) * zoom,     (pos.x + hitRect.rect.right) * zoom, (pos.y + hitRect.rect.bottom) * zoom, &color);
 		SHADER.m_spriteShader.DrawLine((pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.top) * zoom,     (pos.x + hitRect.rect.left) * zoom, (pos.y + hitRect.rect.bottom) * zoom, &color);
-
 	}
 	for (int i = 0; i < m_obbObjects.size(); i++)
 	{

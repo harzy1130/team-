@@ -4,15 +4,16 @@
 #include"Boss2.h"
 #include"Boss3.h"
 #include"Boss4.h"
-#include "Boss5.h"
+#include"Boss5.h"
 #include"Boss6.h"
+#include"Boss7.h"
 #include"Boss8.h"
 
 class C_BossBase;
 class C_BossManager
 {
 public:
-	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, int a_bossNum);
+	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, EnemyManager* a_pEnemyManager, int a_bossNum);
 	void Update();
 	void Draw();
 	void Release();
@@ -32,4 +33,5 @@ private:
 	C_Camera* m_pCamera = nullptr;
 	C_PlayerBase* m_pPlayer = nullptr;
 	C_UIManager* m_pUIManager = nullptr;
+	EnemyManager* m_pEnemyManager = nullptr;
 };

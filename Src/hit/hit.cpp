@@ -434,3 +434,48 @@ bool C_Hit::CheckAttackHit(const HitBase& attacker, const HitBase& target,
     return !(facingDirection > 0 && deltaX < 0.0f)
         && !(facingDirection < 0 && deltaX > 0.0f);
 }
+
+bool C_Hit::SearchNearestHitBase(Math::Vector2 a_pos, float a_range, HitBase** a_ppResult)
+{
+	if (a_ppResult == nullptr) return false;
+	HitBase* nearest = nullptr;
+	bool ret = false;
+	for (int i = 0; i < m_pBoss->GetBossCount(); i++)
+	{
+		C_BossBase* boss = m_pBoss->GetBoss(i);
+		if (boss == nullptr || !boss->GetAlive() || boss->GetHp() <= 0) continue;
+		if (GetDist(a_pos, boss->GetPos()) > a_range) continue;
+		if (nearest == nullptr || GetDist(a_pos, boss->GetPos()) < GetDist(a_pos, nearest->GetPos()))nearest = boss;
+		ret = true;
+	}
+	for (int i = 0; i < m_pEnemyManager->GetCount(); i++)
+	{
+		EnemyBase* enemy = m_pEnemyManager->GetEnemy(i);
+		if (!enemy->GetAlive()) continue;
+		if (GetDist(a_pos, enemy->GetPos()) > a_range) continue;
+		if (nearest == nullptr || GetDist(a_pos, enemy->GetPos()) < GetDist(a_pos, nearest->GetPos()))nearest = enemy;
+		ret = true;
+	}
+	*a_ppResult = nearest;
+	return ret;
+}
+
+bool C_Hit::CheckHitBaseExist(HitBase* a_pHitBase)
+{
+	if (a_pHitBase == nullptr) return false;
+	for(int i = 0; i < m_pEnemyManager->GetCount(); i++)
+	{
+		EnemyBase* enemy = m_pEnemyManager->GetEnemy(i);
+		if (enemy == a_pHitBase) return true;
+	}
+	for(int i = 0; i < m_pBoss->GetBossCount(); i++)
+	{
+		C_BossBase* boss = m_pBoss->GetBoss(i);
+		if (boss == a_pHitBase && (boss->GetHp() > 0 || boss->GetAlive())) return true;
+	}
+	if (m_pPlayer == a_pHitBase) return true;
+
+	a_pHitBase = nullptr;
+	return false;
+}
+

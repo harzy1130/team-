@@ -67,6 +67,8 @@ public:
     bool GetAlreadyHit(HitBase* a_pHitBase);
     // 現在のワールド座標を返す。
     Math::Vector2 GetPos() const { return m_pos; }
+	// 描画座標を返す。カメラの位置を引いた座標になる。
+	Math::Vector2 GetDrawPos() const { return m_draw; }
     // まだ適用していない移動量を返す。
     Math::Vector2 GetMove() const { return m_move; }
     // 現在位置に移動量を加えた、移動後の予測座標を返す。

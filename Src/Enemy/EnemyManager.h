@@ -1,6 +1,7 @@
 #pragma once
 #include "Enemy1.h"
 #include "Enemy2.h"
+#include "Enemy3.h"
 #include <memory>
 #include <vector>
 #include <map>
@@ -55,6 +56,7 @@ public:
     void SetDebugEnemy(std::size_t index);
     bool SpawnEnemy1(Enemy1::SpawnSettings a_spawn);
     bool SpawnEnemy1(float a_x,float a_y);
+    bool SpawnEnemy3(const Enemy3::SpawnSettings& spawn);
    
 private:
     struct SpawnProgress
@@ -75,6 +77,7 @@ private:
     // テクスチャを持つ敵本体はコピーせず、所有ポインターで保持する。
     std::vector<std::unique_ptr<Enemy1>> m_enemies1;
     std::vector<std::unique_ptr<Enemy2>> m_enemies2;
+	std::vector<std::unique_ptr<Enemy3>> m_enemies3;
     C_Hit* m_hit = nullptr;
     C_Camera* m_camera = nullptr;
     C_Map* m_map = nullptr;

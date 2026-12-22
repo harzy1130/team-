@@ -155,7 +155,7 @@ void Scene::Init()
 	m_player.Init(&m_hit,&m_camera, &m_cursor, &m_ui);
 	m_armory.Init(&m_player, &m_cursor, &m_ui);
 	m_player.SetSceneClass(this);
-	m_bossManager.Init(&m_hit, &m_camera, &m_player, &m_ui, 0);
+	m_bossManager.Init(&m_hit, &m_camera, &m_player, &m_ui, &m_enemies, 0);
     m_hit.Init(&m_map, &m_enemies, &m_bossManager, &m_player);
 	m_particle.Init(&m_game, &m_map, &m_player, &m_camera);
     if (!m_enemies.Init(&m_hit, &m_camera, &m_map))
