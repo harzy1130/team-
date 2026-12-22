@@ -13,6 +13,7 @@ public:
 	void Draw();
 	void Release();
 private:
+	friend class C_Boss9; // 双子のゲージも既存のテクスチャを使う。
 	C_BossManager* m_pBossManager;
 	C_UIManager* m_pUIManager;
 	C_BossBase* m_pBoss;

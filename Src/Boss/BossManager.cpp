@@ -1,4 +1,5 @@
 #include "BossManager.h"
+#include "Boss9.h"
 #include "System/SaveData/GameProgress.h"
 
 void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager,EnemyManager* a_pEnemyManager, int a_bossNum)
@@ -59,6 +60,20 @@ void C_BossManager::AddBoss(int a_bossNum)
 		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 		m_pBoss.push_back(std::move(boss));
 		break;
+	case C_Boss9::Number:
+	{
+		// •Ğ•û‚Ì‰æ‘œ‚ª“Ç‚İ‚ß‚È‚¢ê‡‚ÍƒyƒA‚ğ“o˜^‚µ‚È‚¢B
+		auto knight = std::make_unique<C_Boss9>(C_Boss9::Role::Knight);
+		auto mage = std::make_unique<C_Boss9>(C_Boss9::Role::Mage);
+		knight->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		mage->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		if (!knight->GetAlive() || !mage->GetAlive()) break;
+		knight->SetPartner(mage.get());
+		mage->SetPartner(knight.get());
+		m_pBoss.push_back(std::move(knight));
+		m_pBoss.push_back(std::move(mage));
+		break;
+	}
 	default:
 		break;
 	}
@@ -85,6 +100,11 @@ void C_BossManager::RecordDefeat()
 			else if (dynamic_cast<C_Boss5*>(bossPtr))id = 5;
 			else if (dynamic_cast<C_Boss6*>(bossPtr))id = 6;
 			else if (dynamic_cast<C_Boss8*>(bossPtr))id = 8;
+			else if (dynamic_cast<C_Boss9*>(bossPtr))
+			{
+				if (!boss->IsMainBoss()) continue;
+				id = C_Boss9::Number;
+			}
 			else return;
 			GameProgress::GetInstance().RecordBossDefeat(id);
 			if(boss->IsMainBoss()) m_clearRecorded = true;
