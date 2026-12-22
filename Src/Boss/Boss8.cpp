@@ -29,17 +29,25 @@ void C_Boss8::Update()
 {
 	if (!m_bAlive)return;
 	if (m_invincibleFrames > 0)--m_invincibleFrames;
+	RayUpdate();
 	Move();
 	Gravity();
 
 	MapCollision();
 }
 
+void C_Boss8::CheckRealtimePlayerHits(const Math::Vector2&)
+{
+	if (!m_bAlive || m_hp <= 0 || m_pHit == nullptr || m_pPlayer == nullptr
+		|| !m_pPlayer->GetAFlg()) return;
+	for (auto& ray : m_ray)ray->CheckRealtimePlayerHits(m_pPlayer);
+}
+
 void C_Boss8::Move()
 {
 	Walk();
 	Charge();
-	//Ray();
+	Ray();
 	Tired();
 	m_move.x += m_skillMove.x * m_lr;
 }
@@ -48,6 +56,10 @@ void C_Boss8::Draw()
 {
 	DrawHitBox();
 	C_BossBase::Draw();
+	for (auto itr = m_ray.begin();itr != m_ray.end();++itr)
+	{
+		(*itr)->Draw();
+	}
 }
 
 void C_Boss8::IfHitPlayer(C_PlayerBase* a_pPlayer)
@@ -57,10 +69,25 @@ void C_Boss8::IfHitPlayer(C_PlayerBase* a_pPlayer)
 
 void C_Boss8::RayUpdate()
 {
+	for (auto itr = m_ray.begin();itr != m_ray.end();)
+	{
+		if (!(*itr)->Update())
+		{
+			(*itr)->Release();
+			itr->reset();
+			itr = m_ray.erase(itr);
+			if (itr == m_ray.end())break;
+		}
+		++itr;
+	}
 }
 
-void C_Boss8::CauseRay()
+void C_Boss8::CauseRay(Math::Vector2 a_playerPos, float a_range, float a_thickness, float a_time, float a_speed)
 {
+	int direction = GetSign(a_speed);
+	unique_ptr<C_Ray> ray = std::make_unique<C_Ray>();
+	ray->Init(m_pCamera, this, m_pHit, { m_pos.x + m_lr * direction * m_rect.right, m_pos.y }, a_playerPos, a_range, a_thickness, a_time, a_speed);
+	m_ray.push_back(std::move(ray));
 }
 
 void C_Boss8::StartWalk()
@@ -78,8 +105,9 @@ void C_Boss8::Walk()
 	if (m_moveCnt < 0)m_moveCnt = 0;
 
 	bool chargeDist = m_chargeRange > GetDist(m_pos, m_pPlayer->GetPos());
+	bool rayDist = m_rayRange > GetDist(m_pos, m_pPlayer->GetPos());
 
-	if (m_moveCnt <= 0 && m_useCnt >= 5)StartRay();
+	if (m_moveCnt <= 0 && m_useCnt >= 1 && rayDist)StartRay();
 	if (m_moveCnt <= 0 && chargeDist)StartCharge();
 
 	m_move.x = m_moveSpeed / 2 * m_lr;
@@ -113,6 +141,7 @@ void C_Boss8::StartRay()
 	m_moveState = State::ray;
 	m_moveCnt = 60;
 	m_rayCD = 600;
+	m_playerPos = m_pPlayer->GetPos();
 }
 
 void C_Boss8::Ray()
@@ -121,7 +150,7 @@ void C_Boss8::Ray()
 	if (m_rayCD < 0)m_rayCD = 0;
 	if (m_moveState != State::ray)return;
 	m_moveCnt--;
-
+	if (m_moveCnt % 60 == 0)CauseRay(m_playerPos, m_rayRange, 150, 60, 2);
 	if (m_moveCnt < 0)
 	{
 		StartTired();
