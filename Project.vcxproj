@@ -176,6 +176,7 @@
     <ClInclude Include="Src\Camera\Camera.h" />
     <ClInclude Include="Src\Constants\Constants.h" />
     <ClInclude Include="Src\Cursor\Cursor.h" />
+    <ClInclude Include="Src\Cursor\CursorDraw.h" />
     <ClInclude Include="Src\Effect\effect.h" />
     <ClInclude Include="Src\Enemy\Enemy1.h" />
     <ClInclude Include="Src\Enemy\Enemy2.h" />
@@ -196,6 +197,7 @@
     <ClInclude Include="Src\Player\Gear\Gear4.h" />
     <ClInclude Include="Src\Player\Gear\Gear5.h" />
     <ClInclude Include="Src\Player\Gear\Gear6.h" />
+    <ClInclude Include="Src\Player\Gear\Gear7.h" />
     <ClInclude Include="Src\Player\Gear\Gear9.h" />
     <ClInclude Include="Src\Player\Gear\GearBase.h" />
     <ClInclude Include="Src\Player\Sword.h" />
@@ -268,6 +270,7 @@
     <ClCompile Include="Src\Boss\BossParts.cpp" />
     <ClCompile Include="Src\Camera\Camera.cpp" />
     <ClCompile Include="Src\Cursor\Cursor.cpp" />
+    <ClCompile Include="Src\Cursor\CursorDraw.cpp" />
     <ClCompile Include="Src\Effect\effect.cpp" />
     <ClCompile Include="Src\Enemy\Enemy1.cpp" />
     <ClCompile Include="Src\Enemy\Enemy2.cpp" />
@@ -288,6 +291,7 @@
     <ClCompile Include="Src\Player\Gear\Gear4.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear5.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear6.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear7.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear9.cpp" />
     <ClCompile Include="Src\Player\Gear\GearBase.cpp" />
     <ClCompile Include="Src\Player\Sword.cpp" />

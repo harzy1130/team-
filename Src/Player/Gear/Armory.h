@@ -8,6 +8,7 @@
 #include"Gear4.h"
 #include"Gear5.h"
 #include"Gear6.h"
+#include"Gear7.h"
 #include"Gear10.h"
 #include"Gear11.h"
 #include"Gear12.h"
@@ -161,14 +162,14 @@ private:
 	//マウス
 	Math::Vector2 m_mousePos = { 0, 0 };
 	Math::Matrix m_mouseLongPressMat;
-	E_MouseMode m_mouseMode = Normal;
+	//E_MouseMode m_mouseMode = Normal;
 	void MouseModeUpdate();
 	void MouseLongPressCheckUpdate();
-	void MouseSetGear();
+	//void MouseSetGear();
 	bool m_bMouseDown = false;
 	bool m_bMouseLongPress = false;
-	KdTexture m_mouseLongPressTex;
-	KdTexture m_mouseHandTex;
+	//KdTexture m_mouseLongPressTex;
+	//KdTexture m_mouseHandTex;
 
 	//ステータスカラー
 	Math::Color m_statusColor[m_GearStatusNum] = {

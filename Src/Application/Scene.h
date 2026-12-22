@@ -9,6 +9,7 @@
 #include"Camera/Camera.h"
 #include"hit/hit.h"
 #include"Cursor/Cursor.h"
+#include"Cursor/CursorDraw.h"
 #include"UI/UIManager.h"
 #include"Player/Gear/Armory.h"
 #include "System/SlowMotion/SlowMotion.h"
@@ -36,6 +37,7 @@ private:
 	C_Hit m_hit;
     CharacterGUI m_gui;
 	C_Cursor& m_cursor = C_Cursor::GetInstance();
+	C_CursorDraw m_cursorDraw;
 	C_UIManager m_ui;
     Event m_event;
 	C_Armory m_armory;
