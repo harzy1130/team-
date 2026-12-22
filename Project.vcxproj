@@ -167,6 +167,7 @@
     <ClInclude Include="Src\Boss\Boss4.h" />
     <ClInclude Include="Src\Boss\Boss5.h" />
     <ClInclude Include="Src\Boss\Boss6.h" />
+    <ClInclude Include="Src\Boss\Boss7.h" />
     <ClInclude Include="Src\Boss\Boss8.h" />
     <ClInclude Include="Src\Boss\BossBase.h" />
     <ClInclude Include="Src\Boss\BossManager.h" />
@@ -177,6 +178,7 @@
     <ClInclude Include="Src\Effect\effect.h" />
     <ClInclude Include="Src\Enemy\Enemy1.h" />
     <ClInclude Include="Src\Enemy\Enemy2.h" />
+    <ClInclude Include="Src\Enemy\Enemy3.h" />
     <ClInclude Include="Src\Map\BackgroundManager.h" />
     <ClInclude Include="Src\Particle\EarthEdgeParticle.h" />
     <ClInclude Include="Src\Particle\ParticleManager.h" />
@@ -187,6 +189,7 @@
     <ClInclude Include="Src\Player\Gear\Gear11.h" />
     <ClInclude Include="Src\Player\Gear\Gear12.h" />
     <ClInclude Include="Src\Player\Gear\Gear13.h" />
+    <ClInclude Include="Src\Player\Gear\Gear14.h" />
     <ClInclude Include="Src\Player\Gear\Gear2.h" />
     <ClInclude Include="Src\Player\Gear\Gear3.h" />
     <ClInclude Include="Src\Player\Gear\Gear4.h" />
@@ -209,6 +212,8 @@
     <ClInclude Include="Src\Player\Player1.h" />
     <ClInclude Include="Src\Player\PlayerClone.h" />
     <ClInclude Include="Src\Player\PlayerBase.h" />
+    <ClInclude Include="Src\projectile\Ray.h" />
+    <ClInclude Include="Src\projectile\Wool.h" />
     <ClInclude Include="Src\Skill\Barrier.h" />
     <ClInclude Include="Src\Skill\BossNormalAttack.h" />
     <ClInclude Include="Src\Skill\DashSkill.h" />
@@ -254,6 +259,7 @@
     <ClCompile Include="Src\Boss\Boss4.cpp" />
     <ClCompile Include="Src\Boss\Boss5.cpp" />
     <ClCompile Include="Src\Boss\Boss6.cpp" />
+    <ClCompile Include="Src\Boss\Boss7.cpp" />
     <ClCompile Include="Src\Boss\Boss8.cpp" />
     <ClCompile Include="Src\Boss\BossBase.cpp" />
     <ClCompile Include="Src\Boss\BossManager.cpp" />
@@ -263,6 +269,7 @@
     <ClCompile Include="Src\Effect\effect.cpp" />
     <ClCompile Include="Src\Enemy\Enemy1.cpp" />
     <ClCompile Include="Src\Enemy\Enemy2.cpp" />
+    <ClCompile Include="Src\Enemy\Enemy3.cpp" />
     <ClCompile Include="Src\Map\BackgroundManager.cpp" />
     <ClCompile Include="Src\Particle\EarthEdgeParticle.cpp" />
     <ClCompile Include="Src\Particle\ParticleManager.cpp" />
@@ -273,6 +280,7 @@
     <ClCompile Include="Src\Player\Gear\Gear11.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear12.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear13.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear14.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear2.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear3.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear4.cpp" />
@@ -292,6 +300,8 @@
     <ClCompile Include="Src\Player\Player1.cpp" />
     <ClCompile Include="Src\Player\PlayerClone.cpp" />
     <ClCompile Include="Src\Player\PlayerBase.cpp" />
+    <ClCompile Include="Src\projectile\Ray.cpp" />
+    <ClCompile Include="Src\projectile\Wool.cpp" />
     <ClCompile Include="Src\Skill\Barrier.cpp" />
     <ClCompile Include="Src\Skill\BossNormalAttack.cpp" />
     <ClCompile Include="Src\Skill\DashSkill.cpp" />

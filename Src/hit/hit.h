@@ -72,6 +72,11 @@ public:
     // 距離・上下の重なり・向きだけを調べ、攻撃タイミングやダメージは呼び出し側で管理する。
     bool CheckAttackHit(const HitBase& attacker, const HitBase& target,
         float horizontalReach, int facingDirection = 0) const;
+	//指定座標から最も近い距離にあるHitBaseを返す。引数は検索する座標、検索範囲、検索結果を格納するHitBaseのポインタ。
+	//戻り値は検索結果が見つかった場合はtrue、見つからなかった場合はfalseを返す。この関数はEnemyやBossの索敵に使用することを想定している。
+	bool SearchNearestHitBase(Math::Vector2 a_pos, float a_range, HitBase** a_ppResult);
+	//引数にいれたHitBaseのポインタがHitに存在するかを返す。存在する場合はtrue、存在しない場合はfalseを返す。
+	bool CheckHitBaseExist(HitBase* a_pHitBase);
 
 	C_Map* GetMapClass() { return m_pMap; }
 private:

@@ -36,6 +36,7 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
         && (GetAsyncKeyState('1') & 0x8000) != 0;
     const bool spawnPressed = spawnDown && !m_debugSpawnWasDown;
     m_debugSpawnWasDown = spawnDown;
+	if (m_debugSpawnWasDown)SpawnEnemy3({ m_camera->GetPos().x, m_camera->GetPos().y, 1 });
     if (!active || m_map == nullptr || m_hit == nullptr || m_camera == nullptr)
     {
         if (m_wasActive) ClearEnemies();
@@ -70,6 +71,13 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
         enemy->Update(player, true);
         if (enemy->ConsumeDeathEvent())
             deathEvents.push_back({ 2, enemy->GetDeathPosition(), enemy->GetDeathDirection() });
+    }
+    for (const auto& enemy : m_enemies3)
+    {
+        //enemy->SetDamageTestEnabled(enemy.get() == debugEnemy);
+        enemy->Update();
+        if (enemy->ConsumeDeathEvent())
+            deathEvents.push_back({ 3, enemy->GetDeathPosition(), enemy->GetDeathDirection() });
     }
     // 死亡アニメーション終了後、非所有ポインターを先に外してから本体を解放する。
     // 死亡演出後に本体を消しても、どの生成個体を倒したかは失わない。
@@ -246,6 +254,21 @@ bool EnemyManager::SpawnEnemy1(Enemy1::SpawnSettings a_spawn)
 bool EnemyManager::SpawnEnemy1(float a_x, float a_y)
 {
     return SpawnEnemy1({a_x, a_y});
+}
+
+bool EnemyManager::SpawnEnemy3(const Enemy3::SpawnSettings& spawn)
+{
+	auto enemy = std::make_unique<Enemy3>();
+    if (!enemy->Init(m_hit, m_camera, m_map, spawn) || !enemy->PlaceOnMap(m_map))
+    {
+        OutputDebugStringA("Enemy spawn failed: texture or ground unavailable.\n");
+        return false;
+    }
+    EnemyBase* enemyBase = enemy.get();
+    m_enemies3.push_back(std::move(enemy));
+    m_pAllEnemies.push_back(enemyBase);
+    m_spawnProgress.push_back({ enemyBase, false });
+    return true;
 }
 
 void EnemyManager::DrawVision()

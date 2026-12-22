@@ -102,7 +102,7 @@ void C_Boss5::Walk()
 void C_Boss5::StartNormalAttack()
 {
 	m_moveState = State::normalAttack;
-	m_moveCnt = 20;
+	m_moveCnt = 30;
 	m_normalAttack.ResetAlreadyHit();
 	ResetAlreadyHit();
 }
@@ -110,6 +110,7 @@ void C_Boss5::StartNormalAttack()
 void C_Boss5::NormalAttack()
 {
 	if (m_moveState != State::normalAttack)return;
+	if (m_moveCnt >= 20)return;
 	bool normalAttackHit = m_normalAttack.Update(true, 30, { static_cast<float>(GetSign(m_pPlayer->GetPos().x - m_pos.x)), 0.25f }, 10);
 	if (m_pHit->PlayerHitCheck(this)||normalAttackHit){m_conqueror++; m_conquerorTimer = 180;}
 	if(m_moveCnt <= 0) StartWalk();

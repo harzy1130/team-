@@ -1,0 +1,14 @@
+FileName,Aries
+TextureName,Aries
+TexturePath,C:/âÊëúëfçﬁ/
+TexSize,280,295
+Gap,-20,20
+HitRange,189
+MapHitBox,-128,124,128,-124
+Circle,-22,117,39
+Circle,55,137,32
+Rect,-34,-14,-92,42,92,-42
+Rect,-78,-90,-37,34,37,-34
+Rect,-1,-90,-40,34,40,-34
+Rect,56,80,-59,27,59,-27
+Rect,25,41,-35,13,35,-13

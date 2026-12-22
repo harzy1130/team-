@@ -36,7 +36,7 @@ public:
 	//次の攻撃をブロックするか
 	virtual bool TryBlockIncomingHit() { return false; }
 
-	bool TakeDamage(int a_damage);
+	virtual bool TakeDamage(int a_damage);
 	bool AddParent(C_BossBase* a_pParent);
 	//セッター
 	void SetTexture(KdTexture* a_pTex) { m_pTex = a_pTex; }

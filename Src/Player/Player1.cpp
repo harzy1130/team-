@@ -103,7 +103,7 @@ void C_Player1::Draw()
 	SHADER.m_spriteShader.DrawTex(m_pTex, 0, 0, &srcRect, &color);
 
 	//DrawAtk();
-	//DrawHitBox();
+	DrawHitBox();
 	//m_sword.Draw(m_pAtkTex);
 
 	//ƒMƒA‚Ì•`‰æ

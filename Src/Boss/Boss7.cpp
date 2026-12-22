@@ -1,0 +1,221 @@
+#include "Boss7.h"
+#include "Enemy/EnemyManager.h"
+#include"Particle/ParticleManager.h"
+
+C_Boss7::C_Boss7() :m_particle(C_ParticleManager::GetInstance()) {}
+
+C_Boss7::C_Boss7(EnemyManager* a_pEnemyManager) :m_particle(C_ParticleManager::GetInstance())
+{
+	m_pEnemyManager = a_pEnemyManager;
+}
+
+void C_Boss7::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
+{
+	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
+	m_hp = 1000;
+	m_maxHp = 1000;
+	m_atk = m_baseAtk;
+	m_texture.Load(BOSS_TEX_PATH + "Aries.png");
+	m_size = 1.0f;
+	m_scale = { m_size, m_size };
+	m_normalAttack.Init(m_pHit, this, m_atk, CHIP_SIZE, { CHIP_SIZE * 3,0 });
+	m_normalAttack.SetCameraClass(m_pCamera);
+	if (LoadHitBox("Aries"));
+	MatrixUpdate();
+	StartWalk();
+	m_defaultGapY = m_gap.y;
+}
+
+void C_Boss7::Release()
+{
+	C_BossBase::Release();
+}
+
+void C_Boss7::Update()
+{
+	m_moveCnt--;
+	if (m_moveCnt <= 0)m_moveCnt = 0;
+	if (!m_bAlive)
+	{
+		m_particle.ResetBossParticle(m_handle);
+		return;
+	}
+	if (m_invincibleFrames > 0) --m_invincibleFrames;
+	Move();
+	Gravity();
+	//デバッグ用
+	//m_pos = { 400, 0 };
+	//m_move = { 0, 0 };
+	//if (GetAsyncKeyState('J')) 
+	//{
+	//	m_move.x = -5;
+	//}
+	//if (GetAsyncKeyState('I'))
+	//{
+	//	m_move.y = 5;
+	//}
+	//if(GetAsyncKeyState('L'))
+	//{
+	//	m_move.x = 5;
+	//}
+	//if(GetAsyncKeyState('K'))
+	//{
+	//	m_move.y = -5;
+	//}
+	//if(GetAsyncKeyState('U'))
+	//{
+	//	m_angle += 1;
+	//}
+	//if(GetAsyncKeyState('O'))
+	//{
+	//	m_angle -= 1;
+	//}
+	//
+	if (m_angle > 360)m_angle -= 360;
+	MapCollision();
+	
+}
+
+void C_Boss7::Move()
+{
+	Walk();
+	NormalAttack();
+	BounceAttack();
+	SpawnEnemy();
+}
+
+void C_Boss7::StartWalk()
+{
+	m_moveState = State::walk;
+	m_moveCnt = 60;
+}
+
+void C_Boss7::Walk()
+{
+	if (m_moveState != State::walk)return;
+	m_lr = GetSign(m_pPlayer->GetPos().x - m_pos.x);
+	m_scale = { m_size * m_lr, m_size };
+	if (m_moveCnt <= 0 && m_bounceAttackCD <= 0) { StartBounceAttack();return; }
+	if (m_moveCnt <= 0 && m_spawnCD <= 0) { StartSpawnEnemy();return; }
+	if (m_attackRange >= Math::Vector2::Distance(m_pPlayer->GetPos(), m_pos))
+	{
+		if (m_moveCnt <= 0)StartNormalAttack();
+		return;
+	}
+	m_move.x = m_moveSpeed / 2 * m_lr;
+}
+
+void C_Boss7::StartSpawnEnemy()
+{
+	m_moveState = State::spawnEnemy;
+	m_moveCnt = 120;
+	m_spawnEnemyCnt = rand() % 2 + 2;
+}
+
+void C_Boss7::SpawnEnemy()
+{
+	m_spawnCD--;
+	if(m_spawnCD <= 0) m_spawnCD = 0;
+
+	if (m_moveState != State::spawnEnemy)return;
+	if (m_moveCnt == 60)
+	{
+		if(m_spawnEnemyCnt > 0)
+		{
+			m_pEnemyManager->SpawnEnemy1({ m_pos.x, m_pos.y, 1 });
+			m_spawnEnemyCnt--;
+			m_moveCnt += 20;
+		}
+	}
+	if (m_moveCnt <= 0) 
+	{
+		StartWalk();
+		m_spawnCD = 300;
+	}
+}
+
+void C_Boss7::StartBounceAttack()
+{
+	m_moveState = State::bounceAttack;
+	m_bounceAttackCnt = rand() % 2 + 3;
+	m_moveCnt = 30;
+	m_bounceDeray = 10;
+}
+
+void C_Boss7::BounceAttack()
+{
+	m_bounceAttackCD--;
+	if(m_bounceAttackCD <= 0)m_bounceAttackCD = 0;
+	if(m_moveState != State::bounceAttack)return;
+	if(m_moveCnt <= 0)
+	{
+		if (m_bHitRect.bottom)
+		{
+			m_bounceDeray--;
+			float sinCurve = fabsf(cosf(ToRadians(m_bounceDeray * (180 / 20)))) * 0.4f;
+			m_lr = GetSign(m_pPlayer->GetPos().x - m_pos.x);
+			m_scale = { m_size * m_lr, 0.6f + sinCurve };
+			m_gap.y = m_defaultGapY + (m_texture.GetInfo().Height * (0.6f + sinCurve) / 2) - (m_texture.GetInfo().Height / 2);
+			if(m_bounceDeray <= 0)
+			{
+				m_lr = GetSign(m_pPlayer->GetPos().x - m_pos.x);
+				m_move.y = 16 + 2 * m_bounceAttackCnt;
+				m_bounceXSpeed = m_moveSpeed * m_lr * 2;
+				m_bounceAttackCnt--;
+				m_pEnemyManager->SpawnEnemy1({ m_pos.x, m_pos.y, 1 });
+				m_bounceDeray = 20;
+			}
+		}
+		else
+		{
+			m_move.y += 0.5f;
+			m_move.x = m_bounceXSpeed;
+		}
+	}
+	if(m_bounceAttackCnt <= 0)
+	{
+		StartWalk();
+		m_bounceAttackCD = 480;
+	}
+	
+}
+
+void C_Boss7::StartNormalAttack()
+{
+	m_moveState = State::normalAttack;
+	m_moveCnt = 20;
+	m_normalAttack.ResetAlreadyHit();
+	m_pEnemyManager->SpawnEnemy1({ m_pos.x, m_pos.y, 1 });
+	ResetAlreadyHit();
+}
+
+void C_Boss7::NormalAttack()
+{
+	if (m_moveState != State::normalAttack)return;
+	bool normalAttackHit = m_normalAttack.Update(true, 30, { static_cast<float>(GetSign(m_pPlayer->GetPos().x - m_pos.x)), 0.25f }, 10);
+	if (m_moveCnt <= 0) StartWalk();
+}
+
+void C_Boss7::Draw()
+{
+	if (!m_bAlive)return;
+	C_BossBase::Draw();
+	DrawHitBox();
+	if (m_moveState == State::normalAttack)m_normalAttack.Draw();
+}
+
+bool C_Boss7::TakeDamage(int a_damage)
+{
+	int damage = min(a_damage, 50);
+	//m_pUIManager->CreateDamageUI(damage - a_damage, { m_pos.x, m_pos.y - 100 }, m_lr > 0, false);
+	return C_BossBase::TakeDamage(damage);
+}
+
+void C_Boss7::IfHitPlayer(C_PlayerBase* a_pPlayer)
+{
+	a_pPlayer->TakeDamage(m_atk, this, 30, { static_cast<float>(GetSign(m_pPlayer->GetPos().x - m_pos.x)), 0.25f }, 10);
+
+}
+
+
+
