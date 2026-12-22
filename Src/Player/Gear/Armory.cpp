@@ -22,6 +22,9 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	m_gearExplanationBoxTex.Load(path + "gearExplanationBox.png");
 	m_gearExpIconStetusBackTex.Load(path + "gearExpIconStetusBack.png");
 	m_gearNameTestTex.Load(path + "gear.Name.png");
+	m_starDustTex.Load(path + "stardust.png");
+	m_starDustBackTex.Load(path + "stardustBack.png");
+	m_unlockTex.Load(path + "unlock.png");
 	//マウス画像
 	m_mouseHandTex.Load(path + "mouseHand.png");
 	m_mouseLongPressTex.Load(path + "mouseLongPress.png");
@@ -53,6 +56,7 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 		static int w = 0;
 		m_playerGear[i].bGearOpen = true;
 		m_playerGear[i].index = 0;
+		m_playerGearPrice[i] = 50 * (i + 1);
 		if (i < 2) {
 			m_playerGear[i].pos.x = m_playerPos.x - 100;
 		}
@@ -96,15 +100,18 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 void C_Armory::Update()
 {
 	DisplayArmory();
+	StarDustManagement();
 	
 	if (!m_bArmoryOpen)return;
 	m_mousePos = m_pCursor->GetMousePos();
 	MouseModeUpdate();
-	MouseLongPressCheckUpdate();
 	MouseSetGear();
+	GearUnlockUpdate();
 	CreateGearStatusUI();
 	ChangeGearExplanationBoxIndex();
 	CreateGearExplanationUI();
+
+	MouseLongPressCheckUpdate();
 
 	MatrixUpdate();
 }
@@ -117,6 +124,12 @@ void C_Armory::Draw()
 	Math::Rectangle srcRect = { 0,0,1280,720 };	//テクスチャ座標
 	Math::Color color = { 1,1,1,1 };
 	SHADER.m_spriteShader.DrawTex(&m_ArmoryBackTex, 0, 0, &srcRect, &color);
+
+	//星屑（通貨）
+	Math::Vector2 size = { 0.5f,0.5f };
+	DrawTexFromTex(&m_starDustBackTex, { m_starDustPos.x + 35, m_starDustPos.y }, { 0.8f, 0.6f }, 0, color);
+	DrawTexFromTex(&m_starDustTex, { m_starDustPos.x, m_starDustPos.y }, size, 0, color);
+	m_pUIManager->CreateGearStatusUI(m_starDust, { m_starDustPos.x + 70, m_starDustPos.y }, size, { 1., 0., 1., 1. }, { 0, 0, 0, 1 }, 2.0f, false, false);
 
 	//プレイヤー
 	SHADER.m_spriteShader.SetMatrix(m_playerMat);
@@ -165,6 +178,20 @@ void C_Armory::Draw()
 		if(i==0)DrawTexFromTex(&m_QUiTex, {m_playerGear[i].pos.x, m_playerGear[i].pos.y+36}, 1.0, 0, color);
 		if(i==1)DrawTexFromTex(&m_EUiTex, {m_playerGear[i].pos.x, m_playerGear[i].pos.y+36}, 1.0, 0, color);
 		color = { 1,1,1,1 };
+
+		//ギアのアンロック描画
+		if (m_bUnlockPlayerGear[i]) {
+			DrawTexFromTex(&m_unlockTex, { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, 1.0, 0, color);
+			SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
+			//SHADER.m_spriteShader.DrawBox(m_playerGear[i].pos.x-33, m_playerGear[i].pos.y-25, 28, 10, &color, true);
+			//SHADER.m_spriteShader.DrawBox(m_playerGear[i].pos.x+33, m_playerGear[i].pos.y-25, 28, 10, &color, true);
+			//星屑(解放費用)
+			Math::Vector2 size = { 0.8f,0.8f };
+			//DrawTexFromTex(&m_starDustBackTex, { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, { 0.8f, 0.6f }, 0, color);
+			DrawTexFromTex(&m_starDustTex, { m_playerGear[i].pos.x - 40, m_playerGear[i].pos.y + 15 }, size, 0, color);
+			m_pUIManager->CreateGearStatusUI(m_playerGearPrice[i], { m_playerGear[i].pos.x + 40, m_playerGear[i].pos.y + 15 }, size, { 1., 0., 1., 1. }, { 0, 0, 0, 1 }, 2.0f, false, false);
+		}
+
 	}
 	
 	//ギア選択用
@@ -211,7 +238,7 @@ void C_Armory::Draw()
 	//ギア名の描画
 	DrawTexFromTex(&m_gearNameTestTex, { m_gearNamePos.x, m_gearNamePos.y }, 1.0, 0, color);
 	//ギア説明UIのアイコン描画
-	Math::Vector2 size = { 1.8, 1.8 };
+	size = { 1.8, 1.8 };
 	DrawTexFromTex(&m_gearTex[m_gearExplanationBoxIndex], { m_gearExpIconPos.x, m_gearExpIconPos.y }, size, 0, color);
 	DrawTexFromTex(&m_gearFrameTex, { m_gearExpIconPos.x, m_gearExpIconPos.y }, size, 0, color);
 	//ギア説明UIステータスUIのアイコン描画
@@ -302,12 +329,15 @@ void C_Armory::Release()
 	{
 		m_StatusExplanationTex[i].Release();
 	}
+	m_starDustTex.Release();
+	m_starDustBackTex.Release();
+	m_unlockTex.Release();
 }
 
 void C_Armory::DisplayArmory()
 {
 	m_keyDownCount++;
-	if (GetAsyncKeyState(VK_TAB) & 0x8000 && !m_kyDown) {
+	if (GetAsyncKeyState(VK_TAB) & 0x8000 && !m_keyDown) {
 		if (m_bArmoryOpen) {
 			ReflectGear();
 			MouseIndexDelete();
@@ -325,11 +355,11 @@ void C_Armory::DisplayArmory()
 			m_pUIManager->ClearPlayerStatusChips();
 		}
 		m_bArmoryOpen = !m_bArmoryOpen;
-		m_kyDown = true;
+		m_keyDown = true;
 		m_keyDownCount = 0;
 	}
 	else if(m_keyDownCount > 10){
-		m_kyDown = false;
+		m_keyDown = false;
 		//ReflectGear();
 	}
 }
@@ -902,3 +932,51 @@ void C_Armory::ChangeGearExplanationBoxIndex()
 	}
 }
 
+void C_Armory::StarDustManagement()
+{
+	m_starDust = Clamp(m_starDust, 0, 9999);
+}
+
+
+void C_Armory::GearUnlockUpdate()
+{
+	if (m_bMouseLongPress)return;
+	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
+		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
+		{
+			if (m_playerGear[i].bGearOpen) continue;
+
+			if (ButtonCheck(m_playerGear[i].pos, { 64, 64 })) {
+				//m_starDust -= m_playerGearPrice[i];
+				//m_playerGear[i].bGearOpen = true;
+				m_bUnlockPlayerGear[i] = true;
+				break;
+			}
+
+		}
+	}
+	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
+		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
+		{
+			if (m_bUnlockPlayerGear[i])
+			{
+				//SHADER.m_spriteShader.DrawBox(m_playerGear[i].pos.x - 33, m_playerGear[i].pos.y - 25, 28, 10, &color, true);
+				//SHADER.m_spriteShader.DrawBox(m_playerGear[i].pos.x + 33, m_playerGear[i].pos.y - 25, 28, 10, &color, true);
+				if (ButtonCheck({ m_playerGear[i].pos.x - 33, m_playerGear[i].pos.y - 25 }, { 56, 20 }))
+				{
+					if (m_starDust >= m_playerGearPrice[i]) {
+						m_starDust -= m_playerGearPrice[i];
+						m_playerGear[i].bGearOpen = true;
+						m_bUnlockPlayerGear[i] = false;
+						return;
+					}
+				}
+				if (ButtonCheck({ m_playerGear[i].pos.x + 33, m_playerGear[i].pos.y - 25 }, { 56, 20 }))
+				{
+					m_bUnlockPlayerGear[i] = false;
+					return;
+				}
+			}
+		}
+	}
+}
