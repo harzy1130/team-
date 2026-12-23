@@ -56,54 +56,31 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 
 void C_PlayerBase::Update()
 {
-    if (!m_bAlive) { m_move = { 0, 0 }; return; }
-    if (m_damageInvincibleFrames > 0) --m_damageInvincibleFrames;
-	m_move.x = 0.0f;
-	if(m_bMapHitFlg)m_move.y -= GRAVITY;
-
-	GearUpdate();
-	PlayerInput();
-	UpdateAtk();
-	UpdateDef();
-	m_effect.UpdatePlayer();
-	if (m_pCursor->GetMousePos().x > 0) {
-		m_scale.x = fabsf(m_scale.x);
-	}
-	else
-	{
-		m_scale.x = -fabsf(m_scale.x);
-	}
-	
-	m_move += m_knockBackMove;
-	m_knockBackMove = {0,0};
-	m_move += m_skillMove;
-	//当たり判定
-	if(m_bMapHitFlg)m_pHit->MapHitCheck(this);
-	m_bJump = !m_bHitRect.bottom;
-	m_pHit->EnemyHitCheck(this);
-	m_pHit->BossHitCheck(this);
-
-	//座標確定
-	m_pos += m_move;
-	m_AtkPos = { m_pos.x + (m_scale.x * 55),m_pos.y};
-
-	if (m_pos.y <= -1000) {
-		m_pos = { 0,0 };
-        m_move.y = 0.0f;
-	}
-	CalcMat();
 }
 
 void C_PlayerBase::Draw()
 {
-	if (!m_bAlive || !m_bDrawFlg)return;
-	if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
+	if (!m_bAlive)return;
+	if (!m_bCanInput) goto DrawEnd;
+	//if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
 	//カメラ座標修正
-
 	SHADER.m_spriteShader.SetMatrix(m_mat);
-	SHADER.m_spriteShader.DrawTex(
-		m_pTex, Math::Rectangle(0, 0, 64, 64), 1.0f);
-	DrawAtk();
+	//SHADER.m_spriteShader.DrawTex(
+	//	m_pTex, Math::Rectangle(600*(int)m_moveAnimCount, 600*m_moveMode, 600, 600), 1.0f);
+	Math::Color color = { 1,1,1,1 };
+	if (m_damageInvincibleFrames > 0)color = { 0.5,0.5,0.9,1 };
+	Math::Rectangle srcRect = { 600 * (int)m_moveAnimCount,600 * m_moveMode,600,600 };	//テクスチャ座標
+	SHADER.m_spriteShader.DrawTex(m_pTex, 0, 0, &srcRect, &color);
+DrawEnd:;
+	//DrawAtk();
+	DrawHitBox();
+	//m_sword.Draw(m_pAtkTex);
+
+	//ギアの描画
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
+	{
+		if (m_pGear[i]) m_pGear[i]->Draw();
+	}
 }
 
 void C_PlayerBase::GearUpdate()

@@ -40,7 +40,7 @@ void C_PlayerUI::Draw()
 	DrawPlayerSkill();
 	for(int i = 0; i < PLAYER_GEAR_NUM; i++)
 	{
-		DrawPlayerGear(*(m_pPlayer->GetGear(i)), m_gearPosArray[i]);
+		if(m_pPlayer->GetPlayerGearOpen(i)) DrawPlayerGear(*(m_pPlayer->GetGear(i)), m_gearPosArray[i]);
 	}
 	DrawPlayerStatusBar();
 }
@@ -136,6 +136,7 @@ void C_PlayerUI::DrawPlayerSkill()
 {
 	//クールダウンゲージのサイズを計算
 	float skillCDGauge = m_pPlayer->GetSkillCD() / m_pPlayer->GetSkillCalcCD();
+	skillCDGauge = Clamp(skillCDGauge, 1.0f, 0.0f);
 	float cdNum = m_pPlayer->GetSkillCD() / 60.0;
 	//下地を描画
 	DrawTexFromTex(&m_playerSkillBaseTex, m_skillGaugePos);
