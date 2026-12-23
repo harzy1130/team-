@@ -38,21 +38,21 @@ bool C_SunFireAura::Update()
 
 	if (m_tick <= 60 && m_tick >= 41)
 	{
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, true, m_pos, { 0,0 }, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
+		m_particle.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
 		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, false, m_pos, { 0,0 }, 0);
 		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, false, m_pos, { 0,0 }, 0);
 	}
 	else if (m_tick <= 40 && m_tick >= 21)
 	{
 		m_particle.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, false, m_pos, { 0,0 }, 0);
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, true, m_pos, { 0,0 }, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
+		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
 		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, false, m_pos, { 0,0 }, 0);
 	}
 	else if (m_tick <= 20 && m_tick >= 10)
 	{
 		m_particle.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, false, m_pos, { 0,0 }, 0);
 		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, false, m_pos, { 0,0 }, 0);
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, true, m_pos, { 0,0 }, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
+		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
 	}
 
 
@@ -65,7 +65,7 @@ bool C_SunFireAura::Update()
 		m_resetCnt = m_tick;
 	}
 	else m_resetCnt--;
-	if(C_PlayerBase* pPlayer = dynamic_cast<C_PlayerBase*>(m_pParent))
+	if (C_PlayerBase* pPlayer = dynamic_cast<C_PlayerBase*>(m_pParent))
 	{
 		return m_pHit->EnemyHitCheck(this) || m_pHit->BossHitCheck(this);
 	}

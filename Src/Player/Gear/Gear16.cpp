@@ -82,6 +82,6 @@ void C_Gear16::CauseRay(Math::Vector2 a_mousePos, float a_range, float a_thickne
 {
 	int direction = GetSign(a_speed);
 	unique_ptr<C_Ray> ray = std::make_unique<C_Ray>();
-	ray->Init(m_pPlayer->GetCameraClass(), m_pPlayer, m_pPlayer->GetHitClass(), { m_pPlayer->GetPos().x + m_pPlayer->GetDirection() * direction * m_pPlayer->GetRect().right, m_pPlayer->GetPos().y}, a_mousePos, a_range, a_thickness, a_time, a_speed);
+	ray->Init(m_pPlayer->GetCameraClass(), m_pPlayer, m_pPlayer->GetHitClass(), { m_pPlayer->GetPos().x + m_pPlayer->GetDirection() * direction * m_pPlayer->GetRect().right, m_pPlayer->GetPos().y}, a_mousePos, a_range, a_thickness, a_time, a_speed,RayOwner::Player);
 	m_ray.push_back(std::move(ray));
 }

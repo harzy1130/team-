@@ -405,6 +405,9 @@
     <ClInclude Include="Src\Player\PlayerAttack.h">
       <Filter>Src\Player</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Player\Gear\Gear25.h">
+      <Filter>Src\Player\Gear</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -676,6 +679,9 @@
     </ClCompile>
     <ClCompile Include="Src\Player\PlayerAttack.cpp">
       <Filter>Src\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Player\Gear\Gear25.cpp">
+      <Filter>Src\Player\Gear</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

@@ -7,7 +7,7 @@
 
 C_Barrier::C_Barrier() :m_particle(C_ParticleManager::GetInstance()) {}
 
-void C_Barrier::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManager, float a_radius,float a_barrierNum ,BarrierOwner a_owner)
+void C_Barrier::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManager, float a_radius, float a_barrierNum, BarrierOwner a_owner)
 {
 	m_pParent = a_pParent;
 	m_owner = a_owner;
@@ -68,7 +68,7 @@ bool  C_Barrier::TryBlockHit()
 	else
 	{
 		m_barrierCount--;
-		if(m_barrierCount == 0)m_particle.UpdateEmitterRequest(ParticleType::bubblePop, m_handle, true, m_pos, { 0,0 }, 0, { m_radius / 30.0f ,m_radius / 30.0f }, &m_particleColor);
+		if (m_barrierCount == 0)m_particle.UpdateEmitterRequest(ParticleType::bubblePop, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 30.0f ,m_radius / 30.0f }, &m_particleColor);
 		return true;
 	}
 }
