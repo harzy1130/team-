@@ -396,6 +396,9 @@
     <ClInclude Include="Src\Cursor\CursorDraw.h">
       <Filter>Src\Cursor</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Player\Gear\Gear16.h">
+      <Filter>Src\Player\Gear</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -658,6 +661,9 @@
     </ClCompile>
     <ClCompile Include="Src\Cursor\CursorDraw.cpp">
       <Filter>Src\Cursor</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Player\Gear\Gear16.cpp">
+      <Filter>Src\Player\Gear</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
