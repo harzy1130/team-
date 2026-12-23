@@ -11,9 +11,9 @@ class C_Gear15 : public C_GearBase
 {
 public:
 	C_Gear15() : C_GearBase("Src/Player/Gear/ArmoryTexture/gear15.png") {};
-	~C_Gear15() 
+	~C_Gear15()
 	{
-		if(m_bWhileActive)
+		if (m_bWhileActive)
 		{
 			m_pPlayer->SetPos(m_bodyCopy.GetPos().x, m_bodyCopy.GetPos().y);
 		}
@@ -22,6 +22,7 @@ public:
 	};
 	static  constexpr int Number = 15;
 	void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
+	void ResetStage()override;
 	void OpeningActiveGear()override;
 	void OnceActiveGear()override;
 	void WhileActiveGear()override;
@@ -29,6 +30,8 @@ public:
 	void Draw()override;
 
 private:
+	int m_handle;
+
 	void JumpUpdate();
 	void SlamPointUpdate();
 	void SlamUpdate();
