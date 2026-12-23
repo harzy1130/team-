@@ -18,4 +18,7 @@ private:
 	C_Cursor& m_pCursor = C_Cursor::GetInstance();
 	vector<unique_ptr<C_Wool>> m_wools;
 
+	float  m_atkStatus = 20;
+	float   m_defStatus = 30;
+	float   m_skillHaste = 500;
 };

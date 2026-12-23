@@ -18,7 +18,7 @@ void C_Boss7::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, 
 	m_texture.Load(BOSS_TEX_PATH + "Aries.png");
 	m_size = 1.0f;
 	m_scale = { m_size, m_size };
-	m_normalAttack.Init(m_pHit, this, m_atk, CHIP_SIZE, { CHIP_SIZE * 3,0 });
+	m_normalAttack.Init(m_pHit, this, m_atk, CHIP_SIZE, { CHIP_SIZE * 2, -CHIP_SIZE });
 	m_normalAttack.SetCameraClass(m_pCamera);
 	if (LoadHitBox("Aries"));
 	MatrixUpdate();
@@ -164,6 +164,7 @@ void C_Boss7::BounceAttack()
 				m_bounceAttackCnt--;
 				m_pEnemyManager->SpawnEnemy1({ m_pos.x, m_pos.y, 1 });
 				m_bounceDeray = 20;
+				ResetAlreadyHit();
 			}
 		}
 		else
@@ -177,7 +178,7 @@ void C_Boss7::BounceAttack()
 		StartWalk();
 		m_bounceAttackCD = 480;
 	}
-	
+	m_pHit->PlayerHitCheck(this);
 }
 
 void C_Boss7::StartNormalAttack()
@@ -192,7 +193,8 @@ void C_Boss7::StartNormalAttack()
 void C_Boss7::NormalAttack()
 {
 	if (m_moveState != State::normalAttack)return;
-	bool normalAttackHit = m_normalAttack.Update(true, 30, { static_cast<float>(GetSign(m_pPlayer->GetPos().x - m_pos.x)), 0.25f }, 10);
+	m_normalAttack.Update(false, 30, { static_cast<float>(GetSign(m_pPlayer->GetPos().x - m_pos.x)), 0.25f }, 10);
+	m_pHit->PlayerHitCheck(this);
 	if (m_moveCnt <= 0) StartWalk();
 }
 

@@ -38,12 +38,10 @@ void C_PlayerUI::Draw()
 	DrawGrowEffect();
 	DrawPlayerHpGauge();
 	DrawPlayerSkill();
-	DrawPlayerGear(*(m_pPlayer->GetGear(0)), m_gearAPos);
-	DrawPlayerGear(*(m_pPlayer->GetGear(1)), m_gearBPos);
-	DrawPlayerGear(*(m_pPlayer->GetGear(2)), m_gearCPos);
-	DrawPlayerGear(*(m_pPlayer->GetGear(3)), m_gearDPos);
-	DrawPlayerGear(*(m_pPlayer->GetGear(4)), m_gearEPos);
-	DrawPlayerGear(*(m_pPlayer->GetGear(5)), m_gearFPos);
+	for(int i = 0; i < PLAYER_GEAR_NUM; i++)
+	{
+		DrawPlayerGear(*(m_pPlayer->GetGear(i)), m_gearPosArray[i]);
+	}
 	DrawPlayerStatusBar();
 }
 

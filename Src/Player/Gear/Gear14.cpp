@@ -4,9 +4,9 @@
 void C_Gear14::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
 	C_GearBase::Init(a_pPlayer, a_pUIManager);
-	m_status.def = 30;
-	m_status.atk = 50;
-	m_status.skillHaste = 500;
+	m_status.def = m_defStatus;
+	m_status.atk = m_atkStatus;
+	m_status.skillHaste = m_skillHaste;
 	m_gearNumber = Number;
 	m_activeCDMax = 90 * 6;
 	m_activeTimerMax = 0;

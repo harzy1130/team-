@@ -192,6 +192,7 @@
     <ClInclude Include="Src\Player\Gear\Gear12.h" />
     <ClInclude Include="Src\Player\Gear\Gear13.h" />
     <ClInclude Include="Src\Player\Gear\Gear14.h" />
+    <ClInclude Include="Src\Player\Gear\Gear15.h" />
     <ClInclude Include="Src\Player\Gear\Gear16.h" />
     <ClInclude Include="Src\Player\Gear\Gear2.h" />
     <ClInclude Include="Src\Player\Gear\Gear3.h" />
@@ -201,6 +202,7 @@
     <ClInclude Include="Src\Player\Gear\Gear7.h" />
     <ClInclude Include="Src\Player\Gear\Gear9.h" />
     <ClInclude Include="Src\Player\Gear\GearBase.h" />
+    <ClInclude Include="Src\Player\PlayerAttack.h" />
     <ClInclude Include="Src\Player\Sword.h" />
     <ClInclude Include="Src\projectile\Bottle.h" />
     <ClInclude Include="Src\projectile\Earthquake.h" />
@@ -287,6 +289,7 @@
     <ClCompile Include="Src\Player\Gear\Gear12.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear13.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear14.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear15.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear16.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear2.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear3.cpp" />
@@ -296,6 +299,7 @@
     <ClCompile Include="Src\Player\Gear\Gear7.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear9.cpp" />
     <ClCompile Include="Src\Player\Gear\GearBase.cpp" />
+    <ClCompile Include="Src\Player\PlayerAttack.cpp" />
     <ClCompile Include="Src\Player\Sword.cpp" />
     <ClCompile Include="Src\projectile\Bottle.cpp" />
     <ClCompile Include="Src\projectile\Earthquake.cpp" />

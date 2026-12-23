@@ -51,6 +51,7 @@ public:
 	
     // 当たったオブジェクトリストに引数で指定したHitBaseを持つオブジェクトを追加
     void SetAlreadyHit(HitBase* a_pHitBase);
+	void SetHitRange(float a_hitRange) { m_hitRange = a_hitRange; }
     void SetCircleObjectsGap(Math::Vector2 a_gap, std::size_t index);
     // すでに当たっているオブジェクト記録をリセット
     void ResetAlreadyHit();

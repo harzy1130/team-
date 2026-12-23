@@ -74,7 +74,22 @@ private:
 	Math::Vector2 m_gearDPos{ 280, -325 };
 	Math::Vector2 m_gearEPos{ 350, -325 };
 	Math::Vector2 m_gearFPos{ 420, -325 };
-	Math::Vector2 m_statusBarHeadPos{ -350.0, -310 };
+	Math::Vector2 m_gearGPos{ 490, -325 };
+	Math::Vector2 m_gearHPos{ 560, -325 };
+	Math::Vector2 m_gearPosArray[PLAYER_GEAR_NUM] = 
+	{
+		m_gearAPos, 
+		m_gearBPos, 
+		m_gearCPos, 
+		m_gearDPos, 
+		m_gearEPos, 
+		m_gearFPos, 
+		m_gearGPos, 
+		m_gearHPos 
+	};
+
+	Math::Vector2 m_statusBarHeadPos{ -350, -310 };
+
 
 	//======================================================
 	//参照する別クラスのポインタ

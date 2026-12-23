@@ -31,7 +31,7 @@ void C_GearBase::OpeningActiveGear()
 {
 	if (m_bPassiveOnly)return;
 	if (m_activeCD > 0)return;
-	if(m_bWhileActive)return;
+	if (m_bWhileActive)return;
 	m_bWhileActive = true;
 	m_activeTimer = m_activeTimerMax;
 	if (!m_bWaitActiveTimer)
@@ -86,8 +86,6 @@ void C_GearBase::EndActiveGear()
 		m_activeCD = m_pPlayer->CalcSkillHaste(m_activeCDMax);
 	}
 }
-
-
 
 float C_GearBase::OnHurtEnemyGear(EnemyBase* a_pEnemy)
 {
