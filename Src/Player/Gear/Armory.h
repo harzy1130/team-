@@ -16,6 +16,7 @@
 #include"Gear14.h"
 #include"Gear15.h"
 #include"Gear16.h"
+#include"Gear25.h"
 
 // ‘•”õ‚ğ’Ç‰Á‚·‚é‚Æ‚«‚ÍCreateGearExplanationUI‚ÆReflectGearŠÖ”‚É’Ç‰Á‚·‚é‚±‚Æ
 enum E_MouseMode

@@ -307,7 +307,8 @@ enum ParticleType
 	sunfireAura = 33,
 	sunfireAuraMiddle = 34,
 	sunfireAuraHigh = 35,
-	bubblePop = 36
+	bubblePop = 36,
+	ray = 37
 };
 
 enum AnimeMode
@@ -374,6 +375,7 @@ struct S_Emitter
 	//ê∂ê¨ä‘äuéûä‘
 	int generateIntervalTime;
 	float sourceAngle;
+	float drawAngle;
 	bool IsActive;
 	bool IsRepeat;
 	bool IsFollow;

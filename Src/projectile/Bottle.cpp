@@ -117,7 +117,7 @@ bool C_Bottle::HitBoxUpdate()
 		m_pos = { landingPos.x,landingPos.y - 10.0f };
 		m_move = { 0,0 };
 
-		m_particle.UpdateEmitterRequest(ParticleType::puddle, m_handle, true, m_pos, { 0,0 }, 0, make_pair(1.0f, 1.0f), &m_particleColor);
+		m_particle.UpdateEmitterRequest(ParticleType::puddle, m_handle, true, m_pos, { 0,0 }, 0, 0, make_pair(1.0f, 1.0f), &m_particleColor);
 	}
 
 	m_vector.y -= m_gravity;
