@@ -3,6 +3,7 @@
 #include "UI/UIManager.h"
 #include "Map/Map.h"
 #include "Projectile/Earthquake.h"
+#include"Particle/ParticleManager.h"
 
 void C_Gear15::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
@@ -21,8 +22,15 @@ void C_Gear15::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_bodyCopy.SetCameraClass(a_pPlayer->GetCameraClass());
 	m_bodyCopy.SetRect(a_pPlayer->GetRect().right, a_pPlayer->GetRect().top);
 	m_slamAttack.Init(a_pPlayer, a_pPlayer->GetHitClass(), a_pPlayer->GetCameraClass(), a_pUIManager, "", { 0, (float)m_pPlayer->GetRect().bottom });
-	m_slamAttack.NewObbObjects({0, 0}, 250, 30);
+	m_slamAttack.NewObbObjects({ 0, 0 }, 250, 30);
 	m_slamAttack.SetHitRange(250);
+
+	m_handle = PARTICLE.PublishHandle();
+}
+
+void C_Gear15::ResetStage()
+{
+	PARTICLE.ClearByHandle(m_handle);
 }
 
 void C_Gear15::OpeningActiveGear()
@@ -30,7 +38,7 @@ void C_Gear15::OpeningActiveGear()
 	if (m_bPassiveOnly)return;
 	if (m_bWhileActive)
 	{
-		if(m_moveCnt <= 0)
+		if (m_moveCnt <= 0)
 		{
 			m_state = State::Slam;
 			m_pPlayer->SetMove(0, -200);
@@ -128,6 +136,7 @@ void C_Gear15::JumpUpdate()
 {
 	if (m_state != State::Jump)return;
 	m_pPlayer->SetMove(0, m_pPlayer->GetMove().y + GRAVITY);
+	PARTICLE.UpdateEmitterRequest(meteorStrikeTrail, m_handle, true, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 270);
 	if (m_pPlayer->GetDrawPos().y >= TOP_EDGE)
 	{
 		m_state = State::Select;
@@ -136,13 +145,14 @@ void C_Gear15::JumpUpdate()
 		m_pPlayer->SetInvincibleFlg(true);
 		m_pPlayer->SetMapHitFlg(false);
 		int id = reinterpret_cast<int>(&m_bodyCopy);
-		m_pUIManager->CreateAoE(id, m_bodyCopy.GetPos() + Math::Vector2{0, (float)m_bodyCopy.GetRect().bottom}, Math::Vector2{0,0}, AoEType::Circle);
+		m_pUIManager->CreateAoE(id, m_bodyCopy.GetPos() + Math::Vector2{ 0, (float)m_bodyCopy.GetRect().bottom }, Math::Vector2{ 0,0 }, AoEType::Circle);
 	}
 }
 
 void C_Gear15::SlamPointUpdate()
 {
 	if (m_state != State::Select)return;
+	PARTICLE.UpdateEmitterRequest(meteorStrikeTrail, m_handle, false, { 0,0 }, { 0,0 }, 270, 0, make_pair(1.0f, 1.0f), &Math::Color{ 1.0f,0.5f,0.0f,1.0f });
 	m_bodyCopy.SetMove(0, m_bodyCopy.GetMove().y);
 	m_bodyCopy.SetMove(m_bodyCopy.GetMove().x, m_bodyCopy.GetMove().y - CHIP_SIZE);
 	if (m_bodyCopy.GetHitRect().bottom)
@@ -158,7 +168,7 @@ void C_Gear15::SlamPointUpdate()
 			if (m_bodyCopy.GetHitRect().right) Climb();
 		}
 	}
-	if(GetAsyncKeyState(VK_LBUTTON) & 0x8000 || m_activeTimer <= 1)
+	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 || m_activeTimer <= 1)
 	{
 		m_state = State::Slam;
 		m_pPlayer->SetMove(0, -200);
@@ -177,13 +187,22 @@ void C_Gear15::SlamUpdate()
 	if (m_state != State::Slam)return;
 	m_pPlayer->SetMove(0, m_pPlayer->GetMove().y - GRAVITY);
 	m_activeTimer = std::max(m_activeTimer, 1.0f);
+
+	PARTICLE.UpdateEmitterRequest(meteorStrikeFall, m_handle, true, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0, 0, make_pair(1.0f, 1.0f), &Math::Color{ 1.0f,0.9f,0.2f,0.7f });
+
 	if (fabsf(m_bodyCopy.GetPos().y - m_pPlayer->GetPos().y) <= fabsf(m_pPlayer->GetMove().y))
 	{
+		PARTICLE.UpdateEmitterRequest(meteorStrikeFall, m_handle, false, { 0,0 }, { 0,0 }, 0);
+
 		m_pPlayer->SetPos(m_bodyCopy.GetPos().x, m_bodyCopy.GetPos().y);
 		m_pPlayer->SetMove(0, 0);
 		m_pCamera->Shake(10, 20);
 		m_slamAttack.ResetAlreadyHit();
 		m_slamAttack.HitCheck(m_pPlayer->GetATK());
+
+		PARTICLE.UpdateEmitterRequest(meteorStrikeSmoke, m_handle, true, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y + 60 });
+		PARTICLE.UpdateEmitterRequest(meteorStrikeFallShok, m_handle, true, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y + 60 }, { 0,0 }, 0, 0, make_pair(1.0f, 1.0f), &Math::Color{ 1.0f,0.9f,0.2f,0.7f });
+
 		CauseEarthquake(CHIP_SIZE * 12, 150, 20);
 		CauseEarthquake(CHIP_SIZE * 12, 150, -20);
 		GearEnd();
@@ -193,6 +212,8 @@ void C_Gear15::SlamUpdate()
 void C_Gear15::GearEnd()
 {
 	m_activeTimer = 0;
+	PARTICLE.UpdateEmitterRequest(meteorStrikeSmoke, m_handle, false, { 0,0 }, { 0,0 }, 0);
+	PARTICLE.UpdateEmitterRequest(meteorStrikeFallShok, m_handle, false, { 0,0 }, { 0,0 }, 0);
 	int id = reinterpret_cast<int>(&m_bodyCopy);
 	m_pUIManager->RemoveAoE(id);
 }
