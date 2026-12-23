@@ -65,6 +65,7 @@ public:
 	virtual bool GetCanInputFlg()final { return m_bCanInput; }
 	virtual bool GetMapHitFlg()final { return m_bMapHitFlg; }
 	virtual bool GetInvincibleFlg()final { return m_bInvincible; }
+	virtual bool GetCanGearActiveFlg()final { return m_bCanGearActive; }
 
 	//移動
 	virtual Math::Vector2 GetSkillMove()final { return m_skillMove; }
@@ -120,6 +121,8 @@ public:
 	virtual void SetCanInputFlg(bool a_flg)final { m_bCanInput = a_flg; }
 	virtual void SetMapHitFlg(bool a_flg)final { m_bMapHitFlg = a_flg; }
 	virtual void SetInvincibleFlg(bool a_flg)final { m_bInvincible = a_flg; }
+	virtual void SetCanGearActiveFlg(bool a_flg)final { m_bCanGearActive = a_flg; }
+	virtual void SetAnotherGear(C_GearBase* a_pGear)final { m_pAnotherGear = a_pGear; }
 	//画像
 	virtual void SetTex(KdTexture* a_tex)final { m_pTex = a_tex; }
 	virtual void SetAtkTex(KdTexture* a_tex)final { m_pAtkTex = a_tex; }
@@ -173,8 +176,11 @@ protected:
 	bool m_bAlive;
 	bool m_bDrawFlg = true;
 	bool m_bCanInput = true;
+	bool m_bCanGearActive = true;
 	bool m_bMapHitFlg = true;
 	bool m_bInvincible = false;
+	//装備の再発動可能中に他の装備を発動できないようにするためのポインタ
+	C_GearBase* m_pAnotherGear = nullptr;
 
 	//移動用
 	Math::Vector2 m_skillMove;

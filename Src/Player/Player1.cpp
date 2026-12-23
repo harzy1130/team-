@@ -53,7 +53,7 @@ void C_Player1::Update()
 	if (!m_bAlive) { m_move = { 0, 0 }; return; }
 	if (m_damageInvincibleFrames > 0) --m_damageInvincibleFrames;
 	m_move.x = 0.0f;
-	m_move.y -= GRAVITY;
+	if(m_bMapHitFlg)m_move.y -= GRAVITY;
 	SkillUpdate();
 	PlayerInput();
 	UpdateAtk();

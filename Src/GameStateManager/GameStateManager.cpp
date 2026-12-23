@@ -586,7 +586,7 @@ void C_GameStateManager::TestAddBoss()
 	ImGui::SetNextWindowSize(ImVec2(220, 260), ImGuiSetCond_Once);
 	if (ImGui::Begin("Boss Test"))
 	{
-		const int bossIds[] = { 1, 2, 4, 5, 6,7,8 };
+		const int bossIds[] = { 1, 2, 4, 5, 6, 7, 8, 9 };
 		bool validSelection = false;
 		for (int id : bossIds)
 		{

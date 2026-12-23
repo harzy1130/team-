@@ -99,7 +99,6 @@ bool C_Wool::SheepUpdate()
 		else 
 		{
 			m_rowMove *= 0.9f;
-			
 		}
 
 		goto end;

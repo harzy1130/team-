@@ -109,10 +109,10 @@ void C_PlayerBase::Draw()
 void C_PlayerBase::GearUpdate()
 {
 	// Q・E の発動を先に確定し、分身の着地・消滅フレームがスロット順に依存しないようにする。
-	if(!m_bCanInput)goto GearInputEnd;
-	if (m_pGear[0] && (GetAsyncKeyState('Q') & 0x8000)) m_pGear[0]->OpeningActiveGear();
-	if (m_pGear[1] && (GetAsyncKeyState('E') & 0x8000)) m_pGear[1]->OpeningActiveGear();
-GearInputEnd:;
+	
+	if (m_bCanGearActive || m_pGear[0].get() == m_pAnotherGear)if (m_pGear[0] && (GetAsyncKeyState('Q') & 0x8000)) m_pGear[0]->OpeningActiveGear();
+	if (m_bCanGearActive || m_pGear[1].get() == m_pAnotherGear)if (m_pGear[1] && (GetAsyncKeyState('E') & 0x8000)) m_pGear[1]->OpeningActiveGear();
+
 	for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
 	{
 		auto& gear = m_pGear[i];
