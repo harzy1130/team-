@@ -6,8 +6,6 @@
 #include"UI/UIManager.h"
 #include"particle/particleManager.h"
 
-C_Ray::C_Ray() :m_pParticle(C_ParticleManager::GetInstance()) {}
-
 void C_Ray::Init(C_Camera* a_pCamera, HitBase* a_pCollor, C_Hit* a_pHit, Math::Vector2 a_startPos, Math::Vector2 a_playerPos, const float a_maxRange, const float a_thickness, int a_lifeTime, float a_speed, RayOwner a_owner)
 {
 	std::string path = "Src/Projectile/Texture/";
@@ -30,9 +28,9 @@ void C_Ray::Init(C_Camera* a_pCamera, HitBase* a_pCollor, C_Hit* a_pHit, Math::V
 	NewObbObjects({ cosf(destDir) * m_maxRange / 2,sinf(destDir) * m_maxRange / 2 }, m_maxRange / 2, m_thickness / 2, ToDegrees(destDir));
 
 	m_owner = a_owner;
-	m_particleColor = a_owner == RayOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.0f, 1.0f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
+	PARTICLEColor = a_owner == RayOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.0f, 1.0f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
 
-	m_handle = m_pParticle.PublishHandle();
+	m_handle = PARTICLE.PublishHandle();
 }
 
 bool C_Ray::Update()
@@ -46,12 +44,12 @@ bool C_Ray::HitBoxUpdate()
 {
 	if (m_lifeTimer <= 0)
 	{
-		m_pParticle.UpdateEmitterRequest(ParticleType::ray, m_handle, false, { 0,0 }, { 0,0 }, 0);
+		PARTICLE.UpdateEmitterRequest(ParticleType::ray, m_handle, false, { 0,0 }, { 0,0 }, 0);
 		return false;
 	}
 	m_lifeTimer--;
 	m_drawMat = CalcDrawMatrix();
-	m_pParticle.UpdateEmitterRequest(ParticleType::ray, m_handle, true, Math::Vector2{ m_pos.x + cosf(destDir) * m_maxRange / 2,m_pos.y + sinf(destDir) * m_maxRange / 2 }, { 0,0 }, 0, ToDegrees(destDir), make_pair(m_maxRange / 2000, m_thickness / 150), &m_particleColor);
+	PARTICLE.UpdateEmitterRequest(ParticleType::ray, m_handle, true, Math::Vector2{ m_pos.x + cosf(destDir) * m_maxRange / 2,m_pos.y + sinf(destDir) * m_maxRange / 2 }, { 0,0 }, 0, ToDegrees(destDir), make_pair(m_maxRange / 2000, m_thickness / 150), &PARTICLEColor);
 	m_hitResetTimer--;
 	if (m_hitResetTimer <= 0)
 	{

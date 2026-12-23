@@ -1,9 +1,9 @@
-ï»¿#pragma once
+#pragma once
 #include "Pch.h"
 #include <cstdint>
 #include <vector>
 
-// æ•µå°‚ç”¨ã®ç ‚ç…™ã€‚è¶³å…ƒã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‚’ä¿å­˜ã—ã€æç”»æ™‚ã ã‘ã‚«ãƒ¡ãƒ©ã®å€ç‡ã‚’é©ç”¨ã™ã‚‹ã€‚
+// “Gê—p‚Ì»‰ŒB‘«Œ³‚Ìƒ[ƒ‹ƒhÀ•W‚ğ•Û‘¶‚µA•`‰æ‚¾‚¯ƒJƒƒ‰‚Ì”{—¦‚ğ“K—p‚·‚éB
 class C_EnemyDustParticles
 {
 public:
@@ -13,7 +13,7 @@ public:
     void EmitLanding(const Math::Vector2& feet);
     void Draw(const Math::Vector2& cameraPosition, float zoom = 1.0f) const;
     void Reset();
-    std::size_t GetCount() const { return m_particles.size(); }
+    std::size_t GetCount() const { return PARTICLEs.size(); }
 
 private:
     struct Particle
@@ -28,7 +28,7 @@ private:
     };
     float Random(float minimum, float maximum);
     void Add(const Math::Vector2& feet, float velocityX, bool landing);
-    std::vector<Particle> m_particles;
+    std::vector<Particle> PARTICLEs;
     unsigned int m_dashFrames = 0;
     std::uint32_t m_randomState = 0x9e3779b9u;
 };

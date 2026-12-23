@@ -30,7 +30,7 @@ float C_EnemyDustParticles::Random(float minimum, float maximum)
 
 void C_EnemyDustParticles::Add(const Math::Vector2& feet, float velocityX, bool landing)
 {
-    if (m_particles.size() >= MaxParticles) return;
+    if (PARTICLEs.size() >= MaxParticles) return;
     Particle p;
     p.position = feet + Math::Vector2(Random(-7.0f, 7.0f), Random(0.5f, 2.0f));
     p.velocity = {velocityX, landing ? Random(0.5f, 1.4f) : Random(0.25f, 0.7f)};
@@ -39,7 +39,7 @@ void C_EnemyDustParticles::Add(const Math::Vector2& feet, float velocityX, bool 
     p.shade = Random(0.85f, 1.08f);
     p.age = 0;
     p.lifetime = static_cast<int>(landing ? Random(24.0f, 35.0f) : Random(16.0f, 25.0f));
-    m_particles.push_back(p);
+    PARTICLEs.push_back(p);
 }
 
 void C_EnemyDustParticles::EmitDash(const Math::Vector2& feet, int direction)
@@ -60,15 +60,15 @@ void C_EnemyDustParticles::EmitLanding(const Math::Vector2& feet)
 
 void C_EnemyDustParticles::Update()
 {
-    for (auto& p : m_particles)
+    for (auto& p : PARTICLEs)
     {
         p.position += p.velocity;
         p.velocity.x *= 0.94f;
         p.velocity.y *= 0.97f;
         ++p.age;
     }
-    m_particles.erase(std::remove_if(m_particles.begin(), m_particles.end(),
-        [](const Particle& p) { return p.age >= p.lifetime; }), m_particles.end());
+    PARTICLEs.erase(std::remove_if(PARTICLEs.begin(), PARTICLEs.end(),
+        [](const Particle& p) { return p.age >= p.lifetime; }), PARTICLEs.end());
 }
 
 void C_EnemyDustParticles::Draw(const Math::Vector2& cameraPosition, float zoom) const
@@ -79,7 +79,7 @@ void C_EnemyDustParticles::Draw(const Math::Vector2& cameraPosition, float zoom)
     if (!std::isfinite(zoom) || zoom <= 0.0f) zoom = 1.0f;
     const Math::Rectangle source(0, 0, static_cast<int>(info.Width), static_cast<int>(info.Height));
     auto& sprite = SHADER.m_spriteShader;
-    for (const auto& p : m_particles)
+    for (const auto& p : PARTICLEs)
     {
         const float progress = static_cast<float>(p.age) / p.lifetime;
         const float size = p.size * (0.7f + progress);
@@ -98,6 +98,6 @@ void C_EnemyDustParticles::Draw(const Math::Vector2& cameraPosition, float zoom)
 
 void C_EnemyDustParticles::Reset()
 {
-    m_particles.clear();
+    PARTICLEs.clear();
     m_dashFrames = 0;
 }

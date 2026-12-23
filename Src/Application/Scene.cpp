@@ -1,6 +1,7 @@
 #include "main.h"
 #include "Scene.h"
 #include "SE/SE.h"
+#include "Particle/ParticleManager.h"
 
 void Scene::Draw2D()
 {
@@ -10,10 +11,10 @@ void Scene::Draw2D()
 	m_game.Draw();
 	if (inSelect || inGame)
 	{
-		m_particle.BackDrawParticle();
+		PARTICLE.BackDrawParticle();
 		m_map.Draw();
 		m_ui.DrawAoE();
-		m_particle.MiddleDrawParticle();
+		PARTICLE.MiddleDrawParticle();
 		m_player.DrawBackLayer();
 		if (inGame)
 		{
@@ -24,7 +25,7 @@ void Scene::Draw2D()
 			m_enemies.DrawVision();
 		}
 		m_player.Draw();
-		m_particle.FrontDrawParticle();
+		PARTICLE.FrontDrawParticle();
 		m_backgroundManager.DrawOverLayer(static_cast<GameState>(m_game.GetGameState()));
 		m_ui.Draw();
 		m_armory.Draw();
@@ -58,7 +59,7 @@ void Scene::Update()
 			}
 		}
 
-		m_particle.Update();
+		PARTICLE.Update();
 
 	}
     // Dash 中も毎フレーム確認し、プレイヤーが動いて敵弾を横切った場合を検出する。
@@ -159,7 +160,7 @@ void Scene::Init()
 	m_player.SetSceneClass(this);
 	m_bossManager.Init(&m_hit, &m_camera, &m_player, &m_ui, &m_enemies, 0);
     m_hit.Init(&m_map, &m_enemies, &m_bossManager, &m_player);
-	m_particle.Init(&m_game, &m_map, &m_player, &m_camera);
+	PARTICLE.Init(&m_game, &m_map, &m_player, &m_camera);
     if (!m_enemies.Init(&m_hit, &m_camera, &m_map))
         OutputDebugStringA("Enemy manager initialization failed.\n");
 	m_player.SelectCameraTarget();

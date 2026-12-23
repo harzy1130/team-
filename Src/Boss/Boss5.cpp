@@ -1,8 +1,6 @@
 #include "Boss5.h"
 #include"Particle/ParticleManager.h"
 
-C_Boss5::C_Boss5() :m_particle(C_ParticleManager::GetInstance()) {}
-
 void C_Boss5::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
 	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
@@ -33,7 +31,7 @@ void C_Boss5::Update()
 	if (m_moveCnt <= 0)m_moveCnt = 0;
 	if (!m_bAlive)
 	{
-		m_particle.ResetBossParticle(m_handle);
+		PARTICLE.ResetBossParticle(m_handle);
 		m_sunFireAura.Release();
 		return;
 	}

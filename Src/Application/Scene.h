@@ -28,7 +28,6 @@ private:
 	KdTexture m_skillIconTex;
 
 	C_GameStateManager m_game;
-	C_ParticleManager& m_particle = C_ParticleManager::GetInstance();
 	C_Player1 m_player;
 	C_BossManager m_bossManager;
 	EnemyManager m_enemies;

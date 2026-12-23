@@ -10,9 +10,7 @@ C_GameStateManager::C_GameStateManager() :
 	m_pMap(nullptr),
 	m_pPlayer(nullptr),
 	m_pBlackTex(nullptr),
-	m_bTransScene(false),
-	m_particle(C_ParticleManager::GetInstance()) {
-}
+	m_bTransScene(false) {}
 
 void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent)
 {
@@ -257,7 +255,7 @@ void C_GameStateManager::UpdateSceneTrans()
 			if (m_nextStage == StageNum::stage3)SetClearStage(StageNum::stage3, false);
 			if (m_nextStage == StageNum::stage4)SetClearStage(StageNum::stage4, false);
 			m_pPlayer->ResetGearStage();
-			m_particle.RebuildPortal();
+			PARTICLE.RebuildPortal();
 		}
 		break;
 	case TransInfo::Open:
@@ -317,7 +315,7 @@ void C_GameStateManager::UpdateState()
 
 		m_gameState = GameState::Select;
 		m_pPlayer->ResetGearStage();
-		m_particle.RebuildPortal();
+		PARTICLE.RebuildPortal();
 		break;
 	default:
 		break;
@@ -485,7 +483,7 @@ void C_GameStateManager::DebugKey()
 			m_pBossManager->AddBoss(BossNum);
 
 			m_pPlayer->ResetGearStage();
-			m_particle.RebuildPortal();
+			PARTICLE.RebuildPortal();
 
 			SetGameState(GameState::Game);
 		}
@@ -514,7 +512,7 @@ bool C_GameStateManager::EnterFromTitle(int stage)
 		SetClearStage(StageNum::stage1, false);
 	m_transState = TransInfo::NotTrans;
 	m_pPlayer->ResetGearStage();
-	m_particle.RebuildPortal();
+	PARTICLE.RebuildPortal();
 	m_pPlayer->SelectCameraTarget();
 	return true;
 }
