@@ -52,19 +52,22 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	{
 		static int j = 0;
 		static int w = 0;
-		m_playerGear[i].bGearOpen = false;
+		//m_playerGear[i].bGearOpen = false;
 		m_playerGear[i].index = 0;
 		m_playerGearPrice[i] = 50 * (i + 1);
 		if (i < 2) {
-			m_playerGear[i].pos.x = m_playerPos.x - 100;
+			m_playerGear[i].pos.x = m_playerPos.x - 130;
+			m_playerGear[i].size = { 1.5f, 1.5f };
 		}
 		else if (i < 5) {
 			m_playerGear[i].pos.x = m_playerPos.x + 170;
+			m_playerGear[i].size = { 1.0f, 1.0f };
 		}
 		else if (i < 8){
 			m_playerGear[i].pos.x = m_playerPos.x + 250;
+			m_playerGear[i].size = { 1.0f, 1.0f };
 		}
-		m_playerGear[i].pos = { (m_playerGear[i].pos.x), (float)(180 - j * 75)}; // 仮の位置設定
+		m_playerGear[i].pos = { (m_playerGear[i].pos.x), (float)(180 - j * 75*m_playerGear[i].size.y)}; // 仮の位置設定
 		m_bMouseLongPressPlayerGear[i] = false;
 		j++;
 		if (i == 1||i==4||i==7) {	
@@ -74,12 +77,12 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	}
 
 	//デバックギアロック確認用
-	m_playerGear[0].bGearOpen = true;
-	m_playerGear[1].bGearOpen = true;
-	m_playerGear[2].bGearOpen = true;
-	m_playerGear[3].bGearOpen = true;
-	m_playerGear[4].bGearOpen = true;
-	m_playerGear[5].bGearOpen = true;
+	//m_playerGear[0].bGearOpen = true;
+	//m_playerGear[1].bGearOpen = true;
+	//m_playerGear[2].bGearOpen = true;
+	//m_playerGear[3].bGearOpen = true;
+	//m_playerGear[4].bGearOpen = true;
+	//m_playerGear[5].bGearOpen = true;
 
 	for (int i = 0; i < m_GearStatusNum; i++)
 	{
@@ -141,22 +144,23 @@ void C_Armory::Draw()
 
 	//ギア(プレイヤーが装備している)
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
-		if (!m_playerGear[i].bGearOpen) {
+		if (!m_pPlayer->GetPlayerGearOpen(i)) {
 			SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
 			srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
 			SHADER.m_spriteShader.DrawTex(&m_gearRockTex, 0, 0, &srcRect, &color);
 		}
 		else if (m_playerGear[i].index <= 0 || m_playerGear[i].index > m_GearNum)
 		{
-			SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
-			srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
-			SHADER.m_spriteShader.DrawTex(&m_gearNullTex, 0, 0, &srcRect, &color);
+			//SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
+			//srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
+			//SHADER.m_spriteShader.DrawTex(&m_gearNullTex, 0, 0, &srcRect, &color);
+			DrawTexFromTex(&m_gearNullTex, { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, m_playerGear[i].size, 0, color);
 		}
 		else
 		{
 			//ギアの描画(発動のみサイズ変更予定)
 			if (i < 2) {
-				DrawTexFromTex(&m_gearTex[m_playerGear[i].index], { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, { 1.0, 1.0 }, 0, color);
+				DrawTexFromTex(&m_gearTex[m_playerGear[i].index], { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, m_playerGear[i].size, 0, color);
 			}
 			else {
 				SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
@@ -168,15 +172,16 @@ void C_Armory::Draw()
 		SHADER.m_spriteShader.SetMatrix(m_playerGear[i].matrix);
 		srcRect = { 0, 0, 64, 64 };	//テクスチャ座標
 		if (i == 0|| i == 1) {
-			SHADER.m_spriteShader.DrawTex(&m_gearFrameGTex, 0, 0, &srcRect, &color);
+			//SHADER.m_spriteShader.DrawTex(&m_gearFrameGTex, 0, 0, &srcRect, &color);
+			DrawTexFromTex(&m_gearFrameGTex, { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, m_playerGear[i].size, 0, color);
 		}
 		else
 		{
 			SHADER.m_spriteShader.DrawTex(&m_gearFrameTex, 0, 0, &srcRect, &color);
 		}
 		color = { 1 ,1 ,1 ,1 };
-		if(i==0)DrawTexFromTex(&m_QUiTex, {m_playerGear[i].pos.x, m_playerGear[i].pos.y+36}, 1.0, 0, color);
-		if(i==1)DrawTexFromTex(&m_EUiTex, {m_playerGear[i].pos.x, m_playerGear[i].pos.y+36}, 1.0, 0, color);
+		if(i==0)DrawTexFromTex(&m_QUiTex, {m_playerGear[i].pos.x, m_playerGear[i].pos.y+36*m_playerGear[i].size.y}, m_playerGear[i].size, 0, color);
+		if(i==1)DrawTexFromTex(&m_EUiTex, {m_playerGear[i].pos.x, m_playerGear[i].pos.y+36*m_playerGear[i].size.y}, m_playerGear[i].size, 0, color);
 		color = { 1,1,1,1 };
 	}
 
@@ -265,7 +270,7 @@ void C_Armory::Draw()
 					if (ButtonCheck(m_playerGear[j].pos, { 64, 64 }))
 					{
 						color = { 1,1,1,0.6 };
-						DrawTexFromTex(&m_gearTex[i], { m_playerGear[j].pos.x, m_playerGear[j].pos.y }, 1.0,0,color);
+						DrawTexFromTex(&m_gearTex[i], { m_playerGear[j].pos.x, m_playerGear[j].pos.y }, m_playerGear[j].size,0,color);
 						goto MouseDrawEND;
 					}
 				}
@@ -577,7 +582,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 			if(!m_bMouseLongPressPlayerGear[i]&&!m_bMouseLongPress&&m_playerGear[i].index != 0)
 			{
 				//ギアの長押し判定
-				if (ButtonCheck(m_playerGear[i].pos, { 64, 64 }))
+				if (ButtonCheck(m_playerGear[i].pos, { 64*m_playerGear[i].size.x, 64*m_playerGear[i].size.y }))
 				{
 					m_bMouseLongPressPlayerGear[i] = true;
 					m_bMouseLongPress = true;
@@ -594,7 +599,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 			if (m_bMouseLongPressGear[i])
 			{
 				for (int j = 0; j < PLAYER_GEAR_NUM; j++) {
-					if (ButtonCheck(m_playerGear[j].pos, { 64, 64 }))
+					if (ButtonCheck(m_playerGear[j].pos, { 64*m_playerGear[j].size.x, 64*m_playerGear[j].size.y }))
 					{
 						for (int t = 0; t < PLAYER_GEAR_NUM; t++)
 						{
@@ -625,7 +630,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (m_bMouseLongPressPlayerGear[i]) {
-				if(ButtonCheck(m_playerGear[i].pos, { 64, 64 }))
+				if(ButtonCheck(m_playerGear[i].pos, { 64*m_playerGear[i].size.x, 64*m_playerGear[i].size.y }))
 				{
 					m_bMouseLongPressPlayerGear[i] = false;
 					m_bMouseLongPress = false;
@@ -636,7 +641,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 				{
 					for(int j = 0; j < PLAYER_GEAR_NUM; j++)
 					{
-						if (ButtonCheck(m_playerGear[j].pos, { 64, 64 })) {
+						if (ButtonCheck(m_playerGear[j].pos, { 64*m_playerGear[j].size.x, 64*m_playerGear[j].size.y })) {
 							//プレイヤーが装備しているギア同士の入れ替え
 							std::swap(m_playerGear[i].index, m_playerGear[j].index);
 							m_bMouseLongPressPlayerGear[i] = false;
@@ -924,8 +929,8 @@ void C_Armory::ChangeGearExplanationBoxIndex()
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
-			if (m_playerGear[i].index <= 0 || !m_playerGear[i].bGearOpen) continue;
-			if (ButtonCheck(m_playerGear[i].pos, { 64, 64 })) {
+			if (m_playerGear[i].index <= 0 || !m_pPlayer->GetPlayerGearOpen(i)) continue;
+			if (ButtonCheck(m_playerGear[i].pos, { 64*m_playerGear[i].size.x, 64*m_playerGear[i].size.y })) {
 				m_gearExplanationBoxIndex = m_playerGear[i].index;
 				return;
 			}
@@ -952,9 +957,9 @@ void C_Armory::GearUnlockUpdate()
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
-			if (m_playerGear[i].bGearOpen) continue;
+			if (m_pPlayer->GetPlayerGearOpen(i)) continue;
 
-			if (ButtonCheck(m_playerGear[i].pos, { 64, 64 })) {
+			if (ButtonCheck(m_playerGear[i].pos, { 64*m_playerGear[i].size.x, 64*m_playerGear[i].size.y })) {
 				//m_starDust -= m_playerGearPrice[i];
 				//m_playerGear[i].bGearOpen = true;
 				m_bUnlockPlayerGear[i] = true;
@@ -974,7 +979,7 @@ void C_Armory::GearUnlockUpdate()
 				{
 					if (m_starDust >= m_playerGearPrice[i]) {
 						m_starDust -= m_playerGearPrice[i];
-						m_playerGear[i].bGearOpen = true;
+						m_pPlayer->SetPlayerGearOpen(i);
 						m_bUnlockPlayerGear[i] = false;
 						return;
 					}
