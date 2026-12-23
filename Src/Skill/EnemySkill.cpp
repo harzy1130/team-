@@ -1,4 +1,4 @@
-ï»¿#include "Pch.h"
+#include "Pch.h"
 #include "EnemySkill.h"
 #include <cmath>
 #include "Map/Map.h"
@@ -7,7 +7,7 @@
 void C_EnemySkill::Init(const DashSettings& settings)
 {
     m_settings = settings;
-    // æ—¢å­˜ã®åœ°å½¢è¡çªã§è£œæ­£ã§ãã‚‹ã‚ˆã†ã€çªé€²ã®ç§»å‹•é‡ã‚’ãƒãƒƒãƒ—ãƒãƒƒãƒ—åŠåˆ†ä»¥ä¸‹ã«åˆ¶é™ã™ã‚‹ã€‚
+    // Šù‘¶‚Ì’nŒ`Õ“Ë‚Å•â³‚Å‚«‚é‚æ‚¤A“Ëi‚ÌˆÚ“®—Ê‚ğƒ}ƒbƒvƒ`ƒbƒv”¼•ªˆÈ‰º‚É§ŒÀ‚·‚éB
     m_settings.speed = std::max(0.0f, std::min(settings.speed, static_cast<float>(CHIP_RADIUS)));
     m_settings.windupFrames = std::max(0, settings.windupFrames);
     m_settings.dashFrames = std::max(1, settings.dashFrames);
@@ -75,8 +75,8 @@ bool C_EnemySkill::Update(const HitBase& owner, const HitBase* target,
 
 namespace
 {
-    // åœ°å½¢è¡çªã§è£œæ­£ã•ã‚ŒãŸå®Ÿéš›ã®ç§»å‹•çµŒè·¯ã‚’ä½¿ã„ã€ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã¨ã®æ¥è§¦ã‚’åˆ¤å®šã™ã‚‹ã€‚
-    // è£œæ­£å‰ã®ç§»å‹•é‡ã§ã¯åˆ¤å®šã›ãšã€å£ã®å‘ã“ã†ã«ã„ã‚‹ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã¸ã®å‘½ä¸­ã‚’é˜²ãã€‚
+    // ’nŒ`Õ“Ë‚Å•â³‚³‚ê‚½ÀÛ‚ÌˆÚ“®Œo˜H‚ğg‚¢Aƒ^[ƒQƒbƒg‚Æ‚ÌÚG‚ğ”»’è‚·‚éB
+    // •â³‘O‚ÌˆÚ“®—Ê‚Å‚Í”»’è‚¹‚¸A•Ç‚ÌŒü‚±‚¤‚É‚¢‚éƒ^[ƒQƒbƒg‚Ö‚Ì–½’†‚ğ–h‚®B
     bool SweepAxis(float startMin, float startMax, float targetMin, float targetMax,
         float movement, float& entry, float& exit)
     {
@@ -181,7 +181,7 @@ namespace
         return texture;
     }
 
-    // å…ƒç”»åƒã®æ˜æš—ã¨é€æ˜åº¦ã‚’ç¶­æŒã—ã€GPU ã¸æ¸¡ã™è‰²ã ã‘ã‚’æ¯’ã®ç·‘è‰²ã¸çµ±ä¸€ã™ã‚‹ã€‚
+    // Œ³‰æ‘œ‚Ì–¾ˆÃ‚Æ“§–¾“x‚ğˆÛ‚µAGPU ‚Ö“n‚·F‚¾‚¯‚ğ“Å‚Ì—ÎF‚Ö“ˆê‚·‚éB
     bool LoadGreenPoisonTexture(KdTexture& texture, const wchar_t* path)
     {
         if (texture.GetInfo().Width > 0) return true;
@@ -240,7 +240,7 @@ void C_EnemyPoisonSwampSkill::Reset()
     m_lifetime = 0;
     m_position = {0.0f, 0.0f};
     m_width = 0.0f;
-    m_particles.Reset();
+    m_pParticles.Reset();
 }
 
 bool C_EnemyPoisonSwampSkill::ThrowBall(const HitBase& owner, const HitBase& target)
@@ -257,7 +257,7 @@ bool C_EnemyPoisonSwampSkill::ThrowBall(const HitBase& owner, const HitBase& tar
     const float horizontalSpeed = std::max(-8.0f, std::min(
         (target.GetPos().x - start.x) / flightTime, 8.0f));
 
-    // ç™ºå°„æ™‚ã®ä½ç½®ã¸ç‹™ã„ã‚’å›ºå®šã—ã€ä»¥å¾Œã¯é‡åŠ›ã¨åœ°å½¢ã®å½“ãŸã‚Šåˆ¤å®šã ã‘ã§é£›ã°ã™ã€‚
+    // ”­Ë‚ÌˆÊ’u‚Ö‘_‚¢‚ğŒÅ’è‚µAˆÈŒã‚Íd—Í‚Æ’nŒ`‚Ì“–‚½‚è”»’è‚¾‚¯‚Å”ò‚Î‚·B
     if (!m_ball.InitLob(start, {horizontalSpeed, UpwardSpeed}, Gravity)) return false;
     m_ballPoolWidth = std::max(1.0f, target.GetHitRight() - target.GetHitLeft()) * 2.0f;
     return true;
@@ -272,7 +272,7 @@ void C_EnemyPoisonSwampSkill::Update(C_Map* map, C_PlayerBase* player)
         if (m_ball.HasLanded())
             PlacePool({m_ball.GetPos().x, m_ball.GetHitBottom()}, map);
     }
-    m_particles.Update(IsActive(), m_position, m_width);
+    m_pParticles.Update(IsActive(), m_position, m_width);
     CheckPlayerContact(player);
 }
 
@@ -280,7 +280,7 @@ void C_EnemyPoisonSwampSkill::CheckPlayerContact(C_PlayerBase* player)
 {
     if (!IsActive() || player == nullptr || !player->GetAFlg()) return;
 
-    // è¶³ãŒæ¶²é¢ã«è§¦ã‚ŒãŸã¨ãã ã‘æ—¢å­˜ã®ä¸­æ¯’ã‚’æ›´æ–°ã—ã€ä¸Šã‚’é£›ã³è¶ŠãˆãŸå ´åˆã¯é©ç”¨ã—ãªã„ã€‚
+    // ‘«‚ª‰t–Ê‚ÉG‚ê‚½‚Æ‚«‚¾‚¯Šù‘¶‚Ì’†“Å‚ğXV‚µAã‚ğ”ò‚Ñ‰z‚¦‚½ê‡‚Í“K—p‚µ‚È‚¢B
     const float feet = player->GetHitBottom();
     if (player->GetHitRight() > m_position.x - m_width * 0.5f
         && player->GetHitLeft() < m_position.x + m_width * 0.5f
@@ -312,7 +312,7 @@ bool C_EnemyPoisonSwampSkill::PlacePool(const Math::Vector2& impact, C_Map* map)
     const float surface = map->GetPosition(row, column).y + CHIP_RADIUS;
     if (!supported(column) || std::abs(surface - feet) > 2.0f) return false;
 
-    // å…¨å¹…ã¯ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®å½“ãŸã‚Šåˆ¤å®šå¹…ã®2å€ã€‚è¶³å ´ã®ç«¯ã‚„å£ã‚’è¶Šãˆã¦åºƒãŒã‚‰ãªã„ã€‚
+    // ‘S•‚ÍƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è•‚Ì2”{B‘«ê‚Ì’[‚â•Ç‚ğ‰z‚¦‚ÄL‚ª‚ç‚È‚¢B
     const float halfWidth = m_ballPoolWidth * 0.5f;
     const float desiredLeft = impact.x - halfWidth;
     const float desiredRight = impact.x + halfWidth;
@@ -327,7 +327,7 @@ bool C_EnemyPoisonSwampSkill::PlacePool(const Math::Vector2& impact, C_Map* map)
     m_position = {(left + right) * 0.5f, surface};
     m_width = right - left;
     m_lifetime = m_settings.durationFrames;
-    m_particles.Reset();
+    m_pParticles.Reset();
     return true;
 }
 
@@ -350,7 +350,7 @@ void C_EnemyPoisonSwampSkill::Draw(const Math::Vector2& cameraPosition, float zo
         sprite.DrawTex(&PoisonSwampTexture(), 0, 0,
             static_cast<int>(std::lround(m_width)), 24, &source, &color, {0.5f, 0.5f});
     }
-    m_particles.Draw(cameraPosition, PoisonBubbleTexture(), zoom);
+    m_pParticles.Draw(cameraPosition, PoisonBubbleTexture(), zoom);
     if (m_ball.GetAlive())
     {
         const Math::Rectangle source(560, 342, 416, 390);

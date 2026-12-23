@@ -16,7 +16,6 @@ class C_BackgroundManager;
 class C_Camera;
 class EnemyManager;
 class Event;
-class C_ParticleManager;
 
 class C_GameStateManager
 {
@@ -55,7 +54,7 @@ private:
 	C_BackgroundManager* m_pBack;
 	EnemyManager* m_pEnemy;
 	Event* m_pEvent = nullptr;
-	C_ParticleManager& m_particle;
+	
 
 	KdTexture m_renderTex;   //レンダーターゲット用
 	S_RenderTarget m_ren;    //座標や行列計算に使う

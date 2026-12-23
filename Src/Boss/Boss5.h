@@ -4,10 +4,9 @@
 #include "Skill/SunFireAura.h"
 #include "Skill/BossNormalAttack.h"
 
-class C_ParticleManager;
 class C_Boss5 : public C_BossBase {
 public:
-	C_Boss5();
+	C_Boss5() {};
 	~C_Boss5() {};
 
 	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
@@ -34,7 +33,7 @@ private:
 	void SunFireAuraUpdate();
 
 	const float m_attackRange = CHIP_SIZE * 3.5;
-	C_ParticleManager& m_particle;
+	
 	int m_moveCnt = 0;
 	int m_conqueror = 0;
 	int m_conquerorTimer = 180;

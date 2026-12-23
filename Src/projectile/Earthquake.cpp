@@ -6,8 +6,6 @@
 #include"UI/UIManager.h"
 #include"Particle/ParticleManager.h"
 
-C_Earthquake::C_Earthquake() :m_particle(C_ParticleManager::GetInstance()) {}
-
 void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed)
 {
 	std::string path = "Src/Projectile/Texture/";
@@ -32,7 +30,7 @@ void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, 
 	m_emitCnt = 0;
 	NewCircleObjects({ 0,0 }, CHIP_RADIUS);
 
-	m_handle = m_particle.PublishHandle();
+	m_handle = PARTICLE.PublishHandle();
 }
 
 bool C_Earthquake::HitBoxUpdate()
@@ -103,7 +101,7 @@ bool C_Earthquake::HitBoxUpdate()
 	{
 		m_emitCnt -= m_emitInterval;
 		float gap = fabsf(m_pos.x - startX) - m_emitCnt;
-		m_particle.UpdateEmitterRequest(ParticleType::earthquakeRock, m_handle, false, { 0,0 }, { 0,0 }, 0.0f);
+		PARTICLE.UpdateEmitterRequest(ParticleType::earthquakeRock, m_handle, false, { 0,0 }, { 0,0 }, 0.0f);
 		EmitParticle({ m_pos.x + gap * GetSign(m_speed), m_pos.y + m_rect.bottom });
 		m_pCamera->Shake(3, 5);
 	}
@@ -141,7 +139,7 @@ void C_Earthquake::EmitParticle(Math::Vector2 a_pos)
 	particle->Init(&m_earthEdgeTex, m_pCamera, a_pos, GetSign(m_speed));
 	float dir = 45.0f;
 	if (GetSign(m_speed) == -1)dir = 135.0f;
-	m_particle.UpdateEmitterRequest(ParticleType::earthquakeRock, m_handle, true, { a_pos.x,a_pos.y + 30.0f }, { 0,0 }, dir);
+	PARTICLE.UpdateEmitterRequest(ParticleType::earthquakeRock, m_handle, true, { a_pos.x,a_pos.y + 30.0f }, { 0,0 }, dir);
 	m_earthEdgeParticles.push_back(std::move(particle));
 }
 

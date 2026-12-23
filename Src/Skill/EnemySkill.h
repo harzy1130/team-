@@ -1,16 +1,16 @@
-ï»¿#pragma once
+#pragma once
 #include "hit/HitBase.h"
 #include "Particle/PoisonSwampParticles.h"
 #include "projectile/enemyprojectile.h"
 
-// æ•µå°‚ç”¨ã®é–‹å¹•æ”»æ’ƒã€‚ä½¿ç”¨çŠ¶æ…‹ã¯æ•µã”ã¨ã«å€‹åˆ¥ã«ä¿æŒã™ã‚‹ã€‚
-// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ç”¨ã® SkillBase ã¨ã¯ç‹¬ç«‹ã—ã¦ç®¡ç†ã™ã‚‹ã€‚
+// “Gê—p‚ÌŠJ–‹UŒ‚Bg—pó‘Ô‚Í“G‚²‚Æ‚ÉŒÂ•Ê‚É•Û‚·‚éB
+// ƒvƒŒƒCƒ„[—p‚Ì SkillBase ‚Æ‚Í“Æ—§‚µ‚ÄŠÇ—‚·‚éB
 class C_EnemySkill
 {
 public:
     struct DashSettings
     {
-        float speed = 14.0f;           // å›ºå®šæ›´æ–° 1 å›ã‚ãŸã‚Šã®ç§»å‹•é‡ï¼ˆãƒ”ã‚¯ã‚»ãƒ«ï¼‰
+        float speed = 14.0f;           // ŒÅ’èXV 1 ‰ñ‚ ‚½‚è‚ÌˆÚ“®—ÊiƒsƒNƒZƒ‹j
         int windupFrames = 24;
         int dashFrames = 20;
         float activationRange = 320.0f;
@@ -18,8 +18,8 @@ public:
     };
 
     void Init(const DashSettings& settings);
-    void ResetEncounter();             // æˆ¦é—˜çµ‚äº†ã‚„ã‚¹ãƒ†ãƒ¼ã‚¸åˆ‡ã‚Šæ›¿ãˆæ™‚ã«ä½¿ç”¨çŠ¶æ…‹ã‚’ãƒªã‚»ãƒƒãƒˆã™ã‚‹ã€‚
-    void Cancel();                     // ä¸­æ–­ã—ã¦ã‚‚ã€åŒã˜æˆ¦é—˜ä¸­ã¯å†ä½¿ç”¨ã§ããªã„ã€‚
+    void ResetEncounter();             // í“¬I—¹‚âƒXƒe[ƒWØ‚è‘Ö‚¦‚Ég—pó‘Ô‚ğƒŠƒZƒbƒg‚·‚éB
+    void Cancel();                     // ’†’f‚µ‚Ä‚àA“¯‚¶í“¬’†‚ÍÄg—p‚Å‚«‚È‚¢B
     bool Update(const HitBase& owner, const HitBase* target,
         bool engaged, bool grounded, float& horizontalMove);
     bool TryHit(const HitBase& owner, const Math::Vector2& previousPos, const HitBase& target);
@@ -44,7 +44,7 @@ private:
 };
 
 
-// æˆ¦é—˜é–‹å§‹å¾Œã€åˆã‚ã¦æ¥è¿‘ã•ã‚ŒãŸæ™‚ã ã‘ä½¿ã†å¾Œæ–¹è·³èºã€‚é€šå¸¸æ”»æ’ƒã¨ã¯ç‹¬ç«‹ã—ãŸæŠ€èƒ½ã€‚
+// í“¬ŠJnŒãA‰‚ß‚ÄÚ‹ß‚³‚ê‚½‚¾‚¯g‚¤Œã•û’µ–ôB’ÊíUŒ‚‚Æ‚Í“Æ—§‚µ‚½‹Z”\B
 class C_EnemyBackstepSkill
 {
 public:
@@ -76,7 +76,7 @@ private:
 class C_Map;
 class C_PlayerBase;
 
-// å¾Œæ–¹è·³èºä¸­ã«æ¯’å¼¾ã‚’æ”¾ã¡ã€ç€åœ°åœ°ç‚¹ã«æ¯’æ²¼ã‚’ä½œã‚‹ã€‚ä¸­æ¯’å‡¦ç†ã¯ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã«ä»»ã›ã‚‹ã€‚
+// Œã•û’µ–ô’†‚É“Å’e‚ğ•ú‚¿A’…’n’n“_‚É“ÅÀ‚ğì‚éB’†“Åˆ—‚ÍƒvƒŒƒCƒ„[‚É”C‚¹‚éB
 class C_EnemyPoisonSwampSkill
 {
 public:
@@ -107,5 +107,5 @@ private:
     int m_lifetime = 0;
     Math::Vector2 m_position{0.0f, 0.0f};
     float m_width = 0.0f;
-    C_PoisonSwampParticles m_particles;
+    C_PoisonSwampParticles m_pParticles;
 };

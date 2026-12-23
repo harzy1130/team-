@@ -6,8 +6,6 @@ void C_Boss4::OnDeath()
 {
 }
 
-C_Boss4::C_Boss4() :m_particle(C_ParticleManager::GetInstance()) {}
-
 void C_Boss4::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
 	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
@@ -37,7 +35,7 @@ void C_Boss4::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, 
 	//m_bSlam = false;
 	MatrixUpdate();
 	m_mainBoss = false;
-	m_handle = m_particle.PublishHandle();
+	m_handle = PARTICLE.PublishHandle();
 }
 
 void C_Boss4::Update()
@@ -46,7 +44,7 @@ void C_Boss4::Update()
 	ThrowBottleUpdate();
 	if (GetAsyncKeyState('B'))
 	{
-		m_particle.ResetBossParticle(m_handle);
+		PARTICLE.ResetBossParticle(m_handle);
 		Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
 	}
 }
@@ -55,7 +53,7 @@ void C_Boss4::BossUpdate()
 {
 	if (!m_bAlive)
 	{
-		m_particle.ResetBossParticle(m_handle);
+		PARTICLE.ResetBossParticle(m_handle);
 		return;
 	}
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
@@ -239,13 +237,13 @@ void C_Boss4::SurfingCharge()
 	if (m_moveState != State::surfingCharge)return;
 	float dir = 0;
 	dir = m_lr > 0 ? 135 : 45;
-	m_particle.UpdateEmitterRequest(ParticleType::surfingTrail, m_handle, true, { m_pos.x,m_pos.y - 100.0f }, { 0,0 }, dir);
+	PARTICLE.UpdateEmitterRequest(ParticleType::surfingTrail, m_handle, true, { m_pos.x,m_pos.y - 100.0f }, { 0,0 }, dir);
 	m_pHit->PlayerHitCheck(this);
 	m_skillMove.x *= 0.99;
 	Animation(2.0f);
 	m_moveCnt--;
 	if (m_moveCnt < 0) {
-		m_particle.UpdateEmitterRequest(ParticleType::surfingTrail, m_handle, false, m_pos, { 0,0 }, dir);
+		PARTICLE.UpdateEmitterRequest(ParticleType::surfingTrail, m_handle, false, m_pos, { 0,0 }, dir);
 		m_skillMove = { 0,0 };
 		StartTired();
 	}
@@ -330,6 +328,6 @@ void C_Boss4::Release()
 		}
 		++itr;
 	}
-	m_particle.ResetBossParticle(m_handle);
+	PARTICLE.ResetBossParticle(m_handle);
 	C_BossBase::Release();
 }

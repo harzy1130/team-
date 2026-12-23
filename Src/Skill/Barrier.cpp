@@ -5,13 +5,11 @@
 #include "UI/UIManager.h"
 #include"Particle/ParticleManager.h"
 
-C_Barrier::C_Barrier() :m_particle(C_ParticleManager::GetInstance()) {}
-
 void C_Barrier::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManager, float a_radius, float a_barrierNum, BarrierOwner a_owner)
 {
 	m_pParent = a_pParent;
 	m_owner = a_owner;
-	m_particleColor = a_owner == BarrierOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 0.5f } : Math::Color{ 0.2f,0.3f,1.0f,0.5f };
+	PARTICLEColor = a_owner == BarrierOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 0.5f } : Math::Color{ 0.2f,0.3f,1.0f,0.5f };
 	m_pHit = a_pHit;
 	m_pUIManager = a_pUIManager;
 	m_radius = a_radius;
@@ -21,13 +19,13 @@ void C_Barrier::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManage
 	m_tex.Load("Src/Skill/Texture/bubble.png");
 	NewCircleObjects({ 0,0 }, m_radius);
 
-	m_handle = m_particle.PublishHandle();
+	m_handle = PARTICLE.PublishHandle();
 }
 
 void C_Barrier::Release()
 {
 	m_barrierCount = 0;
-	m_particle.ClearByHandle(m_handle);
+	PARTICLE.ClearByHandle(m_handle);
 }
 
 void C_Barrier::Update()
@@ -52,7 +50,7 @@ void C_Barrier::Draw()
 void C_Barrier::Active()
 {
 	if (m_barrierCount != 0)return;
-	m_particle.UpdateEmitterRequest(ParticleType::bubblePop, m_handle, false, m_pos, { 0,0 }, 0);
+	PARTICLE.UpdateEmitterRequest(ParticleType::bubblePop, m_handle, false, m_pos, { 0,0 }, 0);
 	m_barrierCount = m_barrierNum;
 }
 
@@ -68,7 +66,7 @@ bool  C_Barrier::TryBlockHit()
 	else
 	{
 		m_barrierCount--;
-		if (m_barrierCount == 0)m_particle.UpdateEmitterRequest(ParticleType::bubblePop, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 30.0f ,m_radius / 30.0f }, &m_particleColor);
+		if (m_barrierCount == 0)PARTICLE.UpdateEmitterRequest(ParticleType::bubblePop, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 30.0f ,m_radius / 30.0f }, &PARTICLEColor);
 		return true;
 	}
 }

@@ -4,11 +4,10 @@
 #include "SE/SE.h"
 #include "Skill/BossNormalAttack.h"
 
-class C_ParticleManager;
 class C_Boss7 : public C_BossBase
 {
 public:
-	C_Boss7();
+	C_Boss7() {};
 	C_Boss7(EnemyManager* a_pEnemyManager);
 	~C_Boss7() {};
 
@@ -34,7 +33,7 @@ private:
 	void NormalAttack();
 	
 	const float m_attackRange = CHIP_SIZE * 3.5;
-	C_ParticleManager& m_particle;
+	
 	int m_moveCnt = 0;
 	int m_spawnEnemyCnt = 0;
 	int m_spawnCD = 300;

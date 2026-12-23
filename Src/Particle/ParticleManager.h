@@ -96,7 +96,7 @@ private:
 
     std::vector< S_Config> m_config;
     std::vector< S_Emitter> m_emitter;
-    std::vector< S_Particle> m_particles;
+    std::vector< S_Particle> PARTICLEs;
     std::vector< std::pair<ParticleType, int>> m_playedTypes;
 
     int handleCnt = 1;
@@ -129,3 +129,5 @@ private:
     int count = Dtime;
     bool debug = false;
 };
+
+#define PARTICLE C_ParticleManager::GetInstance()

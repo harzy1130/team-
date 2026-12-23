@@ -7,11 +7,10 @@ class C_Hit;
 class C_PlayerBase;
 class C_BossBase;
 class C_EarthEdgeParticle;
-class C_ParticleManager;
 class C_Bottle :public HitBase
 {
 public:
-	C_Bottle();
+	C_Bottle() {};
 	~C_Bottle() {};
 
 	void Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_gravity, float a_speed, float a_throwAngle, BottleOwner a_owner = BottleOwner::Boss);
@@ -26,13 +25,13 @@ public:
 private:
 	bool HitBoxUpdate();
 
-	C_ParticleManager& m_particle;
+	
 	int m_handle;
 
 	KdTexture m_bottleTex;
 
 	BottleOwner m_owner = BottleOwner::Boss;
-	Math::Color m_particleColor = { 1,1,1,1 };
+	Math::Color PARTICLEColor = { 1,1,1,1 };
 
 	int m_lifeTimer;
 	float m_speed;

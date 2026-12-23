@@ -2,9 +2,7 @@
 #include "Enemy/EnemyManager.h"
 #include"Particle/ParticleManager.h"
 
-C_Boss7::C_Boss7() :m_particle(C_ParticleManager::GetInstance()) {}
-
-C_Boss7::C_Boss7(EnemyManager* a_pEnemyManager) :m_particle(C_ParticleManager::GetInstance())
+C_Boss7::C_Boss7(EnemyManager* a_pEnemyManager)
 {
 	m_pEnemyManager = a_pEnemyManager;
 }
@@ -37,7 +35,7 @@ void C_Boss7::Update()
 	if (m_moveCnt <= 0)m_moveCnt = 0;
 	if (!m_bAlive)
 	{
-		m_particle.ResetBossParticle(m_handle);
+		PARTICLE.ResetBossParticle(m_handle);
 		return;
 	}
 	if (m_invincibleFrames > 0) --m_invincibleFrames;

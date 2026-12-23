@@ -2,10 +2,9 @@
 #include"BossBase.h"
 #include"projectile/Bottle.h"
 
-class C_ParticleManager;
 class C_Boss4 : public C_BossBase {
 public:
-	C_Boss4();
+	C_Boss4() {};
 	~C_Boss4() {};
 
 	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)override;
@@ -19,7 +18,7 @@ public:
 
 
 private:
-	C_ParticleManager& m_particle;
+	
 	int m_handle;
 
 	//void InitAttackWarnings();

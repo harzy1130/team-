@@ -5,13 +5,11 @@
 #include "UI/UIManager.h"
 #include"Particle/ParticleManager.h"
 
-C_SunFireAura::C_SunFireAura() :m_particle(C_ParticleManager::GetInstance()) {}
-
 void C_SunFireAura::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManager, float a_radius, float a_damage, int a_tick, SunFireAuraOwner a_owner)
 {
 	m_pParent = a_pParent;
 	m_owner = a_owner;
-	m_particleColor = a_owner == SunFireAuraOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 0.65f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
+	PARTICLEColor = a_owner == SunFireAuraOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 0.65f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
 	m_pHit = a_pHit;
 	m_pUIManager = a_pUIManager;
 	m_radius = a_radius;
@@ -22,14 +20,14 @@ void C_SunFireAura::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIMa
 	m_pCamera = a_pParent->GetCameraClass();
 	m_tex.Load("Src/Skill/Texture/SunFireAura.png");
 	NewCircleObjects({ 0,0 }, m_radius);
-	m_handle = m_particle.PublishHandle();
+	m_handle = PARTICLE.PublishHandle();
 }
 
 void C_SunFireAura::Release()
 {
-	m_particle.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, false, m_pos, { 0,0 }, 0);
-	m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, false, m_pos, { 0,0 }, 0);
-	m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, false, m_pos, { 0,0 }, 0);
+	PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, false, m_pos, { 0,0 }, 0);
+	PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, false, m_pos, { 0,0 }, 0);
+	PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, false, m_pos, { 0,0 }, 0);
 }
 
 bool C_SunFireAura::Update()
@@ -38,21 +36,21 @@ bool C_SunFireAura::Update()
 
 	if (m_tick <= 60 && m_tick >= 41)
 	{
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, false, m_pos, { 0,0 }, 0);
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, false, m_pos, { 0,0 }, 0);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &PARTICLEColor);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, false, m_pos, { 0,0 }, 0);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, false, m_pos, { 0,0 }, 0);
 	}
 	else if (m_tick <= 40 && m_tick >= 21)
 	{
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, false, m_pos, { 0,0 }, 0);
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, false, m_pos, { 0,0 }, 0);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, false, m_pos, { 0,0 }, 0);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &PARTICLEColor);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, false, m_pos, { 0,0 }, 0);
 	}
 	else if (m_tick <= 20 && m_tick >= 10)
 	{
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, false, m_pos, { 0,0 }, 0);
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, false, m_pos, { 0,0 }, 0);
-		m_particle.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &m_particleColor);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAura, m_handle, false, m_pos, { 0,0 }, 0);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAuraMiddle, m_handle, false, m_pos, { 0,0 }, 0);
+		PARTICLE.UpdateEmitterRequest(ParticleType::sunfireAuraHigh, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 300.0f, m_radius / 300.0f }, &PARTICLEColor);
 	}
 
 

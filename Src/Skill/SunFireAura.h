@@ -2,12 +2,11 @@
 #include "hit/HitBase.h"
 
 enum class SunFireAuraOwner { Boss, Player };
-class C_ParticleManager;
 class C_UIManager;
 class C_SunFireAura : public HitBase
 {
 public:
-	C_SunFireAura();
+	C_SunFireAura() {};
 	~C_SunFireAura() {};
 
 	void Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManager, float a_radius, float a_damage, int a_tick, SunFireAuraOwner a_owner = SunFireAuraOwner::Boss);
@@ -29,10 +28,10 @@ public:
 	void IfHitBoss(C_BossBase* a_pBoss) override;
 
 private:
-	C_ParticleManager& m_particle;
+	
 	int m_handle = 0;
 	SunFireAuraOwner m_owner = SunFireAuraOwner::Boss;
-	Math::Color m_particleColor = { 1,0,0,1 };
+	Math::Color PARTICLEColor = { 1,0,0,1 };
 
 	KdTexture m_tex;
 	HitBase* m_pParent = nullptr;

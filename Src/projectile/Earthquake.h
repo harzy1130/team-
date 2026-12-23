@@ -8,11 +8,10 @@ class C_Hit;
 class C_PlayerBase;
 class C_BossBase;
 class C_EarthEdgeParticle;
-class C_ParticleManager;
 class C_Earthquake : public HitBase
 {
 public:
-	C_Earthquake();
+	C_Earthquake() {};
 	~C_Earthquake() {};
 	void Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed);
 	bool Update();
@@ -29,7 +28,7 @@ private:
 	KdTexture m_earthEdgeTex;
 	std::vector <unique_ptr<C_EarthEdgeParticle>> m_earthEdgeParticles;
 
-	C_ParticleManager& m_particle;
+	
 	int m_handle;
 
 	int m_lifeTimer;
