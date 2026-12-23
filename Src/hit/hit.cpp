@@ -271,8 +271,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 			{
 				//‰E‚Ì”»’è
 				if (fut_Rect.right >= chip_Rect.right &&
-					fut_Rect.left <= chip_Rect.right &&
-					!a_pHitBase->GetHitRect().left) 
+					fut_Rect.left <= chip_Rect.right)
 				{
 					a_pHitBase->SetHitRectLeft(true);
 					if(fut_Rect.right > chip_Rect.right &&
@@ -286,8 +285,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 				}
 				//¶‚Ì”»’è
 				else if (fut_Rect.right >= chip_Rect.left &&
-					fut_Rect.left <= chip_Rect.left &&
-					!a_pHitBase->GetHitRect().right) 
+					fut_Rect.left <= chip_Rect.left)
 				{
 					a_pHitBase->SetHitRectRight(true);
 					if(fut_Rect.right > chip_Rect.left &&
@@ -304,8 +302,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 				now_Rect.left < chip_Rect.right) {
 				//ã‚Ì”»’è
 				if (fut_Rect.top >= chip_Rect.top &&
-					fut_Rect.bottom <= chip_Rect.top &&
-					!a_pHitBase->GetHitRect().bottom) 
+					fut_Rect.bottom <= chip_Rect.top)
 				{
 					a_pHitBase->SetHitRectBottom(true);
 					if (fut_Rect.top > chip_Rect.top &&
@@ -319,8 +316,7 @@ bool C_Hit::MapHitCheck(HitBase* a_pHitBase, Math::Vector2 a_nowStep, Math::Vect
 				}
 				//‰º‚Ì”»’è
 				if (fut_Rect.top >= chip_Rect.bottom &&
-					fut_Rect.bottom <= chip_Rect.bottom &&
-					!a_pHitBase->GetHitRect().top) 
+					fut_Rect.bottom <= chip_Rect.bottom)
 				{
 					a_pHitBase->SetHitRectTop(true);
 					if (fut_Rect.top > chip_Rect.bottom &&

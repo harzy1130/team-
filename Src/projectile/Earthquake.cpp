@@ -91,19 +91,23 @@ bool C_Earthquake::HitBoxUpdate()
 		}
 	}
 
-	m_emitCnt += fabsf(m_move.x);
+	float startX = m_pos.x;
+	m_drawMatrix = CalcDrawMatrix();
+	m_pHit->MapHitCheck(this);
+	m_pos += m_move;
+
+	m_emitCnt += fabsf(m_pos.x - startX);
+
+
 	if (m_emitCnt >= m_emitInterval)
 	{
 		m_emitCnt -= m_emitInterval;
-		float gap = m_move.x - m_emitCnt;
+		float gap = fabsf(m_pos.x - startX) - m_emitCnt;
 		m_particle.UpdateEmitterRequest(ParticleType::earthquakeRock, m_handle, false, { 0,0 }, { 0,0 }, 0.0f);
 		EmitParticle({ m_pos.x + gap * GetSign(m_speed), m_pos.y + m_rect.bottom });
 		m_pCamera->Shake(3, 5);
 	}
 
-	m_drawMatrix = CalcDrawMatrix();
-	m_pHit->MapHitCheck(this);
-	m_pos += m_move;
 
 	m_hitResetTimer--;
 	if (m_hitResetTimer <= 0)
