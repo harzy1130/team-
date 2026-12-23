@@ -82,14 +82,14 @@ void C_Ray::IfHitPlayer(C_PlayerBase* a_pPlayer)
 
 void C_Ray::IfHitBoss(C_BossBase* a_pBoss)
 {
-	a_pBoss->TakeDamage(10 + m_pPlayer->GetATK());
-	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(10 + m_pPlayer->GetATK(), { (a_pBoss->GetPos().x + m_pos.x) * 0.5f, (a_pBoss->GetPos().y + m_pos.y) * 0.5f }, a_pBoss->GetLR() > 0, false);
+	a_pBoss->TakeDamage(m_pPlayer->GetATK() * 0.35f);
+	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(m_pPlayer->GetATK() * 0.35f, { (a_pBoss->GetPos().x + m_pos.x) * 0.5f, (a_pBoss->GetPos().y + m_pos.y) * 0.5f }, a_pBoss->GetLR() > 0, false);
 }
 
 void C_Ray::IfHitEnemy(EnemyBase* a_pEnemy)
 {
-	a_pEnemy->TakeDamage(10 + m_pPlayer->GetATK(), a_pEnemy->GetDirection());
-	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(10 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
+	a_pEnemy->TakeDamage(m_pPlayer->GetATK() * 0.35f, a_pEnemy->GetDirection());
+	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(m_pPlayer->GetATK() * 0.35f, { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
 }
 
 
