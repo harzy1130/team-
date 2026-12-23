@@ -44,10 +44,11 @@ enum E_StatusUI
 
 struct S_PlayerGear
 {
-	bool bGearOpen;
+	//bool bGearOpen;
 	int index;
 	Math::Matrix matrix;
 	Math::Vector2 pos;
+	Math::Vector2 size;
 	std::unique_ptr<C_GearBase> p_gear;
 };
 

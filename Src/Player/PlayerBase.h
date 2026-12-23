@@ -104,6 +104,8 @@ public:
 	virtual C_Effect* GetEffect()const final { return const_cast<C_Effect*>(&m_effect); }
 	//gear関係
 	virtual std::unique_ptr<C_GearBase>* GetGear(int index) final { return &m_pGear[index]; }
+	virtual bool GetPlayerGearOpen(int index) final { return m_bPlayerGearOpen[index]; }
+
 	//クラス参照関係
 	C_Cursor* GetCursorClass() const { return m_pCursor; }
 	KdTexture* GetPlayerTexture() const { return m_pTex; }
@@ -155,7 +157,8 @@ public:
 	virtual void LifeSteal(float a_damage)final;
 	//装備のポインタをセットする関数
 	virtual void SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGear)final;
-
+	//装備オープンフラグをセットする関数
+	virtual void SetPlayerGearOpen(int a_index)final { m_bPlayerGearOpen[a_index] = true; }
 	//参照する外部クラス
 	virtual void SetHitClass(C_Hit* a_pHit) final { m_pHit = a_pHit; }
 	virtual void SetCameraClass(C_Camera* a_pCamera) final { m_pCamera = a_pCamera; }
@@ -289,7 +292,8 @@ protected:
 
 	//装備用
 	std::unique_ptr<C_GearBase> m_pGear[PLAYER_GEAR_NUM];
-	
+	bool m_bPlayerGearOpen[PLAYER_GEAR_NUM];
+
 	//状態異常用
 	C_Effect m_effect;
 };

@@ -42,7 +42,12 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	//‘•”õ
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
 		m_pGear[i] = nullptr;
+		m_bPlayerGearOpen[i] = false;
 	}
+	m_bPlayerGearOpen[0] = true;
+	m_bPlayerGearOpen[1] = true;
+	m_bPlayerGearOpen[2] = true;
+	m_bPlayerGearOpen[3] = true;
 	//ƒXƒLƒ‹
 	m_pSkillA = nullptr;
 	//ó‘ÔˆÙí
