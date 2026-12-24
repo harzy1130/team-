@@ -36,7 +36,6 @@ public:
     void Draw() override;
     void CheckRealtimePlayerHits(C_PlayerBase* player, const Math::Vector2& previousPlayerPosition) override;
     void Release() override;
-    void SetDamageTestEnabled(bool enabled) { m_damageTestEnabled = enabled; }
     void SetAttackSettings(const AttackSettings& settings);
     void SetRetreatSettings(const C_EnemyBackstepSkill::Settings& settings) { m_retreat.Init(settings); }
     bool HasUsedRetreat() const { return m_retreat.HasUsed(); }
@@ -81,6 +80,4 @@ private:
     bool m_firePending = false;
     int m_spriteFrame = 0;
     int m_animationTicks = 0;
-    bool m_damageTestEnabled = false;
-    bool m_testHitWasDown = false;
 };

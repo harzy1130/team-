@@ -38,7 +38,11 @@ public:
         if (m_bAlive && !m_chasing && m_target && HasLineOfSight(*m_target, m_loseDistance))
             m_chasing = true;
     }
-    void ResetAwareness() { m_target = nullptr; m_chasing = false; }
+    void ResetAwareness()
+    {
+        m_target = nullptr;
+        m_chasing = false;
+    }
     void DrawVision();
     // 現在のステージの地面上へ再配置し、以前の落下速度をリセットする。
     bool PlaceOnMap(C_Map* map);
@@ -89,6 +93,7 @@ protected:
     virtual bool GetActionMove(float& horizontalMove) { return false; }
     // 固有技能の跳躍と射線確認だけを共通の地形処理へ接続する。
     void StartJump(float speed);
+    virtual bool IsBossSummonActive() const { return false; }
     bool HasLineOfSight(const HitBase& target, float range) const;
     bool IsGrounded() const { return m_bHitRect.bottom; }
     void FaceDirection(int direction) { m_direction = direction < 0 ? -1 : 1; }

@@ -296,10 +296,6 @@ void Enemy2::Update(C_PlayerBase* player, bool active)
     }
     m_player = player != nullptr && player->GetAFlg() ? player : nullptr;
     SetTarget(m_player);
-    const bool focused = GetActiveWindow() != nullptr && GetForegroundWindow() == GetActiveWindow();
-    const bool hitDown = focused && (GetAsyncKeyState('H') & 0x8000) != 0;
-    if (m_damageTestEnabled && hitDown && !m_testHitWasDown) TakeDamage(25, GetPos().x - 100.0f, true);
-    m_testHitWasDown = hitDown;
     if (!GetAlive())
     {
         m_dust.Reset(); m_needleTrail.Reset(); m_backstepLandingPending = false;
@@ -471,6 +467,6 @@ void Enemy2::Release()
     m_dust.Reset(); m_needleTrail.Reset(); m_backstepLandingPending = false;
     m_retreat.ResetEncounter(); m_poisonSwamp.Reset(); m_poisonThrowFrames = 0; CancelShot(); m_cooldown = 0;
     m_projectiles.clear(); m_needleTexture.Release(); m_player = nullptr; m_map = nullptr;
-    m_spriteFrame = 0; m_animationTicks = 0; m_testHitWasDown = false;
+    m_spriteFrame = 0; m_animationTicks = 0;
     EnemyBase::Release();
 }

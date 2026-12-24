@@ -1,28 +1,32 @@
 #pragma once
 #include "EnemyBase.h"
+#include <memory>
 #include "Particle/EnemyDustParticles.h"
 #include "Skill/EnemySkill.h"
 
 class C_PlayerBase;
+struct BossSummonGroup;
 
 // Enemy1 固有の初期設定と使用スキルを管理する。
 // 共通の移動・描画・当たり判定・各種アクセサーは基底クラスから継承する。
 class Enemy1 : public EnemyBase
 {
 public:
+    Enemy1();
+    bool IsSummonedBy(const BossSummonGroup& group) const { return m_summonGroup.lock().get() == &group; }
     // 同じ種類の敵でも、配置と巡回の有無は個体ごとに設定する。
     struct SpawnSettings
     {
         float x = LEFT_EDGE + 2.5f * PTEX_SIZE;
         float y = 0.0f; // 地面探索の基準となる高さ
         bool patrol = true;
+        std::weak_ptr<BossSummonGroup> summonGroup{}; // マップに配置する場合は空のまま。
     };
     
     // ゲーム開始前に一度だけコマを整え、ステージ再入場でも結果を保持する。
     static bool PreloadSprites();
     bool Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map = nullptr);
     bool Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSettings& spawn);
-    void SetDamageTestEnabled(bool enabled) { m_damageTestEnabled = enabled; }
     
     void Update();
     void Draw() override;
@@ -43,9 +47,25 @@ public:
     bool IsOpeningDash() const { return m_openingSkill.IsDashing(); }
     void SetOpeningSkill(const C_EnemySkill::DashSettings& settings) { m_openingSkill.Init(settings); }
 protected:
+    // 山羊と牡羊で行動を共有し、画像と開幕突進の有無だけを切り替える。
+    struct SpriteSet
+    {
+        const wchar_t* walk;
+        const wchar_t* attack;
+        const wchar_t* death;
+        bool openingDash;
+        std::vector<unsigned char> pixels;
+        bool Preload();
+        bool Load(KdTexture& texture);
+    };
+    explicit Enemy1(SpriteSet& sprites) : m_sprites(sprites) {}
     bool GetActionMove(float& horizontalMove) override;
+    bool IsBossSummonActive() const override { return !m_summonGroup.expired(); }
 
 private:
+    std::weak_ptr<BossSummonGroup> m_summonGroup;
+    static SpriteSet s_capricorn;
+    SpriteSet& m_sprites;
     enum class NormalState { Ready, Windup, Strike, Recovery };
     // 攻撃後に距離を取り、再攻撃が可能になるまでは追跡を止める。
     enum class SpacingState { Approach, Retreat, Wait };
@@ -79,6 +99,4 @@ private:
     C_Map* m_map = nullptr;
     bool m_wasActive = false;
     int m_stage = -1;
-    bool m_damageTestEnabled = true;
-    bool m_testHitWasDown = false;
 };
