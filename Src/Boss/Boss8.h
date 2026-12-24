@@ -16,6 +16,7 @@ public:
 	void IfHitPlayer(C_PlayerBase* a_pPlayer)override;
 private:
 	void RayUpdate();
+	void OnDeath() override;
 	void CauseRay(Math::Vector2 a_playerPos, float a_range, float a_thickness, float a_time, float a_speed);
 
 	void StartWalk();

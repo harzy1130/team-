@@ -24,7 +24,7 @@ private:
 	int m_handle;
 
 	RayOwner m_owner = RayOwner::Boss;
-	Math::Color PARTICLEColor = { 1,1,1,1 };
+	Math::Color m_particleColor = { 1,1,1,1 };
 
 	bool HitBoxUpdate();
 	float CalcDir(Math::Vector2 a_targetPos, Math::Vector2 a_startPos);

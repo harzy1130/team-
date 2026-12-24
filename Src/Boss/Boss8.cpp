@@ -82,6 +82,20 @@ void C_Boss8::RayUpdate()
 	}
 }
 
+void C_Boss8::OnDeath()
+{
+	for (auto itr = m_ray.begin(); itr != m_ray.end(); )
+	{
+		(*itr)->Release();
+
+		if (itr == m_ray.end())
+		{
+			break;
+		}
+		++itr;
+	}
+}
+
 void C_Boss8::CauseRay(Math::Vector2 a_playerPos, float a_range, float a_thickness, float a_time, float a_speed)
 {
 	int direction = GetSign(a_speed);
