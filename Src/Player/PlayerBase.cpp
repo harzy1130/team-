@@ -34,6 +34,8 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_playerStatus.dropRateBoostP = 0;
 	m_totalStatus = { 0,0,0,0,0,0,0,0,0,0,0,0 };
 	m_gearStatus = { 0,0,0,0,0,0,0,0,0,0,0,0 };
+	m_dealtDmg = 0;
+	m_hurtDmg = 0;
 	//クラスポイント
 	SetHitClass(a_pHit);
 	SetCameraClass(a_pCamera);
@@ -113,7 +115,7 @@ void C_PlayerBase::GearOnHitBoss(C_BossBase* a_pBoss)
 	}
 	Math::Vector2 uiPos = (a_pBoss->GetPos() + m_pos) * 0.5f;
 	bool direction = a_pBoss->GetPos().x > m_pos.x;
-	m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
+	//m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
 }
 
 void C_PlayerBase::GearOnHitEnemy(EnemyBase* a_pEnemy)
@@ -126,7 +128,7 @@ void C_PlayerBase::GearOnHitEnemy(EnemyBase* a_pEnemy)
 	}
 	Math::Vector2 uiPos = (a_pEnemy->GetPos() + m_pos) * 0.5f;
 	bool direction = a_pEnemy->GetPos().x > m_pos.x;
-	m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
+	//m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
 }
 
 bool C_PlayerBase::TryBlockHitWithGear()
@@ -536,7 +538,7 @@ void C_PlayerBase::MoveUpDate()
 	}
 }
 
-bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower, bool a_trueDmg)
+float C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower, bool a_trueDmg)
 {
 	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_totalStatus.def) || m_bInvincible) return false;
     if (IsDashing())
@@ -548,11 +550,11 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
             m_dashDodged = true;
             m_pScene->StartDodgeSlowMotion();
         }
-        return false; // HP・ノックバック・毒針の中毒処理へ進めない。
+        return 0.0f; // HP・ノックバック・毒針の中毒処理へ進めない。
     }
 
 	//trueだったらダメージくらわない
-	if (TryBlockHitWithGear())return false;
+	if (TryBlockHitWithGear())return 0.0f;
 
 	//if (m_bParry) { PlayerParry(a_pHit); m_damageInvincibleFrames = 30; return true; }
  	if(m_damageInvincibleFrames > 0)
@@ -560,7 +562,7 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 		m_damageInvincibleFrames -= a_invincibleTime / 2.0f;
 		m_damageInvincibleFrames -= rawDamage / 2;
 		m_damageInvincibleFrames = std::max(0, m_damageInvincibleFrames);
-		return false;
+		return 0.0f;
 	}
 	m_damageInvincibleFrames = std::max(a_invincibleTime, m_damageInvincibleFrames);
 	float damage;
@@ -613,7 +615,8 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 		m_skillMove = { 0.0f, 0.0f };
 	}
 	KnockBack(a_knockBackVec, a_knockBackPower);
-	return true;
+	m_hurtDmg += actualDamage;
+	return damage;
 }
 
 bool C_PlayerBase::Heal(float a_heal)

@@ -80,14 +80,14 @@ void C_Bottle::IfHitPlayer(C_PlayerBase* a_pPlayer)
 void C_Bottle::IfHitBoss(C_BossBase* a_pBoss)
 {
 	if (!landing)return;
-	a_pBoss->TakeDamage(5 + m_pPlayer->GetATK());
+	a_pBoss->TakeDamage(5 + m_pPlayer->GetATK(), false, true);
 	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(20 + m_pPlayer->GetATK(), { (a_pBoss->GetPos().x + m_pos.x) * 0.5f, (a_pBoss->GetPos().y + m_pos.y) * 0.5f }, a_pBoss->GetLR() > 0, false);
 }
 
 void C_Bottle::IfHitEnemy(EnemyBase* a_pEnemy)
 {
 	if (!landing)return;
-	a_pEnemy->TakeDamage(5 + m_pPlayer->GetATK(), a_pEnemy->GetDirection());
+	a_pEnemy->TakeDamage(5 + m_pPlayer->GetATK(), a_pEnemy->GetDirection(),false, true);
 	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(20 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
 }
 

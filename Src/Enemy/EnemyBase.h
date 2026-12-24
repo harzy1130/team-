@@ -1,6 +1,6 @@
 #pragma once
 #include "hit/HitBase.h"
-
+#include "UI/UIManager.h"
 
 class C_Map;
 class C_PlayerBase;
@@ -11,6 +11,7 @@ class EnemyBase  : public HitBase
 public:
 
     EnemyBase();
+	EnemyBase(C_UIManager* a_pUIManager);
     enum class AwarenessState { None, Suspicious, Alert, Attack };
     // 描画用の状態だけを返し、索敵や攻撃のタイミングは変更しない。
     AwarenessState GetAwarenessState() const;
@@ -49,7 +50,7 @@ public:
 
     // 死亡中・無敵中・ダメージが 0 以下の場合は false を返す。
     // 受傷後の無敵付与は現在無効。第3引数と計時処理は再有効化に備えて残す。
-    bool TakeDamage(int damage, float attackFromX, bool a_bInvincible = true);
+    float TakeDamage(int damage, float attackFromX, bool m_bIsCritical, bool m_bIsGearDamage, bool a_bInvincible = true);
     bool IsInvincible() const { return m_invincibleFrames > 0; }
     bool IsHurt() const { return m_hurtFrames > 0; }
 
@@ -97,6 +98,7 @@ protected:
     bool HasLineOfSight(const HitBase& target, float range) const;
     bool IsGrounded() const { return m_bHitRect.bottom; }
     void FaceDirection(int direction) { m_direction = direction < 0 ? -1 : 1; }
+	void SetUIManager(C_UIManager* uiManager) { m_pUIManager = uiManager; }
 
 private:
     enum class DeathState { None, Playing, Finished };
@@ -118,6 +120,7 @@ private:
     bool CanSeeTarget() const;
     const HitBase* m_target = nullptr;
     C_Map* m_visionMap = nullptr;
+	C_UIManager* m_pUIManager = nullptr;
     bool m_chasing = false;
     float m_visionRange = 320.0f;
     float m_visionHalfAngle = 0.523598776f; // 視野の全角は 60 度

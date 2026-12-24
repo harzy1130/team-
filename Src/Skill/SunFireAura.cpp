@@ -105,12 +105,11 @@ void C_SunFireAura::IfHitPlayer(C_PlayerBase* a_pPlayer)
 
 void C_SunFireAura::IfHitEnemy(EnemyBase* a_pEnemy)
 {
-	a_pEnemy->TakeDamage(m_damage, m_pos.x);
-	m_pUIManager->CreateGearDamageUI((int)m_damage, a_pEnemy->GetPos(), m_pParent->GetPos().x < a_pEnemy->GetPos().x, false);
+	a_pEnemy->TakeDamage(m_damage, m_pos.x, false, true);
+	//m_pUIManager->CreateGearDamageUI((int)m_damage, a_pEnemy->GetPos(), m_pParent->GetPos().x < a_pEnemy->GetPos().x, false);
 }
 
 void C_SunFireAura::IfHitBoss(C_BossBase* a_pBoss)
 {
-	a_pBoss->TakeDamage(m_damage);
-	m_pUIManager->CreateGearDamageUI((int)m_damage, a_pBoss->GetPos(), m_pParent->GetPos().x < a_pBoss->GetPos().x, false);
+	a_pBoss->TakeDamage(m_damage, false, true);
 }

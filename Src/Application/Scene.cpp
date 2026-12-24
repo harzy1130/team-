@@ -161,7 +161,7 @@ void Scene::Init()
 	m_bossManager.Init(&m_hit, &m_camera, &m_player, &m_ui, &m_enemies, 0);
     m_hit.Init(&m_map, &m_enemies, &m_bossManager, &m_player);
 	PARTICLE.Init(&m_game, &m_map, &m_player, &m_camera);
-    if (!m_enemies.Init(&m_hit, &m_camera, &m_map))
+    if (!m_enemies.Init(&m_hit, &m_camera, &m_map, &m_ui))
         OutputDebugStringA("Enemy manager initialization failed.\n");
 	m_player.SelectCameraTarget();
     m_event.Init(&m_ui, &m_player, &m_camera, &m_map);

@@ -28,7 +28,7 @@ private:
 	const float m_crtBonus = 100;
 	const float m_atkBonusP = 30;
 
-	const float m_onHitDmg = 0;
+	const float m_onHitDmg = 10;
 
 	const float m_onHurtDmg = 0;
 	

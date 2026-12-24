@@ -214,11 +214,11 @@ void C_Boss7::Draw()
 	if (m_moveState == State::normalAttack)m_normalAttack.Draw();
 }
 
-bool C_Boss7::TakeDamage(int a_damage)
+float C_Boss7::TakeDamage(int a_damage, bool m_bIsCritical, bool m_bIsGearDamage)
 {
 	int damage = min(a_damage, 50);
 	//m_pUIManager->CreateDamageUI(damage - a_damage, { m_pos.x, m_pos.y - 100 }, m_lr > 0, false);
-	return C_BossBase::TakeDamage(damage);
+	return C_BossBase::TakeDamage(damage, m_bIsCritical, m_bIsGearDamage);
 }
 
 void C_Boss7::IfHitPlayer(C_PlayerBase* a_pPlayer)

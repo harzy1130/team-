@@ -49,7 +49,7 @@ public:
 
     // 被ダメージの共通処理。防御力・無敵時間・HP 減少・死亡を処理する。
     //bool TakeDamage(float rawDamage, HitBase* a_pHit);
-    bool TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime = 0, Math::Vector2 a_knockBackVec = {0,0}, float a_knockBackPower = 0, bool a_trueDmg = false);
+    float TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime = 0, Math::Vector2 a_knockBackVec = {0,0}, float a_knockBackPower = 0, bool a_trueDmg = false);
     bool IsDamageInvincible() const { return m_damageInvincibleFrames > 0; }
     bool IsDashing() const;
     void Bind(const HitBase* owner);
@@ -70,6 +70,8 @@ public:
 	virtual bool GetMapHitFlg()final { return m_bMapHitFlg; }
 	virtual bool GetInvincibleFlg()final { return m_bInvincible; }
 	virtual bool GetCanGearActiveFlg()final { return m_bCanGearActive; }
+	virtual float GetHurtDamage()final { return m_hurtDmg; }
+	virtual float GetDealtDamage()final { return m_dealtDmg; }
 
 	//移動
 	virtual Math::Vector2 GetSkillMove()final { return m_skillMove; }
@@ -127,6 +129,12 @@ public:
 	virtual void SetInvincibleFlg(bool a_flg)final { m_bInvincible = a_flg; }
 	virtual void SetCanGearActiveFlg(bool a_flg)final { m_bCanGearActive = a_flg; }
 	virtual void SetAnotherGear(C_GearBase* a_pGear)final { m_pAnotherGear = a_pGear; }
+	virtual void SetHurtDamage(float a_damage)final { m_hurtDmg = a_damage; }
+	virtual void ResetHurtDamage()final { m_hurtDmg = 0; }
+	virtual void SetDealtDamage(float a_damage)final { m_dealtDmg = a_damage; }
+	virtual void AddDealtDamage(float a_damage)final { m_dealtDmg += a_damage; }
+	virtual void ResetDealtDamage()final { m_dealtDmg = 0; }
+
 	//画像
 	virtual void SetTex(KdTexture* a_tex)final { m_pTex = a_tex; }
 	virtual void SetAtkTex(KdTexture* a_tex)final { m_pAtkTex = a_tex; }
@@ -241,6 +249,7 @@ protected:
 	float m_AtkCount;
 	float m_maxAtkCount;
 	float m_atkAnimCount;
+	float m_dealtDmg;
 	bool m_bAtk;
 
 	//防御用変数
@@ -248,6 +257,7 @@ protected:
 	bool m_bParry;
 	float m_ParryTime;
 	float m_ParrytimeMax = 20.0f;
+	float m_hurtDmg;
 
 	//参照するクラスのポインタ
 	C_Cursor* m_pCursor = nullptr;

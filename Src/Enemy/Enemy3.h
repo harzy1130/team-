@@ -6,6 +6,7 @@ class Enemy3 : public Enemy1
 {
 public:
     Enemy3();
+	Enemy3(C_UIManager* a_pUIManager) : Enemy1(s_aries) {SetUIManager(a_pUIManager);}
     static bool PreloadSprites();
 
 private:
