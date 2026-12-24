@@ -1,8 +1,11 @@
 #pragma once
 #include "BossBase.h"
+#include <memory>
 #include "Enemy/EnemyManager.h"
 #include "SE/SE.h"
 #include "Skill/BossNormalAttack.h"
+
+struct BossSummonGroup {};
 
 class C_Boss7 : public C_BossBase
 {
@@ -20,6 +23,10 @@ public:
 	void IfHitPlayer(C_PlayerBase* a_pPlayer)override;
 
 private:
+	// €–S‚Í©•ª‚ª¢Š«‚µ‚½—r‚¾‚¯‚ğ“|‚µA’Êí‚Ì‘Şê‚Í’ÇÕ‚¾‚¯‚ğ‰ğœ‚·‚éB
+	std::shared_ptr<BossSummonGroup> m_summonGroup;
+	void OnDeath() override;
+
 	void StartWalk();
 	void Walk();
 
@@ -52,5 +59,5 @@ private:
 	};
 	int m_handle;
 	C_BossNormalAttack m_normalAttack;
-	EnemyManager* m_pEnemyManager;
+	EnemyManager* m_pEnemyManager = nullptr;
 };

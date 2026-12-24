@@ -53,10 +53,10 @@ public:
     Enemy2* GetEnemy2(std::size_t index);
     const Enemy2* GetEnemy2(std::size_t index) const;
     bool SpawnEnemy2(const Enemy2::SpawnSettings& spawn);
-    void SetDebugEnemy(std::size_t index);
     bool SpawnEnemy1(Enemy1::SpawnSettings a_spawn);
     bool SpawnEnemy1(float a_x,float a_y);
     bool SpawnEnemy3(const Enemy3::SpawnSettings& spawn);
+    void KillSummonedSheep(const BossSummonGroup& group);
    
 private:
     struct SpawnProgress
@@ -84,7 +84,6 @@ private:
     int m_stage = -1;
     bool m_wasActive = false;
     bool m_debugSpawnWasDown = false;
-    std::size_t m_debugEnemy = 0;
     bool m_showVision = false;
     // ステージ切り替えでは再読込せず、全ての敵が共通の画像を使う。
     KdTexture m_questionIcon;

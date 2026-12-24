@@ -169,11 +169,17 @@ void EnemyBase::Update()
     if (!m_bAlive) { UpdateDeathAnimation(); return; }
     if (m_invincibleFrames > 0) --m_invincibleFrames;
 
-    if (m_target == nullptr) m_chasing = false;
+    if (m_target == nullptr) ResetAwareness();
+    else if (IsBossSummonActive())
+    {
+        // ¢Š«å‚ª¶‚«‚Ä‚¢‚éŠÔ‚Í‹——£‚Å’ÇÕ‚ğ‰ğœ‚µ‚È‚¢B‰‰ñ‚Ìõ“G‚Å‚Í•Ç‚ğl—¶‚·‚éB
+        if (!m_chasing)
+            m_chasing = HasLineOfSight(*m_target, std::numeric_limits<float>::max());
+    }
     else if (m_chasing)
     {
         const auto delta = m_target->GetPos() - m_pos;
-        if (delta.x * delta.x + delta.y * delta.y > m_loseDistance * m_loseDistance)
+        if (delta.LengthSquared() > m_loseDistance * m_loseDistance)
             m_chasing = false;
     }
     else if (CanSeeTarget()) m_chasing = true;

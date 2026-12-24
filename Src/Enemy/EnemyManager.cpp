@@ -13,7 +13,7 @@ bool EnemyManager::Init(C_Hit* hit, C_Camera* camera, C_Map* map)
     m_map = map;
     if (m_hit == nullptr || m_camera == nullptr || m_map == nullptr) return false;
     // 初回のステージ更新を止めないよう、タイトル表示前に画像を準備する。
-    if (!Enemy1::PreloadSprites() || !Enemy2::PreloadSprites())
+    if (!Enemy1::PreloadSprites() || !Enemy2::PreloadSprites() || !Enemy3::PreloadSprites())
     {
         OutputDebugStringA("Enemy sprite preload failed.\n");
         return false;
@@ -36,7 +36,6 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
         && (GetAsyncKeyState('1') & 0x8000) != 0;
     const bool spawnPressed = spawnDown && !m_debugSpawnWasDown;
     m_debugSpawnWasDown = spawnDown;
-	if (m_debugSpawnWasDown)SpawnEnemy3({ m_camera->GetPos().x, m_camera->GetPos().y, 1 });
     if (!active || m_map == nullptr || m_hit == nullptr || m_camera == nullptr)
     {
         if (m_wasActive) ClearEnemies();
@@ -56,26 +55,22 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
         const auto pos = m_camera->GetPos();
         SpawnEnemy1(pos.x, pos.y);
     }
-    const EnemyBase* debugEnemy = GetEnemy(m_debugEnemy);
     std::vector<DeathEvent> deathEvents;
     for (std::size_t i = 0; i < m_enemies1.size(); ++i)
     {
-        m_enemies1[i]->SetDamageTestEnabled(m_enemies1[i].get() == debugEnemy);
         m_enemies1[i]->Update(player, true);
         if (m_enemies1[i]->ConsumeDeathEvent())
             deathEvents.push_back({ 1, m_enemies1[i]->GetDeathPosition(), m_enemies1[i]->GetDeathDirection() });
     }
     for (const auto& enemy : m_enemies2)
     {
-        enemy->SetDamageTestEnabled(enemy.get() == debugEnemy);
         enemy->Update(player, true);
         if (enemy->ConsumeDeathEvent())
             deathEvents.push_back({ 2, enemy->GetDeathPosition(), enemy->GetDeathDirection() });
     }
     for (const auto& enemy : m_enemies3)
     {
-        //enemy->SetDamageTestEnabled(enemy.get() == debugEnemy);
-        enemy->Update();
+        enemy->Update(player, true);
         if (enemy->ConsumeDeathEvent())
             deathEvents.push_back({ 3, enemy->GetDeathPosition(), enemy->GetDeathDirection() });
     }
@@ -97,24 +92,16 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
         }),
         m_pAllEnemies.end());
 
-	m_enemies1.erase(std::remove_if(m_enemies1.begin(), m_enemies1.end(),
-        [](const std::unique_ptr<Enemy1>& enemy) {
-            if (!enemy->CanRemove())return false;
-			enemy->Release();
-			return true;
-        }),
-		m_enemies1.end());
-    m_enemies2.erase(std::remove_if(m_enemies2.begin(), m_enemies2.end(),
-        [](const std::unique_ptr<Enemy2>& enemy) {
+    const auto removeDead = [](auto& enemies) {
+        enemies.erase(std::remove_if(enemies.begin(), enemies.end(), [](const auto& enemy) {
             if (!enemy->CanRemove()) return false;
-            enemy->Release(); return true;
-        }), m_enemies2.end());
-    if (m_debugEnemy >= m_pAllEnemies.size())
-    {
-        m_debugEnemy = 0;
-    }
-    // 座標・向きのコピーだけを通知する。敵が消えてもエフェクト側で再生を続けられる。
-    // 登録側が敵を追加しても配列の走査を壊さないよう、更新と削除を終えてから呼ぶ。
+            enemy->Release();
+            return true;
+        }), enemies.end());
+    };
+    removeDead(m_enemies1);
+    removeDead(m_enemies2);
+    removeDead(m_enemies3);
     const auto callback = m_deathEffectCallback;
     if (callback) for (const auto& event : deathEvents) callback(event);
 }
@@ -256,6 +243,16 @@ bool EnemyManager::SpawnEnemy1(float a_x, float a_y)
     return SpawnEnemy1({a_x, a_y});
 }
 
+void EnemyManager::KillSummonedSheep(const BossSummonGroup& group)
+{
+    // 死亡演出とリストからの削除は通常の死亡処理に任せる。
+    for (const auto& sheep : m_enemies3)
+    {
+        if (sheep->GetAlive() && sheep->IsSummonedBy(group))
+            sheep->SetHp(0);
+    }
+}
+
 bool EnemyManager::SpawnEnemy3(const Enemy3::SpawnSettings& spawn)
 {
 	auto enemy = std::make_unique<Enemy3>();
@@ -355,11 +352,6 @@ const Enemy1* EnemyManager::GetEnemy1(std::size_t index) const
     return index < m_enemies1.size() ? m_enemies1[index].get() : nullptr;
 }
 
-void EnemyManager::SetDebugEnemy(std::size_t index)
-{
-    m_debugEnemy = index < m_pAllEnemies.size() ? index : 0;
-}
-
 void EnemyManager::ClearEnemies()
 {
     m_groups.clear();
@@ -369,7 +361,8 @@ void EnemyManager::ClearEnemies()
     m_enemies1.clear();
     for (const auto& enemy : m_enemies2) enemy->Release();
     m_enemies2.clear();
-    m_debugEnemy = 0;
+    for (const auto& enemy : m_enemies3) enemy->Release();
+    m_enemies3.clear();
 }
 
 void EnemyManager::Release()

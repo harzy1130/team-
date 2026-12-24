@@ -128,11 +128,12 @@ namespace
     }
 
     // 歩行と突進の全コマを同じ倍率・足元で配置し、最近傍で縮小する。
-    bool BuildEnemy1Atlas(std::vector<unsigned char>& pixels)
+    bool BuildAtlas(const wchar_t* walk, const wchar_t* attack, const wchar_t* death,
+        std::vector<unsigned char>& pixels)
     {
         std::vector<SpritePixels> frames;
-        if (!ReadSpriteFrames(L"Src/Enemy/Texture/Enemy1_Walk.png", frames)
-            || !ReadSpriteFrames(L"Src/Enemy/Texture/Enemy1_Dash.png", frames)) return false;
+        if (!ReadSpriteFrames(walk, frames)
+            || !ReadSpriteFrames(attack, frames)) return false;
         int maxWidth = 1, maxHeight = 1;
         for (const auto& frame : frames)
         {
@@ -143,7 +144,7 @@ namespace
             static_cast<float>(SpriteHeight - 8) / maxHeight);
         // 死亡画像は別に描かれた4姿勢。同じ倍率で揃え、屈んだ高さの差を保つ。
         std::vector<SpritePixels> deathFrames;
-        if (!ReadSpriteFrames(L"Src/Enemy/Texture/Enemy1_Death.png", deathFrames)) return false;
+        if (!ReadSpriteFrames(death, deathFrames)) return false;
         int deathMaxWidth = 1, deathMaxHeight = 1;
         for (const auto& frame : deathFrames)
         {
@@ -178,32 +179,36 @@ namespace
         return true;
     }
 
-    // CPU 側の完成済みアトラスを共有し、個体の解放では破棄しない。
-    const std::vector<unsigned char>& CachedEnemy1Atlas()
-    {
-        static std::vector<unsigned char> cached;
-        if (cached.empty())
-        {
-            std::vector<unsigned char> prepared;
-            if (BuildEnemy1Atlas(prepared)) cached.swap(prepared);
-        }
-        return cached;
-    }
+}
 
-    bool LoadEnemy1Atlas(KdTexture& texture)
-    {
-        const auto& pixels = CachedEnemy1Atlas();
-        if (pixels.empty()) return false;
-        D3D11_SUBRESOURCE_DATA data = {};
-        data.pSysMem = pixels.data(); data.SysMemPitch = SpriteWidth * 4 * 4;
-        return texture.Create(SpriteWidth * 4, AtlasHeight,
-            DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
-    }
+Enemy1::SpriteSet Enemy1::s_capricorn = {
+    L"Src/Enemy/Texture/Enemy1_Walk.png",
+    L"Src/Enemy/Texture/Enemy1_Dash.png",
+    L"Src/Enemy/Texture/Enemy1_Death.png",
+    true, {}
+};
+
+Enemy1::Enemy1() : Enemy1(s_capricorn) {}
+
+// 種類ごとに一度だけ画像を組み立て、召喚時は同じデータを使う。
+bool Enemy1::SpriteSet::Preload()
+{
+    if (pixels.empty() && !BuildAtlas(walk, attack, death, pixels)) return false;
+    return !openingDash || C_EnemyDustParticles::PreloadTexture();
+}
+
+bool Enemy1::SpriteSet::Load(KdTexture& texture)
+{
+    if (!Preload()) return false;
+    D3D11_SUBRESOURCE_DATA data = {};
+    data.pSysMem = pixels.data(); data.SysMemPitch = SpriteWidth * 4 * 4;
+    return texture.Create(SpriteWidth * 4, AtlasHeight,
+        DXGI_FORMAT_R8G8B8A8_UNORM, 1, &data);
 }
 
 bool Enemy1::PreloadSprites()
 {
-    return !CachedEnemy1Atlas().empty() && C_EnemyDustParticles::PreloadTexture();
+    return s_capricorn.Preload();
 }
 
 
@@ -218,7 +223,7 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
     if (!EnemyBase::Init(a_pHit, a_pCamera, spawn.x, spawn.y, 2.0f, "Texture/Chara.png", spawn.patrol))
     {
 
-        OutputDebugStringA("Enemy1 initialization texture load failed: Texture/Chara.png\n");
+        OutputDebugStringA("Sheep initialization texture load failed: Texture/Chara.png\n");
         return false;
     }
     // 元画像やアトラスの大きさに関係なく、既存の 64x64 の当たり判定を保つ。
@@ -227,9 +232,9 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
     NewObbObjects({ 0.0f, 0.0f }, GetRect().right, GetRect().top, 0.0f);
     m_hitRange = std::sqrt(2.0f) * PTEX_RADIUS;
     ResetHitRect();
-    if (!LoadEnemy1Atlas(GetSpriteTexture()) || !C_EnemyDustParticles::PreloadTexture())
+    if (!m_sprites.Load(GetSpriteTexture()))
     {
-        OutputDebugStringA("Enemy1 animation atlas load failed.\n");
+        OutputDebugStringA("Sheep animation atlas load failed.\n");
         Release();
         return false;
     }
@@ -246,6 +251,7 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
     SetVision(320.0f, 60.0f, 560.0f);
     SetChaseSpeed(4.0f);
     SetVisionMap(map);
+    m_summonGroup = spawn.summonGroup;
     m_map = map;
     m_wasActive = false;
     m_stage = -1;
@@ -258,21 +264,12 @@ bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSet
     dash.damageMultiplier = 1.0f;
     m_openingSkill.Init(dash);
     m_player = nullptr;
-    m_damageTestEnabled = true;
-    m_testHitWasDown = false;
     CalcMat();
     return true;
 }
 
-// ゲーム画面が選択されている間、H キーを押した瞬間に被ダメージをテストし、敵の共通更新を呼び出す。
 void Enemy1::Update()
 {
-    const bool focused = GetActiveWindow() != nullptr
-        && GetForegroundWindow() == GetActiveWindow();
-    const bool hitDown = focused && (GetAsyncKeyState('H') & 0x8000) != 0;
-    if (m_damageTestEnabled && hitDown && !m_testHitWasDown)
-        TakeDamage(25, GetPos().x - 100.0f, true);
-    m_testHitWasDown = hitDown;
     if (!GetAlive())
     {
         m_openingSkill.Cancel();
@@ -385,13 +382,14 @@ void Enemy1::Update(C_PlayerBase* target, bool active)
     m_wasActive = true;
     m_player = target != nullptr && target->GetAFlg() ? target : nullptr;
     SetTarget(m_player);
+
     Update();
 }
 bool Enemy1::GetActionMove(float& horizontalMove)
 {
     const bool openingWasActive = m_openingSkill.IsWindingUp() || m_openingSkill.IsDashing();
     // 開幕の突進は一度だけ行い、終了後は通常攻撃と同じ距離調整へ移る。
-    if (m_openingSkill.Update(*this, m_player, IsChasing(), IsGrounded(), horizontalMove))
+    if (m_sprites.openingDash && m_openingSkill.Update(*this, m_player, IsChasing(), IsGrounded(), horizontalMove))
     {
         CancelNormalAttack();
         FaceDirection(m_openingSkill.GetDirection());
@@ -532,7 +530,8 @@ void Enemy1::UpdateAnimation(const Math::Vector2& previousPos)
     {
         m_spriteFrame = 0; m_animationTicks = 0; m_visualRecovery = 0;
     }
-    else if (windup) m_spriteFrame = 4;
+    else if (windup)
+        m_spriteFrame = !m_sprites.openingDash && m_normalFrames <= NormalWindupFrames / 2 ? 5 : 4;
     else if (charge)
         m_spriteFrame = m_normalState == NormalState::Strike ? 6 : 5 + (m_animationTicks++ / 4) % 2;
     else if (m_normalState == NormalState::Recovery || (m_visualRecovery > 0 && !walking))

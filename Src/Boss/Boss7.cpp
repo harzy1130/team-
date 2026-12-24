@@ -10,6 +10,7 @@ C_Boss7::C_Boss7(EnemyManager* a_pEnemyManager)
 void C_Boss7::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
 	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
+	m_summonGroup = std::make_shared<BossSummonGroup>();
 	m_hp = 1000;
 	m_maxHp = 1000;
 	m_atk = m_baseAtk;
@@ -24,8 +25,16 @@ void C_Boss7::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, 
 	m_defaultGapY = m_gap.y;
 }
 
+void C_Boss7::OnDeath()
+{
+	if (m_pEnemyManager && m_summonGroup)
+		m_pEnemyManager->KillSummonedSheep(*m_summonGroup);
+	m_summonGroup.reset();
+}
+
 void C_Boss7::Release()
 {
+	m_summonGroup.reset();
 	C_BossBase::Release();
 }
 
@@ -120,7 +129,7 @@ void C_Boss7::SpawnEnemy()
 	{
 		if(m_spawnEnemyCnt > 0)
 		{
-			m_pEnemyManager->SpawnEnemy1({ m_pos.x, m_pos.y, 1 });
+			m_pEnemyManager->SpawnEnemy3({ m_pos.x, m_pos.y, true, m_summonGroup });
 			m_spawnEnemyCnt--;
 			m_moveCnt += 20;
 		}
@@ -130,6 +139,7 @@ void C_Boss7::SpawnEnemy()
 		StartWalk();
 		m_spawnCD = 300;
 	}
+	
 }
 
 void C_Boss7::StartBounceAttack()
@@ -160,7 +170,7 @@ void C_Boss7::BounceAttack()
 				m_move.y = 16 + 2 * m_bounceAttackCnt;
 				m_bounceXSpeed = m_moveSpeed * m_lr * 2;
 				m_bounceAttackCnt--;
-				m_pEnemyManager->SpawnEnemy1({ m_pos.x, m_pos.y, 1 });
+				m_pEnemyManager->SpawnEnemy3({ m_pos.x, m_pos.y, true, m_summonGroup });
 				m_bounceDeray = 20;
 				ResetAlreadyHit();
 			}
@@ -184,7 +194,7 @@ void C_Boss7::StartNormalAttack()
 	m_moveState = State::normalAttack;
 	m_moveCnt = 20;
 	m_normalAttack.ResetAlreadyHit();
-	m_pEnemyManager->SpawnEnemy1({ m_pos.x, m_pos.y, 1 });
+	m_pEnemyManager->SpawnEnemy3({ m_pos.x, m_pos.y, true, m_summonGroup });
 	ResetAlreadyHit();
 }
 

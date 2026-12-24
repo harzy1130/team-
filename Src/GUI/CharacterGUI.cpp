@@ -44,7 +44,6 @@ void CharacterGUI::Draw(C_PlayerBase& player, EnemyManager& enemies, C_GameState
         ImGui::Text(u8"配置数: %d / 生存数: %d", count, static_cast<int>(enemies.GetAliveCount()));
         m_selectedEnemy = count > 0 ? std::max(0, std::min(m_selectedEnemy, count - 1)) : 0;
         if (count > 1) ImGui::SliderInt(u8"表示する敵", &m_selectedEnemy, 0, count - 1);
-        enemies.SetDebugEnemy(static_cast<std::size_t>(m_selectedEnemy));
         const EnemyBase* enemy = enemies.GetEnemy(static_cast<std::size_t>(m_selectedEnemy));
         if (enemy != nullptr)
         {
@@ -64,10 +63,10 @@ void CharacterGUI::Draw(C_PlayerBase& player, EnemyManager& enemies, C_GameState
                 ImGui::Text(u8"後方跳躍使用済み: %s", scorpion->HasUsedRetreat() ? u8"はい" : u8"いいえ");
                 ImGui::Text(u8"発射中の弾: %d", static_cast<int>(scorpion->GetProjectileCount()));
             }
+            else if (dynamic_cast<const Enemy3*>(enemy))
+                ImGui::TextUnformatted(u8"種類: 牡羊座（近距離）");
             else if (const auto* goat = dynamic_cast<const Enemy1*>(enemy))
                 ImGui::Text(u8"開幕スキル使用済み: %s", goat->HasUsedOpening() ? u8"はい" : u8"いいえ");
-            ImGui::Spacing();
-            ImGui::TextUnformatted(u8"H: 選択中の敵に25ダメージ（テスト）");
         }
         else ImGui::TextUnformatted(u8"このステージには敵が配置されていません。");
         ImGui::TextUnformatted(u8"1 + E で新たに敵を配置。");
