@@ -16,6 +16,7 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_scale = { 1 / 5.0f,1 / 5.0f };
     m_damageInvincibleFrames = 0;
     m_dashDodged = false;
+    ReleaseBind();
 	m_skillMove = { 0,0 };
 	m_speed = 10;
 	m_bJump = false;
@@ -140,6 +141,7 @@ bool C_PlayerBase::TryBlockHitWithGear()
 
 void C_PlayerBase::ResetGearStage()
 {
+	ReleaseBind();
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 	{
 		{
@@ -253,13 +255,22 @@ float C_PlayerBase::AtkSpeedCalc()
 	return 60/(m_atkSpeed + m_atkSpeed * m_totalStatus.increasedASP/100);
 }
 
+void C_PlayerBase::Bind(const HitBase* owner)
+{
+    if (!owner || !m_bAlive || m_bindOwner || IsDashing()) return;
+    m_bindOwner = owner;
+    m_bindHits = 0;
+    m_move.x = 0;
+    m_knockBackMove = {0, 0};
+}
+
 //キー操作
 void C_PlayerBase::PlayerInput()
 {
 	if (!m_bAlive)return;
 	if (m_bDef)return;
 	if (!m_bCanInput)return;
-	if ((GetAsyncKeyState(VK_RIGHT) & 0x8000)||(GetAsyncKeyState('D') & 0x8000))
+	if (!m_bindOwner && ((GetAsyncKeyState(VK_RIGHT) & 0x8000)||(GetAsyncKeyState('D') & 0x8000)))
 	{
 		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense)
 		{
@@ -270,7 +281,7 @@ void C_PlayerBase::PlayerInput()
 		}
 
 	}
-	if ((GetAsyncKeyState(VK_LEFT) & 0x8000) || (GetAsyncKeyState('A') & 0x8000))
+	if (!m_bindOwner && ((GetAsyncKeyState(VK_LEFT) & 0x8000) || (GetAsyncKeyState('A') & 0x8000)))
 	{
 		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense)
 		{
@@ -280,13 +291,13 @@ void C_PlayerBase::PlayerInput()
 		}
 
 	}
-	if (GetAsyncKeyState(VK_SPACE) & 0x8000) {
+	if (!m_bindOwner && (GetAsyncKeyState(VK_SPACE) & 0x8000)) {
 		if (m_bJump == false) {
 			m_bJump = true;
 			m_move.y = m_JumpPower;
 		}
 	}
-	if (GetAsyncKeyState(VK_SHIFT) & 0x8000) {
+	if (!m_bindOwner && (GetAsyncKeyState(VK_SHIFT) & 0x8000)) {
 		
 		if(m_pSkillA) m_pSkillA->OnceActiveSkill();
 	}
@@ -363,6 +374,8 @@ void C_PlayerBase::PlayerAtk()
 	m_atkAnimCount = 0;
 	m_bAtk = true;
 	m_AttackDelay = AtkSpeedCalc();
+	// 攻撃開始時に一度だけ数える。命中や長押しのフレーム数は使わない。
+	if (m_bindOwner && ++m_bindHits >= 2) ReleaseBind();
 }
 
 void C_PlayerBase::InitAtk()
@@ -516,6 +529,11 @@ void C_PlayerBase::MoveUpDate()
 	//MoveSpeedCalc(m_move, m_totalStatus.msUP);
 	m_move = MoveSpeedCalc(m_move);
 	m_move += m_skillMove;
+	if (m_bindOwner)
+	{
+		m_move.x = 0;
+		m_move.y = std::min(0.0f, m_move.y);
+	}
 }
 
 bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower, bool a_trueDmg)
@@ -589,6 +607,7 @@ bool C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincible
 	}
 	if (m_Hp == 0)
 	{
+		ReleaseBind();
 		m_bAlive = false;
 		m_move = { 0.0f, 0.0f };
 		m_skillMove = { 0.0f, 0.0f };

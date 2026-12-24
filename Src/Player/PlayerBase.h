@@ -52,6 +52,10 @@ public:
     bool TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime = 0, Math::Vector2 a_knockBackVec = {0,0}, float a_knockBackPower = 0, bool a_trueDmg = false);
     bool IsDamageInvincible() const { return m_damageInvincibleFrames > 0; }
     bool IsDashing() const;
+    void Bind(const HitBase* owner);
+    void ReleaseBind() { m_bindOwner = nullptr; m_bindHits = 0; }
+    const HitBase* GetBindOwner() const { return m_bindOwner; }
+    int GetBindHits() const { return m_bindHits; }
     // 新しい Dash が発動したときだけ、スローの使用記録を戻す。
     void ResetDashDodge() { m_dashDodged = false; }
 	// 外部からも呼び出す固定アクション
@@ -116,7 +120,7 @@ public:
 
 	//セッター
 	//生存
-	virtual void SetAFlg(bool a_flg)final { m_bAlive = a_flg; }
+	virtual void SetAFlg(bool a_flg)final { m_bAlive = a_flg; if (!a_flg) ReleaseBind(); }
 	virtual void SetDrawFlg(bool a_flg)final { m_bDrawFlg = a_flg; }
 	virtual void SetCanInputFlg(bool a_flg)final { m_bCanInput = a_flg; }
 	virtual void SetMapHitFlg(bool a_flg)final { m_bMapHitFlg = a_flg; }
@@ -172,6 +176,8 @@ public:
 protected:
     int m_damageInvincibleFrames = 0;
     bool m_dashDodged = false;
+    const HitBase* m_bindOwner = nullptr; // 拘束元の識別専用
+    int m_bindHits = 0;
 	//生存
 	bool m_bAlive;
 	bool m_bDrawFlg = true;
