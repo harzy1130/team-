@@ -55,7 +55,7 @@ void C_ParticleManager::Update()
 
 void C_ParticleManager::FrontDrawParticle()
 {
-	for (auto& particle : PARTICLEs)
+	for (auto& particle : m_particles)
 	{
 		if (particle.drawLayer != 1)continue;
 		DrawParticle(particle);
@@ -64,7 +64,7 @@ void C_ParticleManager::FrontDrawParticle()
 void C_ParticleManager::MiddleDrawParticle()
 {
 	DrawPortal();
-	for (auto& particle : PARTICLEs)
+	for (auto& particle : m_particles)
 	{
 		if (particle.drawLayer != 2)continue;
 		DrawParticle(particle);
@@ -72,7 +72,7 @@ void C_ParticleManager::MiddleDrawParticle()
 }
 void C_ParticleManager::BackDrawParticle()
 {
-	for (auto& particle : PARTICLEs)
+	for (auto& particle : m_particles)
 	{
 		if (particle.drawLayer != 3)continue;
 		DrawParticle(particle);
@@ -87,7 +87,7 @@ void C_ParticleManager::Getparticle()
 	ImGui::SetNextWindowSize(ImVec2(200, 100), ImGuiSetCond_Once);
 	if (ImGui::Begin(u8"particle"))
 	{
-		ImGui::Text(u8"パーティクルの数%d", PARTICLEs.size());
+		ImGui::Text(u8"パーティクルの数%d", m_particles.size());
 	}
 	ImGui::End();
 }
@@ -118,19 +118,19 @@ void C_ParticleManager::Release()
 void C_ParticleManager::ClearParticle()
 {
 	m_emitter.clear();
-	PARTICLEs.clear();
+	m_particles.clear();
 	m_playedTypes.clear();
 }
 
 void C_ParticleManager::ClearByHandle(int a_handle)
 {
-	PARTICLEs.erase(
-		std::remove_if(PARTICLEs.begin(), PARTICLEs.end(),
+	m_particles.erase(
+		std::remove_if(m_particles.begin(), m_particles.end(),
 			[a_handle](const S_Particle& p)
 			{
 				return p.handle == a_handle;
 			}),
-		PARTICLEs.end());
+		m_particles.end());
 
 	m_emitter.erase(
 		std::remove_if(m_emitter.begin(), m_emitter.end(),
@@ -472,7 +472,7 @@ void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::V
 		particle.BasePos = particle.pos;
 	}
 
-	PARTICLEs.push_back(particle);
+	m_particles.push_back(particle);
 }
 
 void C_ParticleManager::UpdateEmitter()
@@ -639,7 +639,7 @@ void C_ParticleManager::SpawnEnemyDeath(Math::Vector2 pos, int dir, int handle, 
 
 void C_ParticleManager::UpdateParticle()
 {
-	for (auto& particle : PARTICLEs)
+	for (auto& particle : m_particles)
 	{
 		const auto* config = GetConfig(particle.type);
 		if (config == nullptr)return;
@@ -722,7 +722,7 @@ void C_ParticleManager::UpdateParticle()
 			particle.age++;
 		}
 	}
-	EraseParticle(PARTICLEs);
+	EraseParticle(m_particles);
 }
 
 void C_ParticleManager::DrawParticle(S_Particle particle)

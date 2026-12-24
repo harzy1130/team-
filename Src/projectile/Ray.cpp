@@ -6,7 +6,7 @@
 #include"UI/UIManager.h"
 #include"particle/particleManager.h"
 
-void C_Ray::Init(C_Camera* a_pCamera, HitBase* a_pCollor, C_Hit* a_pHit, Math::Vector2 a_startPos, Math::Vector2 a_playerPos, const float a_maxRange, const float a_thickness, int a_lifeTime, float a_speed, RayOwner a_owner)
+void C_Ray::Init(C_Camera* a_pCamera, HitBase* a_pCollor, C_Hit* a_pHit, Math::Vector2 a_startPos, Math::Vector2 a_targetPos, const float a_maxRange, const float a_thickness, int a_lifeTime, float a_speed, RayOwner a_owner)
 {
 	std::string path = "Src/Projectile/Texture/";
 	rayTex.Load(path + "EarthEdge.png");
@@ -23,12 +23,12 @@ void C_Ray::Init(C_Camera* a_pCamera, HitBase* a_pCollor, C_Hit* a_pHit, Math::V
 	m_thickness = a_thickness;
 	m_lifeTimer = a_lifeTime;
 	m_speed = a_speed;
-	destDir = CalcDir(a_playerPos, a_startPos);
+	destDir = CalcDir(a_targetPos, a_startPos);
 	m_hitRange = sqrt(m_maxRange * m_maxRange + (m_thickness / 2) * (m_thickness / 2));
 	NewObbObjects({ cosf(destDir) * m_maxRange / 2,sinf(destDir) * m_maxRange / 2 }, m_maxRange / 2, m_thickness / 2, ToDegrees(destDir));
 
 	m_owner = a_owner;
-	PARTICLEColor = a_owner == RayOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.0f, 1.0f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
+	m_particleColor = a_owner == RayOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.0f, 1.0f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
 
 	m_handle = PARTICLE.PublishHandle();
 }
@@ -49,7 +49,7 @@ bool C_Ray::HitBoxUpdate()
 	}
 	m_lifeTimer--;
 	m_drawMat = CalcDrawMatrix();
-	PARTICLE.UpdateEmitterRequest(ParticleType::ray, m_handle, true, Math::Vector2{ m_pos.x + cosf(destDir) * m_maxRange / 2,m_pos.y + sinf(destDir) * m_maxRange / 2 }, { 0,0 }, 0, ToDegrees(destDir), make_pair(m_maxRange / 2000, m_thickness / 150), &PARTICLEColor);
+	PARTICLE.UpdateEmitterRequest(ParticleType::ray, m_handle, true, Math::Vector2{ (m_pos.x + cosf(destDir) * m_maxRange / 2),m_pos.y + sinf(destDir) * m_maxRange / 2 }, { 0,0 }, 0, ToDegrees(destDir), make_pair(m_maxRange / 1500, m_thickness / 200), &m_particleColor);
 	m_hitResetTimer--;
 	if (m_hitResetTimer <= 0)
 	{
@@ -84,6 +84,7 @@ void C_Ray::Draw()
 
 void C_Ray::Release()
 {
+	PARTICLE.UpdateEmitterRequest(ParticleType::ray, m_handle, false, { 0,0 }, { 0,0 }, 0);
 }
 
 void C_Ray::IfHitPlayer(C_PlayerBase* a_pPlayer)
