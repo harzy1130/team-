@@ -13,6 +13,7 @@ class Enemy1 : public EnemyBase
 {
 public:
     Enemy1();
+    Enemy1(C_UIManager* a_pUIManager) : Enemy1(s_capricorn) {SetUIManager(a_pUIManager);}
     bool IsSummonedBy(const BossSummonGroup& group) const { return m_summonGroup.lock().get() == &group; }
     // 同じ種類の敵でも、配置と巡回の有無は個体ごとに設定する。
     struct SpawnSettings

@@ -185,14 +185,18 @@ void C_BossBase::Animation(float a_speed, bool a_loop)
 	}
 }
 
-bool C_BossBase::TakeDamage(int a_damage)
+float C_BossBase::TakeDamage(int a_damage, bool a_bIsCritical, bool a_bIsGearDamage)
 {
-	if (!m_bAlive || a_damage <= 0 /* || m_invincibleFrames > 0*/)return false;
-	if (TryBlockIncomingHit())return false;
+	if (!m_bAlive || a_damage <= 0)return 0;
+	float damage = static_cast<float>(a_damage);
+	if (TryBlockIncomingHit())damage = 0;
 	SetHp(m_hp - std::min(a_damage, m_hp));
-	if (!m_bAlive)return true;
+	Math::Vector2 randomOffset = { static_cast<float>(rand() % 100 - 50), 0 };
+	if (a_bIsGearDamage)m_pUIManager->CreateGearDamageUI(damage, m_pos + randomOffset + Math::Vector2{ 0, 48 }, m_pos.x - m_pPlayer->GetPos().x > 0 ? true : false , a_bIsCritical);
+	else m_pUIManager->CreateDamageUI(damage, m_pos + randomOffset, m_pos.x - m_pPlayer->GetPos().x > 0 ? true : false, a_bIsCritical);
 	m_invincibleFrames = 5;
-	return true;
+	m_pPlayer->AddDealtDamage(damage);
+	return damage;
 }
 
 bool C_BossBase::AddParent(C_BossBase* a_pParent)

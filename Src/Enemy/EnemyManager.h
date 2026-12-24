@@ -8,6 +8,7 @@
 #include <functional>
 #include <utility>
 
+class C_UIManager;
 // ステージごとの配置データから敵を生成し、更新・描画・解放をまとめて行う。
 class EnemyManager
 {
@@ -20,7 +21,7 @@ public:
     };
     using DeathEffectCallback = std::function<void(const DeathEvent&)>;
     void SetDeathEffectCallback(DeathEffectCallback callback) { m_deathEffectCallback = std::move(callback); }
-    bool Init(C_Hit* hit, C_Camera* camera, C_Map* map);
+    bool Init(C_Hit* hit, C_Camera* camera, C_Map* map, C_UIManager* uiManager);
     void Update(C_PlayerBase* player, bool active);
     void DrawVision();
     void DrawStatusIndicators();
@@ -81,6 +82,7 @@ private:
     C_Hit* m_hit = nullptr;
     C_Camera* m_camera = nullptr;
     C_Map* m_map = nullptr;
+	C_UIManager* m_uiManager = nullptr;
     int m_stage = -1;
     bool m_wasActive = false;
     bool m_debugSpawnWasDown = false;

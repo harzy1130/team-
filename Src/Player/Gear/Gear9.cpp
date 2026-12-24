@@ -25,7 +25,7 @@ namespace
 
         void IfHitEnemy(EnemyBase* enemy) override
         {
-            if (enemy->TakeDamage(m_damage, m_pos.x)) ShowDamage(enemy->GetPos());
+            if (enemy->TakeDamage(m_damage, m_pos.x, false, true) > 0) ShowDamage(enemy->GetPos());
         }
 
         void IfHitBoss(C_BossBase* boss) override

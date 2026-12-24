@@ -5,13 +5,14 @@
 #include <algorithm>
 #include <cmath>
 
-bool EnemyManager::Init(C_Hit* hit, C_Camera* camera, C_Map* map)
+bool EnemyManager::Init(C_Hit* hit, C_Camera* camera, C_Map* map, C_UIManager* uiManager)
 {
     Release();
     m_hit = hit;
     m_camera = camera;
     m_map = map;
-    if (m_hit == nullptr || m_camera == nullptr || m_map == nullptr) return false;
+    m_uiManager = uiManager;
+    if (m_hit == nullptr || m_camera == nullptr || m_map == nullptr || m_uiManager == nullptr) return false;
     // 初回のステージ更新を止めないよう、タイトル表示前に画像を準備する。
     if (!Enemy1::PreloadSprites() || !Enemy2::PreloadSprites() || !Enemy3::PreloadSprites())
     {
@@ -36,7 +37,7 @@ void EnemyManager::Update(C_PlayerBase* player, bool active)
         && (GetAsyncKeyState('1') & 0x8000) != 0;
     const bool spawnPressed = spawnDown && !m_debugSpawnWasDown;
     m_debugSpawnWasDown = spawnDown;
-    if (!active || m_map == nullptr || m_hit == nullptr || m_camera == nullptr)
+    if (!active || m_map == nullptr || m_hit == nullptr || m_camera == nullptr || m_uiManager == nullptr)
     {
         if (m_wasActive) ClearEnemies();
         m_wasActive = false;
@@ -225,7 +226,7 @@ void EnemyManager::UpdateGroupAlerts()
 
 bool EnemyManager::SpawnEnemy1(Enemy1::SpawnSettings a_spawn)
 {
-    auto enemy = std::make_unique<Enemy1>();
+    auto enemy = std::make_unique<Enemy1>(m_uiManager);
     if (!enemy->Init(m_hit, m_camera, m_map, a_spawn) || !enemy->PlaceOnMap(m_map))
     {
         OutputDebugStringA("Enemy spawn failed: texture or ground unavailable.\n");
@@ -255,7 +256,7 @@ void EnemyManager::KillSummonedSheep(const BossSummonGroup& group)
 
 bool EnemyManager::SpawnEnemy3(const Enemy3::SpawnSettings& spawn)
 {
-	auto enemy = std::make_unique<Enemy3>();
+	auto enemy = std::make_unique<Enemy3>(m_uiManager);
     if (!enemy->Init(m_hit, m_camera, m_map, spawn) || !enemy->PlaceOnMap(m_map))
     {
         OutputDebugStringA("Enemy spawn failed: texture or ground unavailable.\n");
@@ -393,7 +394,7 @@ const Enemy2* EnemyManager::GetEnemy2(std::size_t index) const
 
 bool EnemyManager::SpawnEnemy2(const Enemy2::SpawnSettings& spawn)
 {
-    auto enemy = std::make_unique<Enemy2>();
+    auto enemy = std::make_unique<Enemy2>(m_uiManager);
     if (!enemy->Init(m_hit, m_camera, m_map, spawn) || !enemy->PlaceOnMap(m_map))
     {
         OutputDebugStringA("Enemy2 spawn failed: texture or ground unavailable.\n");

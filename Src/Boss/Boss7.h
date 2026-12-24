@@ -19,7 +19,7 @@ public:
 	void Update()override;
 	void Move()override;
 	void Draw()override;
-	bool TakeDamage(int a_damage)override;
+	float TakeDamage(int a_damage, bool m_bIsCritical, bool m_bIsGearDamage)override;
 	void IfHitPlayer(C_PlayerBase* a_pPlayer)override;
 
 private:

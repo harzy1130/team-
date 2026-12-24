@@ -12,6 +12,7 @@ class C_Map;
 class Enemy2 : public EnemyBase
 {
 public:
+    Enemy2(C_UIManager* a_pUIManager) : EnemyBase(a_pUIManager) {}
     struct SpawnSettings
     {
         float x = 896.0f;

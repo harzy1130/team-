@@ -104,13 +104,13 @@ void C_Sword::ResolveBossHits()
 		auto* boss = hit.boss;
 		const auto pos = boss->GetPos();
 		// 無敵判定とHP更新は一度だけ行い、ダメージ表示は分ける。
-		if (!boss->TakeDamage(hit.swordDamage + hit.gearDamage)) continue;
+		if (!boss->TakeDamage(hit.swordDamage + hit.gearDamage, hit.critical, hit.gearDamage > 0)) continue;
 
 		if (hit.swordDamage > 0)
 		{
 			const auto playerPos = m_pPlayer->GetPos();
-			m_pUIManager->CreateDamageUI(static_cast<float>(hit.swordDamage),
-				(pos + playerPos) * 0.5f, pos.x > playerPos.x, hit.critical);
+			//m_pUIManager->CreateDamageUI(static_cast<float>(hit.swordDamage),
+			//	(pos + playerPos) * 0.5f, pos.x > playerPos.x, hit.critical);
 			m_pPlayer->GearOnHitBoss(boss);
 			m_pPlayer->LifeSteal(hit.swordDamage);
 		}
@@ -118,8 +118,8 @@ void C_Sword::ResolveBossHits()
 		{
 			auto uiPos = (pos + hit.gearOrigin) * 0.5f;
 			if (hit.swordDamage > 0) uiPos.y += 48.0f;
-			m_pUIManager->CreateGearDamageUI(static_cast<float>(hit.gearDamage),
-				uiPos, pos.x > hit.gearOrigin.x, false);
+			//m_pUIManager->CreateGearDamageUI(static_cast<float>(hit.gearDamage),
+			//	uiPos, pos.x > hit.gearOrigin.x, false);
 		}
 	}
 	m_bossHits.clear();
@@ -133,9 +133,9 @@ void C_Sword::IfHitEnemy(EnemyBase* a_pEnemy)
 	const bool isCritical = !backstab && m_pPlayer->isCritical();
 	const int damage = backstab ? a_pEnemy->GetHp() : static_cast<int>(m_pPlayer->DmageCalc(isCritical));
 
-	if (!a_pEnemy->TakeDamage(damage, playerPos.x, true)) return;
+	if (!a_pEnemy->TakeDamage(damage, playerPos.x, isCritical, false)) return;
 
-	m_pUIManager->CreateDamageUI(damage, (enemyPos + playerPos) * 0.5f, enemyPos.x > playerPos.x, isCritical ,backstab);
+	//m_pUIManager->CreateDamageUI(damage, (enemyPos + playerPos) * 0.5f, enemyPos.x > playerPos.x, isCritical ,backstab);
 	m_pPlayer->GearOnHitEnemy(a_pEnemy);
 	m_pPlayer->LifeSteal(damage);
 }
