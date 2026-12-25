@@ -116,7 +116,7 @@ void C_Map::Draw()
 			case MapChip::gate2:
 			case MapChip::gateTutorial:
 			case MapChip::exitGate:
-			// 敵の出現マーカーは描画しない。
+				// 敵の出現マーカーは描画しない。
 			case MapChip::enemySpawnPoint1:
 			case MapChip::enemySpawnPoint2:
 			case MapChip::enemySpawnPoint3:
@@ -134,6 +134,21 @@ void C_Map::Draw()
 			case MapChip::boss10SpawnPoint:
 			case MapChip::boss11SpawnPoint:
 			case MapChip::boss12SpawnPoint:
+				break;
+			case MapChip::boss1TriggerPoint:
+			case MapChip::boss2TriggerPoint:
+			case MapChip::boss3TriggerPoint:
+			case MapChip::boss4TriggerPoint:
+			case MapChip::boss5TriggerPoint:
+			case MapChip::boss6TriggerPoint:
+			case MapChip::boss7TriggerPoint:
+			case MapChip::boss8TriggerPoint:
+			case MapChip::boss9TriggerPoint:
+			case MapChip::boss10TriggerPoint:
+			case MapChip::boss11TriggerPoint:
+			case MapChip::boss12TriggerPoint:
+				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(0, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
+				break;
 			default:
 				break;
 			}
@@ -187,6 +202,18 @@ void C_Map::Load()
 				tempData != MapChip::enemySpawnPoint2 &&
 				tempData != MapChip::enemySpawnPoint3 &&
 				tempData != MapChip::enemySpawnPoint4 &&
+				tempData != MapChip::boss1TriggerPoint &&
+				tempData != MapChip::boss2TriggerPoint &&
+				tempData != MapChip::boss3TriggerPoint &&
+				tempData != MapChip::boss4TriggerPoint &&
+				tempData != MapChip::boss5TriggerPoint &&
+				tempData != MapChip::boss6TriggerPoint &&
+				tempData != MapChip::boss7TriggerPoint &&
+				tempData != MapChip::boss8TriggerPoint &&
+				tempData != MapChip::boss9TriggerPoint &&
+				tempData != MapChip::boss10TriggerPoint &&
+				tempData != MapChip::boss11TriggerPoint &&
+				tempData != MapChip::boss12TriggerPoint &&
 				tempData != MapChip::boss1SpawnPoint &&
 				tempData != MapChip::boss2SpawnPoint &&
 				tempData != MapChip::boss3SpawnPoint &&

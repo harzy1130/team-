@@ -1,11 +1,11 @@
 #pragma once
 //画面定数=======================================
 const float SCREEN_HEIGHT = 720;
-const float SCREEN_WIDTH  = 1280;
-const float TOP_EDGE      = SCREEN_HEIGHT  / 2;
-const float BOTTOM_EDGE   = -SCREEN_HEIGHT / 2;
-const float RIGHT_EDGE    = SCREEN_WIDTH   / 2;
-const float LEFT_EDGE     = -SCREEN_WIDTH  / 2;
+const float SCREEN_WIDTH = 1280;
+const float TOP_EDGE = SCREEN_HEIGHT / 2;
+const float BOTTOM_EDGE = -SCREEN_HEIGHT / 2;
+const float RIGHT_EDGE = SCREEN_WIDTH / 2;
+const float LEFT_EDGE = -SCREEN_WIDTH / 2;
 
 //GameState定数=================================
 const float SCENETRANS_TIME = 60.0f;
@@ -34,6 +34,28 @@ struct S_StageProgress
 	bool clear;
 };
 
+struct S_TriggerState
+{
+	bool trigger;
+	bool spawn;
+};
+
+const enum BossNumber
+{
+	Capricorn = 1,
+	Pisces = 2,
+	Scorpio = 3,
+	Aquarius = 4,
+	Leo = 5,
+	Cancer = 6,
+	Aries = 7,
+	Taurus = 8,
+	Gemini = 9,
+	Virgo = 10,
+	Sagittarius = 11,
+	Libra = 12
+};
+
 struct S_RenderTarget
 {
 	float x;
@@ -49,9 +71,9 @@ struct S_RenderTarget
 };
 
 //マップ定数====================================
-const int		  CHIP_SIZE   = 64;
+const int		  CHIP_SIZE = 64;
 const int		  CHIP_RADIUS = CHIP_SIZE / 2;
-const std::string NEXT_ROW    = "NEXT_ROW";
+const std::string NEXT_ROW = "NEXT_ROW";
 
 struct S_ChipData
 {
@@ -92,43 +114,57 @@ const enum MapChip
 	enemySpawnPoint4 = 203, // サソリ（待機）
 	enemySpawnPoint5 = 204,
 	enemySpawnPoint6 = 205,
+	//ボストリガー チップ
+	boss1TriggerPoint = 401,	//山羊座
+	boss2TriggerPoint = 402,	//うお座
+	boss3TriggerPoint = 403,	//蠍座
+	boss4TriggerPoint = 404,	//水瓶座
+	boss5TriggerPoint = 405, //しし座
+	boss6TriggerPoint = 406,	//かに座
+	boss7TriggerPoint = 407,	//牡羊座
+	boss8TriggerPoint = 408,	//おうし座
+	boss9TriggerPoint = 409,	//ふたご座
+	boss10TriggerPoint = 410,	//おとめ座
+	boss11TriggerPoint = 411,	//いて座
+	boss12TriggerPoint = 412,	//てんびん座
+	//出現位置チップ
 	boss1SpawnPoint = 501,	//山羊座
 	boss2SpawnPoint = 502,	//うお座
 	boss3SpawnPoint = 503,	//蠍座
-	boss4SpawnPoint = 504,
-	boss5SpawnPoint = 505,
-	boss6SpawnPoint = 506,
-	boss7SpawnPoint = 507,
-	boss8SpawnPoint = 508,
-	boss9SpawnPoint = 509,
-	boss10SpawnPoint = 510,
-	boss11SpawnPoint = 511,
-	boss12SpawnPoint = 512
+	boss4SpawnPoint = 504,	//水瓶座
+	boss5SpawnPoint = 505, //しし座
+	boss6SpawnPoint = 506,	//かに座
+	boss7SpawnPoint = 507,	//牡羊座
+	boss8SpawnPoint = 508,	//おうし座
+	boss9SpawnPoint = 509,	//ふたご座
+	boss10SpawnPoint = 510,	//おとめ座
+	boss11SpawnPoint = 511,	//いて座
+	boss12SpawnPoint = 512	//てんびん座
 };
 
 const enum StageNum
 {
 	stageSelect = 0,
-	stage1		= 1,
-	stage2		= 2,
-	stage3		= 3,
-	stage4		= 4,
-	Tutorial	= 5,
-	Test		= 10,
+	stage1 = 1,
+	stage2 = 2,
+	stage3 = 3,
+	stage4 = 4,
+	Tutorial = 5,
+	Test = 10,
 };
 
 // 武器練習と集団戦は地続きなので、ヒントの切替位置を集団戦の左端にも使う。
 namespace TutorialCombat
 {
-    constexpr int SkillStartColumn = 64; // 0始まり
-    constexpr int FinalGroup = 1;
+	constexpr int SkillStartColumn = 64; // 0始まり
+	constexpr int FinalGroup = 1;
 }
 
 //プレイヤー定数================================
-const float      GRAVITY    = 1.0f;
+const float      GRAVITY = 1.0f;
 const float      JUMP_POWER = 20.0f;
-static const int PTEX_SIZE  = 64;
-static const int PTEX_RADIUS= PTEX_SIZE / 2;
+static const int PTEX_SIZE = 64;
+static const int PTEX_RADIUS = PTEX_SIZE / 2;
 
 struct S_Status
 {
@@ -260,7 +296,7 @@ static const Math::Color INVALID_COLOR = Math::Color{ 0.4, 0.4, 0.4, 1.0f };
 static const int lightNum = 8;
 struct S_Light
 {
-	Math::Vector2 scale = Math::Vector2{1.0f, 1.0f};
+	Math::Vector2 scale = Math::Vector2{ 1.0f, 1.0f };
 	float deg;
 	Math::Color color;
 	Math::Matrix mat;
