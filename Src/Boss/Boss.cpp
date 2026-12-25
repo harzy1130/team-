@@ -121,11 +121,11 @@ void C_Boss::EarthquakeUpdate()
 	}
 }
 
-void C_Boss::CauseEarthquake(float a_range, float a_time, float a_speed)
+void C_Boss::CauseEarthquake(float a_range, float a_time, float a_speed, float a_damage)
 {
 	int direction = GetSign(a_speed);
 	unique_ptr<C_Earthquake> quake = std::make_unique<C_Earthquake>();
-	quake->Init(m_pCamera, this, m_pHit, { m_pos.x + m_lr * direction * m_rect.right, m_pos.y + m_rect.bottom }, a_range, a_time, a_speed * m_lr);
+	quake->Init(m_pCamera, this, m_pHit, { m_pos.x + m_lr * direction * m_rect.right, m_pos.y + m_rect.bottom }, a_range, a_time, a_speed * m_lr, a_damage);
 	m_quake.push_back(std::move(quake));
 }
 
@@ -296,7 +296,7 @@ void C_Boss::Earthquake()
 	m_moveCnt--;
 	if(m_animationFrame == 5)
 	{
-		CauseEarthquake(CHIP_SIZE * 25, 300, 6);
+		CauseEarthquake(CHIP_SIZE * 25, 300, 6, 70);
 		StartTired();
 	}
 }
@@ -316,7 +316,7 @@ void C_Boss::LandShake()
 	if(m_landShakeCD < 0)m_landShakeCD = 0;
 	if(m_moveState != State::landShake)return;
 	m_moveCnt--;
-	if(m_moveCnt % 10 == 0 && m_moveCnt <= 30)CauseEarthquake(CHIP_SIZE * 8, 120, 10);
+	if(m_moveCnt % 10 == 0 && m_moveCnt <= 30)CauseEarthquake(CHIP_SIZE * 8, 120, 10, 30);
 	if(m_moveCnt < 0)StartTired();
 }
 
@@ -378,8 +378,8 @@ void C_Boss::MeteorStrike()
 
 			StartWalk();
 			m_pCamera->Shake(50, 5);
-			CauseEarthquake(CHIP_SIZE * 8, 150, 10);
-			CauseEarthquake(CHIP_SIZE * 8, 150, -10);
+			CauseEarthquake(CHIP_SIZE * 8, 150, 10, 60);
+			CauseEarthquake(CHIP_SIZE * 8, 150, -10, 60);
 			m_pUIManager->RemoveAoE(reinterpret_cast<int>(this));
 			m_bodyCopy.reset();
 		}

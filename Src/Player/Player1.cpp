@@ -5,6 +5,7 @@
 void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_UIManager* a_pUIManager)
 {
 	C_PlayerBase::Init(a_pHit, a_pCamera, a_pCursor, a_pUIManager);
+	LoadTextureArray();
 	//装備
 	m_pGear[0] = std::make_unique<C_Gear1>();
 	m_pGear[0]->Init(this, a_pUIManager);
@@ -38,12 +39,8 @@ void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_U
 	InitAtk();
 	InitDef();
 	//矩形の設定
-	SetRect(PTEX_RADIUS, 60);
 	SetRadius(PTEX_RADIUS);
-	//NewRectObjects({ 0, -6 }, { -16, 54,16,-54});
-	m_obbObjects.clear();
-	NewObbObjects({ 0, -6 }, 6, 54, 0);
-	m_hitRange = PTEX_SIZE;
+	LoadHitBox("Player");
 	//武器
 	m_sword.Init(this, a_pHit, a_pCamera, a_pUIManager);
 }
@@ -86,29 +83,4 @@ void C_Player1::Update()
 	MatrixUpdate();
 	GearUpdate();
 	m_sword.Update();
-}
-
-void C_Player1::Draw()
-{
-	if (!m_bAlive)return;
-	if (!m_bCanInput) goto DrawEnd;
-	//if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
-	//カメラ座標修正
-	SHADER.m_spriteShader.SetMatrix(m_mat);
-	//SHADER.m_spriteShader.DrawTex(
-	//	m_pTex, Math::Rectangle(600*(int)m_moveAnimCount, 600*m_moveMode, 600, 600), 1.0f);
-	Math::Color color= { 1,1,1,1 };
-	if (m_damageInvincibleFrames > 0 )color = { 0.5,0.5,0.9,1 };
-	Math::Rectangle srcRect = { 600 * (int)m_moveAnimCount,600 * m_moveMode,600,600 };	//テクスチャ座標
-	SHADER.m_spriteShader.DrawTex(m_pTex, 0, 0, &srcRect, &color);
-DrawEnd:;
-	//DrawAtk();
-	DrawHitBox();
-	//m_sword.Draw(m_pAtkTex);
-
-	//ギアの描画
-	for(int i = 0; i < PLAYER_GEAR_NUM; i++)
-	{
-		if (m_pGear[i]) m_pGear[i]->Draw();
-	}
 }

@@ -222,7 +222,7 @@ void C_Gear15::CauseEarthquake(float a_range, float a_time, float a_speed)
 {
 	int direction = GetSign(a_speed);
 	unique_ptr<C_Earthquake> quake = std::make_unique<C_Earthquake>();
-	quake->Init(m_pCamera, m_pPlayer, m_pPlayer->GetHitClass(), m_pPlayer->GetPos() + Math::Vector2{ 0, (float)m_pPlayer->GetRect().bottom }, a_range, a_time, a_speed);
+	quake->Init(m_pCamera, m_pPlayer, m_pPlayer->GetHitClass(), m_pPlayer->GetPos() + Math::Vector2{ 0, (float)m_pPlayer->GetRect().bottom }, a_range, a_time, a_speed, 30 + m_pPlayer->GetATK() / 2.0f);
 	m_earthquakes.push_back(std::move(quake));
 }
 

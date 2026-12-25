@@ -29,7 +29,7 @@ private:
 	bool IsBodyAttackActive() const;
 
 	void EarthquakeUpdate();
-	void CauseEarthquake(float a_range, float a_time, float a_speed);
+	void CauseEarthquake(float a_range, float a_time, float a_speed, float a_damage);
 	void OnDeath() override;
 	void ChangeChargeStance();
 	void ChargeStance();
