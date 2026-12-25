@@ -121,6 +121,19 @@ void C_Map::Draw()
 			case MapChip::enemySpawnPoint2:
 			case MapChip::enemySpawnPoint3:
 			case MapChip::enemySpawnPoint4:
+
+			case MapChip::boss1SpawnPoint:
+			case MapChip::boss2SpawnPoint:
+			case MapChip::boss3SpawnPoint:
+			case MapChip::boss4SpawnPoint:
+			case MapChip::boss5SpawnPoint:
+			case MapChip::boss6SpawnPoint:
+			case MapChip::boss7SpawnPoint:
+			case MapChip::boss8SpawnPoint:
+			case MapChip::boss9SpawnPoint:
+			case MapChip::boss10SpawnPoint:
+			case MapChip::boss11SpawnPoint:
+			case MapChip::boss12SpawnPoint:
 			default:
 				break;
 			}
@@ -170,6 +183,22 @@ void C_Map::Load()
 				tempData != MapChip::enemySpawnPoint2 &&
 				tempData != MapChip::enemySpawnPoint3 &&
 				tempData != MapChip::enemySpawnPoint4 &&
+				tempData != MapChip::enemySpawnPoint1 &&
+				tempData != MapChip::enemySpawnPoint2 &&
+				tempData != MapChip::enemySpawnPoint3 &&
+				tempData != MapChip::enemySpawnPoint4 &&
+				tempData != MapChip::boss1SpawnPoint &&
+				tempData != MapChip::boss2SpawnPoint &&
+				tempData != MapChip::boss3SpawnPoint &&
+				tempData != MapChip::boss4SpawnPoint &&
+				tempData != MapChip::boss5SpawnPoint &&
+				tempData != MapChip::boss6SpawnPoint &&
+				tempData != MapChip::boss7SpawnPoint &&
+				tempData != MapChip::boss8SpawnPoint &&
+				tempData != MapChip::boss9SpawnPoint &&
+				tempData != MapChip::boss10SpawnPoint &&
+				tempData != MapChip::boss11SpawnPoint &&
+				tempData != MapChip::boss12SpawnPoint &&
 				tempData != MapChip::exitGate)tempCollFlg = true;
 			else tempCollFlg = false;
 			tempCollFlgList.push_back(tempCollFlg);

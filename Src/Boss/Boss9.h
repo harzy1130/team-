@@ -12,7 +12,7 @@ public:
     enum class Role { Knight, Mage };
     explicit C_Boss9(Role role = Role::Knight) : m_role(role) {}
     static constexpr int Number = 9;
-    void Init(C_Hit* hit, C_Camera* camera, C_PlayerBase* player, C_UIManager* ui) override;
+    void Init(C_Hit* hit, C_Camera* camera, C_PlayerBase* player, C_UIManager* ui, Math::Vector2 a_spawnPos) override;
     void Release() override;
     void Update() override;
     void Move() override;
@@ -81,5 +81,8 @@ private:
     KdTexture m_walkTexture;
     KdTexture m_gaugeIcons;
     bool m_walking = false;
+
+    float m_knightHandle;
+    float m_mageHandle;
 };
 

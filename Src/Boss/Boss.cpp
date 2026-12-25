@@ -8,9 +8,9 @@ void C_Boss::OnDeath()
 	PARTICLE.UpdateEmitterRequest(ParticleType::deadBoss, m_handle, true, m_pos, { 0,0 }, 0);
 }
 
-void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
+void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, Math::Vector2 a_spawnPos)
 {
-	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
+	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager,a_spawnPos);
 	m_animationMaxFrame = 6;
 	m_animationWait = 8;
 	m_texture.Load(BOSS_TEX_PATH + "Capricorn.png");
@@ -45,7 +45,7 @@ void C_Boss::Update()
 	if (GetAsyncKeyState('B'))
 	{
 		PARTICLE.ResetBossParticle(m_handle);
-		Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, Math::Vector2{ 0,0 });
 	}
 }
 

@@ -1,8 +1,8 @@
 #include "Boss8.h"
 
-void C_Boss8::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
+void C_Boss8::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, Math::Vector2 a_spawnPos)
 {
-	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager);
+	C_BossBase::Init(a_pHit, a_pCamera, a_pPlayer, a_pUIManager,a_spawnPos);
 	m_texture.Load(BOSS_TEX_PATH + "Taurus.png");
 	m_size = 1.0f;
 	m_scale = { m_size,m_size };

@@ -28,10 +28,10 @@ public:
 	void IfHitBoss(C_BossBase* a_pBoss) override;
 
 private:
-	
+
 	int m_handle = 0;
 	SunFireAuraOwner m_owner = SunFireAuraOwner::Boss;
-	Math::Color PARTICLEColor = { 1,0,0,1 };
+	Math::Color m_particleColor = { 1,0,0,1 };
 
 	KdTexture m_tex;
 	HitBase* m_pParent = nullptr;

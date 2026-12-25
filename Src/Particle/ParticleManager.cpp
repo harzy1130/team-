@@ -38,6 +38,7 @@ void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_Playe
 	m_auraTex.Load(path + "aura.png");
 	m_bubbleTex.Load(path + "bubble.png");
 	m_rayTex.Load(path + "ray.png");
+	m_geminiSwapTex.Load(path + "geminiSwap.png");
 
 	LoadConfig();
 
@@ -113,6 +114,7 @@ void C_ParticleManager::Release()
 	m_auraTex.Release();
 	m_bubbleTex.Release();
 	m_rayTex.Release();
+	m_geminiSwapTex.Release();
 }
 
 void C_ParticleManager::ClearParticle()
@@ -256,6 +258,7 @@ void C_ParticleManager::LoadConfig()
 		else if (vec[1] == "aura")tex = &m_auraTex;
 		else if (vec[1] == "bubble")tex = &m_bubbleTex;
 		else if (vec[1] == "ray")tex = &m_rayTex;
+		else if (vec[1] == "gemini")tex = &m_geminiSwapTex;
 
 		BlendMode blend = BlendMode::Alpha;
 		if (vec[2] == "Alpha")blend = BlendMode::Alpha;

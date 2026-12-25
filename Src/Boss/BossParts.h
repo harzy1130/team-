@@ -4,7 +4,7 @@
 class C_BossParts : public C_BossBase
 {
 public:
-	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager) override;
+	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, Math::Vector2 a_spawnPos) override;
 	void Update() override;
 	void Move() override {};
 	void Release() override {};

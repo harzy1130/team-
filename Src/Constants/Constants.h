@@ -92,6 +92,18 @@ const enum MapChip
 	enemySpawnPoint4 = 203, // サソリ（待機）
 	enemySpawnPoint5 = 204,
 	enemySpawnPoint6 = 205,
+	boss1SpawnPoint = 501,	//山羊座
+	boss2SpawnPoint = 502,	//うお座
+	boss3SpawnPoint = 503,	//蠍座
+	boss4SpawnPoint = 504,
+	boss5SpawnPoint = 505,
+	boss6SpawnPoint = 506,
+	boss7SpawnPoint = 507,
+	boss8SpawnPoint = 508,
+	boss9SpawnPoint = 509,
+	boss10SpawnPoint = 510,
+	boss11SpawnPoint = 511,
+	boss12SpawnPoint = 512
 };
 
 const enum StageNum
@@ -308,7 +320,8 @@ enum ParticleType
 	sunfireAuraMiddle = 34,
 	sunfireAuraHigh = 35,
 	bubblePop = 36,
-	ray = 37
+	ray = 37,
+	geminiSwap = 38
 };
 
 enum AnimeMode
