@@ -111,17 +111,17 @@ DrawGaugeEnd:;
 	DrawTexFromTex(&m_playerHpFrameTex, m_hpGaugePos, { 1.0f, 1.0f }, 0.0f);
 	//数字の描画
 	if (m_pPlayer->GetHP() >= 100) {
-		m_pUIManager->CreateNumberUI(m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
+		m_pUIManager->CreateNumberUI("PuiHP", m_pPlayer->GetHP(), {(float)(m_hpGaugePos.x - 55), m_hpGaugePos.y}, {0.6f, 0.6f}, gaugeColor, {0, 0, 0, 1}, 1.0f, false);
 	}
 	else if (m_pPlayer->GetHP() >= 10) {
-		m_pUIManager->CreateNumberUI(m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55 + (28 * 0.6)), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
+		m_pUIManager->CreateNumberUI("PuiHP", m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55 + (28 * 0.6)), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
 
 	}
 	else {
-		m_pUIManager->CreateNumberUI(m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55 + (28 * 0.6 * 2)), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
+		m_pUIManager->CreateNumberUI("PuiHP", m_pPlayer->GetHP(), { (float)(m_hpGaugePos.x - 55 + (28 * 0.6 * 2)), m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
 	}
 	DrawTexFromTex(&m_slashTex, { m_hpGaugePos.x, m_hpGaugePos.y }, { 0.6f, 0.6f }, 0.0f, gaugeColor);
-	m_pUIManager->CreateNumberUI(m_pPlayer->GetMAXHP(), { m_hpGaugePos.x + 15, m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
+	m_pUIManager->CreateNumberUI("PuiMaxHP", m_pPlayer->GetMAXHP(), { m_hpGaugePos.x + 15, m_hpGaugePos.y }, { 0.6f, 0.6f }, gaugeColor, { 0, 0, 0, 1 }, 1.0f, false);
 }
 
 void C_PlayerUI::UpdatePlayerHpGauge()
@@ -155,11 +155,11 @@ void C_PlayerUI::DrawPlayerSkill()
 	DrawTexFromTex(&m_playerSkillShiftKeyUITex, {m_skillGaugePos.x, m_skillGaugePos.y+42});
 	//CDタイマー(数字)の描画
 	if (cdNum > 1 && cdNum < 10) {
-		m_pUIManager->CreateNumberUI(cdNum, m_skillGaugePos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+		m_pUIManager->CreateNumberUI("PuiSkillCD", cdNum, m_skillGaugePos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, false);
 	}
 	else if (cdNum > 0)
 	{
-		m_pUIManager->CreateNumberUI(cdNum, { m_skillGaugePos.x - 11, m_skillGaugePos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+		m_pUIManager->CreateNumberUI("PuiSkillCD", cdNum, { m_skillGaugePos.x - 11, m_skillGaugePos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
 }
 
@@ -167,6 +167,7 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 {
 	if (!a_pGear)return;
 	C_GearBase* gear = a_pGear.get();
+	string key = "PuiGearCD" + to_string(reinterpret_cast<std::uintptr_t>(gear));
 	//クールダウンとアクティブゲージのサイズを計算
 	float gearCDGaugeRatio;
 	Math::Color CDIconColor;
@@ -234,21 +235,21 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	//CDタイマー(数字)の描画
 	if (effectTimeNum > 0) goto EndCDNum;
 	if (cdNum > 1 && cdNum < 10) {
-		m_pUIManager->CreateNumberUI(cdNum, a_pos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+		m_pUIManager->CreateNumberUI(key, cdNum, a_pos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, false);
 	}
 	else if (cdNum > 0)
 	{
-		m_pUIManager->CreateNumberUI(cdNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+		m_pUIManager->CreateNumberUI(key, cdNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
 EndCDNum:;
 	//アクティブタイマー(数字)の描画
 	if (effectTimeNum > 1 && effectTimeNum < 10)
 	{
-		m_pUIManager->CreateNumberUI(effectTimeNum, a_pos, { 0.7f, 0.7f }, { 1, 0.662, 0, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+		m_pUIManager->CreateNumberUI(key, effectTimeNum, a_pos, { 0.7f, 0.7f }, { 1, 0.662, 0, 1 }, { 0, 0, 0, 1 }, 1.0f, false);
 	}
 	else if (effectTimeNum > 0)
 	{
-		m_pUIManager->CreateNumberUI(effectTimeNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 1, 0.662, 0, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
+		m_pUIManager->CreateNumberUI(key, effectTimeNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 1, 0.662, 0, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
 	}
 	//枠線の描画
 	DrawTexFromTex(&m_playerSkillFrameTex, a_pos, { 1.0f, 1.0f }, 0.0f, frameColor);
@@ -261,7 +262,7 @@ EndCDNum:;
 	D3D.SetBlendState(BlendMode::Alpha);
 	if(gear->GetUseGearCnt())
 	{
-		m_pUIManager->CreateGearStatusUI(gear->GetGearCnt(), { a_pos.x + 20, a_pos.y - 20 }, { 0.5f, 0.5f }, { 1.0f, 1.0f, 1.0f, 1 }, { 0, 0, 0, 1 }, 1.0f, false,false);
+		m_pUIManager->CreateGearStatusUI("gearCnt", gear->GetGearCnt(), { a_pos.x + 20, a_pos.y - 20 }, { 0.5f, 0.5f }, { 1.0f, 1.0f, 1.0f, 1 }, { 0, 0, 0, 1 }, 1.0f, false,false);
 	}
 }
 

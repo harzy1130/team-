@@ -1,9 +1,9 @@
 #pragma once
 #include"PlayerUI.h"
 #include"NumberUI.h"
-#include"DamageUI.h"
-#include"EffectDmgUI.h"
-#include"RecoveryUI.h"
+//#include"DamageUI.h"
+//#include"EffectDmgUI.h"
+//#include"RecoveryUI.h"
 #include "AoE.h"
 #include "HintUI.h"
 #include "TitleUI.h"
@@ -60,8 +60,8 @@ public:
 	void CreateRecoveryUI(float a_Recovery, Math::Vector2 a_Pos);
 
 	//数字UI生成
-	void CreateNumberUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
-	void CreateGearStatusUI(float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag, bool a_percent);
+	void CreateNumberUI(string a_key ,float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag);
+	void CreateGearStatusUI(string a_key, float a_number, Math::Vector2 a_pos, Math::Vector2 a_size, Math::Color a_color, Math::Color a_frameColor, float a_lifespan, bool a_floatFlag, bool a_percent);
 
 	//プレイヤーステータスバーのステータスチップ生成と削除
 	void AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
@@ -78,20 +78,34 @@ private:
 	HintUI m_hintUI;
 	DialogueManager m_dialogueManager;
 	C_PlayerUI m_playerUI;
-	C_DamageUI m_damageUI;
-	C_EffectDmgUI m_effectDmgUI;
-	C_RecoveryUI m_recoveryUI;
+	//C_DamageUI m_damageUI;
+	//C_EffectDmgUI m_effectDmgUI;
+	//C_RecoveryUI m_recoveryUI;
 	C_BossUI m_bossUI;
 
 	//数字UI用
-	static const int m_maxNumberUI = 10;
-	C_NumberUI m_numberUI[m_maxNumberUI];
-	//装備画面用
-	static const int m_maxGearStatusUI = 30;
-	C_NumberUI m_gearStatusUI[m_maxGearStatusUI];
+	//static const int m_maxNumberUI = 10;
+	//C_NumberUI m_numberUI[m_maxNumberUI];
+	////装備画面用
+	//static const int m_maxGearStatusUI = 30;
+	//C_NumberUI m_gearStatusUI[m_maxGearStatusUI];
+
+	//数字UI
+	vector<C_NumberUI> m_numberUIList;
+	map<string, C_NumberUI> m_numberUIMap;
+	map<string, C_NumberUI> m_numberUIArmoryMap;
+	C_NumberUI m_tempNumberUI;
+
 	//AoEUI用
 	C_AoEUI m_aoeUI;
 	//画像
 	KdTexture m_numberTex;
 	KdTexture m_numberFrameTex;
+	KdTexture m_criticalTex;
+	KdTexture m_poisonTex;
+	KdTexture m_flameTex;
+	KdTexture m_recoveryTex;
+
+	//参照するクラスのポインタ
+	C_Camera* m_pCamera;
 };

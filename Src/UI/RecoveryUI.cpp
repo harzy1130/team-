@@ -9,7 +9,7 @@ void C_RecoveryUI::Init(KdTexture* a_pNumberTex, KdTexture* a_pFrameTex, C_Camer
 	m_pCamera = a_pCamera;
 	for (int i = 0; i < m_maxRecoveryUI; i++)
 	{
-		m_recoveryUIs[i].Init(m_pCamera);
+		//m_recoveryUIs[i].Init(m_pCamera);
 		m_recoveryUIs[i].SetNumberTexture(m_numberTex);
 		m_recoveryUIs[i].SetFrameTexture(m_numberFrameTex);
 		m_recoveryUiPos[i] = { 0,0 };
