@@ -6,7 +6,7 @@
 #include"UI/UIManager.h"
 #include"Particle/ParticleManager.h"
 
-void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed)
+void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed, float a_damage)
 {
 	std::string path = "Src/Projectile/Texture/";
 	m_earthEdgeTex.Load(path + "EarthEdge.png");
@@ -17,6 +17,7 @@ void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, 
 	m_pCamera = a_pCamera;
 	m_pColler = a_pColler;
 	m_pHit = a_pHit;
+	m_damage = a_damage;
 	ResetHitRect();
 	m_hitResetTimer = 0;
 	m_shakeTimer = 0;
@@ -163,9 +164,12 @@ bool C_Earthquake::Update()
 
 void C_Earthquake::Draw()
 {
+	C_PlayerBase* player = nullptr;
+	if (player = dynamic_cast<C_PlayerBase*>(m_pColler));
+	bool isPlayer = player != nullptr;
 	for (auto& particle : m_earthEdgeParticles)
 	{
-		particle->Draw();
+		particle->Draw(isPlayer);
 	}
 }
 
@@ -180,18 +184,18 @@ void C_Earthquake::Release()
 
 void C_Earthquake::IfHitPlayer(C_PlayerBase* a_pPlayer)
 {
-	a_pPlayer->TakeDamage(10, this, 0, { 2.0f * GetSign(m_speed), 0.5f }, m_knockBackPower);
+	a_pPlayer->TakeDamage(m_damage, this, 0, { 2.0f * GetSign(m_speed), 0.5f }, m_knockBackPower);
 }
 
 void C_Earthquake::IfHitBoss(C_BossBase* a_pBoss)
 {
-	a_pBoss->TakeDamage(10 + m_pPlayer->GetATK(), false, true);
+	a_pBoss->TakeDamage(m_damage, false, true);
 
 }
 
 void C_Earthquake::IfHitEnemy(EnemyBase* a_pEnemy)
 {
-	a_pEnemy->TakeDamage(10 + m_pPlayer->GetATK(), a_pEnemy->GetDirection(), false, true);
+	a_pEnemy->TakeDamage(m_damage, a_pEnemy->GetDirection(), false, true);
 	//m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(10 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
 }
 

@@ -6,6 +6,7 @@
 #include"Boss/BossBase.h"
 #include"Gear/GearBase.h"
 #include"Application/Scene.h"
+#include "Pch.h"
 
 void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor, C_UIManager* a_pUIManager)
 {
@@ -13,7 +14,7 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_bAlive = true;
 	m_pos = { 0,0 };
     m_move = { 0,0 };
-	m_scale = { 1 / 5.0f,1 / 5.0f };
+	m_scale = { 1.0f ,1.0f };
     m_damageInvincibleFrames = 0;
     m_dashDodged = false;
     ReleaseBind();
@@ -55,6 +56,7 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_pSkillA = nullptr;
 	//状態異常
 	m_effect.InitPlayer(this, a_pUIManager);
+
 }
 
 void C_PlayerBase::Update()
@@ -73,7 +75,15 @@ void C_PlayerBase::Draw()
 	Math::Color color = { 1,1,1,1 };
 	if (m_damageInvincibleFrames > 0)color = { 0.5,0.5,0.9,1 };
 	Math::Rectangle srcRect = { 600 * (int)m_moveAnimCount,600 * m_moveMode,600,600 };	//テクスチャ座標
-	SHADER.m_spriteShader.DrawTex(m_pTex, 0, 0, &srcRect, &color);
+	const int pattern = m_animationPattern >= 0 && m_animationPattern < static_cast<int>(m_pTextureArray.size())
+		? m_animationPattern : 0;
+	const auto& frames = m_pTextureArray[pattern];
+	if (!frames.empty())
+	{
+		const int frame = m_animationFrame >= 0 && m_animationFrame < static_cast<int>(frames.size())
+			? m_animationFrame : 0;
+		DrawTexFromTex(frames[frame].get(), m_mat, color);
+	}
 DrawEnd:;
 	//DrawAtk();
 	DrawHitBox();
@@ -83,6 +93,22 @@ DrawEnd:;
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 	{
 		if (m_pGear[i]) m_pGear[i]->Draw();
+	}
+}
+
+void C_PlayerBase::Release()
+{
+	for(auto& row : m_pTextureArray)
+	{
+		for(auto& col : row)
+		{
+			if(col) col->Release();
+		}
+	}
+
+	for(auto& gear : m_pGear)
+	{
+		if(gear) gear = nullptr;
 	}
 }
 
@@ -269,29 +295,29 @@ void C_PlayerBase::Bind(const HitBase* owner)
 //キー操作
 void C_PlayerBase::PlayerInput()
 {
+	m_moveMode = E_MoveMode::stand;
 	if (!m_bAlive)return;
 	if (m_bDef)return;
 	if (!m_bCanInput)return;
 	if (!m_bindOwner && ((GetAsyncKeyState(VK_RIGHT) & 0x8000)||(GetAsyncKeyState('D') & 0x8000)))
 	{
-		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense)
+		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense && !m_bHitRect.right)
 		{
 			m_move.x += m_moveSpeed;
 			m_moveMode = E_MoveMode::run;
-			m_scale.x = fabsf(m_scale.x);
+			m_direction = 1;
 
 		}
 
 	}
 	if (!m_bindOwner && ((GetAsyncKeyState(VK_LEFT) & 0x8000) || (GetAsyncKeyState('A') & 0x8000)))
 	{
-		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense)
+		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense && !m_bHitRect.left)
 		{
 			m_move.x -= m_moveSpeed;
 			m_moveMode = E_MoveMode::run;
-			m_scale.x = -fabsf(m_scale.x);
+			m_direction = -1;
 		}
-
 	}
 	if (!m_bindOwner && (GetAsyncKeyState(VK_SPACE) & 0x8000)) {
 		if (m_bJump == false) {
@@ -338,32 +364,55 @@ void C_PlayerBase::MatrixUpdate()
 //アニメーション
 void C_PlayerBase::AnimationUpdate()
 {
-	m_moveAnimCount += 0.2f;
-	//攻撃は別のカウントで管理する
-	if (m_moveMode == E_MoveMode::attacking)
+	m_moveAnimCount += 0.15f * ((m_totalStatus.msUP + 100) / 100.0f);
+
+	if (m_direction == 1)m_animationPattern = 0;
+	else if (m_direction == -1)m_animationPattern = 2;
+	if (m_moveMode == E_MoveMode::run)m_animationPattern += 1;
+
+	if (m_pTextureArray.size() <= m_animationPattern)
+		m_animationPattern = m_pTextureArray.size() - 1;
+	if (m_animationPattern < 0) m_animationPattern = 0;
+	
+	if (m_moveAnimCount > 1.0f)
 	{
-		m_moveAnimCount = m_atkAnimCount;
+		m_moveAnimCount = 0;
+		m_animationFrame++;
+		if (m_animationFrame >= m_pTextureArray[m_animationPattern].size())
+		{
+			m_animationFrame = 0;
+		}
 	}
-	if (m_move.x == 0 && m_moveMode != E_MoveMode::attacking && m_moveMode != E_MoveMode::defense)
+	if(m_moveAnimCount < 0.0f)
 	{
-		m_moveMode = E_MoveMode::stand;
+		m_moveAnimCount = 1.0f;
+		m_animationFrame--;
+		if (m_animationFrame < 0)
+		{
+			m_animationFrame = m_pTextureArray[m_animationPattern].size() - 1;
+		}
 	}
-	if (m_move.x == 0 && m_moveMode == E_MoveMode::attacking && m_bAtk == false)
+}
+
+void C_PlayerBase::LoadTextureArray()
+{
+	string  a_path = "Src/Player/Texture/Player/Player";
+	int i = 0;
+	while (1)
 	{
-		//m_moveMode = E_MoveMode::stand;
+		int j = 0;
+		vector<unique_ptr<KdTexture>> tempRow;
+		while (1)
+		{
+			unique_ptr<KdTexture> tex = std::make_unique<KdTexture>();
+			if (!tex->Load(a_path + "[" + std::to_string(i) + "][" + std::to_string(j) + "].png")) break;
+			tempRow.push_back(std::move(tex));
+			j++;
+		}
+		if (tempRow.empty()) break;
+		m_pTextureArray.push_back(std::move(tempRow));
+		i++;
 	}
-	if (m_moveAnimCount >= 8 && m_moveMode == E_MoveMode::run) m_moveAnimCount = 0;
-	if (m_moveAnimCount >= 3 && m_moveMode == E_MoveMode::stand) m_moveAnimCount = 0;
-	//if (m_moveAnimCount >= 4 && m_moveMode == E_MoveMode::attacking) m_moveAnimCount = 0;
-	//if (m_moveAnimCount >= 4 && m_moveMode == E_MoveMode::defense && !(GetAsyncKeyState(VK_RBUTTON) & 0x8000))
-	//{
-	//	m_moveMode = E_MoveMode::stand;
-	//	m_moveAnimCount = 0;
-	//}
-	//else if (m_moveAnimCount >= 4 &&m_moveMode == E_MoveMode::defense)
-	//{
-	//	m_moveAnimCount = 3.8;
-	//}
 }
 
 //通常攻撃
@@ -407,7 +456,6 @@ void C_PlayerBase::UpdateAtk()
 		m_moveMode = E_MoveMode::run;
 		m_pScene->SetSlowMotion(false);
 	}
-
 }
 
 void C_PlayerBase::DrawAtk()

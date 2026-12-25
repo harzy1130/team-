@@ -87,6 +87,6 @@ void C_Gear3::CastFrom(const HitBase& caster, const Math::Vector2& target)
 	// 発生位置だけを変え、攻撃力やバフは命中時に本体から取得する。
 	auto quake = std::make_unique<C_Earthquake>();
 	quake->Init(m_pPlayer->GetCameraClass(), m_pPlayer, m_pPlayer->GetHitClass(),
-		origin, CHIP_SIZE * 15, 180, 8.0f * direction);
+		origin, CHIP_SIZE * 15, 180, 8.0f * direction, 10 + m_pPlayer->GetATK());
 	m_quake.push_back(std::move(quake));
 }

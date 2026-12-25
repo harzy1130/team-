@@ -33,6 +33,8 @@ public:
 	virtual void Update();
 	virtual void DrawBackLayer() { for (int i = 0; i < PLAYER_GEAR_NUM; ++i) { if (m_pGear[i] != nullptr) { m_pGear[i]->DrawBackLayer(); } } };
 	virtual void Draw();
+	virtual void Release();
+
 	//装備関係
 	virtual void GearUpdate();
 	virtual void GearOnHitBoss(C_BossBase* a_pBoss);
@@ -77,7 +79,7 @@ public:
 	virtual Math::Vector2 GetSkillMove()final { return m_skillMove; }
 	virtual bool GetJumpFlg()final { return m_bJump; }
 	virtual float GetScaleX()final { return m_scale.x; }
-	virtual int GetDirection()final { return m_scale.x >= 0 ? 1 : -1; }
+	virtual int GetDirection()final { return m_direction; }
 	virtual S_HitRect GetHitRect()final { return m_bHitRect; }
 	virtual float GetSpeed()final { return m_speed; }
 	//基本ステータス
@@ -203,11 +205,14 @@ protected:
 	float m_speed;
 	bool m_bJump;
 	const float m_JumpPower = 20.0f;
+	int m_direction = 1;				//1:右向き -1:左向き
 	float m_moveAnimCount = 0;
+	int m_animationFrame = 0;
+	int m_animationPattern = 0;
 	E_MoveMode m_moveMode = E_MoveMode::stand;
 
-
 	//画像用
+	vector<vector<unique_ptr<KdTexture>>> m_pTextureArray;
 	KdTexture* m_pTex = nullptr;
 	Math::Matrix m_mat;
 	Math::Matrix m_transMat;
@@ -219,8 +224,8 @@ protected:
 	int m_Exp = 0;
 	int m_NextLvExp = 100;
 	int m_ExpUp = 30;
-	int m_Hp;		//現在体力
-	float m_atkSpeed;//攻撃速度
+	int m_Hp;						//現在体力
+	float m_atkSpeed;				//攻撃速度
 	S_Status m_playerStatus;		//プレイヤー本体ステータス
 	S_Status m_gearStatus;			//装備が持つ基本ステータス
 	S_Status m_gearBonusStatus;		//装備効果で一時的に増加するステータス
@@ -286,6 +291,7 @@ protected:
 
 	//アニメーション
 	virtual void AnimationUpdate()final;
+	virtual void LoadTextureArray()final;
 
 	//攻撃
 	virtual void PlayerAtk();

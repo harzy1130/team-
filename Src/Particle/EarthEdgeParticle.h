@@ -7,7 +7,7 @@ class C_EarthEdgeParticle
 public:
 	void Init(KdTexture* pTex, C_Camera* a_pCamera, Math::Vector2 a_pos, int a_direction);
 	bool Update();
-	void Draw();
+	void Draw(bool a_bIsPlayer = false);
 	void Release() { m_pTex = nullptr; m_render.Release(); }
 private:
 	KdTexture* m_pTex;

@@ -47,13 +47,11 @@ void C_Wool::Release()
 
 void C_Wool::IfHitBoss(C_BossBase* a_pBossBase)
 {
-	//m_pUIManager->CreateGearDamageUI(30,a_pBossBase->GetPos(),true,false);
 	a_pBossBase->TakeDamage(30, false, true);
 }
 
 void C_Wool::IfHitEnemy(EnemyBase* a_pEnemyBase)
 {
-	//m_pUIManager->CreateGearDamageUI(30, a_pEnemyBase->GetPos(), true, false);
 	a_pEnemyBase->TakeDamage(30, m_pos.x, false, true);
 }
 

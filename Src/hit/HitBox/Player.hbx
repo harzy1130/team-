@@ -1,0 +1,8 @@
+FileName,Player
+TextureName,Player[0][0]
+TexturePath,C:/ƒQ[ƒ€ŠJ”­‡T/teamDevCopy/Src/Player/Texture/Player/
+TexSize,336,202
+Gap,0,48
+HitRange,66
+MapHitBox,-34,54,34,-54
+Rect,0,0,-16,54,16,-54
