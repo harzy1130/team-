@@ -635,36 +635,30 @@ void C_GameStateManager::TestAddBoss()
 
 void C_GameStateManager::SpawnBossTrigger()
 {
-	for (int h = 0;h < m_pMap->GetIdxMaxMin().second;h++)
+	for (const auto& triggerPoint : m_pMap->GetTriggerPoint())
 	{
-		for (int w = 0;w < m_pMap->GetIdxMaxMin().first;w++)
-		{
-			const auto itr = m_spawnBossTrigger.find(static_cast<MapChip>(m_pMap->GetData(h, w)));
+		const auto itr = m_spawnBossTrigger.find(static_cast<MapChip>(triggerPoint.chip));
 
-			if (itr == m_spawnBossTrigger.end())continue;
-			if (itr->second.trigger)continue;
-			else itr->second.trigger = SearchTrigger(h, w);
-		}
+		if (itr == m_spawnBossTrigger.end())continue;
+		if (itr->second.trigger)continue;
+		else itr->second.trigger = SearchTrigger(triggerPoint.row, triggerPoint.column);
 	}
 }
 
 void C_GameStateManager::SpawnBoss()
 {
-	for (int h = 0;h < m_pMap->GetIdxMaxMin().second;h++)
+	for (const auto& spawnPoint : m_pMap->GetSpawnPoint())
 	{
-		for (int w = 0;w < m_pMap->GetIdxMaxMin().first;w++)
+		const auto bossItr = m_spawnBoss.find(spawnPoint.chip);
+		if (bossItr == m_spawnBoss.end())continue;
+
+		const auto stateItr = m_spawnBossTrigger.find(static_cast<MapChip>(MapChip::boss1TriggerPoint + (bossItr->second - 1)));
+		if (stateItr == m_spawnBossTrigger.end())continue;
+
+		if (stateItr->second.trigger && !stateItr->second.spawn)
 		{
-			const auto bossItr = m_spawnBoss.find(static_cast<MapChip>(m_pMap->GetData(h, w)));
-			if (bossItr == m_spawnBoss.end())continue;
-
-			const auto stateItr = m_spawnBossTrigger.find(static_cast<MapChip>(MapChip::boss1TriggerPoint + (bossItr->second - 1)));
-			if (stateItr == m_spawnBossTrigger.end())continue;
-
-			if (stateItr->second.trigger && !stateItr->second.spawn)
-			{
-				m_pBossManager->AddBoss(bossItr->second, m_pMap->GetPosition(h, w));
-				stateItr->second.spawn = true;
-			}
+			m_pBossManager->AddBoss(bossItr->second, m_pMap->GetPosition(spawnPoint.row, spawnPoint.column));
+			stateItr->second.spawn = true;
 		}
 	}
 }

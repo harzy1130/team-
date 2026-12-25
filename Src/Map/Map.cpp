@@ -255,6 +255,8 @@ void C_Map::Create()
 	m_posList.clear();
 	m_matList.clear();
 	m_drawList.clear();
+	triggerPoint.clear();
+	spawnPoint.clear();
 
 	for (int h = 0; h < GetHeight(); h++)
 	{
@@ -268,6 +270,19 @@ void C_Map::Create()
 
 			tempPosList.push_back(tempPos);
 			tempMatList.push_back(Math::Matrix::Identity);
+
+
+			if (static_cast<MapChip>(GetData(h, w)) >= MapChip::boss1TriggerPoint && static_cast<MapChip>(GetData(h, w)) <= MapChip::boss12TriggerPoint)
+			{
+				S_BossPos tempPos = { static_cast<MapChip>(GetData(h, w)), h, w };
+				triggerPoint.push_back(tempPos);
+			}
+			if (static_cast<MapChip>(GetData(h, w)) >= MapChip::boss1SpawnPoint && static_cast<MapChip>(GetData(h, w)) <= MapChip::boss12SpawnPoint)
+			{
+				S_BossPos tempPos = { static_cast<MapChip>(GetData(h, w)), h, w };
+				spawnPoint.push_back(tempPos);
+			}
+
 		}
 		m_posList.push_back(tempPosList);
 		m_drawList.push_back(tempPosList);

@@ -84,6 +84,7 @@ struct S_ChipData
 	bool collisionFlg;
 };
 
+
 const enum MapChip
 {
 	none = 0,
@@ -140,6 +141,13 @@ const enum MapChip
 	boss10SpawnPoint = 510,	//Ç®Ç∆Çﬂç¿
 	boss11SpawnPoint = 511,	//Ç¢Çƒç¿
 	boss12SpawnPoint = 512	//ÇƒÇÒÇ—ÇÒç¿
+};
+
+struct S_BossPos
+{
+	MapChip chip;
+	int row;
+	int column;
 };
 
 const enum StageNum

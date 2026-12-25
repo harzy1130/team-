@@ -33,6 +33,9 @@ public:
 	std::pair<int, int> GetIndex(float x, float y);
 	std::pair<int, int> GetIdxMaxMin() { return std::make_pair(GetWidth() - 1, GetHeight() - 1); }
 
+	const std::vector<S_BossPos>& GetTriggerPoint()const { return triggerPoint; }
+	const std::vector<S_BossPos>& GetSpawnPoint()const { return spawnPoint; }
+
 private:
 
 	KdTexture* m_pTex;
@@ -42,6 +45,10 @@ private:
 	std::vector<std::vector<Math::Matrix>> m_matList;
 	std::vector<std::vector<bool>> m_collusionFlgList;
 	std::vector<std::vector<int>>  m_dataList;
+
+	std::vector<S_BossPos>triggerPoint;
+	std::vector<S_BossPos>spawnPoint;
+
 	int m_stageNum;
 	unsigned int m_revision = 0; // 同じステージの再生成も識別する。
 
