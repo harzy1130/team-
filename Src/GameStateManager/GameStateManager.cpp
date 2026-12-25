@@ -10,7 +10,8 @@ C_GameStateManager::C_GameStateManager() :
 	m_pMap(nullptr),
 	m_pPlayer(nullptr),
 	m_pBlackTex(nullptr),
-	m_bTransScene(false) {}
+	m_bTransScene(false) {
+}
 
 void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent)
 {
@@ -49,6 +50,16 @@ void C_GameStateManager::Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossMana
 	{
 		m_stageInfo[static_cast<StageNum>(i)].unlock = true;
 		SetClearStage(static_cast<StageNum>(i), i != StageNum::Tutorial);
+	}
+
+	for (int i = MapChip::boss1TriggerPoint;i <= MapChip::boss12TriggerPoint;++i)
+	{
+		m_spawnBossTrigger[static_cast<MapChip>(i)].trigger = false;
+		m_spawnBossTrigger[static_cast<MapChip>(i)].spawn = false;
+	}
+	for (int i = MapChip::boss1SpawnPoint;i <= MapChip::boss12SpawnPoint;++i)
+	{
+		m_spawnBoss[static_cast<MapChip>(i)] = static_cast<BossNumber>(i - 500);
 	}
 }
 
@@ -240,7 +251,6 @@ void C_GameStateManager::UpdateSceneTrans()
 			m_pMap->SetStageNum(m_nextStage);
 			m_pMap->Load();
 			m_pMap->Create();
-			SpawnBoss();
 			m_pPlayer->SetPos(0, 0);
 			if (m_nextStage == StageNum::Tutorial) PlaceTutorialPlayer();
 			if (m_nextStage == StageNum::stageSelect) m_pBossManager->AddBoss(0);
@@ -255,6 +265,13 @@ void C_GameStateManager::UpdateSceneTrans()
 			if (m_nextStage == StageNum::stage2)SetClearStage(StageNum::stage2, false);
 			if (m_nextStage == StageNum::stage3)SetClearStage(StageNum::stage3, false);
 			if (m_nextStage == StageNum::stage4)SetClearStage(StageNum::stage4, false);
+
+			for (int i = MapChip::boss1TriggerPoint;i <= MapChip::boss12TriggerPoint;++i)
+			{
+				m_spawnBossTrigger[static_cast<MapChip>(i)].trigger = false;
+				m_spawnBossTrigger[static_cast<MapChip>(i)].spawn = false;
+			}
+
 			m_pPlayer->ResetGearStage();
 			PARTICLE.RebuildPortal();
 		}
@@ -304,6 +321,10 @@ void C_GameStateManager::UpdateState()
 			SetClearStage(StageNum::Tutorial, true);
 			SetUnlockStage(StageNum::stage1, true);
 		}
+
+		SpawnBossTrigger();
+
+		SpawnBoss();
 
 		DefeatBoss();
 
@@ -390,11 +411,11 @@ void C_GameStateManager::StageTrans()
 					if (stage.second.unlock == false)return;
 				}
 			}
-			m_pBossManager->AddBoss(m_nextStage == StageNum::Tutorial ? 0 : 1);
-			m_pBossManager->AddBoss(2);
-			m_pBossManager->AddBoss(4);
-			m_pBossManager->AddBoss(5);
-			m_pBossManager->AddBoss(6);
+			//m_pBossManager->AddBoss(m_nextStage == StageNum::Tutorial ? 0 : 1);
+			//m_pBossManager->AddBoss(2);
+			//m_pBossManager->AddBoss(4);
+			//m_pBossManager->AddBoss(5);
+			//m_pBossManager->AddBoss(6);
 		}
 		//ゲームでクリアしていたらセレクトに戻る
 		if (inGame)
@@ -612,54 +633,43 @@ void C_GameStateManager::TestAddBoss()
 	ImGui::End();
 }
 
+void C_GameStateManager::SpawnBossTrigger()
+{
+	for (const auto& triggerPoint : m_pMap->GetTriggerPoint())
+	{
+		const auto itr = m_spawnBossTrigger.find(static_cast<MapChip>(triggerPoint.chip));
+
+		if (itr == m_spawnBossTrigger.end())continue;
+		if (itr->second.trigger)continue;
+		else itr->second.trigger = SearchTrigger(triggerPoint.row, triggerPoint.column);
+	}
+}
 
 void C_GameStateManager::SpawnBoss()
 {
-	for (int h = 0;h < m_pMap->GetIdxMaxMin().second;h++)
+	for (const auto& spawnPoint : m_pMap->GetSpawnPoint())
 	{
-		for (int w = 0;w < m_pMap->GetIdxMaxMin().first;w++)
+		const auto bossItr = m_spawnBoss.find(spawnPoint.chip);
+		if (bossItr == m_spawnBoss.end())continue;
+
+		const auto stateItr = m_spawnBossTrigger.find(static_cast<MapChip>(MapChip::boss1TriggerPoint + (bossItr->second - 1)));
+		if (stateItr == m_spawnBossTrigger.end())continue;
+
+		if (stateItr->second.trigger && !stateItr->second.spawn)
 		{
-			switch (m_pMap->GetData(h, w))
-			{
-			case MapChip::boss1SpawnPoint:
-				m_pBossManager->AddBoss(1, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss2SpawnPoint:
-				m_pBossManager->AddBoss(2, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss3SpawnPoint:
-				m_pBossManager->AddBoss(3, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss4SpawnPoint:
-				m_pBossManager->AddBoss(4, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss5SpawnPoint:
-				m_pBossManager->AddBoss(5, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss6SpawnPoint:
-				m_pBossManager->AddBoss(6, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss7SpawnPoint:
-				m_pBossManager->AddBoss(7, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss8SpawnPoint:
-				m_pBossManager->AddBoss(8, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss9SpawnPoint:
-				m_pBossManager->AddBoss(9, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss10SpawnPoint:
-				m_pBossManager->AddBoss(10, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss11SpawnPoint:
-				m_pBossManager->AddBoss(11, m_pMap->GetPosition(h, w));
-				break;
-			case MapChip::boss12SpawnPoint:
-				m_pBossManager->AddBoss(12, m_pMap->GetPosition(h, w));
-				break;
-			default:
-				break;
-			}
+			m_pBossManager->AddBoss(bossItr->second, m_pMap->GetPosition(spawnPoint.row, spawnPoint.column));
+			stateItr->second.spawn = true;
 		}
 	}
+}
+
+bool C_GameStateManager::SearchTrigger(int h, int w)
+{
+	Math::Vector2 triggerPos = m_pMap->GetPosition(h, w);
+	float x = triggerPos.x - m_pPlayer->GetPos().x;
+	float y = triggerPos.y - m_pPlayer->GetPos().y;
+	float diff = sqrt(x * x + y * y);
+
+	if (diff < m_pPlayer->GetRadius() + CHIP_RADIUS)return true;
+	else return false;
 }

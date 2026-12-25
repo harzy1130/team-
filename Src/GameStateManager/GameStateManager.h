@@ -7,6 +7,7 @@
 #include"UI/UIManager.h"
 #include "Camera/Camera.h"
 #include "Enemy/EnemyManager.h"
+#include <algorithm>
 
 class C_Map;
 class C_PlayerBase;
@@ -54,13 +55,16 @@ private:
 	C_BackgroundManager* m_pBack;
 	EnemyManager* m_pEnemy;
 	Event* m_pEvent = nullptr;
-	
+
 
 	KdTexture m_renderTex;   //レンダーターゲット用
 	S_RenderTarget m_ren;    //座標や行列計算に使う
 	Math::Vector2 m_spiralPos;
 
 	std::map<StageNum, S_StageProgress> m_stageInfo;
+
+	std::map<MapChip, S_TriggerState> m_spawnBossTrigger;
+	std::map<MapChip, BossNumber> m_spawnBoss;
 
 	KdTexture* m_pBlackTex;
 	StageNum m_nextStage{};
@@ -74,6 +78,8 @@ private:
 	void SceneTransEffect();
 
 	void SpawnBoss();
+	void SpawnBossTrigger();
+	bool SearchTrigger(int h, int w);
 	void DefeatBoss();
 
 	void UpdateSceneTrans();
