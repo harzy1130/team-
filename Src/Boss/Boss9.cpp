@@ -1,6 +1,7 @@
 #include "Boss9.h"
 #include "Boss/BossManager.h"
 #include "Map/Map.h"
+#include"Particle/ParticleManager.h"
 
 namespace
 {
@@ -30,13 +31,13 @@ namespace
     // 各コマの体の中心 X と足元 Y（画像左上基準）。
     struct Anchor { int x, y; };
     // 踏み出す足と次の着地を合わせるため、各段の最後のコマを入れ替える。
-    constexpr int KnightWalkOrder[] = {0, 1, 2, 7, 4, 5, 6, 3};
+    constexpr int KnightWalkOrder[] = { 0, 1, 2, 7, 4, 5, 6, 3 };
     constexpr Anchor KnightFeet[] = {
-        {244,411}, {244,411}, {245,411}, {245,411},
-        {244,413}, {244,413}, {245,412}, {244,413}
+        { 244,411 },{ 244,411 },{ 245,411 },{ 245,411 },
+        { 244,413 },{ 244,413 },{ 245,412 },{ 244,413 }
     };
     constexpr Anchor MageFloatAnchors[] = {
-        {252,506}, {220,506}, {220,506}, {252,506}, {220,506}, {220,506}
+        { 252,506 },{ 220,506 },{ 220,506 },{ 252,506 },{ 220,506 },{ 220,506 }
     };
 
     bool InMap(C_Map& map, const std::pair<int, int>& tile)
@@ -45,10 +46,10 @@ namespace
     }
 }
 
-void C_Boss9::Init(C_Hit* hit, C_Camera* camera, C_PlayerBase* player, C_UIManager* ui)
+void C_Boss9::Init(C_Hit* hit, C_Camera* camera, C_PlayerBase* player, C_UIManager* ui, Math::Vector2 a_spawnPos)
 {
     CancelCombo();
-    C_BossBase::Init(hit, camera, player, ui);
+    C_BossBase::Init(hit, camera, player, ui, a_spawnPos);
     m_comboCooldown = 180;
     m_comboTestKeyDown = false;
     const bool knight = m_role == Role::Knight;
@@ -65,15 +66,15 @@ void C_Boss9::Init(C_Hit* hit, C_Camera* camera, C_PlayerBase* player, C_UIManag
     m_pos.x = SpawnX + (knight ? 0.0f : CHIP_SIZE * 4.0f);
     m_moveSpeed = knight ? 2.5f : 2.0f;
     m_lr = -1;
-    m_scale = {1.0f, 1.0f};
-    m_gap = {0.0f, -static_cast<float>(HalfHeight)};
+    m_scale = { 1.0f, 1.0f };
+    m_gap = { 0.0f, -static_cast<float>(HalfHeight) };
     m_walking = false;
     m_bHitRect = {};
     const int halfWidth = knight ? 32 : 22;
     SetRect(halfWidth, HalfHeight);
     m_hitRange = 84.0f;
     m_obbObjects.clear();
-    NewObbObjects({0, 0}, halfWidth, HalfHeight);
+    NewObbObjects({ 0, 0 }, halfWidth, HalfHeight);
 
     const auto path = BOSS_TEX_PATH + (knight ? "Gemini/Knight_" : "Gemini/Mage_");
     if (!m_attackTexture.Load(path + "Attack.png") ||
@@ -89,7 +90,8 @@ void C_Boss9::Init(C_Hit* hit, C_Camera* camera, C_PlayerBase* player, C_UIManag
         C_EnemyDustParticles::PreloadTexture();
         if (!m_gaugeIcons.Load(BOSS_TEX_PATH + "Gemini/GaugeIcons.png", false, false, true))
             OutputDebugStringA("Boss9: gauge icons unavailable.\n");
-    } else {
+    }
+    else {
         if (!m_swapCircle.Load(BOSS_TEX_PATH + "Gemini/SwapCircle_Mid.png", false, false, true))
             OutputDebugStringA("Boss9: swap circle unavailable.\n");
         if (!m_boltTexture.Load(path + "Bolt.png", false, false, true))
@@ -98,6 +100,10 @@ void C_Boss9::Init(C_Hit* hit, C_Camera* camera, C_PlayerBase* player, C_UIManag
         m_comboStar.Load("Src/Particle/Texture/star.png", false, false, true);
         m_breakHint.Load("Src/UI/Texture/HintUI/MouseLeft.png", false, false, true);
     }
+
+    m_knightHandle = PARTICLE.PublishHandle();
+    m_mageHandle = PARTICLE.PublishHandle();
+
     MatrixUpdate();
 }
 
@@ -109,7 +115,8 @@ void C_Boss9::Update()
     if (knight) {
         m_impactDust.Update();
         UpdateCombo();
-    } else if (!m_partner || m_partner->m_comboFrame < 0) {
+    }
+    else if (!m_partner || m_partner->m_comboFrame < 0) {
         // 剣士の硬直が解けるまで位置交換を待つ。
         UpdateSwap();
     }
@@ -214,7 +221,7 @@ namespace
         const float scale = BoltRadius / 130.0f;
         sprite.SetMatrix(Math::Matrix::CreateScale(scale, scale, 1.0f) * world);
         // 中心 (330, 314) からの各帯の半幅。上下対称に切り出す。
-        constexpr int halfWidths[] = {48, 70, 92, 105, 120, 130, 130, 130};
+        constexpr int halfWidths[] = { 48, 70, 92, 105, 120, 130, 130, 130 };
         for (int row = 0; row < 16; ++row) {
             const int half = halfWidths[std::min(row, 15 - row)];
             const int top = 128 - row * 16;
@@ -318,7 +325,7 @@ void C_Boss9::UpdateCombo()
         // 同じIDの予告を更新。位置はワールド座標、サイズだけズームを反映。
         if (m_pUIManager && m_comboFrame < ComboBind)
             m_pUIManager->CreateAoE(reinterpret_cast<int>(this), m_comboPoint,
-                {SealRadius * 2.0f * Zoom(), 32.0f * Zoom()}, AoEType::Circle);
+                { SealRadius * 2.0f * Zoom(), 32.0f * Zoom() }, AoEType::Circle);
     }
     // 溜め中はプレイヤーを追い、振り下ろし時に確定した着地点へ向く。
     if (m_comboFrame < ComboSwing) FaceX(player.x);
@@ -329,7 +336,8 @@ void C_Boss9::UpdateCombo()
         if (fabsf(m_pPlayer->GetHitBottom() - m_comboPoint.y) <= 16.0f
             && !Blocked(GetMap(), m_partner->m_pos, player))
             m_pPlayer->Bind(this);
-    } else if (m_comboFrame == ComboHit) {
+    }
+    else if (m_comboFrame == ComboHit) {
         // 命中の有無にかかわらず、斬撃の着地点で一度だけ砂煙を上げる。
         for (int side : {-1, 0, 1})
             m_impactDust.EmitLanding(m_comboPoint + Math::Vector2(side * SealRadius * 0.5f, -ImpactDustOffset));
@@ -337,8 +345,9 @@ void C_Boss9::UpdateCombo()
         if (fabsf(player.x - m_comboPoint.x) <= SealRadius
             && m_pPlayer->GetHitBottom() <= m_comboPoint.y + 112.0f
             && m_pPlayer->GetHitTop() > m_comboPoint.y && !Blocked(GetMap(), m_pos, player))
-            m_pPlayer->TakeDamage(m_atk * 2.0f, this, 30, {static_cast<float>(m_lr), 0.4f}, 14);
-    } else if (m_comboFrame >= ComboEnd) CancelCombo();
+            m_pPlayer->TakeDamage(m_atk * 2.0f, this, 30, { static_cast<float>(m_lr), 0.4f }, 14);
+    }
+    else if (m_comboFrame >= ComboEnd) CancelCombo();
 }
 
 // 魔法使いが一度だけ描画する。魔法陣は予告地点、鎖は拘束中のプレイヤーに追従。
@@ -361,7 +370,7 @@ void C_Boss9::DrawCombo(int frame)
         if (!m_comboStar.GetSRView()) return;
         const int side = std::max(1, px(size));
         sprite.DrawTex(&m_comboStar, sx, sy, side, side, nullptr, &tint);
-    };
+        };
     const bool bound = m_pPlayer->GetBindOwner() == m_partner;
     const auto focus = bound ? m_pPlayer->GetPos() : point;
     const auto staff = m_pos + (warning ? Math::Vector2(40.f * m_lr, 73.f) : Math::Vector2(86.f * m_lr, 26.f));
@@ -446,7 +455,8 @@ void C_Boss9::DrawCombo(int frame)
             const Math::Rectangle src(0, 224, 2172, 288);
             sprite.DrawTex(&m_comboChain, 0, 0, px(dir.Length()), px(16), &src, &White);
             sprite.SetMatrix(Math::Matrix::Identity);
-        } else sprite.DrawLine(x(from.x), y(from.y), x(to.x), y(to.y), &ice);
+        }
+        else sprite.DrawLine(x(from.x), y(from.y), x(to.x), y(to.y), &ice);
         // 鎖の星は画像と分けて点滅させる。
         D3D.SetBlendState(BlendMode::Add);
         for (int j = 0; j < 3; ++j) {
@@ -479,20 +489,39 @@ bool C_Boss9::CanSwap()
 void C_Boss9::UpdateSwap()
 {
     if (m_swapCooldown > 0) --m_swapCooldown;
-    if (m_swapTimer < 0) { ++m_swapTimer; return; }
+    if (m_swapTimer < 0)
+    {
+        PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_knightHandle, false, { 0,0 });
+        PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_mageHandle, false, { 0,0 });
+        ++m_swapTimer;
+        return;
+    }
     if (m_swapTimer == 0) {
         if (m_swapCooldown || !m_pPlayer || (m_pPlayer->GetPos() - m_pos).Length() > SwapRange || !CanSwap()) return;
         m_swapTimer = SwapWindup;
+
+        PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_knightHandle, true, { m_partner->m_pos.x,m_partner->m_pos.y + (HalfHeight / 2.0f) }, { 0,0 }, 0, 0, make_pair(0.6f, 0.6f), &Math::Color{ 0.9f,0.8f,0.0f,1.0f });
+        PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_mageHandle, true, { m_pos.x,m_pos.y + (HalfHeight / 2.0f) }, { 0,0 }, 0, 0, make_pair(0.6f, 0.6f), &Math::Color{ 0.0f,0.7f,1.0f,1.0f });
+
+        PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_knightHandle, false, { 0,0 });
+        PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_mageHandle, false, { 0,0 });
+
         // 詠唱中の攻撃は解除し、発射済みの弾はそのまま飛ばす。
         m_attackFrame = m_partner->m_attackFrame = -1;
         return;
     }
     if (--m_swapTimer != 0) return;
-    if (!CanSwap()) { m_swapCooldown = 30; return; }
+    if (!CanSwap())
+    {
+        PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_knightHandle, false, { 0,0 });
+        PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_mageHandle, false, { 0,0 });
+        m_swapCooldown = 30; return;
+    }
 
     std::swap(m_pos, m_partner->m_pos);
+
     for (C_Boss9* twin : { this, m_partner }) {
-        twin->m_move = {0, 0};
+        twin->m_move = { 0, 0 };
         twin->m_bHitRect = {};
         twin->m_bHitRect.bottom = true;
         twin->m_lr = -1; // 同じX座標なら従来どおり左向き
@@ -567,7 +596,7 @@ void C_Boss9::UpdateAttack()
         const bool inHeight = m_pPlayer->GetHitTop() >= GetHitBottom()
             && m_pPlayer->GetHitBottom() <= m_pos.y + 60.0f;
         if (inReach && inHeight && !Blocked(GetMap(), m_pos, player))
-            m_pPlayer->TakeDamage(static_cast<float>(m_atk), this, 30, {static_cast<float>(m_lr), 0.25f}, 10);
+            m_pPlayer->TakeDamage(static_cast<float>(m_atk), this, 30, { static_cast<float>(m_lr), 0.25f }, 10);
         return;
     }
 
@@ -597,9 +626,9 @@ void C_Boss9::UpdateBolt()
     if ((m_boltPos - Math::Vector2(x, y)).LengthSquared() <= BoltRadius * BoltRadius) {
         // 接触点で弾の判定を消し、以降は演出のみを再生する。
         m_boltLife = 0;
-        m_boltPos = {x, y};
+        m_boltPos = { x, y };
         m_boltBurst = BoltBurstFrames;
-        m_pPlayer->TakeDamage(static_cast<float>(m_atk), this, 30, {m_boltVelocity.x / 7.0f, 0.15f}, 5);
+        m_pPlayer->TakeDamage(static_cast<float>(m_atk), this, 30, { m_boltVelocity.x / 7.0f, 0.15f }, 5);
     }
 }
 
@@ -628,13 +657,13 @@ void C_Boss9::DrawBolt()
 
     // 着弾時の爆発、衝撃波、破片。
     const Math::Rectangle frames[] = {
-        {641,14,592,592}, {14,629,600,600}, {638,630,596,596}
+        { 641,14,592,592 },{ 14,629,600,600 },{ 638,630,596,596 }
     };
     auto draw = [&](int frame, float size, float alpha) {
         const int width = std::max(1, static_cast<int>(roundf(size * zoom)));
         const Math::Color color(1, 1, 1, alpha);
         sprite.DrawTex(&m_boltTexture, x, y, width, width, &frames[frame], &color);
-    };
+        };
     const int age = BoltBurstFrames - m_boltBurst;
     if (age < 6) draw(0, 48.0f + age * 9.0f, 1.0f - age / 6.0f);
     if (age >= 2 && age < 11) draw(1, 26.0f + age * 7.0f, (11 - age) / 9.0f);
@@ -674,18 +703,21 @@ void C_Boss9::Draw()
         sprite.SetMatrix(CalcDrawMatrix());
         sprite.DrawTex(&tex, 0, 0, height * w / h, height, &src, &White, pivot);
         sprite.SetMatrix(Math::Matrix::Identity);
-    };
+        };
     if (combo >= 0 || m_attackFrame >= 0) {
-        constexpr Anchor feet[] = {{424,488},{356,488},{505,478},{437,478}};
+        constexpr Anchor feet[] = { { 424,488 },{ 356,488 },{ 505,478 },{ 437,478 } };
         const int frame = AttackPose(combo);
-        draw(m_attackTexture, frame, 2, 768, 512, knight ? feet[frame] : Anchor{373,506}, knight ? 180 : 166);
-    } else if (!knight) {
+        draw(m_attackTexture, frame, 2, 768, 512, knight ? feet[frame] : Anchor{ 373,506 }, knight ? 180 : 166);
+    }
+    else if (!knight) {
         draw(m_texture, m_animationFrame, 3, 512, 512, MageFloatAnchors[m_animationFrame], 166);
-    } else if (m_walking) {
+    }
+    else if (m_walking) {
         const int frame = KnightWalkOrder[m_animationFrame];
         draw(m_walkTexture, frame, 4, 443, 443, KnightFeet[frame], 168);
-    } else {
-        draw(m_texture, m_animationFrame, 2, 627, 627, {320,576}, 169);
+    }
+    else {
+        draw(m_texture, m_animationFrame, 2, 627, 627, { 320,576 }, 169);
     }
 }
 
@@ -708,10 +740,12 @@ void C_Boss9::OnDeath()
 void C_Boss9::Release()
 {
     CancelCombo();
+    PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_knightHandle, false, { 0,0 });
+    PARTICLE.UpdateEmitterRequest(ParticleType::geminiSwap, m_mageHandle, false, { 0,0 });
     m_impactDust.Reset();
     m_partner = nullptr;
-    for (auto* tex : {&m_swapCircle, &m_breakHint, &m_comboChain, &m_comboStar,
-                      &m_boltTexture, &m_gaugeIcons, &m_attackTexture, &m_walkTexture})
+    for (auto* tex : { &m_swapCircle, &m_breakHint, &m_comboChain, &m_comboStar,
+                      &m_boltTexture, &m_gaugeIcons, &m_attackTexture, &m_walkTexture })
         tex->Release();
     C_BossBase::Release();
 }
@@ -772,7 +806,7 @@ void C_Boss9::DrawTwinGauges(C_BossUI& ui) const
     const Math::Rectangle swordSrc(135, 90, 440, 1100);
     const Math::Rectangle staffSrc(665, 90, 440, 1100);
     sprite.DrawTex(&m_gaugeIcons, -x, y, 20, 48, &swordSrc, &sword);
-    sprite.DrawTex(&m_gaugeIcons,  x, y, 20, 48, &staffSrc, &staff);
+    sprite.DrawTex(&m_gaugeIcons, x, y, 20, 48, &staffSrc, &staff);
 }
 
 void C_Boss9::DrawGauge(C_BossUI& ui, const Gauge& gauge, float center, bool mirror, const Math::Color& color) const
@@ -789,7 +823,7 @@ void C_Boss9::DrawGauge(C_BossUI& ui, const Gauge& gauge, float center, bool mir
         DrawTexFromTex(&body, { center, y }, { TwinScale, 1 });
         DrawTexFromTex(&rim, { center - end, y }, { -flip, 1 });
         DrawTexFromTex(&rim, { center + end, y }, { flip, 1 });
-    };
+        };
     strip(ui.m_bossHpBaseBodyTex, ui.m_bossHpBaseRimTex, 1);
     auto fill = [&](float ratio, const Math::Color& tint) {
         if (ratio <= 0) return;
@@ -798,7 +832,7 @@ void C_Boss9::DrawGauge(C_BossUI& ui, const Gauge& gauge, float center, bool mir
         DrawTexFromTex(&ui.m_bossHpGaugeTex, { start + sign * length * 0.5f, y }, { sign * TwinScale * ratio, 1 }, 0, tint);
         DrawTexFromTex(&ui.m_bossHpHeadTex, { start + sign * (length + ui.m_bossHpHeadTex.GetInfo().Width * 0.5f), y }, { sign, 1 }, 0, tint);
         DrawTexFromTex(&ui.m_bossHpTailTex, { start - sign * ui.m_bossHpTailTex.GetInfo().Width * 0.5f, y }, { sign, 1 }, 0, tint);
-    };
+        };
     if (gauge.m_hpBuf > gauge.hp)
         fill(gauge.bufHpRatio, { color.R() * 0.5f, color.G() * 0.5f, color.B() * 0.5f, 1 });
     fill(static_cast<float>(gauge.hp) / gauge.maxHp, color);

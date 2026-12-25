@@ -99,9 +99,9 @@ void C_BossBase::DrawAttackWarning(KdTexture* icon, bool mirrorWithFacing)
 	sprite.SetMatrix(Math::Matrix::Identity);
 }
 
-void C_BossBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
+void C_BossBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, Math::Vector2 a_spawnPos)
 {
-	m_pos = { 1500,0 };
+	m_pos = a_spawnPos;
 	m_move = { 0,0 };
 	m_draw = { 0,0 };
 	m_mainBoss = false;

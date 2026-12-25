@@ -18,7 +18,7 @@ void C_BossManager::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPl
 	AddBoss(a_bossNum);
 }
 
-void C_BossManager::AddBoss(int a_bossNum)
+void C_BossManager::AddBoss(int a_bossNum, Math::Vector2 a_spawnPos)
 {
     RecordDefeat();
     m_bossId = a_bossNum; m_clearRecorded = false;
@@ -27,37 +27,37 @@ void C_BossManager::AddBoss(int a_bossNum)
 	{
 	case 1:
 		boss = std::make_unique<C_Boss>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
 		m_pBoss.push_back(std::move(boss));
 		break;
 	case 2:
 		boss = std::make_unique<C_Boss2>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
 		m_pBoss.push_back(std::move(boss));
 		break;
 	case 4:
 		boss = std::make_unique<C_Boss4>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
 		m_pBoss.push_back(std::move(boss));
 		break;
 	case 5:
 		boss = std::make_unique<C_Boss5>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
 		m_pBoss.push_back(std::move(boss));
 		break;
 	case 6:
 		boss = std::make_unique<C_Boss6>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
 		m_pBoss.push_back(std::move(boss));
 		break;
 	case 7:
 		boss = std::make_unique<C_Boss7>(m_pEnemyManager);
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
 		m_pBoss.push_back(std::move(boss));
 		break;
 	case 8:
 		boss = std::make_unique<C_Boss8>();
-		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		boss->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
 		m_pBoss.push_back(std::move(boss));
 		break;
 	case C_Boss9::Number:
@@ -65,8 +65,8 @@ void C_BossManager::AddBoss(int a_bossNum)
 		// ï–ï˚ÇÃâÊëúÇ™ì«Ç›çûÇﬂÇ»Ç¢èÍçáÇÕÉyÉAÇìoò^ÇµÇ»Ç¢ÅB
 		auto knight = std::make_unique<C_Boss9>(C_Boss9::Role::Knight);
 		auto mage = std::make_unique<C_Boss9>(C_Boss9::Role::Mage);
-		knight->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
-		mage->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager);
+		knight->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
+		mage->Init(m_pHit, m_pCamera, m_pPlayer, m_pUIManager, a_spawnPos);
 		if (!knight->GetAlive() || !mage->GetAlive()) break;
 		knight->SetPartner(mage.get());
 		mage->SetPartner(knight.get());

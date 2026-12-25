@@ -1,7 +1,7 @@
 #pragma once
 #include "hit/HitBase.h"
 
-enum class BarrierOwner{Boss,Player};
+enum class BarrierOwner { Boss, Player };
 class C_UIManager;
 class C_Barrier :public HitBase
 {
@@ -18,11 +18,11 @@ public:
 	bool IsActive();
 	bool TryBlockHit();
 private:
-	
+
 	int m_handle = 0;
 
 	BarrierOwner m_owner = BarrierOwner::Boss;
-	Math::Color PARTICLEColor = { 0.2f,0.4f,1.0f,1.0f };
+	Math::Color m_particleColor = { 0.2f,0.4f,1.0f,1.0f };
 
 	KdTexture m_tex;
 	Math::Matrix m_mat;

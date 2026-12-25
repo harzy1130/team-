@@ -14,7 +14,7 @@ public:
 	C_Boss7(EnemyManager* a_pEnemyManager);
 	~C_Boss7() {};
 
-	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager);
+	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, Math::Vector2 a_spawnPos);
 	void Release() override;
 	void Update()override;
 	void Move()override;

@@ -25,13 +25,13 @@ public:
 private:
 	bool HitBoxUpdate();
 
-	
+
 	int m_handle;
 
 	KdTexture m_bottleTex;
 
 	BottleOwner m_owner = BottleOwner::Boss;
-	Math::Color PARTICLEColor = { 1,1,1,1 };
+	Math::Color m_particleColor = { 1,1,1,1 };
 
 	int m_lifeTimer;
 	float m_speed;

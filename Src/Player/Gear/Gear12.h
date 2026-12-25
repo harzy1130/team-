@@ -6,7 +6,7 @@ class C_Cursor;
 class C_Gear12 : public C_GearBase
 {
 public:
-	
+
 	C_Gear12();
 	~C_Gear12() {};
 	static const int Number = 12;

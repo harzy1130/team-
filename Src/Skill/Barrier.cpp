@@ -9,7 +9,7 @@ void C_Barrier::Init(HitBase* a_pParent, C_Hit* a_pHit, C_UIManager* a_pUIManage
 {
 	m_pParent = a_pParent;
 	m_owner = a_owner;
-	PARTICLEColor = a_owner == BarrierOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 0.5f } : Math::Color{ 0.2f,0.3f,1.0f,0.5f };
+	m_particleColor = a_owner == BarrierOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 0.5f } : Math::Color{ 0.2f,0.3f,1.0f,0.5f };
 	m_pHit = a_pHit;
 	m_pUIManager = a_pUIManager;
 	m_radius = a_radius;
@@ -66,7 +66,7 @@ bool  C_Barrier::TryBlockHit()
 	else
 	{
 		m_barrierCount--;
-		if (m_barrierCount == 0)PARTICLE.UpdateEmitterRequest(ParticleType::bubblePop, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 30.0f ,m_radius / 30.0f }, &PARTICLEColor);
+		if (m_barrierCount == 0)PARTICLE.UpdateEmitterRequest(ParticleType::bubblePop, m_handle, true, m_pos, { 0,0 }, 0, 0, { m_radius / 30.0f ,m_radius / 30.0f }, &m_particleColor);
 		return true;
 	}
 }

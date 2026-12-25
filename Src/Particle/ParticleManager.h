@@ -86,6 +86,7 @@ private:
     KdTexture m_auraTex;
     KdTexture m_bubbleTex;
     KdTexture m_rayTex;
+    KdTexture m_geminiSwapTex;
 
     std::vector<S_Portal> m_portal;
     //‚±‚±‚Écolor“ü‚ê‚é

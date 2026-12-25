@@ -33,7 +33,7 @@ void C_Bottle::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math
 	m_startPos = m_pos;
 	m_emitCnt = 0;
 	m_owner = a_owner;
-	PARTICLEColor = a_owner == BottleOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 1.0f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
+	m_particleColor = a_owner == BottleOwner::Player ? Math::Color{ 1.0f, 0.5f, 0.1f, 1.0f } : Math::Color{ 0.2f, 0.7f, 1.0f, 1.0f };
 
 	m_handle = PARTICLE.PublishHandle();
 }
@@ -87,7 +87,7 @@ void C_Bottle::IfHitBoss(C_BossBase* a_pBoss)
 void C_Bottle::IfHitEnemy(EnemyBase* a_pEnemy)
 {
 	if (!landing)return;
-	a_pEnemy->TakeDamage(5 + m_pPlayer->GetATK(), a_pEnemy->GetDirection(),false, true);
+	a_pEnemy->TakeDamage(5 + m_pPlayer->GetATK(), a_pEnemy->GetDirection(), false, true);
 	m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(20 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
 }
 
@@ -115,7 +115,7 @@ bool C_Bottle::HitBoxUpdate()
 		m_pos = { landingPos.x,landingPos.y - 10.0f };
 		m_move = { 0,0 };
 
-		PARTICLE.UpdateEmitterRequest(ParticleType::puddle, m_handle, true, m_pos, { 0,0 }, 0, 0, make_pair(1.0f, 1.0f), &PARTICLEColor);
+		PARTICLE.UpdateEmitterRequest(ParticleType::puddle, m_handle, true, m_pos, { 0,0 }, 0, 0, make_pair(1.0f, 1.0f), &m_particleColor);
 	}
 
 	m_vector.y -= m_gravity;

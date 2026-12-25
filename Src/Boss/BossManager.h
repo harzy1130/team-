@@ -18,7 +18,7 @@ public:
 	void Draw();
 	void Release();
 
-	void AddBoss(int a_bossNum);
+	void AddBoss(int a_bossNum, Math::Vector2 a_spawnPos = { 1500,0 });
 	void ClearBosses() { for (auto& boss : m_pBoss) boss->Release(); m_pBoss.clear(); }
 
 	int GetBossCount() { return m_pBoss.size(); }

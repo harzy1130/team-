@@ -73,6 +73,7 @@ private:
 
 	void SceneTransEffect();
 
+	void SpawnBoss();
 	void DefeatBoss();
 
 	void UpdateSceneTrans();

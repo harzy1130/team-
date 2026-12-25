@@ -25,7 +25,7 @@ public:
 	virtual void Update() = 0;
 	virtual void Move() = 0;
 	virtual void Draw();
-	virtual void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager);
+	virtual void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, Math::Vector2 a_spawnPos);
 	virtual void Release();
     virtual void CheckRealtimePlayerHits(const Math::Vector2& previousPlayerPosition) {}
 	virtual void Animation(float a_speed = 1.0f, bool a_loop = true);
