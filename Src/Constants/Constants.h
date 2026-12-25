@@ -270,6 +270,42 @@ struct S_ObbObjects {
 	Math::Vector2 halfSize;
 	float angle;
 };
+//ナンバーUI定数=============================
+enum E_iconTypeNUI
+{
+	dont_drawNUI,
+	drawNUI,
+};
+
+enum E_DrawModeNUI
+{
+	normalNUI,
+	RightAlignmentNUI
+};
+
+enum E_MoveModeNUI
+{
+	DntMoveNUI,
+	badEffectNUI,
+	upNUI,
+	dmgNUI,
+};
+
+enum E_CameraModeNUI
+{
+	screenNUI,
+	inGameNUI
+};
+
+struct S_colorNUI
+{
+	Math::Color m_criticalColor = { 1,0.27f,0,1 };
+	Math::Color m_dmgColor = { 1.0f,0.847f,0.0f,1 };
+	Math::Color m_enemyDmgColor = { 0.724f,0,0,1 };
+	Math::Color m_gearDmgColor = { 0.333f,0.866f,0.960f,1 };
+	Math::Color m_frameColor = { 0,0,0,1 };
+};
+
 //カメラ移動定数==============================
 
 static const float CAMERA_SPEED = 0.1f;

@@ -1,5 +1,6 @@
 #pragma once
 #include"Pch.h"
+#include"Constants/Constants.h"
 
 class C_Camera;
 class C_NumberUI
@@ -8,7 +9,13 @@ public:
 	C_NumberUI() {};
 	~C_NumberUI() {};
 
-	void Init(C_Camera* a_pCamera);
+	//void Init(C_Camera* a_pCamera);
+	void Init(C_Camera* a_pCamera, float a_number, Math::Vector2 a_pos, Math::Vector2 a_moveSpeed, Math::Vector2 a_size,
+		float a_angle, Math::Color a_color, Math::Color a_frameColor, float a_lifespan,
+		bool a_movingDirectionX, bool a_floatFlag, bool a_percentFlag,
+		E_iconTypeNUI a_iconType, E_DrawModeNUI a_drawMode, E_MoveModeNUI a_moveMode, E_CameraModeNUI a_cameraMode,
+		KdTexture* a_pNumberTex, KdTexture* a_pFrameTex, KdTexture* a_pIconNUITex);
+	
 	void Update();
 	void UpdateDecimal();
 	void UpdateLeftAlignment();
@@ -40,7 +47,12 @@ public:
 private:
 	
 	//数字のテクスチャ
-	KdTexture m_numberTex;
+	//KdTexture m_numberTex;
+
+	E_MoveModeNUI m_moveMode;
+	E_CameraModeNUI m_cameraMode;
+	E_DrawModeNUI m_drawMode;
+	E_iconTypeNUI m_iconType;
 
 	//数字の描画情報
 	bool m_drawFlg = false;	//描画するかどうか
@@ -63,6 +75,7 @@ private:
 	Math::Vector2 m_decimalGap;	//数字の間隔(小数点)
 	Math::Vector2 m_minusGap;	//数字の間隔(マイナス)
 	Math::Vector2 m_percentGap;	//数字の間隔(パーセント)
+	Math::Vector2 m_iconGap;	//アイコンの間隔
 
 	//数字の描画位置
 	Math::Vector2 m_pos;
@@ -78,8 +91,11 @@ private:
 	float m_alpha;//透明度
 	float m_alphaSpeed;//透明度の変化速度
 	static const int m_numbersTexWidth = 28;	//数字のテクスチャの幅
+	static const int m_iconsTexWidth = 34;	//アイコンのテクスチャの幅
+	static const int m_dotTexWidth = 10;	//アイコンのテクスチャの高さ
 
 	//画像用変数
+	Math::Matrix m_iconMat;//アイコン用
 	Math::Matrix m_minusMat;//マイナスの記号用
 	Math::Matrix m_percentMat;//パーセントの記号用
 	Math::Matrix m_decimalMat;//小数点の記号用
@@ -94,11 +110,19 @@ private:
 	Math::Matrix m_rotMat;
 	KdTexture* m_pNumberTex;
 	KdTexture* m_pFrameTex;
+	//KdTexture m_IconTex;
+	KdTexture *m_pIconNUITex;
 	float m_angle;
 
 	//参照クラスポインタ
 	C_Camera* m_pCamera = nullptr;
 
 	void UpdateMatrix();
+
+	Math::Vector2 NextPos(Math::Vector2 a_pos, float a_angle, float a_distance);
+
+	void UpdateGapNormal();
+
+	void UpdateGapRightAlignment();
 };
 

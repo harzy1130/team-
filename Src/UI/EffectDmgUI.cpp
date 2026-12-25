@@ -10,7 +10,7 @@ void C_EffectDmgUI::Init(KdTexture* a_pNumberTex, KdTexture* a_pFrameTex, C_Came
 	m_pCamera = a_pCamera;
 	for (int i = 0; i < m_maxDamageUI; i++)
 	{
-		m_damageUIs[i].Init(m_pCamera);
+		//m_damageUIs[i].Init(m_pCamera);
 		m_damageUIs[i].SetNumberTexture(m_numberTex);
 		m_damageUIs[i].SetFrameTexture(m_numberFrameTex);
 		m_UiPos[i] = { 0,0 };
