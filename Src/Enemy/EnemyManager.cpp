@@ -5,14 +5,15 @@
 #include <algorithm>
 #include <cmath>
 
-bool EnemyManager::Init(C_Hit* hit, C_Camera* camera, C_Map* map, C_UIManager* uiManager)
+bool EnemyManager::Init(C_PlayerBase* player, C_Hit* hit, C_Camera* camera, C_Map* map, C_UIManager* uiManager)
 {
     Release();
+    m_pPlayer = player;
     m_hit = hit;
     m_camera = camera;
     m_map = map;
     m_uiManager = uiManager;
-    if (m_hit == nullptr || m_camera == nullptr || m_map == nullptr || m_uiManager == nullptr) return false;
+    if (m_pPlayer == nullptr || m_hit == nullptr || m_camera == nullptr || m_map == nullptr || m_uiManager == nullptr) return false;
     // 初回のステージ更新を止めないよう、タイトル表示前に画像を準備する。
     if (!Enemy1::PreloadSprites() || !Enemy2::PreloadSprites() || !Enemy3::PreloadSprites())
     {
@@ -227,7 +228,7 @@ void EnemyManager::UpdateGroupAlerts()
 bool EnemyManager::SpawnEnemy1(Enemy1::SpawnSettings a_spawn)
 {
     auto enemy = std::make_unique<Enemy1>(m_uiManager);
-    if (!enemy->Init(m_hit, m_camera, m_map, a_spawn) || !enemy->PlaceOnMap(m_map))
+    if (!enemy->Init(m_pPlayer, m_hit, m_camera, m_map, a_spawn) || !enemy->PlaceOnMap(m_map))
     {
         OutputDebugStringA("Enemy spawn failed: texture or ground unavailable.\n");
         return false;
@@ -257,7 +258,7 @@ void EnemyManager::KillSummonedSheep(const BossSummonGroup& group)
 bool EnemyManager::SpawnEnemy3(const Enemy3::SpawnSettings& spawn)
 {
 	auto enemy = std::make_unique<Enemy3>(m_uiManager);
-    if (!enemy->Init(m_hit, m_camera, m_map, spawn) || !enemy->PlaceOnMap(m_map))
+    if (!enemy->Init(m_pPlayer, m_hit, m_camera, m_map, spawn) || !enemy->PlaceOnMap(m_map))
     {
         OutputDebugStringA("Enemy spawn failed: texture or ground unavailable.\n");
         return false;
@@ -395,7 +396,7 @@ const Enemy2* EnemyManager::GetEnemy2(std::size_t index) const
 bool EnemyManager::SpawnEnemy2(const Enemy2::SpawnSettings& spawn)
 {
     auto enemy = std::make_unique<Enemy2>(m_uiManager);
-    if (!enemy->Init(m_hit, m_camera, m_map, spawn) || !enemy->PlaceOnMap(m_map))
+    if (!enemy->Init(m_pPlayer, m_hit, m_camera, m_map, spawn) || !enemy->PlaceOnMap(m_map))
     {
         OutputDebugStringA("Enemy2 spawn failed: texture or ground unavailable.\n");
         return false;

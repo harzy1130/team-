@@ -23,9 +23,10 @@ EnemyBase::EnemyBase(C_UIManager* a_pUIManager)
 }
 
 // 初期位置・巡回範囲・速度を設定し、画像と当たり判定を初期化する。画像の読み込み失敗時は false を返す。
-bool EnemyBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, float x, float y,
+bool EnemyBase::Init(C_PlayerBase* a_pPlayer, C_Hit* a_pHit, C_Camera* a_pCamera, float x, float y,
     float speed, const char* texturePath, bool patrol)
 {
+    m_pPlayer = a_pPlayer;
     Release();
     SetPos(x, y);
     m_patrol = patrol;
@@ -144,25 +145,28 @@ bool EnemyBase::UseSpriteAtlasForDeath(const DeathAnimationSettings& settings)
 }
 
 // 有効な攻撃を受けたときに HP を減らし、死亡または攻撃元と反対方向へのノックバックを処理する。
-float EnemyBase::TakeDamage(int damage, float attackFromX, bool m_bIsCritical, bool m_bIsGearDamage, bool a_bInvincible)
+float EnemyBase::TakeDamage( int damage, float attackFromX, bool m_bIsCritical, bool m_bIsGearDamage, bool a_bInvincible)
 {
     if (!m_bAlive || m_invincibleFrames > 0 || damage <= 0) return 0.0f;
-
-    SetHp(m_hp - std::min(damage, m_hp));
+    int dmg = damage;
+    if (m_bIsGearDamage) {
+        dmg = m_pPlayer->SkillDmageCalc(damage);
+    }
+    SetHp(m_hp - std::min(dmg, m_hp));
     if (m_pUIManager != nullptr)
     {
-		if (m_bIsGearDamage) m_pUIManager->CreateGearDamageUI(static_cast<float>(damage), m_pos + Math::Vector2{ 0, 48 }, m_pos.x - attackFromX > 0 ? true : false, m_bIsCritical);
-		else m_pUIManager->CreateDamageUI(static_cast<float>(damage), m_pos, m_pos.x - attackFromX > 0 ? true : false, m_bIsCritical);
+		if (m_bIsGearDamage) m_pUIManager->CreateGearDamageUI(static_cast<float>(dmg), m_pos + Math::Vector2{ 0, 48 }, m_pos.x - attackFromX > 0 ? true : false, m_bIsCritical);
+		else m_pUIManager->CreateDamageUI(static_cast<float>(dmg), m_pos, m_pos.x - attackFromX > 0 ? true : false, m_bIsCritical);
     }
 
-    if (!m_bAlive) return static_cast<float>(damage);
+    if (!m_bAlive) return static_cast<float>(dmg);
 
     // 現段階では連続してダメージを受けられるよう、無敵時間の付与だけを無効にする。
     // if (a_bInvincible) m_invincibleFrames = 30;
     (void)a_bInvincible;
     m_hurtFrames = 12;
     m_knockbackX = (attackFromX <= m_pos.x) ? 8.0f : -8.0f;
-    return static_cast<float>(damage);
+    return static_cast<float>(dmg);
 }
 
 // 攻撃力を 0 以上の値に設定する。

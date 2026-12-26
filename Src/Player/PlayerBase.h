@@ -168,6 +168,7 @@ public:
 	virtual bool isCritical()final;
 	virtual float CrtDmgCalc()final;
 	virtual float DmageCalc(bool a_isCritical)final;
+	virtual float SkillDmageCalc(float a_damage)final;
 	//スキルのクールタイム計算
 	virtual float CalcSkillHaste(float a_CDMax)final { return a_CDMax * (100.0f / (100.0f + m_totalStatus.skillHaste)); }
 	//ライフスティール処理
