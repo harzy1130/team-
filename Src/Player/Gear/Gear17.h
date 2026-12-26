@@ -14,8 +14,8 @@ public:
 	virtual void EndPassiveGear()override;
 
 private:
-	static constexpr float m_defStatus = 20;
-	static constexpr float m_atkStatus = 20;
+	static constexpr float m_defStatus = 10;
+	static constexpr float m_atkStatus = 6;
 
 	int m_defUpCnt = 0;
 };
