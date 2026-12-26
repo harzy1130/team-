@@ -1,6 +1,8 @@
 #pragma once
 #include "hit/HitBase.h"
 
+struct BossSummonGroup;
+class EnemyManager;
 class C_UIManager;
 class C_Map;
 class C_Wool : public HitBase
@@ -9,14 +11,14 @@ public:
 	C_Wool() {};
 	~C_Wool() { Release(); }
 	void Init(C_Hit* a_pHit, C_Camera* a_pCamera, HitBase* a_parent, C_UIManager* a_pUIManager, float x, float y, int a_lifeTime, float a_deg);
-	bool Update();
+	bool Update(std::weak_ptr<BossSummonGroup> summonGroup = {});
 	void Draw();
 	void Release();
 	void IfHitBoss(C_BossBase* a_pBossBase)override;
 	void IfHitEnemy(EnemyBase* a_pEnemyBase)override;
 
 private:
-	void WoolUpdate();
+	void WoolUpdate(std::weak_ptr<BossSummonGroup> summonGroup);
 	bool SheepUpdate();
 	enum state
 	{

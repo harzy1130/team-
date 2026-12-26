@@ -19,7 +19,7 @@ bool C_BossNormalAttack::Update(bool a_bUseAttackRatio, int a_InvincibleTime, Ma
 	m_invincibleTime = a_InvincibleTime;
 	m_knockBackVec = a_knockBackVec;
 	m_knockBackPower = a_knockBackPower;
-	m_pos = m_pParent->GetPos() + m_offset * m_pParent->GetLR();
+	m_pos = m_pParent->GetPos() + m_offset * Math::Vector2{(float)m_pParent->GetLR(), 1.0f};
 	m_mat = CalcDrawMatrix();
 	
 	return m_pHit->PlayerHitCheck(this);

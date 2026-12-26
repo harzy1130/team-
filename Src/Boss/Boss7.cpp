@@ -36,6 +36,12 @@ void C_Boss7::Release()
 {
 	m_summonGroup.reset();
 	C_BossBase::Release();
+	for (auto& wool : m_wools)
+	{
+		if (wool) wool->Release();
+		wool.reset();
+	}
+	m_wools.clear();
 }
 
 void C_Boss7::Update()
@@ -79,6 +85,7 @@ void C_Boss7::Update()
 	//}
 	//
 	if (m_angle > 360)m_angle -= 360;
+	WoolUpdate();
 	MapCollision();
 	
 }
@@ -129,7 +136,7 @@ void C_Boss7::SpawnEnemy()
 	{
 		if(m_spawnEnemyCnt > 0)
 		{
-			m_pEnemyManager->SpawnEnemy3({ m_pos.x, m_pos.y, true, m_summonGroup });
+			SpawnWool(rand() % 60 + (m_lr < 0 ? 30 : 90));
 			m_spawnEnemyCnt--;
 			m_moveCnt += 20;
 		}
@@ -170,7 +177,7 @@ void C_Boss7::BounceAttack()
 				m_move.y = 16 + 2 * m_bounceAttackCnt;
 				m_bounceXSpeed = m_moveSpeed * m_lr * 2;
 				m_bounceAttackCnt--;
-				m_pEnemyManager->SpawnEnemy3({ m_pos.x, m_pos.y, true, m_summonGroup });
+				SpawnWool(rand() % 60 + (m_lr < 0 ? 30 : 90));
 				m_bounceDeray = 20;
 				ResetAlreadyHit();
 			}
@@ -194,7 +201,7 @@ void C_Boss7::StartNormalAttack()
 	m_moveState = State::normalAttack;
 	m_moveCnt = 20;
 	m_normalAttack.ResetAlreadyHit();
-	m_pEnemyManager->SpawnEnemy3({ m_pos.x, m_pos.y, true, m_summonGroup });
+	SpawnWool(rand() % 60 + (m_lr < 0 ? 30 : 90));
 	ResetAlreadyHit();
 }
 
@@ -206,12 +213,38 @@ void C_Boss7::NormalAttack()
 	if (m_moveCnt <= 0) StartWalk();
 }
 
+void C_Boss7::WoolUpdate()
+{
+	for (auto itr = m_wools.begin(); itr != m_wools.end();)
+	{
+		if (*itr == nullptr || !(*itr)->Update(m_summonGroup))
+		{
+			itr = m_wools.erase(itr);
+		}
+		else
+		{
+			++itr;
+		}
+	}
+}
+
+void C_Boss7::SpawnWool(float a_deg)
+{
+	unique_ptr<C_Wool> wool = std::make_unique<C_Wool>();
+	wool->Init(m_pHit, m_pCamera, this, m_pUIManager, m_pos.x, m_pos.y, 3000, a_deg);
+	m_wools.push_back(std::move(wool));
+}
+
 void C_Boss7::Draw()
 {
 	if (!m_bAlive)return;
 	C_BossBase::Draw();
 	DrawHitBox();
 	if (m_moveState == State::normalAttack)m_normalAttack.Draw();
+	for (auto& wool : m_wools)
+	{
+		if (wool) wool->Draw();
+	}
 }
 
 float C_Boss7::TakeDamage(int a_damage, bool m_bIsCritical, bool m_bIsGearDamage)

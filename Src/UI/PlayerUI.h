@@ -19,7 +19,7 @@ public:
 	void DrawPlayerSkill();
 	void DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vector2 a_pos);
 	void DrawPlayerStatusBar();
-	void AddStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time);
+	void AddStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time, int* a_cnt);
 	void RemoveStatusChip(string a_tag);
 	void ClearStatusChips() { m_statusBar.clear(); m_statusBarOrder.clear(); }
 

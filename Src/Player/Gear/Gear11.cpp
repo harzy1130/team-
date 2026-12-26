@@ -37,6 +37,8 @@ void C_Gear11::WhilePassiveGear()
 	float percent = m_gearCnt >= m_maxGearCnt ? 0.02 : 0.01;
 	float conqueror = playerBaseStatus.atk * percent;
 	m_bounusStatus.atk = conqueror * m_gearCnt;
+	if (m_gearCnt >= m_maxGearCnt)m_bounusStatus.lifStl = 5.0f;
+	else m_bounusStatus.lifStl = 0.0f;
 	return;
 }
 

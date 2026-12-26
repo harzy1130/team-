@@ -247,9 +247,9 @@ void C_UIManager::CreateGearStatusUI(string a_key, float a_number, Math::Vector2
 		&m_numberTex, &m_numberFrameTex, nullptr);
 }
 
-void C_UIManager::AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time)
+void C_UIManager::AddPlayerStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time, int* a_cnt)
 {
-	m_playerUI.AddStatusChip(a_tag, a_pTex, a_maxTime, a_time);
+	m_playerUI.AddStatusChip(a_tag, a_pTex, a_maxTime, a_time, a_cnt);
 }
 
 void C_UIManager::ShowDialogue(const std::string& message, const std::string& speaker, const KdTexture* portrait)

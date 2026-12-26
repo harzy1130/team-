@@ -358,6 +358,7 @@ struct S_StatusChip
 	std::shared_ptr<KdTexture*> pTex;
 	float* maxTime;
 	float* time;
+	int* cnt;
 };
 //パーティクル定数=============================
 
