@@ -40,6 +40,7 @@ void Scene::Update()
 {
 	const bool inGame   = m_game.GetGameState() == GameState::Game;
 	const bool inSelect = m_game.GetGameState() == GameState::Select;
+	const bool transScene = m_game.GetTransScene();
 
     const bool worldStep = UpdateSlowMotion();
     const auto previousPlayerPosition = m_player.GetPos();
@@ -49,7 +50,7 @@ void Scene::Update()
 	{
 		m_ui.UpdateDialogueCamera();
 		m_map.Update();
-		if (!m_armory.GetArmoryOpen()) {
+		if (!m_armory.GetArmoryOpen() && !transScene) {
 			if (!m_bSlowMotion) {
 				m_player.Update();
 			}
@@ -71,17 +72,21 @@ void Scene::Update()
             if (auto* boss = m_bossManager.GetBoss(i)) boss->CheckRealtimePlayerHits(previousPlayerPosition);
         }
     }
-	if (worldStep && !m_bSlowMotion)
+	if(!transScene)
 	{
-		m_enemies.Update(m_player.GetAFlg() ? &m_player : nullptr, inGame);
-		m_bossManager.Update();
-	}
-	else if (worldStep && (int)m_flame % 2 == 0)
-	{
-		m_enemies.Update(m_player.GetAFlg() ? &m_player : nullptr, inGame);
-		m_bossManager.Update();
+		if (worldStep && !m_bSlowMotion)
+		{
+			m_enemies.Update(m_player.GetAFlg() ? &m_player : nullptr, inGame);
+			m_bossManager.Update();
+		}
+		else if (worldStep && (int)m_flame % 2 == 0)
+		{
+			m_enemies.Update(m_player.GetAFlg() ? &m_player : nullptr, inGame);
+			m_bossManager.Update();
+		}
 	}
 	m_game.Update();
+	m_player.MatrixUpdate();
     if (m_game.GetGameState() != GameState::Game || !m_player.GetAFlg()
         || m_slowMotionStage != m_map.GetStageNum()) m_slowMotion.Reset();
 	m_ui.Update(static_cast<GameState>(m_game.GetGameState()), m_map.GetStageNum());

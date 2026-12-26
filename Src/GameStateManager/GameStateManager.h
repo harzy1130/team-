@@ -85,6 +85,7 @@ private:
 	void UpdateSceneTrans();
 	void UpdateState();
 	void PlaceTutorialPlayer();
+	void PlaceOnGroundPlayer();
 	bool EnterFromTitle(int stage);
 	void DynamicDraw2D();
 
