@@ -183,6 +183,9 @@ public:
 	virtual void SetUIManagerClass(C_UIManager* a_pUIManager)final { m_pUIManager = a_pUIManager; }
 	virtual void SetSceneClass(Scene* a_pScene)final { m_pScene = a_pScene; }
 
+	//行列合成
+	virtual void MatrixUpdate()final;
+
 protected:
     int m_damageInvincibleFrames = 0;
     bool m_dashDodged = false;
@@ -287,7 +290,6 @@ protected:
 
 	//行列合成
 	virtual void CalcMat()final;
-	virtual void MatrixUpdate()final;
 
 	//アニメーション
 	virtual void AnimationUpdate()final;

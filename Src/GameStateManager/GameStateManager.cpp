@@ -128,10 +128,9 @@ void C_GameStateManager::SceneTransDraw()
 
 bool C_GameStateManager::GetTransScene()
 {
-	bool transScene = false;
-
-	if (m_sceneTransCnt == 0)transScene = true;
-	return transScene;
+	bool transState = false;
+	if (m_transState != TransInfo::NotTrans)transState = true;
+	return transState;
 }
 
 void C_GameStateManager::Update()
@@ -252,6 +251,7 @@ void C_GameStateManager::UpdateSceneTrans()
 			m_pMap->Load();
 			m_pMap->Create();
 			m_pPlayer->SetPos(0, 0);
+			PlaceOnGroundPlayer();
 			if (m_nextStage == StageNum::Tutorial) PlaceTutorialPlayer();
 			if (m_nextStage == StageNum::stageSelect) m_pBossManager->AddBoss(0);
 			m_bTransScene = false;
@@ -334,6 +334,8 @@ void C_GameStateManager::UpdateState()
 		m_pMap->SetStageNum(StageNum::stageSelect);
 		m_pMap->Load();
 		m_pMap->Create();
+
+		PlaceOnGroundPlayer();
 
 		m_gameState = GameState::Select;
 		m_pPlayer->ResetGearStage();
@@ -465,6 +467,7 @@ void C_GameStateManager::DebugKey()
 		m_pMap->SetStageNum(StageNum::stageSelect);
 		m_pMap->Load();
 		m_pMap->Create();
+		PlaceOnGroundPlayer();
 		m_pBossManager->ClearBosses();
 	}
 	// リザルト画面
@@ -501,6 +504,8 @@ void C_GameStateManager::DebugKey()
 			m_pMap->SetStageNum(StageNum::Test);
 			m_pMap->Load();
 			m_pMap->Create();
+
+			PlaceOnGroundPlayer();
 
 			m_pBossManager->AddBoss(BossNum);
 
@@ -544,6 +549,11 @@ void C_GameStateManager::PlaceTutorialPlayer()
 	// ゲートとロードのどちらから入っても、今回の全滅まで出口を閉じる。
 	SetClearStage(StageNum::Tutorial, false);
 	// チュートリアルでは落下させず、床の上に配置する。
+	PlaceOnGroundPlayer();
+}
+
+void C_GameStateManager::PlaceOnGroundPlayer()
+{
 	m_pPlayer->SetMove(0.0f, 0.0f);
 	const int column = m_pMap->GetIndex(0.0f, 0.0f).first;
 	for (int row = 0; row < m_pMap->GetHeight(); ++row)
