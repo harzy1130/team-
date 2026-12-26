@@ -27,14 +27,14 @@ void C_PlayerAttack::HitCheck(float a_damage, bool a_isGearDamage)
 
 void C_PlayerAttack::IfHitEnemy(EnemyBase* a_pEnemy)
 {
-	a_pEnemy->TakeDamage(m_damage, m_pPlayer->GetPos().x, m_pPlayer->isCritical(), m_bIsGearAttack);
-	if (m_bIsGearAttack)m_pUIManager->CreateGearDamageUI(m_damage, (m_pos + a_pEnemy->GetPos()) * 0.5f, m_pos.x > a_pEnemy->GetPos().x, false);
-	else m_pUIManager->CreateDamageUI(m_damage, (m_pos + a_pEnemy->GetPos()) * 0.5f, m_pos.x > a_pEnemy->GetPos().x, m_pPlayer->isCritical());
+	a_pEnemy->TakeDamage( m_damage, m_pPlayer->GetPos().x, m_pPlayer->isCritical(), m_bIsGearAttack);
+	//if (m_bIsGearAttack)m_pUIManager->CreateGearDamageUI(m_damage, (m_pos + a_pEnemy->GetPos()) * 0.5f, m_pos.x > a_pEnemy->GetPos().x, false);
+	//else m_pUIManager->CreateDamageUI(m_damage, (m_pos + a_pEnemy->GetPos()) * 0.5f, m_pos.x > a_pEnemy->GetPos().x, m_pPlayer->isCritical());
 }
 
 void C_PlayerAttack::IfHitBoss(C_BossBase* a_pBoss)
 {
 	a_pBoss->TakeDamage(m_damage, false, m_bIsGearAttack);
-	if(m_bIsGearAttack)m_pUIManager->CreateGearDamageUI(m_damage, (m_pos + a_pBoss->GetPos()) * 0.5f, m_pos.x > a_pBoss->GetPos().x, false);
-	else m_pUIManager->CreateDamageUI(m_damage, (m_pos + a_pBoss->GetPos()) * 0.5f, m_pos.x > a_pBoss->GetPos().x, m_pPlayer->isCritical());
+	//if(m_bIsGearAttack)m_pUIManager->CreateGearDamageUI(m_damage, (m_pos + a_pBoss->GetPos()) * 0.5f, m_pos.x > a_pBoss->GetPos().x, false);
+	//else m_pUIManager->CreateDamageUI(m_damage, (m_pos + a_pBoss->GetPos()) * 0.5f, m_pos.x > a_pBoss->GetPos().x, m_pPlayer->isCritical());
 }
