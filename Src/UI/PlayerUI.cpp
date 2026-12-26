@@ -237,6 +237,10 @@ void C_PlayerUI::DrawPlayerGear(std::unique_ptr<C_GearBase>& a_pGear, Math::Vect
 	if (cdNum > 1 && cdNum < 10) {
 		m_pUIManager->CreateNumberUI(key, cdNum, a_pos, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, false);
 	}
+	else if (cdNum >= 10)
+	{
+		m_pUIManager->CreateNumberUI(key, cdNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, false);
+	}
 	else if (cdNum > 0)
 	{
 		m_pUIManager->CreateNumberUI(key, cdNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 0.662, 0.662, 0.662, 1 }, { 0, 0, 0, 1 }, 1.0f, true);
@@ -246,6 +250,10 @@ EndCDNum:;
 	if (effectTimeNum > 1 && effectTimeNum < 10)
 	{
 		m_pUIManager->CreateNumberUI(key, effectTimeNum, a_pos, { 0.7f, 0.7f }, { 1, 0.662, 0, 1 }, { 0, 0, 0, 1 }, 1.0f, false);
+	}
+	else if(effectTimeNum >= 10)
+	{
+		m_pUIManager->CreateNumberUI(key, effectTimeNum, { a_pos.x - 11, a_pos.y }, { 0.7f, 0.7f }, { 1, 0.662, 0, 1 }, { 0, 0, 0, 1 }, 1.0f, false);
 	}
 	else if (effectTimeNum > 0)
 	{
@@ -284,16 +292,21 @@ void C_PlayerUI::DrawPlayerStatusBar()
 		D3D.SetBlendState(BlendMode::Add);
 		DrawTexFromTex(&m_renderTex, pos, { 0.4f, 0.4f }, 0.0f, Math::Color{ 1.0f, 1.0f, 1.0f, 0.2f });
 		D3D.SetBlendState(BlendMode::Alpha);
+		if (m_statusBar[*itr].cnt != nullptr)
+		{
+			string tag = m_statusBar.find(*itr)->first;
+			m_pUIManager->CreateGearStatusUI(tag, *m_statusBar[*itr].cnt, { pos.x + 7, pos.y - 7 }, { 0.3f, 0.3f }, { 1.0f, 1.0f, 1.0f, 1 }, { 0, 0, 0, 1 }, 1.0f, false, false);
+		}
 		++itr;
 	}
 }
 
-void C_PlayerUI::AddStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time)
+void C_PlayerUI::AddStatusChip(string a_tag, KdTexture* a_pTex, float* a_maxTime, float* a_time, int* a_cnt)
 {
 	if(m_statusBar.find(a_tag) == m_statusBar.end())
 	{
 		std::shared_ptr<KdTexture*> sharedTex = std::make_shared<KdTexture*>(a_pTex);
-		S_StatusChip chip{ sharedTex, a_maxTime, a_time };
+		S_StatusChip chip{ sharedTex, a_maxTime, a_time, a_cnt };
 		m_statusBar.emplace(a_tag, chip);
 		m_statusBarOrder.push_back(a_tag);
 	}

@@ -4,9 +4,11 @@
 #include "Enemy/EnemyManager.h"
 #include "SE/SE.h"
 #include "Skill/BossNormalAttack.h"
+#include "Projectile/Wool.h"
 
 struct BossSummonGroup {};
 
+class C_Wool;
 class C_Boss7 : public C_BossBase
 {
 public:
@@ -21,6 +23,7 @@ public:
 	void Draw()override;
 	float TakeDamage(int a_damage, bool m_bIsCritical, bool m_bIsGearDamage)override;
 	void IfHitPlayer(C_PlayerBase* a_pPlayer)override;
+	EnemyManager* GetEnemyManager() { return m_pEnemyManager; }
 
 private:
 	// €–S‚Í©•ª‚ª¢Š«‚µ‚½—r‚¾‚¯‚ğ“|‚µA’Êí‚Ì‘Şê‚Í’ÇÕ‚¾‚¯‚ğ‰ğœ‚·‚éB
@@ -39,6 +42,9 @@ private:
 	void StartNormalAttack();
 	void NormalAttack();
 	
+	void WoolUpdate();
+	void SpawnWool(float a_deg);
+
 	const float m_attackRange = CHIP_SIZE * 3.5;
 	
 	int m_moveCnt = 0;
@@ -48,7 +54,7 @@ private:
 	int m_bounceAttackCD = 0;
 	int m_bounceDeray = 0;
 	float m_bounceXSpeed = 0;
-	float m_baseAtk = 10;
+	float m_baseAtk = 20;
 
 	float m_defaultGapY;
 	enum State {
@@ -60,4 +66,6 @@ private:
 	int m_handle;
 	C_BossNormalAttack m_normalAttack;
 	EnemyManager* m_pEnemyManager = nullptr;
+
+	vector<std::unique_ptr<C_Wool>> m_wools;
 };

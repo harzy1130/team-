@@ -108,10 +108,10 @@ void C_Gear15::EndActiveGear()
 void C_Gear15::Draw()
 {
 	m_slamAttack.CalcDrawMatrix();
-	m_slamAttack.DrawHitBox();
+	//m_slamAttack.DrawHitBox();
 	for (auto& earthquake : m_earthquakes)earthquake->Draw();
 	if (!m_bWhileActive)return;
-	m_bodyCopy.DrawHitBox();
+	//m_bodyCopy.DrawHitBox();
 
 }
 

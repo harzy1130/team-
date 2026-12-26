@@ -6,6 +6,8 @@
 #include "Enemy/EnemyBase.h"
 #include "UI/UIManager.h"
 #include "Map/Map.h"
+#include "Boss/Boss7.h"
+#include "Enemy/EnemyManager.h"
 
 void C_Wool::Init(C_Hit* a_pHit, C_Camera* a_pCamera, HitBase* a_parent, C_UIManager* a_pUIManager, float x, float y, int a_lifeTime, float a_deg)
 {
@@ -25,9 +27,9 @@ void C_Wool::Init(C_Hit* a_pHit, C_Camera* a_pCamera, HitBase* a_parent, C_UIMan
 	m_vec = { cosf(ToRadians(a_deg)) * 10.0f, sinf(ToRadians(a_deg)) * 5.0f };
 }
 
-bool C_Wool::Update()
+bool C_Wool::Update(std::weak_ptr<BossSummonGroup> summonGroup)
 {
-	WoolUpdate();
+	WoolUpdate(summonGroup);
 	if (!SheepUpdate())return false;
 
 	m_pos += m_move;
@@ -55,7 +57,7 @@ void C_Wool::IfHitEnemy(EnemyBase* a_pEnemyBase)
 	a_pEnemyBase->TakeDamage(30, m_pos.x, false, true);
 }
 
-void C_Wool::WoolUpdate()
+void C_Wool::WoolUpdate(std::weak_ptr<BossSummonGroup> summonGroup)
 {
 	if(m_state != wool) return;
 	m_move = m_vec;
@@ -64,6 +66,7 @@ void C_Wool::WoolUpdate()
 	m_pHit->MapHitCheck(this);
 	if (m_bHitRect.bottom)
 	{
+		if (C_Boss7* boss = dynamic_cast<C_Boss7*>(m_pParent))boss->GetEnemyManager()->SpawnEnemy3({m_pos.x, m_pos.y, true, summonGroup });
 		m_state = sheep;
 		m_move = { 0, 0 };
 	}

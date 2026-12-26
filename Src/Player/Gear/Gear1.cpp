@@ -47,14 +47,14 @@ void C_Gear1::EndActiveGear()
 
 float C_Gear1::OnBossHitGear(C_BossBase* a_pBoss)
 {
-	a_pBoss->TakeDamage(m_onHitDmg, false, true);
+	//a_pBoss->TakeDamage(m_onHitDmg, false, true);
 	//m_pUIManager->CreateGearDamageUI((int)m_onHitDmg, a_pBoss->GetPos(), m_pPlayer->GetPos().x < a_pBoss->GetPos().x, false);
 	return m_onHitDmg;
 }
 
 float C_Gear1::OnEnemyHitGear(EnemyBase* a_pEnemy)
 {
-	a_pEnemy->TakeDamage(m_onHitDmg, m_pPlayer->GetPos().x, false, true);
+	//a_pEnemy->TakeDamage(m_onHitDmg, m_pPlayer->GetPos().x, false, true);
 	return m_onHitDmg;
 }
 

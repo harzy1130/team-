@@ -141,6 +141,7 @@ void C_PlayerBase::GearOnHitBoss(C_BossBase* a_pBoss)
 	}
 	Math::Vector2 uiPos = (a_pBoss->GetPos() + m_pos) * 0.5f;
 	bool direction = a_pBoss->GetPos().x > m_pos.x;
+	a_pBoss->TakeDamage(dmg, false, true);
 	//m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
 }
 
@@ -154,6 +155,7 @@ void C_PlayerBase::GearOnHitEnemy(EnemyBase* a_pEnemy)
 	}
 	Math::Vector2 uiPos = (a_pEnemy->GetPos() + m_pos) * 0.5f;
 	bool direction = a_pEnemy->GetPos().x > m_pos.x;
+	a_pEnemy->TakeDamage(dmg, m_pos.x, false, true);
 	//m_pUIManager->CreateGearDamageUI((int)dmg, { uiPos.x,uiPos.y + 30 }, direction, false);
 }
 
