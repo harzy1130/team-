@@ -41,6 +41,10 @@ public:
 	int GetGameState() { return m_gameState; }
 	bool GetTransScene();
 
+	void UpdateCameraZoom();
+
+	SceneCamera GetSceneCamera() { return sceneCamera; }
+	void SetSceneCamera(SceneCamera a_sceneCamera) { sceneCamera = a_sceneCamera; }
 
 	//提出時消す*****************************************************
 	void GetStageGUI();
@@ -56,7 +60,6 @@ private:
 	EnemyManager* m_pEnemy;
 	Event* m_pEvent = nullptr;
 
-
 	KdTexture m_renderTex;   //レンダーターゲット用
 	S_RenderTarget m_ren;    //座標や行列計算に使う
 	Math::Vector2 m_spiralPos;
@@ -65,6 +68,10 @@ private:
 
 	std::map<MapChip, S_TriggerState> m_spawnBossTrigger;
 	std::map<MapChip, BossNumber> m_spawnBoss;
+
+	SceneCamera sceneCamera = SceneCamera::normalScene;
+	Math::Vector2 spawnBossPos = { 0,0 };
+	bool isSceneCamera = false;
 
 	KdTexture* m_pBlackTex;
 	StageNum m_nextStage{};
