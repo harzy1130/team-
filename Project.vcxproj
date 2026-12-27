@@ -198,6 +198,7 @@
     <ClInclude Include="Src\Player\Gear\Gear18.h" />
     <ClInclude Include="Src\Player\Gear\Gear19.h" />
     <ClInclude Include="Src\Player\Gear\Gear2.h" />
+    <ClInclude Include="Src\Player\Gear\Gear21.h" />
     <ClInclude Include="Src\Player\Gear\Gear25.h" />
     <ClInclude Include="Src\Player\Gear\Gear26.h" />
     <ClInclude Include="Src\Player\Gear\Gear3.h" />
@@ -300,6 +301,7 @@
     <ClCompile Include="Src\Player\Gear\Gear18.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear19.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear2.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear21.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear25.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear26.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear3.cpp" />
