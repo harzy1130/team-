@@ -15,3 +15,18 @@ Math::Vector2 C_Cursor::GetMousePos()
 	POINT screenMouse = mouse;
 	return pos;
 }
+
+int C_Cursor::GetMouseWheel()
+{
+	//マウスホイールの状態を取得
+	int val = APP.m_window.GetMouseWheelVal();
+	if(val > 0)
+	{
+		return -1;
+	}
+	else if(val < 0)
+	{
+		return 1;
+	}
+	return 0;
+}

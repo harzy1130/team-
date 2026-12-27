@@ -5,6 +5,7 @@ class C_Cursor
 public:
 
     Math::Vector2 GetMousePos();
+    int GetMouseWheel();  
 
     C_Cursor(const C_Cursor&) = delete;
     C_Cursor& operator=(const C_Cursor&) = delete;

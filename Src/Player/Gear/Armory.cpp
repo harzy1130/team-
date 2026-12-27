@@ -10,6 +10,7 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	m_pPlayer = a_pPlayer;
 	m_pCursor = a_pCursor;
 	m_pUIManager = a_pUIManager;
+	m_tmpTex.CreateRenderTarget(1280, 720, DXGI_FORMAT_R8G8B8A8_UNORM);
 	std::string path= "Src/Player/Gear/ArmoryTexture/";
 	m_ArmoryBackTex.Load(path + "amm.png");
 	m_gearNullTex.Load(path + "gearNull.png");
@@ -33,14 +34,16 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 
 	m_armoryPos = { 0,0 };
 	m_bMouseLongPressGear[0] = false;
+	m_gearPosGap = { 0, 0 };
+	int j = 0;
+	int w = 0;
 	for (int i = 1; i < m_GearNum; i++)
 	{
 		m_bGearOpen[i] = true;
 		m_bMouseLongPressGear[i] = false;
 		m_gearTex[i].Load(path + "gear" + std::to_string(i) + ".png");
-		static int j = 0;
-		static int w = 0;
-		m_gearPos[i] = { (float)(105 + j * 85), (float)(220 - w * 70) }; // 仮の位置設定
+		m_gearPos[i] = { (float)(105 + j * 85), (float)(210 - w * 70) }; // 位置設定
+		m_gearPosBase[i] = m_gearPos[i];
 		j++;
 		if (j >= 6) {
 			j = 0;
@@ -67,7 +70,8 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 			m_playerGear[i].pos.x = m_playerPos.x + 250;
 			m_playerGear[i].size = { 1.0f, 1.0f };
 		}
-		m_playerGear[i].pos = { (m_playerGear[i].pos.x), (float)(180 - j * 75*m_playerGear[i].size.y)}; // 仮の位置設定
+		m_playerGear[i].pos = { (m_playerGear[i].pos.x), (float)(180 - j * 75*m_playerGear[i].size.y)}; //位置設定
+		m_playerGear[i].PricePos = { (m_playerGear[i].pos.x), (float)(m_playerGear[i].pos.y + 75*m_playerGear[i].size.y) }; // 仮の位置設定
 		m_bMouseLongPressPlayerGear[i] = false;
 		j++;
 		if (i == 1||i==4||i==7) {	
@@ -111,6 +115,7 @@ void C_Armory::Update()
 	m_mousePos = m_pCursor->GetMousePos();
 	MouseModeUpdate();
 	//MouseSetGear();
+	GearScrollUpdate();
 	GearUnlockUpdate();
 	CreateGearStatusUI();
 	ChangeGearExplanationBoxIndex();
@@ -135,7 +140,9 @@ void C_Armory::Draw()
 	DrawTexFromTex(&m_starDustBackTex, { m_starDustPos.x + 35, m_starDustPos.y }, { 0.8f, 0.6f }, 0, color);
 	DrawTexFromTex(&m_starDustTex, { m_starDustPos.x, m_starDustPos.y }, size, 0, color);
 	m_pUIManager->CreateGearStatusUI("starDust",m_starDust, { m_starDustPos.x + 70, m_starDustPos.y }, size, { 1., 0., 1., 1. }, { 0, 0, 0, 1 }, 2.0f, false, false);
-
+	if (m_pUIManager->GetNumberUIMap("starDust") != nullptr) {
+		m_pUIManager->GetNumberUIMap("starDust")->Draw();
+	}
 	//プレイヤー
 	SHADER.m_spriteShader.SetMatrix(m_playerMat);
 	srcRect =  { 0, 600, 600, 600 };	//テクスチャ座標
@@ -189,36 +196,42 @@ void C_Armory::Draw()
 	//ギアのアンロック描画
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
 		if (m_bUnlockPlayerGear[i]) {
-			DrawTexFromTex(&m_unlockTex, { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, 1.0, 0, color);
+			DrawTexFromTex(&m_unlockTex, { m_playerGear[i].PricePos.x, m_playerGear[i].PricePos.y }, 1.0, 0, color);
 			SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
 			//SHADER.m_spriteShader.DrawBox(m_playerGear[i].pos.x-33, m_playerGear[i].pos.y-25, 28, 10, &color, true);
 			//SHADER.m_spriteShader.DrawBox(m_playerGear[i].pos.x+33, m_playerGear[i].pos.y-25, 28, 10, &color, true);
 			//星屑(解放費用)
 			Math::Vector2 size = { 0.8f,0.8f };
 			//DrawTexFromTex(&m_starDustBackTex, { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, { 0.8f, 0.6f }, 0, color);
-			DrawTexFromTex(&m_starDustTex, { m_playerGear[i].pos.x - 40, m_playerGear[i].pos.y + 15 }, size, 0, color);
-			m_pUIManager->CreateGearStatusUI("playerGearPrice",m_playerGearPrice[i], { m_playerGear[i].pos.x + 40, m_playerGear[i].pos.y + 15 }, size, { 1., 0., 1., 1. }, { 0, 0, 0, 1 }, 2.0f, false, false);
+			DrawTexFromTex(&m_starDustTex, { m_playerGear[i].PricePos.x - 40, m_playerGear[i].PricePos.y + 15 }, size, 0, color);
+			m_pUIManager->CreateGearStatusUI("playerGearPrice",m_playerGearPrice[i], { m_playerGear[i].PricePos.x + 40, m_playerGear[i].PricePos.y + 15 }, size, { 1., 0., 1., 1. }, { 0, 0, 0, 1 }, 2.0f, false, false);
 		}
 	}
 
-	//ギア選択用
-	color = { 1,1,1,1 };
-	for (int i = 1; i < m_GearNum; i++)
-	{
-		SHADER.m_spriteShader.SetMatrix(m_gearMat[i]);
-		srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
-		
-		if(m_bGearOpen[i])
-		{
-			SHADER.m_spriteShader.DrawTex(&m_gearTex[i], 0, 0, &srcRect, &color);
-		}
-		else
-		{
-			SHADER.m_spriteShader.DrawTex(&m_gearNullTex, 0, 0, &srcRect, &color);
-		}
-		srcRect = { 0, 0, 64, 64 };	//テクスチャ座標
-		SHADER.m_spriteShader.DrawTex(&m_gearFrameTex, 0, 0, &srcRect, &color);
-	}
+	////ギア選択用
+	//color = { 1,1,1,1 };
+	//for (int i = 1; i < m_GearNum; i++)
+	//{
+	//	SHADER.m_spriteShader.SetMatrix(m_gearMat[i]);
+	//	srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
+	//	
+	//	if(m_bGearOpen[i])
+	//	{
+	//		SHADER.m_spriteShader.DrawTex(&m_gearTex[i], 0, 0, &srcRect, &color);
+	//	}
+	//	else
+	//	{
+	//		SHADER.m_spriteShader.DrawTex(&m_gearNullTex, 0, 0, &srcRect, &color);
+	//	}
+	//	srcRect = { 0, 0, 64, 64 };	//テクスチャ座標
+	//	SHADER.m_spriteShader.DrawTex(&m_gearFrameTex, 0, 0, &srcRect, &color);
+	//}
+
+	DynamicDraw2D();
+	srcRect = { 0, 114, 1280, 321 };	//テクスチャ座標
+	SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
+	SHADER.m_spriteShader.DrawTex(&m_tmpTex, 0, static_cast<int>(SCREEN_HEIGHT / 2 - srcRect.y - srcRect.height / 2), &srcRect, &color);
+	//DrawTexFromTex(&m_tmpTex, { 0, 0 }, 1.0, 0, { 1, 1, 1, 1 });
 
 	//ギアステータスUI
 	for (int i = 0; i < m_GearStatusNum; i++)
@@ -681,6 +694,34 @@ void C_Armory::MouseLongPressCheckUpdate()
 	}
 }
 
+void C_Armory::DynamicDraw2D()
+{
+	//描画先を黒でクリア
+	m_tmpTex.ClearRenerTarget(Math::Color(0, 0, 0, 0));
+	//描画先をレンダーターゲット用テクスチャへ切り替え
+	m_tmpTex.SetRenderTarget();
+	//ギア選択用
+	Math::Color color = { 1,1,1,1 };
+	for (int i = 1; i < m_GearNum; i++)
+	{
+		SHADER.m_spriteShader.SetMatrix(m_gearMat[i]);
+		Math::Rectangle srcRect = { 0, 0, 56, 56 };	//テクスチャ座標
+
+		if (m_bGearOpen[i])
+		{
+			SHADER.m_spriteShader.DrawTex(&m_gearTex[i], 0, 0, &srcRect, &color);
+		}
+		else
+		{
+			SHADER.m_spriteShader.DrawTex(&m_gearNullTex, 0, 0, &srcRect, &color);
+		}
+		srcRect = { 0, 0, 64, 64 };	//テクスチャ座標
+		SHADER.m_spriteShader.DrawTex(&m_gearFrameTex, 0, 0, &srcRect, &color);
+	}
+	//描画先をバックバッファに切り替え
+	D3D.SetBackBuffer();
+}
+
 //void C_Armory::MouseSetGear()
 //{
 //	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 ) {
@@ -753,12 +794,8 @@ bool C_Armory::ButtonCheck(Math::Vector2 a_pos, Math::Vector2 a_size)
 
 void C_Armory::CreateGearStatusUI()
 {
-	m_gearStatusSum = { 0,0,0,0,0,0,0,0,0,0,0,0 };
-	
-	for (int i = 0; i < PLAYER_GEAR_NUM; i++) {
-		if(m_pPlayer->GetGear(i)->get())m_gearStatusSum += m_pPlayer->GetGear(i)->get()->GetGearStatus();
-	}
-	
+	m_pPlayer->StatusUpdate();
+	m_gearStatusSum = m_pPlayer->GetBaseStatus();
 	//装備の増加ステータス表示
 	Math::Vector2 size = { 0.9f, 0.9f };
 	//MaxHP
@@ -992,6 +1029,7 @@ void C_Armory::StarDustManagement()
 void C_Armory::GearUnlockUpdate()
 {
 	if (m_bMouseLongPress)return;
+	if (m_bUnlockPGear) goto NEXT;
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
@@ -1001,11 +1039,13 @@ void C_Armory::GearUnlockUpdate()
 				//m_starDust -= m_playerGearPrice[i];
 				//m_playerGear[i].bGearOpen = true;
 				m_bUnlockPlayerGear[i] = true;
+				m_bUnlockPGear = true;
 				break;
 			}
 
 		}
 	}
+NEXT:
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
@@ -1013,21 +1053,49 @@ void C_Armory::GearUnlockUpdate()
 			{
 				//SHADER.m_spriteShader.DrawBox(m_playerGear[i].pos.x - 33, m_playerGear[i].pos.y - 25, 28, 10, &color, true);
 				//SHADER.m_spriteShader.DrawBox(m_playerGear[i].pos.x + 33, m_playerGear[i].pos.y - 25, 28, 10, &color, true);
-				if (ButtonCheck({ m_playerGear[i].pos.x - 33, m_playerGear[i].pos.y - 25 }, { 56, 20 }))
+				if (ButtonCheck({ m_playerGear[i].PricePos.x - 33, m_playerGear[i].PricePos.y - 25 }, { 56, 20 }))
 				{
 					if (m_starDust >= m_playerGearPrice[i]) {
 						m_starDust -= m_playerGearPrice[i];
 						m_pPlayer->SetPlayerGearOpen(i);
 						m_bUnlockPlayerGear[i] = false;
+						m_bUnlockPGear = false;
 						return;
 					}
 				}
-				if (ButtonCheck({ m_playerGear[i].pos.x + 33, m_playerGear[i].pos.y - 25 }, { 56, 20 }))
+				if (ButtonCheck({ m_playerGear[i].PricePos.x + 33, m_playerGear[i].PricePos.y - 25 }, { 56, 20 }))
 				{
 					m_bUnlockPlayerGear[i] = false;
+					m_bUnlockPGear = false;
 					return;
 				}
 			}
 		}
+	}
+}
+
+void C_Armory::GearScrollUpdate()
+{
+	int scroll = C_Cursor::GetInstance().GetMouseWheel();
+	
+	//スクロール処理の実装
+	m_gearPosGap.y += scroll * m_gearScrollSpeed;
+	
+	//スクロール範囲の制限
+	const float minGap = static_cast<float>(m_scrollMaxTop) - m_gearPosBase[1].y;
+	const float maxGap = static_cast<float>(m_scrollMaxBottom) - m_gearPosBase[m_GearNum - 1].y;
+	if (m_gearPosGap.y < minGap)
+	{
+		m_gearPosGap.y = minGap;
+	}
+	if (m_gearPosGap.y > maxGap)
+	{
+		m_gearPosGap.y = maxGap;
+	}
+
+	//ギアの位置を更新
+	for(int i = 1; i < m_GearNum; i++)
+	{
+		m_gearPos[i] = m_gearPosBase[i] + m_gearPosGap;
 	}
 }

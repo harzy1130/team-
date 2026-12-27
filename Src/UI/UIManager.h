@@ -30,6 +30,7 @@ public:
     void DrawTalkPrompt(const Math::Vector2& worldPosition) const;
 	DialogueManager& GetDialogueManager() { return m_dialogueManager; }
 
+	C_NumberUI* GetNumberUIMap(string a_key);
 	void ArmoryUIDraw();
 
 	void Release();
