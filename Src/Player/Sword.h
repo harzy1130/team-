@@ -16,7 +16,7 @@ public:
 	void Draw(KdTexture*a_pTex); 
 
 	//参照クラスset
-	void SetPlayer(C_Player1* player) { m_pPlayer = player; }
+	void SetPlayer(C_PlayerBase* player) { m_pPlayer = player; }
 	void SetCamera(C_Camera* a_pCamera) { m_pCamera = a_pCamera; }
 	void SetHitClass(C_Hit* a_pHit) { m_pHit = a_pHit; }
 	void SetUIManagerClass(C_UIManager* a_pUIManager) { m_pUIManager = a_pUIManager; }	
@@ -25,6 +25,8 @@ public:
 	void IfHitEnemy(EnemyBase* a_pEnemy);
 
 	void AddGearBossHit(C_BossBase* boss, int damage, Math::Vector2 origin);
+
+	C_PlayerBase& GetPlayer() { return *m_pPlayer; }
 
 private:
 	// 同じフレームで命中した剣と分身のダメージをボスごとにまとめる。
@@ -47,7 +49,7 @@ private:
 	Math::Matrix m_AtkTransMat;
 	Math::Matrix m_AtkScaleMat;
 
-	C_Player1* m_pPlayer = nullptr;
+	C_PlayerBase* m_pPlayer = nullptr;
 	C_Camera* m_pCamera = nullptr;
 	C_Hit* m_pHit = nullptr;
 	C_UIManager* m_pUIManager = nullptr;

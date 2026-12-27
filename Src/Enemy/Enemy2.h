@@ -31,8 +31,8 @@ public:
     };
 
     static bool PreloadSprites();
-    bool Init(C_Hit* hit, C_Camera* camera, C_Map* map = nullptr);
-    bool Init(C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings& spawn);
+    bool Init(C_PlayerBase* player, C_Hit* hit, C_Camera* camera, C_Map* map = nullptr);
+    bool Init(C_PlayerBase* player, C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings& spawn);
     void Update(C_PlayerBase* player, bool active);
     void Draw() override;
     void CheckRealtimePlayerHits(C_PlayerBase* player, const Math::Vector2& previousPlayerPosition) override;

@@ -32,7 +32,7 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	m_playerStatus.skillHaste=0;
 	m_playerStatus.increasedASP = 0;
 	m_playerStatus.effectResistance = 0;
-	m_playerStatus.dropRateBoostP = 0;
+	m_playerStatus.skillDamageIncreaseP = 0;
 	m_totalStatus = { 0,0,0,0,0,0,0,0,0,0,0,0 };
 	m_gearStatus = { 0,0,0,0,0,0,0,0,0,0,0,0 };
 	m_dealtDmg = 0;
@@ -256,6 +256,13 @@ float C_PlayerBase::DmageCalc(bool a_isCritical)
 	}
 	return m_totalStatus.atk;
 }
+
+//スキルダメージ計算
+float C_PlayerBase::SkillDmageCalc(float a_damage)
+{
+	return a_damage * (m_totalStatus.skillDamageIncreaseP / 100.0f + 1);
+}
+
 
 void C_PlayerBase::LifeSteal(float a_damage)
 {

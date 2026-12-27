@@ -26,8 +26,8 @@ public:
     
     // ゲーム開始前に一度だけコマを整え、ステージ再入場でも結果を保持する。
     static bool PreloadSprites();
-    bool Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map = nullptr);
-    bool Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSettings& spawn);
+    bool Init(C_PlayerBase* a_pPlayer, C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map = nullptr);
+    bool Init(C_PlayerBase* a_pPlayer, C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSettings& spawn);
     
     void Update();
     void Draw() override;

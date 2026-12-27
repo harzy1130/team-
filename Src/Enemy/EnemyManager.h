@@ -21,7 +21,7 @@ public:
     };
     using DeathEffectCallback = std::function<void(const DeathEvent&)>;
     void SetDeathEffectCallback(DeathEffectCallback callback) { m_deathEffectCallback = std::move(callback); }
-    bool Init(C_Hit* hit, C_Camera* camera, C_Map* map, C_UIManager* uiManager);
+    bool Init(C_PlayerBase* player, C_Hit* hit, C_Camera* camera, C_Map* map, C_UIManager* uiManager);
     void Update(C_PlayerBase* player, bool active);
     void DrawVision();
     void DrawStatusIndicators();
@@ -83,6 +83,7 @@ private:
     C_Camera* m_camera = nullptr;
     C_Map* m_map = nullptr;
 	C_UIManager* m_uiManager = nullptr;
+	C_PlayerBase* m_pPlayer = nullptr;
     int m_stage = -1;
     bool m_wasActive = false;
     bool m_debugSpawnWasDown = false;

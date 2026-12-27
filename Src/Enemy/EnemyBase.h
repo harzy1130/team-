@@ -19,7 +19,7 @@ public:
 
     // speed は固定更新 1 回あたりの移動量（ピクセル）を表す。
     // テクスチャの読み込みに失敗した場合は false を返す。
-    bool Init(C_Hit* a_pHit = nullptr, C_Camera* a_pCamera = nullptr, float x = 0.0f, float y = 0.0f,
+    bool Init(C_PlayerBase* a_pPlayer, C_Hit* a_pHit = nullptr, C_Camera* a_pCamera = nullptr, float x = 0.0f, float y = 0.0f,
         float speed = 2.0f, const char* texturePath = "Texture/Chara.png", bool patrol = true);
     void Update();
     void CalcMat();
@@ -143,4 +143,7 @@ private:
     int m_hurtFrames = 0;
     float m_knockbackX = 0.0f;
     float m_velocityY = 0.0f;
+
+    //参照ポインタ
+	C_PlayerBase* m_pPlayer = nullptr;
 };

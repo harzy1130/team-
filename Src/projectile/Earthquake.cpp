@@ -195,7 +195,7 @@ void C_Earthquake::IfHitBoss(C_BossBase* a_pBoss)
 
 void C_Earthquake::IfHitEnemy(EnemyBase* a_pEnemy)
 {
-	a_pEnemy->TakeDamage(m_damage, a_pEnemy->GetDirection(), false, true);
+	a_pEnemy->TakeDamage( m_damage, a_pEnemy->GetDirection(), false, true);
 	//m_pPlayer->GetUIManagerClass()->CreateGearDamageUI(10 + m_pPlayer->GetATK(), { (a_pEnemy->GetPos().x + m_pos.x) * 0.5f, (a_pEnemy->GetPos().y + m_pos.y) * 0.5f }, a_pEnemy->GetDirection() > 0, false);
 }
 

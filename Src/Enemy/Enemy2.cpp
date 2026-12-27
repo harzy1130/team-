@@ -243,14 +243,14 @@ bool Enemy2::PreloadSprites()
         && C_EnemyPoisonSwampSkill::PreloadTextures() && C_EnemyDustParticles::PreloadTexture();
 }
 
-bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map)
+bool Enemy2::Init(C_PlayerBase* player, C_Hit* hit, C_Camera* camera, C_Map* map)
 {
-    return Init(hit, camera, map, SpawnSettings{});
+    return Init(player, hit, camera, map, SpawnSettings{});
 }
 
-bool Enemy2::Init(C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings& spawn)
+bool Enemy2::Init(C_PlayerBase* player, C_Hit* hit, C_Camera* camera, C_Map* map, const SpawnSettings& spawn)
 {
-    if (!EnemyBase::Init(hit, camera, spawn.x, spawn.y,
+    if (!EnemyBase::Init(player, hit, camera, spawn.x, spawn.y,
         1.5f, "Texture/Chara.png", spawn.patrol)) return false;
     SetRect(32, 24);
     NewObbObjects({0.0f, 0.0f}, GetRect().right, GetRect().top, 0.0f);

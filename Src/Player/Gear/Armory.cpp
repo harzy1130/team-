@@ -342,6 +342,7 @@ void C_Armory::DisplayArmory()
 			m_pPlayer->StatusUpdate();
 			m_pPlayer->SetHP(m_pPlayer->GetMAXHP());
 			m_pCursor->SetCursorMode(E_CursorMode::normal);
+			m_pUIManager->ClearPlayerStatusChips();
 		}
 		else
 		{

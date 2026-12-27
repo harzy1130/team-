@@ -213,14 +213,14 @@ bool Enemy1::PreloadSprites()
 
 
 // 種類ごとの既定値を使う初期化。配置データを渡す場合は下のオーバーロードを使う。
-bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map)
+bool Enemy1::Init(C_PlayerBase* a_pPlayer, C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map)
 {
-    return Init(a_pHit, a_pCamera, map, SpawnSettings{});
+    return Init(a_pPlayer, a_pHit, a_pCamera, map, SpawnSettings{});
 }
 
-bool Enemy1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSettings& spawn)
+bool Enemy1::Init(C_PlayerBase* a_pPlayer, C_Hit* a_pHit, C_Camera* a_pCamera, C_Map* map, const SpawnSettings& spawn)
 {
-    if (!EnemyBase::Init(a_pHit, a_pCamera, spawn.x, spawn.y, 2.0f, "Texture/Chara.png", spawn.patrol))
+    if (!EnemyBase::Init(a_pPlayer, a_pHit, a_pCamera, spawn.x, spawn.y, 2.0f, "Texture/Chara.png", spawn.patrol))
     {
 
         OutputDebugStringA("Sheep initialization texture load failed: Texture/Chara.png\n");

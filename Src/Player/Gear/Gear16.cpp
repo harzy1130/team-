@@ -16,7 +16,7 @@ void C_Gear16::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_bWaitActiveTimer = false;
 
 	m_status.atk = m_bounusAtk;
-	m_status.dropRateBoostP = m_bounusDropRateBoostP;
+	m_status.skillDamageIncreaseP = m_bounusSkillDamageIncreaseP;
 
 }
 
