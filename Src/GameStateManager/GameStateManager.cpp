@@ -129,8 +129,35 @@ void C_GameStateManager::SceneTransDraw()
 bool C_GameStateManager::GetTransScene()
 {
 	bool transState = false;
-	if (m_transState != TransInfo::NotTrans)transState = true;
+	if (m_transState != TransInfo::NotTrans || isSceneCamera)transState = true;
 	return transState;
+}
+
+void C_GameStateManager::UpdateCameraZoom()
+{
+
+	switch (sceneCamera)
+	{
+	case SceneCamera::normalScene:
+		m_pPlayer->SelectCameraTarget();
+		m_pCamera->Zoom(1.0f);
+		break;
+	case SceneCamera::appearBoss:
+		isSceneCamera = true;
+		m_pCamera->SelectTarget(&spawnBossPos);
+		if (m_pCamera->GetZoomSize() >= 1.7f)
+		{
+			m_pCamera->Zoom(ZoomMode::TimeMode, 0.7f, 90);
+			SetSceneCamera(SceneCamera::bossBattle);
+		}
+		break;
+	case SceneCamera::bossBattle:
+		m_pPlayer->SelectCameraTarget();
+		if (m_pCamera->GetZoomSize() <= 0.7f)isSceneCamera = false;
+		break;
+	default:
+		break;
+	}
 }
 
 void C_GameStateManager::Update()
@@ -143,7 +170,11 @@ void C_GameStateManager::Update()
 
 	UpdateState();
 	UpdateSceneTrans();
-	if (m_gameState == GameState::Game) GameProgress::GetInstance().RememberStage(m_pMap->GetStageNum());
+	if (m_gameState == GameState::Game)
+	{
+		GameProgress::GetInstance().RememberStage(m_pMap->GetStageNum());
+		UpdateCameraZoom();
+	}
 }
 
 void C_GameStateManager::SceneTransEffect()
@@ -668,6 +699,9 @@ void C_GameStateManager::SpawnBoss()
 		if (stateItr->second.trigger && !stateItr->second.spawn)
 		{
 			m_pBossManager->AddBoss(bossItr->second, m_pMap->GetPosition(spawnPoint.row, spawnPoint.column));
+			spawnBossPos = m_pMap->GetPosition(spawnPoint.row, spawnPoint.column);
+			SetSceneCamera(SceneCamera::appearBoss);
+			m_pCamera->Zoom(ZoomMode::TimeMode, 1.7f, 90);
 			stateItr->second.spawn = true;
 		}
 	}

@@ -333,47 +333,50 @@ void C_ParticleManager::UpdatePlayer()
 	bool AtkDown = GetAsyncKeyState('O') & 0x8000;
 	bool rock = GetAsyncKeyState('J') & 0x8000;
 
+	Math::Vector2 playerPos = m_pPlayer->GetPos();
+	Math::Vector2 playerGapPos = { playerPos.x + 10.0f,playerPos.y };
 	//着地のときのパーティクル
 	if (m_pGame->GetGameState() == GameState::Game)
 	{
-		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, m_pPlayer->GetMove(), GetPlayerDirection());
-		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f });
+		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, (moveLeft || moveRight) && !jump, { playerPos.x,playerPos.y + m_pPlayer->GetRect().bottom }, m_pPlayer->GetMove(), GetPlayerDirection());
+		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { playerPos.x,playerPos.y + m_pPlayer->GetRect().bottom});
+
 		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, false, { 0,0 });
 		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, false, { 0,0 });
 	}
 	if (m_pGame->GetGameState() == GameState::Select)
 	{
-		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, (moveLeft || moveRight) && !jump, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f });
-		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, landing, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f });
+		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, (moveLeft || moveRight) && !jump, { playerPos.x,playerPos.y + m_pPlayer->GetRect().bottom });
+		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, landing, { playerPos.x,playerPos.y + m_pPlayer->GetRect().bottom });
 
 		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, false, { 0,0 });
 		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, false, { 0,0 });
 	}
 
-	//UpdateEmitterRequest(ParticleType::feel, m_playerHandle, true, m_pPlayer->GetPos(), {0,0}, -GetPlayerDirection());
+	//UpdateEmitterRequest(ParticleType::feel, m_playerHandle, true, playerPos, {0,0}, -GetPlayerDirection());
 
-	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, m_pPlayer->GetPos(), { 0,0 }, -GetPlayerDirection());
-	UpdateEmitterRequest(ParticleType::dead, m_playerHandle, dead, m_pPlayer->GetPos());
+	UpdateEmitterRequest(ParticleType::dush, m_playerHandle, dush, playerPos, { 0,0 }, -GetPlayerDirection());
+	UpdateEmitterRequest(ParticleType::dead, m_playerHandle, dead, playerPos);
 
-	UpdateEmitterRequest(ParticleType::atkUp, m_playerHandle, AtkUp, m_pPlayer->GetPos());
-	UpdateEmitterRequest(ParticleType::atkUp2, m_playerHandle, AtkUp, m_pPlayer->GetPos());
+	UpdateEmitterRequest(ParticleType::atkUp, m_playerHandle, AtkUp, playerGapPos);
+	UpdateEmitterRequest(ParticleType::atkUp2, m_playerHandle, AtkUp, playerGapPos);
 
-	//UpdateEmitterRequest(ParticleType::defUp1, m_playerHandle, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
-	//UpdateEmitterRequest(ParticleType::defUp2, m_playerHandle, DefUp, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::defUp1, m_playerHandle, DefUp, playerPos, { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::defUp2, m_playerHandle, DefUp, playerPos, { 0,0 }, 0);
 
-	UpdateEmitterRequest(ParticleType::poison, m_playerHandle, poisning, m_pPlayer->GetPos());
-	UpdateEmitterRequest(ParticleType::poison2, m_playerHandle, poisning, m_pPlayer->GetPos());
+	UpdateEmitterRequest(ParticleType::poison, m_playerHandle, poisning, playerGapPos);
+	UpdateEmitterRequest(ParticleType::poison2, m_playerHandle, poisning, playerGapPos);
 
-	//UpdateEmitterRequest(ParticleType::heal, m_playerHandle, debug, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::heal, m_playerHandle, debug, playerPos, { 0,0 }, 0);
 	//UpdateEmitterRequest(ParticleType::heal2, m_playerHandle, debug, { 0,0 }, { 0,0 }, 0);
-	//UpdateEmitterRequest(ParticleType::heal3, m_playerHandle, debug, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0);
-	UpdateEmitterRequest(ParticleType::burn, m_playerHandle, burn, m_pPlayer->GetPos());
+	//UpdateEmitterRequest(ParticleType::heal3, m_playerHandle, debug, { playerPos.x,playerPos.y - 60.0f }, { 0,0 }, 0);
+	UpdateEmitterRequest(ParticleType::burn, m_playerHandle, burn, playerGapPos);
 
-	//UpdateEmitterRequest(ParticleType::atkDown, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
-	//UpdateEmitterRequest(ParticleType::atkDown2, m_playerHandle, AtkDown, m_pPlayer->GetPos(), { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::atkDown, m_playerHandle, AtkDown, playerPos, { 0,0 }, 0);
+	//UpdateEmitterRequest(ParticleType::atkDown2, m_playerHandle, AtkDown, playerPos, { 0,0 }, 0);
 
-	//UpdateEmitterRequest(ParticleType::star, m_playerHandle, heal, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60 }, { 0,0 }, 145);
-	//UpdateEmitterRequest(ParticleType::earthquakeRock, m_playerHandle, rock, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60 }, { 0,0 }, 45);
+	//UpdateEmitterRequest(ParticleType::star, m_playerHandle, heal, { playerPos.x,playerPos.y - 60 }, { 0,0 }, 145);
+	//UpdateEmitterRequest(ParticleType::earthquakeRock, m_playerHandle, rock, { playerPos.x,playerPos.y - 60 }, { 0,0 }, 45);
 
 	if (heal)
 	{

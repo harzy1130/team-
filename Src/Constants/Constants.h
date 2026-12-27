@@ -323,6 +323,14 @@ struct S_ShakeData
 	float power;
 	int time;
 };
+
+enum SceneCamera
+{
+	normalScene = 1,
+	appearBoss,
+	bossBattle
+};
+
 //ƒJ[ƒ\ƒ‹’è”==============================
 
 enum E_CursorMode
