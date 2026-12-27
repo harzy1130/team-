@@ -786,7 +786,7 @@ void C_Armory::CreateGearStatusUI()
 	//ドロップ率UPは未実装
 	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[10], size, { 0.443, 0.172, 0.411, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
 	//ドロップ率UP
-	m_pUIManager->CreateGearStatusUI("dropRateBoostP",m_gearStatusSum.dropRateBoostP, m_gearStatusPos[9], size, m_statusColor[E_StatusUI::dopRateBoostP], { 0, 0, 0, 1 }, 2.0f, false, true);
+	m_pUIManager->CreateGearStatusUI("skillDamageBoostP",m_gearStatusSum.skillDamageIncreaseP, m_gearStatusPos[9], size, m_statusColor[E_StatusUI::skillDamageIncreaseP], { 0, 0, 0, 1 }, 2.0f, false, true);
 }
 
 void C_Armory::CreateGearExplanationUI()
@@ -950,11 +950,11 @@ void C_Armory::CreateGearExplanationUI()
 		m_gearStatusIconDrowFlg[E_StatusUI::msUP] = true;
 		stc++;
 	}
-	//ドロップ率UP
-	if (gearStatus.dropRateBoostP > 0) {
-		m_pUIManager->CreateGearStatusUI(str+"dropRateBoostP",gearStatus.dropRateBoostP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::dopRateBoostP], { 0, 0, 0, 1 }, 2.0f, false, true);
+	//スキルダメージ増加
+	if (gearStatus.skillDamageIncreaseP > 0) {
+		m_pUIManager->CreateGearStatusUI(str+"skillDamageIncreaseP",gearStatus.skillDamageIncreaseP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::skillDamageIncreaseP], { 0, 0, 0, 1 }, 2.0f, false, true);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
-		m_gearStatusIconDrowFlg[E_StatusUI::dopRateBoostP] = true;
+		m_gearStatusIconDrowFlg[E_StatusUI::skillDamageIncreaseP] = true;
 		stc++;
 	}
 	//m_pUIManager->CreateGearStatusUI(999, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, { 1, 0, 1, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
