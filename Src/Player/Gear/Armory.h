@@ -45,7 +45,7 @@ enum E_StatusUI
 	crtRate,
 	lifStl,
 	msUP,
-	dopRateBoostP
+	skillDamageIncreaseP,
 };
 
 struct S_PlayerGear
