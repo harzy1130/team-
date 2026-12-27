@@ -54,6 +54,7 @@ struct S_PlayerGear
 	int index;
 	Math::Matrix matrix;
 	Math::Vector2 pos;
+	Math::Vector2 PricePos;
 	Math::Vector2 size;
 	std::unique_ptr<C_GearBase> p_gear;
 };
@@ -121,6 +122,11 @@ private:
 
 	//ギアの描画位置
 	Math::Vector2 m_gearPos[m_GearNum];
+	Math::Vector2 m_gearPosBase[m_GearNum];
+	Math::Vector2 m_gearPosGap;
+	static const int m_gearScrollSpeed = 15;
+	static const int m_scrollMaxTop = 210;
+	static const int m_scrollMaxBottom = -40;
 	Math::Matrix m_gearMat[m_GearNum];
 
 	//プレイヤー情報
@@ -133,6 +139,7 @@ private:
 	int m_playerGearPrice[PLAYER_GEAR_NUM];
 	S_PlayerGear m_playerGear[PLAYER_GEAR_NUM];
 	bool m_bUnlockPlayerGear[PLAYER_GEAR_NUM];
+	bool m_bUnlockPGear = false;
 
 	
 	//装備の増加ステータス表示
@@ -178,6 +185,12 @@ private:
 	bool m_bMouseLongPress = false;
 	//KdTexture m_mouseLongPressTex;
 	//KdTexture m_mouseHandTex;
+	//int m_scrollSpeed = 8;
+
+	//ギアレンダーターゲット用
+	KdTexture m_tmpTex;//レンダーターゲット用
+	//テクスチャへの描画処理
+	void DynamicDraw2D();
 
 	//ステータスカラー
 	Math::Color m_statusColor[m_GearStatusNum] = {
@@ -222,4 +235,7 @@ private:
 
 	//ギアのアンロック
 	void GearUnlockUpdate();
+
+	//Giarスクロール処理
+	void GearScrollUpdate();
 };

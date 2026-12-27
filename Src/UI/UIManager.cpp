@@ -104,6 +104,18 @@ void C_UIManager::Draw()
 	}
 }
 
+C_NumberUI* C_UIManager::GetNumberUIMap(string a_key)
+{
+	if (m_numberUIMap.find(a_key) != m_numberUIMap.end()) {
+		return &m_numberUIMap[a_key];
+	}
+	else if (m_numberUIArmoryMap.find(a_key) != m_numberUIArmoryMap.end()) {
+		return &m_numberUIArmoryMap[a_key];
+	}
+	else
+	return nullptr;
+}
+
 void C_UIManager::ArmoryUIDraw()
 {
 	//for (int i = 0; i < m_maxGearStatusUI; i++)
