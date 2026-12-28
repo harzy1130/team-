@@ -4,6 +4,7 @@
 #include"Cursor/Cursor.h"
 #include"UI/UIManager.h"
 #include"Pch.h"
+#include"Application/keyinput.h"
 
 void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_pUIManager)
 {
@@ -1058,7 +1059,9 @@ void C_Armory::CreateGearExplanationUI()
 
 void C_Armory::ChangeGearExplanationBoxIndex()
 {
-	if (m_pCursor->MouseLeftButtonClick()) {
+	//if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
+	if (m_bMouseLongPress)return;
+	if (KEY.GetKeyPress(VK_LBUTTON)) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (m_playerGear[i].index <= 0 || !m_pPlayer->GetPlayerGearOpen(i)) continue;
@@ -1067,7 +1070,7 @@ void C_Armory::ChangeGearExplanationBoxIndex()
 				return;
 			}
 		}
-		for (int i = 0; i < m_GearNum; i++)
+		for (int i = 1; i < m_GearNum; i++)
 		{
 			if (ButtonCheck(m_gearPos[i], { 64, 64 })) {
 				m_gearExplanationBoxIndex = i;
@@ -1087,7 +1090,7 @@ void C_Armory::GearUnlockUpdate()
 {
 	if (m_bMouseLongPress)return;
 	if (m_bUnlockPGear) goto NEXT;
-	if (m_pCursor->MouseLeftButtonClick()) {
+	if (KEY.GetKeyRelease(VK_LBUTTON)) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (m_pPlayer->GetPlayerGearOpen(i)) continue;
@@ -1103,7 +1106,7 @@ void C_Armory::GearUnlockUpdate()
 		}
 	}
 NEXT:
-	if (m_pCursor->MouseLeftButtonClick()) {
+	if (KEY.GetKeyRelease(VK_LBUTTON)) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (m_bUnlockPlayerGear[i])

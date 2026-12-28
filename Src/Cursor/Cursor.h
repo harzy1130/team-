@@ -7,8 +7,6 @@ public:
     Math::Vector2 GetMousePos();
     int GetMouseWheel();  
 
-	bool MouseLeftButtonClick();
-	bool MouseRightButtonClick();
 
     C_Cursor(const C_Cursor&) = delete;
     C_Cursor& operator=(const C_Cursor&) = delete;
