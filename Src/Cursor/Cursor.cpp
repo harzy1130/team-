@@ -30,3 +30,47 @@ int C_Cursor::GetMouseWheel()
 	}
 	return 0;
 }
+
+bool C_Cursor::MouseLeftButtonClick()
+{
+	if(GetAsyncKeyState(VK_LBUTTON) & 0x8000)
+	{
+		if(!m_bLeftButtonPressed)
+		{
+			m_bLeftButtonPressed = true;
+			return false;
+		}
+	}
+	else
+	{
+		if (m_bLeftButtonPressed)
+		{
+			m_bLeftButtonPressed = false;
+			return true;
+		}
+		m_bLeftButtonPressed = false;
+	}
+	return false;
+}
+
+bool C_Cursor::MouseRightButtonClick()
+{
+	if(GetAsyncKeyState(VK_RBUTTON) & 0x8000)
+	{
+		if(!m_bRightButtonPressed)
+		{
+			m_bRightButtonPressed = true;
+			return false;
+		}
+	}
+	else
+	{
+		if (m_bRightButtonPressed)
+		{
+			m_bRightButtonPressed = false;
+			return true;
+		}
+		m_bRightButtonPressed = false;
+	}
+	return false;
+}

@@ -26,7 +26,8 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	m_starDustTex.Load(path + "stardust.png");
 	m_starDustBackTex.Load(path + "stardustBack.png");
 	m_unlockTex.Load(path + "unlock.png");
-	
+	m_scrollBarTex.Load(path + "scrollBar.png");
+
 	for (int i = 0; i < m_GearStatusNum; i++)
 	{
 		m_StatusExplanationTex[i].Load(path + "statusExplain" + std::to_string(i + 1) + ".png");
@@ -117,9 +118,9 @@ void C_Armory::Update()
 	//MouseSetGear();
 	GearScrollUpdate();
 	GearUnlockUpdate();
-	CreateGearStatusUI();
+	//CreateGearStatusUI();
 	ChangeGearExplanationBoxIndex();
-	CreateGearExplanationUI();
+	//CreateGearExplanationUI();
 
 	MouseLongPressCheckUpdate();
 
@@ -205,6 +206,9 @@ void C_Armory::Draw()
 			//DrawTexFromTex(&m_starDustBackTex, { m_playerGear[i].pos.x, m_playerGear[i].pos.y }, { 0.8f, 0.6f }, 0, color);
 			DrawTexFromTex(&m_starDustTex, { m_playerGear[i].PricePos.x - 40, m_playerGear[i].PricePos.y + 15 }, size, 0, color);
 			m_pUIManager->CreateGearStatusUI("playerGearPrice",m_playerGearPrice[i], { m_playerGear[i].PricePos.x + 40, m_playerGear[i].PricePos.y + 15 }, size, { 1., 0., 1., 1. }, { 0, 0, 0, 1 }, 2.0f, false, false);
+			if (m_pUIManager->GetNumberUIMap("playerGearPrice") != nullptr) {
+				m_pUIManager->GetNumberUIMap("playerGearPrice")->Draw();
+			}
 		}
 	}
 
@@ -244,6 +248,7 @@ void C_Armory::Draw()
 			DrawTexFromTex(&m_StatusExplanationTex[i], { m_iconPos[i].x, m_iconPos[i].y+34 }, 1.0, 0, color);
 		}
 	}
+	CreateGearStatusUI();
 
 	//ギア説明UI
 	color = { 1 , 1 , 1 ,1 };
@@ -272,6 +277,12 @@ void C_Armory::Draw()
 			count++;
 		}
 	}
+	CreateGearExplanationUI();
+
+	//スクロールバーの描画
+	DrawTexFromTex(&m_scrollBarTex, { m_scrollBarPos.x, m_scrollBarPos.y }, 1.0, 0, { 1, 1, 1, 1 });
+	//DrawTexFromTex(&m_ArmoryBackTex, { (m_scrollBarPosTop.x + m_scrollBarPosBottom.x) / 2, (m_scrollBarPosTop.y + m_scrollBarPosBottom.y) / 2 }, 1.0, 0, { 1, 1, 1, 1 });
+
 
 	//マウスカーソル
 	if (m_bMouseLongPress) {
@@ -343,6 +354,7 @@ void C_Armory::Release()
 	m_starDustTex.Release();
 	m_starDustBackTex.Release();
 	m_unlockTex.Release();
+	m_scrollBarTex.Release();
 }
 
 void C_Armory::DisplayArmory()
@@ -605,6 +617,7 @@ void C_Armory::MouseModeUpdate()
 //ギアの長押し処理
 void C_Armory::MouseLongPressCheckUpdate()
 {
+	if (m_bUnlockPGear)return;
 	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) 
 	{
 		for(int i = 1; i < m_GearNum; i++)
@@ -612,7 +625,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 			if(!m_bMouseLongPressGear[i]&&!m_bMouseLongPress)
 			{
 				//ギアの長押し判定
-				if (ButtonCheck(m_gearPos[i], { 64, 64 }))
+				if (ButtonCheck(m_gearPos[i], { 64, 64 })&&m_mousePos.y<=m_scrollMaxTop+32&&m_mousePos.y>=m_scrollMaxBottom-32)
 				{
 					m_bMouseLongPressGear[i] = true;
 					m_bMouseLongPress = true;
@@ -813,22 +826,31 @@ void C_Armory::CreateGearStatusUI()
 	//MaxHP
 	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.maxHp, m_gearStatusPos[0], size, {0.196, 0.803, 0.196, 1}, {0, 0, 0, 1}, 2.0f, false, false);
 	m_pUIManager->CreateGearStatusUI("maxHp",m_gearStatusSum.maxHp, m_gearStatusPos[0], size, m_statusColor[E_StatusUI::maxHp], {0, 0, 0, 1}, 2.0f, false, false);
+	m_pUIManager->GetNumberUIMap("maxHp")->Draw();
 	//HPRegene
 	m_pUIManager->CreateGearStatusUI("hpRegene",m_gearStatusSum.hpRegene, m_gearStatusPos[1], size, m_statusColor[E_StatusUI::hpRegene], {0, 0, 0, 1}	, 2.0f, true, false);
+	m_pUIManager->GetNumberUIMap("hpRegene")->Draw();
 	//Atk{1, 0.647, 0, 1}
 	m_pUIManager->CreateGearStatusUI("atk",m_gearStatusSum.atk, m_gearStatusPos[2], size, m_statusColor[E_StatusUI::atk], {0, 0, 0, 1}	, 2.0f, false, false);
+	m_pUIManager->GetNumberUIMap("atk")->Draw();
 	//def
 	m_pUIManager->CreateGearStatusUI("def",m_gearStatusSum.def, m_gearStatusPos[3], size, m_statusColor[E_StatusUI::def], {0, 0, 0, 1}, 2.0f, false, false);
+	m_pUIManager->GetNumberUIMap("def")->Draw();
 	//スキルヘイスト
 	m_pUIManager->CreateGearStatusUI("skillHaste",m_gearStatusSum.skillHaste, m_gearStatusPos[4], size, m_statusColor[E_StatusUI::sukillHaste], {0, 0, 0, 1}	, 2.0f, false, false);
+	m_pUIManager->GetNumberUIMap("skillHaste")->Draw();
 	//Increased ASP
 	m_pUIManager->CreateGearStatusUI("increasedASP",m_gearStatusSum.increasedASP, m_gearStatusPos[5], size, m_statusColor[E_StatusUI::increasedASP], {0, 0, 0, 1}	, 2.0f, false, true);
+	m_pUIManager->GetNumberUIMap("increasedASP")->Draw();
 	//Critical Rate
 	m_pUIManager->CreateGearStatusUI("crtRate",m_gearStatusSum.crtRate, m_gearStatusPos[6], size, m_statusColor[E_StatusUI::crtRate], {0, 0, 0, 1}	, 2.0f, false, true);
+	m_pUIManager->GetNumberUIMap("crtRate")->Draw();
 	//Life Steal { 1,0.27f,0,1 }
 	m_pUIManager->CreateGearStatusUI("lifStl",m_gearStatusSum.lifStl, m_gearStatusPos[7], size, m_statusColor[E_StatusUI::lifStl], { 0, 0, 0, 1 }, 2.0f, false, true);
+	m_pUIManager->GetNumberUIMap("lifStl")->Draw();
 	//移動速度UP{0.876, 1, 1, 1}
 	m_pUIManager->CreateGearStatusUI("msUP",m_gearStatusSum.msUP, m_gearStatusPos[8], size, m_statusColor[E_StatusUI::msUP], {0, 0, 0, 1}	, 2.0f, false, true);
+	m_pUIManager->GetNumberUIMap("msUP")->Draw();
 	
 	//状態異常耐性は未実装
 	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.effectResistance, m_gearStatusPos[9], size, { 0.549, 0.458, 0.788, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
@@ -836,6 +858,7 @@ void C_Armory::CreateGearStatusUI()
 	//m_pUIManager->CreateGearStatusUI(m_gearStatusSum.dropRateBoostP, m_gearStatusPos[10], size, { 0.443, 0.172, 0.411, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
 	//ドロップ率UP
 	m_pUIManager->CreateGearStatusUI("skillDamageBoostP",m_gearStatusSum.skillDamageIncreaseP, m_gearStatusPos[9], size, m_statusColor[E_StatusUI::skillDamageIncreaseP], { 0, 0, 0, 1 }, 2.0f, false, true);
+	m_pUIManager->GetNumberUIMap("skillDamageBoostP")->Draw();
 }
 
 void C_Armory::CreateGearExplanationUI()
@@ -953,6 +976,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"maxHp",gearStatus.maxHp, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::maxHp], { 0, 0, 0, 1 }, 2.0f, false, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::maxHp] = true;
+		m_pUIManager->GetNumberUIMap(str + "maxHp")->Draw();
 		stc++;
 	}
 	//HPRegene
@@ -960,6 +984,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"hpRegene",gearStatus.hpRegene, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::hpRegene], { 0, 0, 0, 1 }, 2.0f, true, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::hpRegene] = true;
+		m_pUIManager->GetNumberUIMap(str + "hpRegene")->Draw();
 		stc++;
 	}
 	//Attack
@@ -967,6 +992,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"atk",gearStatus.atk, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::atk], { 0, 0, 0, 1 }, 2.0f, false, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::atk] = true;
+		m_pUIManager->GetNumberUIMap(str + "atk")->Draw();
 		stc++;
 	}
 	//Def
@@ -974,6 +1000,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"def",gearStatus.def, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::def], { 0, 0, 0, 1 }, 2.0f, false, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::def] = true;
+		m_pUIManager->GetNumberUIMap(str + "def")->Draw();
 		stc++;
 	}
 	//スキルヘイスト
@@ -981,6 +1008,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"skillHaste",gearStatus.skillHaste, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::sukillHaste], { 0, 0, 0, 1 }, 2.0f, false, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::sukillHaste] = true;
+		m_pUIManager->GetNumberUIMap(str + "skillHaste")->Draw();
 		stc++;
 	}
 	//Increased ASP
@@ -988,6 +1016,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"increasedASP",gearStatus.increasedASP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::increasedASP], { 0, 0, 0, 1 }, 2.0f, false, true);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::increasedASP] = true;
+		m_pUIManager->GetNumberUIMap(str + "increasedASP")->Draw();
 		stc++;
 	}
 	//Critical Rate
@@ -995,6 +1024,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"crtRate",gearStatus.crtRate, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::crtRate], { 0, 0, 0, 1 }, 2.0f, false, true);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::crtRate] = true;
+		m_pUIManager->GetNumberUIMap(str + "crtRate")->Draw();
 		stc++;
 	}
 	//Life Steal
@@ -1002,6 +1032,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"lifStl",gearStatus.lifStl, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::lifStl], { 0, 0, 0, 1 }, 2.0f, false, true);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::lifStl] = true;
+		m_pUIManager->GetNumberUIMap(str + "lifStl")->Draw();
 		stc++;
 	}
 	//移動速度UP
@@ -1009,6 +1040,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"msUP",gearStatus.msUP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::msUP], { 0, 0, 0, 1 }, 2.0f, false, true);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::msUP] = true;
+		m_pUIManager->GetNumberUIMap(str + "msUP")->Draw();
 		stc++;
 	}
 	//スキルダメージ増加
@@ -1016,6 +1048,7 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->CreateGearStatusUI(str+"skillDamageIncreaseP",gearStatus.skillDamageIncreaseP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::skillDamageIncreaseP], { 0, 0, 0, 1 }, 2.0f, false, true);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::skillDamageIncreaseP] = true;
+		m_pUIManager->GetNumberUIMap(str + "skillDamageIncreaseP")->Draw();
 		stc++;
 	}
 	//m_pUIManager->CreateGearStatusUI(999, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, { 1, 0, 1, 1 }, { 0, 0, 0, 1 }, 2.0f, false, true);
@@ -1025,7 +1058,7 @@ void C_Armory::CreateGearExplanationUI()
 
 void C_Armory::ChangeGearExplanationBoxIndex()
 {
-	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
+	if (m_pCursor->MouseLeftButtonClick()) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (m_playerGear[i].index <= 0 || !m_pPlayer->GetPlayerGearOpen(i)) continue;
@@ -1054,7 +1087,7 @@ void C_Armory::GearUnlockUpdate()
 {
 	if (m_bMouseLongPress)return;
 	if (m_bUnlockPGear) goto NEXT;
-	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
+	if (m_pCursor->MouseLeftButtonClick()) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (m_pPlayer->GetPlayerGearOpen(i)) continue;
@@ -1070,7 +1103,7 @@ void C_Armory::GearUnlockUpdate()
 		}
 	}
 NEXT:
-	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000) {
+	if (m_pCursor->MouseLeftButtonClick()) {
 		for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 		{
 			if (m_bUnlockPlayerGear[i])
@@ -1100,14 +1133,30 @@ NEXT:
 
 void C_Armory::GearScrollUpdate()
 {
-	int scroll = C_Cursor::GetInstance().GetMouseWheel();
-	
-	//スクロール処理の実装
-	m_gearPosGap.y += scroll * m_gearScrollSpeed;
-	
+	GearScrollBar();
 	//スクロール範囲の制限
 	const float minGap = static_cast<float>(m_scrollMaxTop) - m_gearPosBase[1].y;
 	const float maxGap = static_cast<float>(m_scrollMaxBottom) - m_gearPosBase[m_GearNum - 1].y;
+	
+	//スクロールバーの位置からギアGapの位置を計算
+	float sTop = 0;
+	float sBottom=(m_scrollBarPosTop.y - m_scrollBarPosBottom.y);
+	float sPos = (m_scrollBarPosTop.y - m_scrollBarPos.y);
+	m_gearPosGap.y = sPos / sBottom * (maxGap - minGap) + minGap;
+
+	//スクロール処理の実装(ホイール)
+	int scroll = C_Cursor::GetInstance().GetMouseWheel();
+	m_gearPosGap.y += scroll * m_gearScrollSpeed;
+
+	//スクロールバーの位置を更新
+	sTop = 0;
+	sBottom = (maxGap - minGap);
+	sPos = minGap-m_gearPosGap.y;
+	m_scrollBarPos.y = m_scrollBarPosTop.y + sPos / sBottom * (m_scrollBarPosTop.y - m_scrollBarPosBottom.y);
+
+	//スクロールバーの位置を制限
+	m_scrollBarPos.y = Clamp(m_scrollBarPos.y, m_scrollBarPosTop.y, m_scrollBarPosBottom.y);
+	//スクロール範囲の制限
 	if (m_gearPosGap.y < minGap)
 	{
 		m_gearPosGap.y = minGap;
@@ -1122,4 +1171,29 @@ void C_Armory::GearScrollUpdate()
 	{
 		m_gearPos[i] = m_gearPosBase[i] + m_gearPosGap;
 	}
+}
+
+void C_Armory::GearScrollBar()
+{
+	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000)
+	{
+		if (ButtonCheck({ (m_scrollBarPosTop.x + m_scrollBarPosBottom.x) / 2, (m_scrollBarPosTop.y + m_scrollBarPosBottom.y) / 2 }, { 12, m_scrollBarPosTop.y - m_scrollBarPosBottom.y })) {
+			m_scrollBarPos.y = m_mousePos.y;
+		}
+		if(ButtonCheck(m_scrollBarPos,{ 12, 30 }))
+		{
+			m_bMouseLongPress = true;
+			m_bMouseLongPressScrollBar = true;
+		}
+	}
+	else
+	{
+		m_bMouseLongPress = false;
+		m_bMouseLongPressScrollBar = false;
+	}
+	if(m_bMouseLongPressScrollBar)
+	{
+		m_scrollBarPos.y = m_mousePos.y;
+	}
+	m_scrollBarPos.y = Clamp(m_scrollBarPos.y,m_scrollBarPosTop.y, m_scrollBarPosBottom.y);
 }
