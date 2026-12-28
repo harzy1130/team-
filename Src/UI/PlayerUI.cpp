@@ -1,5 +1,6 @@
 #include "PlayerUI.h"
 #include "UIManager.h"
+#include "Application/TextureLoader.h"
 
 void C_PlayerUI::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
@@ -142,6 +143,7 @@ void C_PlayerUI::DrawPlayerSkill()
 	DrawTexFromTex(&m_playerSkillBaseTex, m_skillGaugePos);
 	//スキルアイコンの色をアクティブかどうかで変える
 	Math::Color CDColor = skillCDGauge > 0 ? INVALID_COLOR : VALID_COLOR;
+	m_pPlayerSkillIconTex = m_pPlayer->GetSkillIconTex();
 	DrawTexFromTex(m_pPlayerSkillIconTex, m_skillGaugePos, { 1.0f, 1.0f }, 0.0f, CDColor);
 
 	Math::Rectangle cdRect = CreateRectFromTex(&m_playerSkillCDTex);

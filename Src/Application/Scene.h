@@ -15,6 +15,7 @@
 #include "System/SlowMotion/SlowMotion.h"
 #include"Map/BackgroundManager.h"
 #include "Event/Event.h"
+#include "KeyInput.h"
 
 class Scene
 {
@@ -52,6 +53,7 @@ private:
     bool m_slowMotionTestKeyWasDown = false;
     int m_slowMotionStage = -1;
     bool UpdateSlowMotion();
+	void KeyUpdate(C_KeyInput& a_keyInput);
 
 public:
 

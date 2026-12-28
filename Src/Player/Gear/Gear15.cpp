@@ -4,6 +4,7 @@
 #include "Map/Map.h"
 #include "Projectile/Earthquake.h"
 #include"Particle/ParticleManager.h"
+#include "Application/KeyInput.h"
 
 void C_Gear15::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 {
@@ -108,10 +109,10 @@ void C_Gear15::EndActiveGear()
 void C_Gear15::Draw()
 {
 	m_slamAttack.CalcDrawMatrix();
-	//m_slamAttack.DrawHitBox();
+	m_slamAttack.DrawHitBox();
 	for (auto& earthquake : m_earthquakes)earthquake->Draw();
 	if (!m_bWhileActive)return;
-	//m_bodyCopy.DrawHitBox();
+	m_bodyCopy.DrawHitBox();
 
 }
 
@@ -157,18 +158,18 @@ void C_Gear15::SlamPointUpdate()
 	m_bodyCopy.SetMove(m_bodyCopy.GetMove().x, m_bodyCopy.GetMove().y - CHIP_SIZE);
 	if (m_bodyCopy.GetHitRect().bottom)
 	{
-		if (GetAsyncKeyState('A') & 0x8000)
+		if (KEY.GetKeyPress('A') || KEY.GetKeyPress(VK_LEFT))
 		{
 			m_bodyCopy.SetMove(-5, m_bodyCopy.GetMove().y);
 			if (m_bodyCopy.GetHitRect().left)Climb();
 		}
-		if (GetAsyncKeyState('D') & 0x8000)
+		if (KEY.GetKeyPress('D') || KEY.GetKeyPress(VK_RIGHT))
 		{
 			m_bodyCopy.SetMove(5, m_bodyCopy.GetMove().y);
 			if (m_bodyCopy.GetHitRect().right) Climb();
 		}
 	}
-	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000 || m_activeTimer <= 1)
+	if ((KEY.GetKeyPress(VK_LBUTTON) || m_activeTimer <= 1) && m_moveCnt <= 0)
 	{
 		m_state = State::Slam;
 		m_pPlayer->SetMove(0, -200);
@@ -189,7 +190,7 @@ void C_Gear15::SlamUpdate()
 	m_activeTimer = std::max(m_activeTimer, 1.0f);
 
 	PARTICLE.UpdateEmitterRequest(meteorStrikeFall, m_handle, true, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0, 0, make_pair(1.0f, 1.0f), &Math::Color{ 1.0f,0.9f,0.2f,0.7f });
-
+	m_bodyCopy.SetPos(m_pPlayer->GetPos().x, m_bodyCopy.GetPos().y);
 	if (fabsf(m_bodyCopy.GetPos().y - m_pPlayer->GetPos().y) <= fabsf(m_pPlayer->GetMove().y))
 	{
 		PARTICLE.UpdateEmitterRequest(meteorStrikeFall, m_handle, false, { 0,0 }, { 0,0 }, 0);

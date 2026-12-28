@@ -111,6 +111,8 @@ void Scene::Update()
 	}
 	SE.UpdateBgm(bgmContext, gameState == GameState::Game
 		&& m_player.GetAFlg() && m_enemies.HasEngagedEnemy());
+	//この処理はキー入力の不具合を防ぐためのもの。絶対に一番下に置くこと。
+	KeyUpdate(KEY);
 }
 
 void Scene::StartDodgeSlowMotion()
@@ -118,6 +120,11 @@ void Scene::StartDodgeSlowMotion()
     if (m_game.GetGameState() != GameState::Game || !m_player.GetAFlg()
         || m_armory.GetArmoryOpen()) return;
     m_slowMotion.Start(DodgeSlowTimeScale, DodgeSlowDurationSeconds);
+}
+
+void Scene::KeyUpdate(C_KeyInput& a_keyInput)
+{
+	a_keyInput.Update();
 }
 
 bool Scene::UpdateSlowMotion()
@@ -153,7 +160,7 @@ void Scene::Init()
 	m_map.SetTexture(&m_chipTex);
 	m_player.SetTex(&m_player1Tex);
 	m_player.SetAtkTex(&m_playerAtkTex);
-	m_player.SetSkillIconTex(&m_skillIconTex);
+	//m_player.SetSkillIconTex(&m_skillIconTex);
 	m_game.SetTexture(&m_blackTex);
 	m_map.Init(&m_camera);
 	m_camera.Init(&m_map);

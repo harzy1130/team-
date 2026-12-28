@@ -1,6 +1,7 @@
 #include "Player1.h"
 #include"Cursor/Cursor.h"
 #include <cmath>
+#include "Application/TextureLoader.h"
 
 void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_UIManager* a_pUIManager)
 {
@@ -43,6 +44,10 @@ void C_Player1::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,C_U
 	LoadHitBox("Player");
 	//武器
 	m_sword.Init(this, a_pHit, a_pCamera, a_pUIManager);
+	if (TEXTURE_LOADER.LoadTexture(m_pSkillIconTex, "SkillIcon", "Texture/SkillIcon.png")) 
+	{
+		int a = 0;
+	}
 }
 
 void C_Player1::Update()
@@ -65,10 +70,11 @@ void C_Player1::Update()
 	//	m_scaleX = -1;
 	//}
 	
-	MoveUpDate();
+	MoveUpdate();
 	//当たり判定
 	if (m_bMapHitFlg)m_pHit->MapHitCheck(this);
 	m_bJump = !m_bHitRect.bottom;
+	if(m_bJumping && !m_bJump) m_bJumping = false;
 	m_pHit->EnemyHitCheck(this);
 	m_pHit->BossHitCheck(this);
 
@@ -83,4 +89,6 @@ void C_Player1::Update()
 	MatrixUpdate();
 	GearUpdate();
 	m_sword.Update();
+	//装備が更新前の矩形判定を取得できるように
+	m_bBeforeHitRect = m_bHitRect;
 }

@@ -159,6 +159,8 @@
     <ClInclude Include="..\Library\tinygltf\stb_image.h" />
     <ClInclude Include="..\Library\tinygltf\stb_image_write.h" />
     <ClInclude Include="..\Library\tinygltf\tiny_gltf.h" />
+    <ClInclude Include="Src\Application\KeyInput.h" />
+    <ClInclude Include="Src\Application\TextureLoader.h" />
     <ClInclude Include="Src\Boss\Boss9.h" />
     <ClInclude Include="Src\Application\Scene.h" />
     <ClInclude Include="Src\Application\main.h" />
@@ -198,7 +200,9 @@
     <ClInclude Include="Src\Player\Gear\Gear18.h" />
     <ClInclude Include="Src\Player\Gear\Gear19.h" />
     <ClInclude Include="Src\Player\Gear\Gear2.h" />
+    <ClInclude Include="Src\Player\Gear\Gear20.h" />
     <ClInclude Include="Src\Player\Gear\Gear21.h" />
+    <ClInclude Include="Src\Player\Gear\Gear22.h" />
     <ClInclude Include="Src\Player\Gear\Gear25.h" />
     <ClInclude Include="Src\Player\Gear\Gear26.h" />
     <ClInclude Include="Src\Player\Gear\Gear29.h" />
@@ -264,6 +268,8 @@
     <ClCompile Include="..\Library\imgui\imgui_impl_dx11.cpp" />
     <ClCompile Include="..\Library\imgui\imgui_impl_win32.cpp" />
     <ClCompile Include="..\Library\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="Src\Application\KeyInput.cpp" />
+    <ClCompile Include="Src\Application\TextureLoader.cpp" />
     <ClCompile Include="Src\Boss\Boss9.cpp" />
     <ClCompile Include="Src\Application\Scene.cpp" />
     <ClCompile Include="Src\Application\main.cpp" />
@@ -302,7 +308,9 @@
     <ClCompile Include="Src\Player\Gear\Gear18.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear19.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear2.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear20.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear21.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear22.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear25.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear26.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear29.cpp" />

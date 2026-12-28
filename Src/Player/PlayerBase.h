@@ -10,6 +10,8 @@
 #include "Gear/Gear1.h"
 #include "Gear/Gear2.h"
 #include "Gear/Gear3.h"
+#include "Application/KeyInput.h"
+
 
 enum E_MoveMode
 {
@@ -78,9 +80,11 @@ public:
 	//移動
 	virtual Math::Vector2 GetSkillMove()final { return m_skillMove; }
 	virtual bool GetJumpFlg()final { return m_bJump; }
+	virtual bool GetJumpingFlg()final { return m_bJumping; }
 	virtual float GetScaleX()final { return m_scale.x; }
 	virtual int GetDirection()final { return m_direction; }
 	virtual S_HitRect GetHitRect()final { return m_bHitRect; }
+	virtual S_HitRect GetBeforeHitRect()final { return m_bBeforeHitRect; }
 	virtual float GetSpeed()final { return m_speed; }
 	//基本ステータス
 	virtual float GetHP()final { return m_Hp; }
@@ -208,12 +212,14 @@ protected:
 	float m_moveSpeed=6.5f;
 	float m_speed;
 	bool m_bJump;
+	bool m_bJumping;
 	const float m_JumpPower = 20.0f;
 	int m_direction = 1;				//1:右向き -1:左向き
 	float m_moveAnimCount = 0;
 	int m_animationFrame = 0;
 	int m_animationPattern = 0;
 	E_MoveMode m_moveMode = E_MoveMode::stand;
+	S_HitRect m_bBeforeHitRect;
 
 	//画像用
 	vector<vector<unique_ptr<KdTexture>>> m_pTextureArray;
@@ -315,7 +321,7 @@ protected:
 	//virtual void StatusUpdate()final;
 	virtual void CalcGearStatus()final;
 
-	virtual void MoveUpDate();
+	virtual void MoveUpdate();
 	//スキル用
 	KdTexture* m_pSkillTex;
 	KdTexture* m_pSkillIconTex;
