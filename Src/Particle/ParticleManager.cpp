@@ -1,4 +1,5 @@
 #include "ParticleManager.h"
+#include "Application/TextureLoader.h"
 
 C_ParticleManager::C_ParticleManager()
 	: m_pMap(nullptr)
@@ -19,26 +20,7 @@ void C_ParticleManager::Init(C_GameStateManager* a_pGame, C_Map* a_pMap, C_Playe
 	m_pEffect = m_pPlayer->GetEffect();
 
 	std::string path = "Src/Particle/Texture/";
-	m_chipTex.Load(path + "MapChip.png");
-	m_atkUpTex.Load(path + "atkUp.png");
-	m_defUpTex.Load(path + "defUp.png");
-	m_burnTex.Load(path + "burn.png");
-	m_smokeTex.Load(path + "smoke.png");
 	m_portalTex.Load(path + "portal.png");
-	m_healTex.Load(path + "heal.png");
-	m_grainTex.Load(path + "grain.png");
-	m_starTex.Load(path + "star.png");
-	m_glowTex.Load(path + "grow.png");
-	m_portal1Tex.Load(path + "portal1.png");
-	m_portal2Tex.Load(path + "portal2.png");
-	m_circleTex.Load(path + "circle.png");
-	m_fireTex.Load(path + "fire.png");
-	m_lightningTex.Load(path + "lightning.png");
-	m_rockTex.Load(path + "rock.png");
-	m_auraTex.Load(path + "aura.png");
-	m_bubbleTex.Load(path + "bubble.png");
-	m_rayTex.Load(path + "ray.png");
-	m_geminiSwapTex.Load(path + "geminiSwap.png");
 
 	LoadConfig();
 
@@ -61,6 +43,7 @@ void C_ParticleManager::FrontDrawParticle()
 		if (particle.drawLayer != 1)continue;
 		DrawParticle(particle);
 	}
+	D3D.SetBlendState(BlendMode::Alpha);
 }
 void C_ParticleManager::MiddleDrawParticle()
 {
@@ -70,6 +53,7 @@ void C_ParticleManager::MiddleDrawParticle()
 		if (particle.drawLayer != 2)continue;
 		DrawParticle(particle);
 	}
+	D3D.SetBlendState(BlendMode::Alpha);
 }
 void C_ParticleManager::BackDrawParticle()
 {
@@ -78,6 +62,7 @@ void C_ParticleManager::BackDrawParticle()
 		if (particle.drawLayer != 3)continue;
 		DrawParticle(particle);
 	}
+	D3D.SetBlendState(BlendMode::Alpha);
 }
 
 void C_ParticleManager::Getparticle()
@@ -95,26 +80,7 @@ void C_ParticleManager::Getparticle()
 
 void C_ParticleManager::Release()
 {
-	m_chipTex.Release();
-	m_atkUpTex.Release();
-	m_defUpTex.Release();
-	m_burnTex.Release();
-	m_smokeTex.Release();
 	m_portalTex.Release();
-	m_healTex.Release();
-	m_grainTex.Release();
-	m_starTex.Release();
-	m_glowTex.Release();
-	m_portal1Tex.Release();
-	m_portal2Tex.Release();
-	m_circleTex.Release();
-	m_fireTex.Release();
-	m_lightningTex.Release();
-	m_rockTex.Release();
-	m_auraTex.Release();
-	m_bubbleTex.Release();
-	m_rayTex.Release();
-	m_geminiSwapTex.Release();
 }
 
 void C_ParticleManager::ClearParticle()
@@ -230,35 +196,23 @@ void C_ParticleManager::LoadConfig()
 	std::ifstream ifs("Src/Particle/configData.csv");
 	if (ifs.fail())return;
 	string text, text2;
-	vector<string> vec{};
 	getline(ifs, text);
 	while (getline(ifs, text))
 	{
+		vector<string> vec{};
 		istringstream iss(text);
 		while (getline(iss, text2, ','))
 		{
 			vec.push_back(text2);
 		}
+
 		KdTexture* tex = nullptr;
-		if (vec[1] == "chip")tex = &m_chipTex;
-		else if (vec[1] == "grain")tex = &m_grainTex;
-		else if (vec[1] == "atkUp")tex = &m_atkUpTex;
-		else if (vec[1] == "defUp")tex = &m_defUpTex;
-		else if (vec[1] == "smoke")tex = &m_smokeTex;
-		else if (vec[1] == "heal")tex = &m_healTex;
-		else if (vec[1] == "burn")tex = &m_burnTex;
-		else if (vec[1] == "star")tex = &m_starTex;
-		else if (vec[1] == "grow")tex = &m_glowTex;
-		else if (vec[1] == "portal1")tex = &m_portal1Tex;
-		else if (vec[1] == "portal2")tex = &m_portal2Tex;
-		else if (vec[1] == "circle")tex = &m_circleTex;
-		else if (vec[1] == "fire")tex = &m_fireTex;
-		else if (vec[1] == "lightning")tex = &m_lightningTex;
-		else if (vec[1] == "rock")tex = &m_rockTex;
-		else if (vec[1] == "aura")tex = &m_auraTex;
-		else if (vec[1] == "bubble")tex = &m_bubbleTex;
-		else if (vec[1] == "ray")tex = &m_rayTex;
-		else if (vec[1] == "gemini")tex = &m_geminiSwapTex;
+		std::string texPath = "Src/Particle/Texture/" + vec[1] + ".png";
+
+		if (!TEXTURE_LOADER.LoadTexture(tex, "", texPath))
+		{
+			assert(false && "Particle Texture load failed");
+		}
 
 		BlendMode blend = BlendMode::Alpha;
 		if (vec[2] == "Alpha")blend = BlendMode::Alpha;
@@ -339,7 +293,7 @@ void C_ParticleManager::UpdatePlayer()
 	if (m_pGame->GetGameState() == GameState::Game)
 	{
 		UpdateEmitterRequest(ParticleType::dust, m_playerHandle, (moveLeft || moveRight) && !jump, { playerPos.x,playerPos.y + m_pPlayer->GetRect().bottom }, m_pPlayer->GetMove(), GetPlayerDirection());
-		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { playerPos.x,playerPos.y + m_pPlayer->GetRect().bottom});
+		UpdateEmitterRequest(ParticleType::landingDust, m_playerHandle, landing, { playerPos.x,playerPos.y + m_pPlayer->GetRect().bottom });
 
 		UpdateEmitterRequest(ParticleType::ripples, m_playerHandle, false, { 0,0 });
 		UpdateEmitterRequest(ParticleType::landingRipples, m_playerHandle, false, { 0,0 });
@@ -428,6 +382,7 @@ void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::V
 	float randomOffsetSpeed = (config->randomOffsetSpeed.first + Rnd() * (config->randomOffsetSpeed.second - config->randomOffsetSpeed.first));
 	float randomOffsetAngle = (config->randomOffsetAngle.first + Rnd() * (config->randomOffsetAngle.second - config->randomOffsetAngle.first));
 	float randomOffsetRiseSpeed = (config->randomOffsetRiseSpeed.first + Rnd() * (config->randomOffsetRiseSpeed.second - config->randomOffsetRiseSpeed.first));
+	float randomScale = (config->randomScale.second + Rnd() * (config->randomScale.first - config->randomScale.second));
 	float speed = config->initialSpeed + randomOffsetSpeed;
 	float angle = config->launchAngle + randomOffsetAngle + direction;
 
@@ -447,6 +402,7 @@ void C_ParticleManager::spawnParticle(ParticleType a_type, int a_handle, Math::V
 	particle.alpha = config->alphaStart;
 	particle.lifeSpan = config->lifeSpan;
 	particle.scale = config->scaleStart;
+	particle.randomScale = randomScale;
 	particle.IsActive = true;
 	particle.data = 0;
 	particle.age = 0;
@@ -506,6 +462,14 @@ void C_ParticleManager::UpdateEmitter()
 			if (!emitter.IsRepeat)emitter.IsActive = false;
 		}
 	}
+
+	m_emitter.erase(
+		std::remove_if(m_emitter.begin(), m_emitter.end(),
+			[](const S_Emitter& e)
+			{
+				return !e.IsActive && !e.IsRepeat;
+			}),
+		m_emitter.end());
 }
 
 void C_ParticleManager::RebuildPortal()
@@ -731,7 +695,7 @@ void C_ParticleManager::UpdateParticle()
 	EraseParticle(m_particles);
 }
 
-void C_ParticleManager::DrawParticle(S_Particle particle)
+void C_ParticleManager::DrawParticle(const S_Particle& particle)
 {
 	const auto config = GetConfig(particle.type);
 	if (config == nullptr)return;
@@ -747,20 +711,21 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 	Math::Matrix tMat;
 	Math::Matrix mat;
 
-	sMat = Math::Matrix::CreateScale(particle.scale * config->scale.x * particle.renderScale.first * m_pCamera->GetZoomSize(), particle.scale * config->scale.y * particle.renderScale.second * m_pCamera->GetZoomSize(), 1);
+	sMat = Math::Matrix::CreateScale(particle.scale * particle.randomScale * config->scale.x * particle.renderScale.first * m_pCamera->GetZoomSize(),
+		particle.scale * particle.randomScale * config->scale.y * particle.renderScale.second * m_pCamera->GetZoomSize(), 1);
 	if (config->rotate)rMat = Math::Matrix::CreateRotationZ(ToRadians(particle.angle));
 	tMat = Math::Matrix::CreateTranslation(draw.x, draw.y, 0);
 	if (config->rotate)mat = sMat * rMat * tMat;
 	else mat = sMat * tMat;
 
+	D3D.SetBlendState(config->blend);
+
 	int frame = static_cast<int>(particle.age * config->animeSpeed);
 
 	if (!config->IsAnime)
 	{
-		D3D.SetBlendState(config->blend);
 		SHADER.m_spriteShader.SetMatrix(mat);
 		SHADER.m_spriteShader.DrawTex(config->tex, 0, 0, &rect, &color);
-		D3D.SetBlendState(BlendMode::Alpha);
 	}
 	else
 	{
@@ -769,29 +734,25 @@ void C_ParticleManager::DrawParticle(S_Particle particle)
 		if (config->mode == 0)frame = Clamp(frame, static_cast<int>(config->columnFrames) - 1, 0);
 		else frame %= config->columnFrames;
 
-		D3D.SetBlendState(config->blend);
 		rect.x += rect.width * frame;
 		SHADER.m_spriteShader.DrawTex(config->tex, 0, 0, &Math::Rectangle(rect.x, rect.y, rect.width, rect.height), &color);
-		D3D.SetBlendState(BlendMode::Alpha);
 	}
-
 }
 
 const S_Config* C_ParticleManager::GetConfig(ParticleType a_type)
 {
-	for (auto& config : m_config)
-	{
-		if (config.type == a_type)
-		{
-			return &config;
-		}
-	}
-	return nullptr;
+	int configIndex = static_cast<int>(a_type);
+
+	if (configIndex < 0 || configIndex >= static_cast<int>(m_config.size()))
+		return nullptr;
+
+	S_Config* config = &m_config.at(configIndex);
+	return config;
 }
 
 int C_ParticleManager::GetUnderChip(Math::Vector2 a_pos)
 {
-	const auto underChip = m_pMap->GetIndex(a_pos.x + 32, a_pos.y - 92);
+	const auto underChip = m_pMap->GetIndex(a_pos.x + 32, a_pos.y - 60);
 	if (underChip.second < m_pMap->GetHeight() && underChip.first < m_pMap->GetWidth() && underChip.second >= 0 && underChip.first >= 0)
 	{
 		return m_pMap->GetData(underChip.second, underChip.first);
@@ -831,7 +792,7 @@ bool C_ParticleManager::IsPlaying(ParticleType a_type, int a_handle)
 {
 	// アクティブなエミッターがあるかどうかを確認する
 	return std::any_of(m_emitter.begin(), m_emitter.end(),
-		[a_type, a_handle](S_Emitter m_emitter)
+		[a_type, a_handle](const S_Emitter& m_emitter)
 		{return m_emitter.type == a_type && m_emitter.handle == a_handle && m_emitter.IsActive == true;});
 }
 
