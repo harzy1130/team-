@@ -15,4 +15,5 @@ void C_Gear19::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 void C_Gear19::WhilePassiveGear()
 {
 	m_bounusStatus.atk = m_pPlayer->GetBaseStatus().atk * 0.2f;
+	m_gearCnt = (int)(m_pPlayer->GetBaseStatus().atk * 0.2f);
 }

@@ -115,9 +115,8 @@ void C_PlayerBase::Release()
 void C_PlayerBase::GearUpdate()
 {
 	// Q・E の発動を先に確定し、分身の着地・消滅フレームがスロット順に依存しないようにする。
-	
-	if (m_bCanGearActive || m_pGear[0].get() == m_pAnotherGear)if (m_pGear[0] && (GetAsyncKeyState('Q') & 0x8000)) m_pGear[0]->OpeningActiveGear();
-	if (m_bCanGearActive || m_pGear[1].get() == m_pAnotherGear)if (m_pGear[1] && (GetAsyncKeyState('E') & 0x8000)) m_pGear[1]->OpeningActiveGear();
+	if (m_bCanGearActive || m_pGear[0].get() == m_pAnotherGear)if (m_pGear[0] && (KEY.GetKeyPress('Q'))) m_pGear[0]->OpeningActiveGear();
+	if (m_bCanGearActive || m_pGear[1].get() == m_pAnotherGear)if (m_pGear[1] && (KEY.GetKeyPress('E'))) m_pGear[1]->OpeningActiveGear();
 
 	for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
 	{
@@ -308,18 +307,17 @@ void C_PlayerBase::PlayerInput()
 	if (!m_bAlive)return;
 	if (m_bDef)return;
 	if (!m_bCanInput)return;
-	if (!m_bindOwner && ((GetAsyncKeyState(VK_RIGHT) & 0x8000)||(GetAsyncKeyState('D') & 0x8000)))
+	if (!m_bindOwner && (KEY.GetKeyPress(VK_RIGHT) || KEY.GetKeyPress('D')))
 	{
 		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense && !m_bHitRect.right)
 		{
 			m_move.x += m_moveSpeed;
 			m_moveMode = E_MoveMode::run;
 			m_direction = 1;
-
 		}
-
 	}
-	if (!m_bindOwner && ((GetAsyncKeyState(VK_LEFT) & 0x8000) || (GetAsyncKeyState('A') & 0x8000)))
+	
+	if (!m_bindOwner && (KEY.GetKeyPress(VK_LEFT) || KEY.GetKeyPress('A')))
 	{
 		if (m_moveMode != E_MoveMode::attacking&&m_moveMode != E_MoveMode::defense && !m_bHitRect.left)
 		{
@@ -328,29 +326,40 @@ void C_PlayerBase::PlayerInput()
 			m_direction = -1;
 		}
 	}
-	if (!m_bindOwner && (GetAsyncKeyState(VK_SPACE) & 0x8000)) {
-		if (m_bJump == false) {
-			m_bJump = true;
-			m_move.y = m_JumpPower;
+	
+	if(KEY.GetKeyPress(VK_SPACE))
+	{
+		if (!m_bindOwner) {
+			if (!m_bJump)
+			{
+				m_bJump = true;
+				m_bJumping = true;
+				m_move.y = m_JumpPower;
+			}
 		}
 	}
-	if (!m_bindOwner && (GetAsyncKeyState(VK_SHIFT) & 0x8000)) {
+	
+
+	if (!m_bindOwner && (KEY.GetKeyPress(VK_SHIFT))) {
 		
 		if(m_pSkillA) m_pSkillA->OnceActiveSkill();
 	}
-	if (GetAsyncKeyState(VK_LBUTTON) & 0x8000&& m_AttackDelay==0)
+
+	if (KEY.GetKeyPress(VK_LBUTTON) && m_AttackDelay==0)
 	{
 		// 左クリック時の処理(攻撃)
 		if (m_moveMode == E_MoveMode::defense)return;
 		PlayerAtk();
 	}
-	if (GetAsyncKeyState(VK_RBUTTON) & 0x8000)
+
+	if (KEY.GetKeyPress(VK_RBUTTON))
 	{
 		// 右クリック時の処理(防御)
 		if (m_moveMode == E_MoveMode::attacking)return;
 		PlayerDef();
 		m_moveMode = E_MoveMode::defense;
 	}
+
 }
 
 //行列合成
@@ -576,7 +585,7 @@ void C_PlayerBase::CalcGearStatus()
 	}
 }
 
-void C_PlayerBase::MoveUpDate()
+void C_PlayerBase::MoveUpdate()
 {
 	m_knockBackMove = {
 		m_knockBackMove.x * 0.9f,

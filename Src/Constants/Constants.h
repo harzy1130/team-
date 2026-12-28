@@ -7,6 +7,13 @@ const float BOTTOM_EDGE = -SCREEN_HEIGHT / 2;
 const float RIGHT_EDGE = SCREEN_WIDTH / 2;
 const float LEFT_EDGE = -SCREEN_WIDTH / 2;
 
+//‰æ‘œ“Ç‚İ‚İî•ñ==============================
+struct S_TextureInfo
+{
+	std::string path;
+	std::string nickName;	
+};
+
 //GameState’è”=================================
 const float SCENETRANS_TIME = 60.0f;
 const float LOAD_TIME = 60.0f;
