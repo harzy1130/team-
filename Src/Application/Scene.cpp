@@ -29,7 +29,6 @@ void Scene::Draw2D()
 		m_backgroundManager.DrawOverLayer(static_cast<GameState>(m_game.GetGameState()));
 		m_ui.Draw();
 		m_armory.Draw();
-		m_ui.ArmoryUIDraw();
 	}
     if (m_game.GetGameState() == GameState::Title) m_ui.Draw();
 	m_cursorDraw.Draw();

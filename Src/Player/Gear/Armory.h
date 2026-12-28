@@ -190,6 +190,13 @@ private:
 	//KdTexture m_mouseLongPressTex;
 	//KdTexture m_mouseHandTex;
 	//int m_scrollSpeed = 8;
+	//スクロール用
+	KdTexture m_scrollBarTex;
+	Math::Vector2 m_scrollBarPosTop = { 577+6, 227-15 };
+	Math::Vector2 m_scrollBarPosBottom = { 577+6, -58+14 };
+	Math::Vector2 m_scrollBarPos = { 577+6, 227-15 };
+	bool m_bMouseLongPressScrollBar = false;
+
 
 	//ギアレンダーターゲット用
 	KdTexture m_tmpTex;//レンダーターゲット用
@@ -242,4 +249,5 @@ private:
 
 	//Giarスクロール処理
 	void GearScrollUpdate();
+	void GearScrollBar();
 };
