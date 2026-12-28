@@ -65,9 +65,11 @@ void C_Gear15::OnceActiveGear()
 	m_pPlayer->SetCanInputFlg(false);
 	m_bodyCopy.SetPos(m_pPlayer->GetPos().x, m_pPlayer->GetPos().y);
 	m_bodyCopy.SelectCameraTarget();
-	m_pPlayer->SetMove(0, 100);
+	m_pPlayer->SetMove(0, 10);
 	m_pPlayer->SetCanGearActiveFlg(false);
 	m_pPlayer->SetAnotherGear(this);
+	m_pPlayer->SetMapHitFlg(false);
+	m_pPlayer->SetJumpFlg(false);
 }
 
 void C_Gear15::WhileActiveGear()
@@ -104,6 +106,7 @@ void C_Gear15::EndActiveGear()
 	m_pPlayer->SetCanGearActiveFlg(true);
 	m_pPlayer->SetAnotherGear(nullptr);
 	m_pPlayer->SelectCameraTarget();
+	GearEnd();
 }
 
 void C_Gear15::Draw()
@@ -144,7 +147,6 @@ void C_Gear15::JumpUpdate()
 		m_pPlayer->SetMove(0, 0);
 		m_pPlayer->SetDrawFlg(false);
 		m_pPlayer->SetInvincibleFlg(true);
-		m_pPlayer->SetMapHitFlg(false);
 		int id = reinterpret_cast<int>(&m_bodyCopy);
 		m_pUIManager->CreateAoE(id, m_bodyCopy.GetPos() + Math::Vector2{ 0, (float)m_bodyCopy.GetRect().bottom }, Math::Vector2{ 0,0 }, AoEType::Circle);
 	}
@@ -172,6 +174,7 @@ void C_Gear15::SlamPointUpdate()
 	if ((KEY.GetKeyPress(VK_LBUTTON) || m_activeTimer <= 1) && m_moveCnt <= 0)
 	{
 		m_state = State::Slam;
+		m_pPlayer->SetDrawFlg(true);
 		m_pPlayer->SetMove(0, -200);
 	}
 	m_bodyCopy.MapHitCheck();
@@ -187,7 +190,6 @@ void C_Gear15::SlamUpdate()
 {
 	if (m_state != State::Slam)return;
 	m_pPlayer->SetMove(0, m_pPlayer->GetMove().y - GRAVITY);
-	m_activeTimer = std::max(m_activeTimer, 1.0f);
 
 	PARTICLE.UpdateEmitterRequest(meteorStrikeFall, m_handle, true, { m_pPlayer->GetPos().x,m_pPlayer->GetPos().y - 60.0f }, { 0,0 }, 0, 0, make_pair(1.0f, 1.0f), &Math::Color{ 1.0f,0.9f,0.2f,0.7f });
 	m_bodyCopy.SetPos(m_pPlayer->GetPos().x, m_bodyCopy.GetPos().y);
@@ -208,11 +210,15 @@ void C_Gear15::SlamUpdate()
 		CauseEarthquake(CHIP_SIZE * 12, 150, -20);
 		GearEnd();
 	}
+	else m_activeTimer = std::max(m_activeTimer, 1.0f);
 }
 
 void C_Gear15::GearEnd()
 {
+	m_state = State::End;
 	m_activeTimer = 0;
+	m_pPlayer->SetDrawFlg(true);
+	PARTICLE.UpdateEmitterRequest(meteorStrikeFall, m_handle, false, { 0,0 }, { 0,0 }, 0);
 	PARTICLE.UpdateEmitterRequest(meteorStrikeSmoke, m_handle, false, { 0,0 }, { 0,0 }, 0);
 	PARTICLE.UpdateEmitterRequest(meteorStrikeFallShok, m_handle, false, { 0,0 }, { 0,0 }, 0);
 	int id = reinterpret_cast<int>(&m_bodyCopy);

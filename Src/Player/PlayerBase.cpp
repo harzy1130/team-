@@ -66,7 +66,7 @@ void C_PlayerBase::Update()
 void C_PlayerBase::Draw()
 {
 	if (!m_bAlive)return;
-	if (!m_bCanInput) goto DrawEnd;
+	if (!m_bDrawFlg) goto DrawEnd;
 	//if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
 	//ƒJƒƒ‰À•WC³
 	SHADER.m_spriteShader.SetMatrix(m_mat);

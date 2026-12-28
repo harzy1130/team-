@@ -83,5 +83,6 @@ void C_KeyInput::Update()
 		m_bBeforeKeyFlg[i] = m_bKeyFlg[i];
 		if(m_bKeyFlg[i]) m_KeyPressTime[i]++;
 		else m_KeyPressTime[i] = 0;
+		m_bKeyFlg[i] = false;
 	}
 }

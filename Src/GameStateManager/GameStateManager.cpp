@@ -139,8 +139,8 @@ void C_GameStateManager::UpdateCameraZoom()
 	switch (sceneCamera)
 	{
 	case SceneCamera::normalScene:
-		m_pPlayer->SelectCameraTarget();
-		m_pCamera->Zoom(1.0f);
+		//m_pPlayer->SelectCameraTarget();
+		//m_pCamera->Zoom(1.0f);
 		break;
 	case SceneCamera::appearBoss:
 		isSceneCamera = true;
@@ -149,10 +149,11 @@ void C_GameStateManager::UpdateCameraZoom()
 		{
 			m_pCamera->Zoom(ZoomMode::TimeMode, 0.7f, 90);
 			SetSceneCamera(SceneCamera::bossBattle);
+			m_pPlayer->SelectCameraTarget();
 		}
 		break;
 	case SceneCamera::bossBattle:
-		m_pPlayer->SelectCameraTarget();
+		//m_pPlayer->SelectCameraTarget();
 		if (m_pCamera->GetZoomSize() <= 0.7f)isSceneCamera = false;
 		break;
 	default:

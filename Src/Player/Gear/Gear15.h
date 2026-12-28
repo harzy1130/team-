@@ -43,6 +43,7 @@ private:
 		Jump,
 		Select,
 		Slam,
+		End,
 	};
 	State m_state = Jump;
 	int m_moveCnt = 0;

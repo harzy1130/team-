@@ -37,7 +37,7 @@ void C_EarthEdgeParticle::Draw(bool a_bIsPlayer)
 	m_render.SetRenderTarget();
 	Math::Color color = { 1.0f, 1.0f, 1.0f, 1.0f};
 	float dir = m_direction < 0 ? -1 : 1;
-	if (a_bIsPlayer)color = { 2.0f, 0.5f, 0.1f, 1.0f }, m_alpha = 0.7f;
+	if (a_bIsPlayer)color = { 2.0f, 1.0f, 0.1f, 1.0f }, m_alpha = 0.7f;
 	DrawTexFromTex(m_pTex, m_edgePos, {dir, 1}, m_angle * m_direction, color);
 	D3D.SetBackBuffer();
 	Math::Vector2 drawPos = (m_pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
