@@ -8,6 +8,7 @@
 #include "Effect/effect.h"
 #include <algorithm>
 #include <vector>
+#include <cassert>
 
 class C_GameStateManager;
 class C_Map;
@@ -66,27 +67,7 @@ private:
     C_Effect* m_pEffect;
     C_BossManager* m_pBossManager;
 
-    KdTexture m_chipTex;
-    KdTexture m_grainTex;
-    KdTexture m_atkUpTex;
-    KdTexture m_defUpTex;
-    KdTexture m_smokeTex;
-    KdTexture m_healTex;
-    KdTexture m_burnTex;
     KdTexture m_portalTex;
-    KdTexture m_starTex;
-    KdTexture m_glowTex;
-    KdTexture m_portal1Tex;
-    KdTexture m_portal2Tex;
-    KdTexture m_circleTex;
-    KdTexture m_fireTex;
-    KdTexture m_lightningTex;
-    KdTexture m_rockTex;
-    KdTexture m_dushTex;
-    KdTexture m_auraTex;
-    KdTexture m_bubbleTex;
-    KdTexture m_rayTex;
-    KdTexture m_geminiSwapTex;
 
     std::vector<S_Portal> m_portal;
     //‚±‚±‚Écolor“ü‚ê‚é
@@ -113,7 +94,7 @@ private:
     void UpdateParticle();
     void UpdateEmitter();
 
-    void DrawParticle(S_Particle particle);
+    void DrawParticle(const S_Particle& particle);
 
     int GetUnderChip(Math::Vector2 a_pos);
     bool GetLandingFlg(C_PlayerBase* player);
