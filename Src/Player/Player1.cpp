@@ -61,7 +61,7 @@ void C_Player1::Update()
 	UpdateAtk();
 	UpdateDef();
 	AnimationUpdate();
-	m_effect.UpdatePlayer();
+	m_effect.Update();
 	//if (m_pCursor->GetMousePos().x > 0) {
 	//	m_scaleX = 1;
 	//}

@@ -37,6 +37,8 @@ void C_Boss6::Update()
 		PARTICLE.ResetBossParticle(m_handle);
 		return;
 	}
+	
+	C_BossBase::Update();
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();

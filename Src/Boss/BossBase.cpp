@@ -45,6 +45,11 @@ void C_BossBase::MapCollision()
 	MatrixUpdate();
 }
 
+void C_BossBase::Update()
+{
+	m_effect.Update();
+}
+
 void C_BossBase::Draw()
 {
 	if (!m_bAlive)return;
@@ -120,6 +125,7 @@ void C_BossBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlaye
 	SetHitClass(a_pHit);
 	SetCameraClass(a_pCamera);
 	SetPlayerClass(a_pPlayer);
+	m_effect.Init(this, a_pUIManager);
 }
 
 void C_BossBase::Release()

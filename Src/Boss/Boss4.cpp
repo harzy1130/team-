@@ -40,6 +40,7 @@ void C_Boss4::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, 
 
 void C_Boss4::Update()
 {
+	C_BossBase::Update();
 	BossUpdate();
 	ThrowBottleUpdate();
 }

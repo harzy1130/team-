@@ -55,7 +55,7 @@ void C_PlayerBase::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_Cursor* a_pCursor,
 	//ƒXƒLƒ‹
 	m_pSkillA = nullptr;
 	//ó‘ÔˆÙí
-	m_effect.InitPlayer(this, a_pUIManager);
+	m_effect.Init(this, a_pUIManager);
 
 }
 

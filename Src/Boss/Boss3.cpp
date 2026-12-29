@@ -22,6 +22,7 @@ void C_Boss3::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, 
 
 void C_Boss3::Update()
 {
+	C_BossBase::Update();
 	MainBodyUpdate();
 	TailUpdate();
 	ScissorUpdate();

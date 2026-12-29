@@ -29,6 +29,7 @@ void C_Boss8::Update()
 {
 	if (!m_bAlive)return;
 	if (m_invincibleFrames > 0)--m_invincibleFrames;
+	C_BossBase::Update();
 	RayUpdate();
 	Move();
 	Gravity();
