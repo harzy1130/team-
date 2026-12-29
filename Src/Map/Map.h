@@ -39,18 +39,23 @@ public:
 private:
 
 	KdTexture* m_pTex;
+	KdTexture* m_pDecoTex = nullptr;
 
 	std::vector<std::vector<Math::Vector2>> m_posList;
 	std::vector<std::vector<Math::Vector2>> m_drawList;
 	std::vector<std::vector<Math::Matrix>> m_matList;
 	std::vector<std::vector<bool>> m_collusionFlgList;
 	std::vector<std::vector<int>>  m_dataList;
+	// デコレーションの情報を保持する配列
+	std::vector<S_Decoration> m_decorations;
 
 	std::vector<S_BossPos>triggerPoint;
 	std::vector<S_BossPos>spawnPoint;
 
 	int m_stageNum;
 	unsigned int m_revision = 0; // 同じステージの再生成も識別する。
+
+	int SelectDecoType(int atotalWeight);
 
 	//参照する別クラスのポインタ
 	C_Camera* m_pCamera;
