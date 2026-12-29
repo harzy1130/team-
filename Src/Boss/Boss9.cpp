@@ -111,6 +111,9 @@ void C_Boss9::Update()
 {
     if (!m_bAlive) return;
     if (m_invincibleFrames > 0) --m_invincibleFrames;
+    
+    C_BossBase::Update();
+
     const bool knight = m_role == Role::Knight;
     if (knight) {
         m_impactDust.Update();

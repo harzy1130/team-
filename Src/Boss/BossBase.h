@@ -5,6 +5,7 @@
 #include"Hit/HitBase.h"
 #include"Player/PlayerBase.h"
 #include"UI/UIManager.h"
+#include"Effect/effect.h"
 
 // 攻撃の種類を返し、表dd示側が対応する予告を選ぶ。
 enum class BossAttackWarningType
@@ -22,7 +23,7 @@ public:
 	C_BossBase() {};
 	virtual ~C_BossBase() = default;
 	
-	virtual void Update() = 0;
+	virtual void Update();
 	virtual void Move() = 0;
 	virtual void Draw();
 	virtual void Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager, Math::Vector2 a_spawnPos);
@@ -56,6 +57,9 @@ public:
 	bool IsMainBoss() { return m_mainBoss; }
 	C_BossBase* GetParent(int a_index) { if (a_index < 0 || a_index >= static_cast<int>(m_parents.size())) return nullptr; return m_parents[a_index]; }
 	
+	//状態異常の管理
+	C_Effect& GetEffect() { return m_effect; }
+
 private:
 	void SetPlayerClass(C_PlayerBase* a_pPlayer);
 	void  SetUIManagerClass(C_UIManager* a_pUIManager);
@@ -105,6 +109,9 @@ protected:
 	//必要な外部クラス
 	C_PlayerBase* m_pPlayer;
 	C_UIManager* m_pUIManager;
+
+	//状態異常の管理
+	C_Effect m_effect;
 
 	//行列
 	Math::Matrix m_mat;

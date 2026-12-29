@@ -26,6 +26,8 @@ void C_Boss2::Update()
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	if (m_angle > 360)m_angle -= 360;
 	if(m_angle < -360)m_angle += 360;
+	
+	C_BossBase::Update();
 	Animation();
 	m_scale = { m_size * m_lr, m_size };
 	m_moveCnt--;

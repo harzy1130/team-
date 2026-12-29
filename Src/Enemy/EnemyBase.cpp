@@ -27,6 +27,7 @@ bool EnemyBase::Init(C_PlayerBase* a_pPlayer, C_Hit* a_pHit, C_Camera* a_pCamera
     float speed, const char* texturePath, bool patrol)
 {
     m_pPlayer = a_pPlayer;
+	m_effect.Init(this, m_pUIManager);
     Release();
     SetPos(x, y);
     m_patrol = patrol;
@@ -245,7 +246,7 @@ void EnemyBase::Update()
             m_direction = 1;
         }
     }
-
+	m_effect.Update();
     const bool wall = MoveWithCollision(moveX);
     if (hurt) m_knockbackX = wall ? 0.0f : m_knockbackX * 0.8f;
     else if (wall && !m_chasing) m_direction = moveX > 0.0f ? -1 : 1;

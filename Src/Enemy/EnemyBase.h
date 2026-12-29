@@ -1,6 +1,7 @@
 #pragma once
 #include "hit/HitBase.h"
 #include "UI/UIManager.h"
+#include"Effect/effect.h"
 
 class C_Map;
 class C_PlayerBase;
@@ -82,6 +83,9 @@ public:
     bool IsBehind(float worldX) const { return (worldX - m_pos.x) * m_direction < 0.0f; }
 	int GetDirection() const { return m_direction; }
 
+	// 状態異常の管理
+	C_Effect& GetEffect() { return m_effect; }
+
 protected:
     // 表示だけを共通化し、種類ごとのコマ選択は派生クラスに任せる。
     KdTexture& GetSpriteTexture() { return m_texture; }
@@ -143,6 +147,9 @@ private:
     int m_hurtFrames = 0;
     float m_knockbackX = 0.0f;
     float m_velocityY = 0.0f;
+
+	//状態異常の管理
+    C_Effect m_effect;
 
     //参照ポインタ
 	C_PlayerBase* m_pPlayer = nullptr;

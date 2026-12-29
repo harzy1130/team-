@@ -1,19 +1,21 @@
 #pragma once
 class C_PlayerBase;
 class EnemyBase;
+class C_BossBase;
 class C_UIManager;
+class HitBase;
 class C_Effect
 {
 public:
 	C_Effect() {};
-	~C_Effect() {
-		m_poisonIconTex.Release();
-	};
+	~C_Effect() {};
 
-	void InitPlayer(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager);
-	void InitEnemy(EnemyBase* a_pEnemy);
-	void UpdatePlayer();
-	void UpdateEnemy();
+	void Init(HitBase* a_pHitBase, C_UIManager* a_pUIManager);
+	//void InitPlayer(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager);
+	//void InitEnemy(EnemyBase* a_pEnemy, C_UIManager* a_pUIManager);
+	//void InitBoss(C_BossBase* a_pBoss, C_UIManager* a_pUIManager);
+	void Update();
+	
 	void Draw();
 	void EffectTest();
 
@@ -27,7 +29,6 @@ public:
 	//状態異常のダメージタイミング取得用の関数
 	float GetPoisonTime() { return m_poisonCount; }
 	float GetCombustionTime() { return m_combustionCount; }
-
 	float GetPoinsonRatio() { return m_poisonTime / m_poisonMaxTime; }
 
 	//引数に時間を秒数で入れるとその秒数だけ効果が持続する
@@ -37,14 +38,14 @@ public:
 	void SetSuppress(float a_time) { m_bSuppress = true; m_suppressTime = a_time; }
 
 	//引数に時間(秒数)と上昇する値を入れるとその秒数だけ効果が持続する
-	void SetAtkUp(float a_time, int a_atkUp);
-	void SetDefUp(float a_time, int a_defUp);
-	void SetAtkDown(float a_time, int a_atkDown);
-	void SetDefDown(float a_time, int a_defDown);
+	void SetAtkUp(float a_time, int a_atkUpP);
+	void SetDefUp(float a_time, int a_defUpP);
+	void SetAtkDown(float a_time, int a_atkDownP);
+	void SetDefDown(float a_time, int a_defDownP);
 
 	//元のステータスを保存する変数をセットする関数
-	void SetBaseAtk(float a_atk) { m_baseAtk = a_atk; }
-	void SetBaseDef(float a_def) { m_baseDef = a_def; }
+	//void SetBaseAtk(float a_atk) { m_baseAtk = a_atk; }
+	//void SetBaseDef(float a_def) { m_baseDef = a_def; }
 
 	//攻撃力上昇倍率を返す関数
 	float GetAtkRatio() { return (100+m_atkUpP - m_atkDownP) / 100.0f; }
@@ -52,10 +53,14 @@ public:
 
 private:
 	//元のステータスを保存する変数
-	float m_baseAtk;
-	float m_baseDef;
+	//float m_baseAtk;
+	//float m_baseDef;
 
-	KdTexture m_poisonIconTex;
+	void UpdatePlayer();
+	void UpdateEnemy();
+	void UpdateBoss();
+
+	KdTexture *m_poisonIconTex;
 	bool m_bPoison;		//毒
 	int m_poisonCount;	//ダメージ用のカウント変数
 	float m_poisonTime;//毒の持続時間
@@ -94,5 +99,6 @@ private:
 	C_PlayerBase* m_pPlayer;
 	EnemyBase* m_pEnemy;
 	C_UIManager* m_pUIManager;
+	C_BossBase* m_pBoss;
 
 };

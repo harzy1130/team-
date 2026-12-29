@@ -35,6 +35,7 @@ void C_Boss5::Update()
 		m_sunFireAura.Release();
 		return;
 	}
+	C_BossBase::Update();
 	if (m_invincibleFrames > 0) --m_invincibleFrames;
 	Move();
 	Gravity();

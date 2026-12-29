@@ -40,6 +40,7 @@ void C_Boss::Init(C_Hit* a_pHit, C_Camera* a_pCamera, C_PlayerBase* a_pPlayer, C
 
 void C_Boss::Update()
 {
+	C_BossBase::Update();
 	BossUpdate();
 	EarthquakeUpdate();
 	if (GetAsyncKeyState('B'))
