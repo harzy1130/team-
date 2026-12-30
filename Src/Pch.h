@@ -125,3 +125,5 @@ float CalcAngle(Math::Vector2 a_srcPos, Math::Vector2 a_destPos);
 Math::Vector2 GetPosToAngle(Math::Vector2 a_pos, float a_angle, float a_distance);
 //ある程度の許容範囲を持たせたa_valueがa_targetに近いかどうかを返す。a_rangeは許容範囲
 bool IsNear(float a_value, float a_target, float a_range);
+//らんすう 引数はいいかんで
+float Noise(unsigned seed);

@@ -28,7 +28,7 @@ void C_Gear18::WhilePassiveGear()
 	float chip = 1;
 	float chipMax = 1;
 	m_atkUpCnt = (int)m_bounusStatus.atk;
-	m_pUIManager->AddPlayerStatusChip("Gear18AtkUp", &m_gearIconTex, &chipMax, &chip, &m_atkUpCnt);
+	m_pUIManager->AddPlayerStatusChip("Gear18AtkUp", m_gearIconTex, &chipMax, &chip, &m_atkUpCnt);
 	C_GearBase::WhilePassiveGear();
 }
 

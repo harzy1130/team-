@@ -39,7 +39,7 @@ void C_Gear21::WhileActiveGear()
 {
 	if (m_bWhileActive)
 	{
-		m_pUIManager->AddPlayerStatusChip("AtkUp", &m_gearIconTex, &m_activeTimerMax, &m_activeTimer);
+		m_pUIManager->AddPlayerStatusChip("AtkUp", m_gearIconTex, &m_activeTimerMax, &m_activeTimer);
 	}
 	C_GearBase::WhileActiveGear();
 }

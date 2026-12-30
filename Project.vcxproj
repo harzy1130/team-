@@ -186,6 +186,7 @@
     <ClInclude Include="Src\Map\BackgroundManager.h" />
     <ClInclude Include="Src\Particle\EarthEdgeParticle.h" />
     <ClInclude Include="Src\Particle\ParticleManager.h" />
+    <ClInclude Include="Src\Particle\RayParticle.h" />
     <ClInclude Include="Src\Player\Gear\Armory.h" />
     <ClInclude Include="Src\Player\Gear\Gear0.h" />
     <ClInclude Include="Src\Player\Gear\Gear1.h" />
@@ -203,6 +204,7 @@
     <ClInclude Include="Src\Player\Gear\Gear20.h" />
     <ClInclude Include="Src\Player\Gear\Gear21.h" />
     <ClInclude Include="Src\Player\Gear\Gear22.h" />
+    <ClInclude Include="Src\Player\Gear\Gear24.h" />
     <ClInclude Include="Src\Player\Gear\Gear25.h" />
     <ClInclude Include="Src\Player\Gear\Gear26.h" />
     <ClInclude Include="Src\Player\Gear\Gear29.h" />
@@ -294,6 +296,7 @@
     <ClCompile Include="Src\Map\BackgroundManager.cpp" />
     <ClCompile Include="Src\Particle\EarthEdgeParticle.cpp" />
     <ClCompile Include="Src\Particle\ParticleManager.cpp" />
+    <ClCompile Include="Src\Particle\RayParticle.cpp" />
     <ClCompile Include="Src\Player\Gear\Armory.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear0.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear1.cpp" />
@@ -311,6 +314,7 @@
     <ClCompile Include="Src\Player\Gear\Gear20.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear21.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear22.cpp" />
+    <ClCompile Include="Src\Player\Gear\Gear24.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear25.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear26.cpp" />
     <ClCompile Include="Src\Player\Gear\Gear29.cpp" />
