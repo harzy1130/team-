@@ -9,6 +9,7 @@
 #include"Gear5.h"
 #include"Gear6.h"
 #include"Gear7.h"
+#include"Gear8.h"
 #include"Gear10.h"
 #include"Gear11.h"
 #include"Gear12.h"
@@ -218,6 +219,7 @@ private:
 		{ 0.876, 1, 1, 1 },//msUP
 		{ 0.925,0.368,0.792, 1 }//dopRateBoostP
 	};
+	Math::Color m_minusColor = { 1, 0, 0, 1 };
 
 	//ステータス説明UI
 	KdTexture m_StatusExplanationTex[m_GearStatusNum];

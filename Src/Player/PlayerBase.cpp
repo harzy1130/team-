@@ -223,7 +223,14 @@ void C_PlayerBase::HPRegeneCalc()
 
 Math::Vector2 C_PlayerBase::MoveSpeedCalc(Math::Vector2 a_move)
 {
-	return {a_move.x * (1+m_totalStatus.msUP / 100.0f), a_move.y};
+	if (m_totalStatus.msUP >= 0) 
+	{
+		return { a_move.x * (1 + m_totalStatus.msUP / 100.0f), a_move.y };
+	}
+	else if(m_totalStatus.msUP < 0)
+	{
+		return { a_move.x * (1 - fabs(m_totalStatus.msUP) / 100.0f), a_move.y };
+	}
 }
 
 //クリティカルかどうか判定
@@ -292,7 +299,13 @@ void C_PlayerBase::SetPlayerGear(int a_index, std::unique_ptr<C_GearBase> a_pGea
 //攻撃速度計算
 float C_PlayerBase::AtkSpeedCalc()
 {
-	return 60/(m_atkSpeed + m_atkSpeed * m_totalStatus.increasedASP/100);
+	if(m_totalStatus.increasedASP>=0){
+		return 60/(m_atkSpeed + m_atkSpeed * m_totalStatus.increasedASP/100);
+	}
+	else if(m_totalStatus.increasedASP<0){
+		return 60 / (m_atkSpeed * fabs( m_totalStatus.increasedASP)/100);
+	}
+		
 }
 
 void C_PlayerBase::Bind(const HitBase* owner)
@@ -520,7 +533,7 @@ void C_PlayerBase::UpdateDef()
 		m_ParryTime = 0;
 		
 	}
-	if (GetAsyncKeyState(VK_RBUTTON) & 0x8000) {
+	if (KEY.GetKeyPress(VK_RBUTTON)) {
 		m_bDef = true;
 		if (m_moveAnimCount >= 3.0)m_moveAnimCount = 3;
 	}
@@ -560,7 +573,33 @@ void C_PlayerBase::StatusUpdate()
 	m_playerStatus.atk = m_baseAtk + (m_Level - 1) * m_LevelUpAtk;
 	m_playerStatus.def = m_baseDef + (m_Level - 1) * m_LevelUpDef;
 	m_baseStatus = m_playerStatus + m_gearStatus;
+	//ステータス制限
+	m_baseStatus.maxHp = Clamp(m_baseStatus.maxHp, 999, 1);
+	m_baseStatus.maxHp = Clamp(m_baseStatus.maxHp, 999, 1);
+	m_baseStatus.lifStl = Clamp(m_baseStatus.lifStl, 100, 0);
+	m_baseStatus.atk = Clamp(m_baseStatus.atk, 999, 1);
+	m_baseStatus.def = Clamp(m_baseStatus.def, 999, 0);
+	m_baseStatus.skillHaste = Clamp(m_baseStatus.skillHaste, 999, -999);
+	m_baseStatus.increasedASP = Clamp(m_baseStatus.increasedASP, 999, -50);
+	m_baseStatus.crtRate = Clamp(m_baseStatus.crtRate, 100, 0);
+	m_baseStatus.lifStl = Clamp(m_baseStatus.lifStl, 999, 0);
+	m_baseStatus.msUP = Clamp(m_baseStatus.msUP, 999, -50);
+	m_baseStatus.skillDamageIncreaseP = Clamp(m_baseStatus.skillDamageIncreaseP, 999, -999);
+
+	//装備のステータスを加算
 	m_totalStatus = m_baseStatus + m_gearBonusStatus;
+	//ステータス制限
+	m_totalStatus.maxHp = Clamp(m_totalStatus.maxHp, 999, 1);
+	m_totalStatus.lifStl = Clamp(m_totalStatus.lifStl, 100, 0);
+	m_totalStatus.atk = Clamp(m_totalStatus.atk, 999, 1);
+	m_totalStatus.def = Clamp(m_totalStatus.def, 999, 0);
+	m_totalStatus.skillHaste = Clamp(m_totalStatus.skillHaste, 999, -999);
+	m_totalStatus.increasedASP = Clamp(m_totalStatus.increasedASP, 999, -50);
+	m_totalStatus.crtRate = Clamp(m_totalStatus.crtRate, 100, 0);
+	m_totalStatus.lifStl = Clamp(m_totalStatus.lifStl, 999, 0);
+	m_totalStatus.msUP = Clamp(m_totalStatus.msUP, 999, -50);
+	m_totalStatus.skillDamageIncreaseP = Clamp(m_totalStatus.skillDamageIncreaseP, 999, -999);
+	
 	//HPリジェネ
 	HPRegeneCalc();
 

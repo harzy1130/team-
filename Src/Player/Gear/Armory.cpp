@@ -425,6 +425,9 @@ void C_Armory::ReflectGear()
 		case C_Gear7::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear7>());
 			break;
+		case C_Gear8::Number:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear8>());
+			break;
 		case C_Gear9::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear9>());
 			break;
@@ -663,7 +666,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 			if (m_bMouseLongPressGear[i])
 			{
 				for (int j = 0; j < PLAYER_GEAR_NUM; j++) {
-					if (ButtonCheck(m_playerGear[j].pos, { 64*m_playerGear[j].size.x, 64*m_playerGear[j].size.y }))
+					if (ButtonCheck(m_playerGear[j].pos, { 64*m_playerGear[j].size.x, 64*m_playerGear[j].size.y })&&m_pPlayer->GetPlayerGearOpen(j))
 					{
 						for (int t = 0; t < PLAYER_GEAR_NUM; t++)
 						{
@@ -705,7 +708,7 @@ void C_Armory::MouseLongPressCheckUpdate()
 				{
 					for(int j = 0; j < PLAYER_GEAR_NUM; j++)
 					{
-						if (ButtonCheck(m_playerGear[j].pos, { 64*m_playerGear[j].size.x, 64*m_playerGear[j].size.y })) {
+						if (ButtonCheck(m_playerGear[j].pos, { 64*m_playerGear[j].size.x, 64*m_playerGear[j].size.y })&&m_pPlayer->GetPlayerGearOpen(j)) {
 							//プレイヤーが装備しているギア同士の入れ替え
 							std::swap(m_playerGear[i].index, m_playerGear[j].index);
 							m_bMouseLongPressPlayerGear[i] = false;
@@ -848,6 +851,7 @@ void C_Armory::CreateGearStatusUI()
 	m_pUIManager->GetNumberUIMap("skillHaste")->Draw();
 	//Increased ASP
 	m_pUIManager->CreateGearStatusUI("increasedASP",m_gearStatusSum.increasedASP, m_gearStatusPos[5], size, m_statusColor[E_StatusUI::increasedASP], {0, 0, 0, 1}	, 2.0f, false, true);
+	//m_pUIManager->CreateGearStatusUI("increasedASP",-100, m_gearStatusPos[5], size, m_statusColor[E_StatusUI::increasedASP], {0, 0, 0, 1}	, 2.0f, false, true);
 	m_pUIManager->GetNumberUIMap("increasedASP")->Draw();
 	//Critical Rate
 	m_pUIManager->CreateGearStatusUI("crtRate",m_gearStatusSum.crtRate, m_gearStatusPos[6], size, m_statusColor[E_StatusUI::crtRate], {0, 0, 0, 1}	, 2.0f, false, true);
@@ -899,6 +903,9 @@ void C_Armory::CreateGearExplanationUI()
 		break;
 	case C_Gear7::Number:
 		m_pGearExplanationIcon = std::make_unique<C_Gear7>();
+		break;
+	case C_Gear8::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear8>();
 		break;
 	case C_Gear9::Number:
 		m_pGearExplanationIcon = std::make_unique<C_Gear9>();
@@ -992,9 +999,24 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->GetNumberUIMap(str + "maxHp")->Draw();
 		stc++;
 	}
+	else if(gearStatus.maxHp < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "maxHp", gearStatus.maxHp, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::maxHp] = true;
+		m_pUIManager->GetNumberUIMap(str + "maxHp")->Draw();
+		stc++;
+	}
 	//HPRegene
 	if (gearStatus.hpRegene > 0) {
 		m_pUIManager->CreateGearStatusUI(str+"hpRegene",gearStatus.hpRegene, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::hpRegene], { 0, 0, 0, 1 }, 2.0f, true, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::hpRegene] = true;
+		m_pUIManager->GetNumberUIMap(str + "hpRegene")->Draw();
+		stc++;
+	}else if(gearStatus.hpRegene < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "hpRegene", gearStatus.hpRegene, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, true, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::hpRegene] = true;
 		m_pUIManager->GetNumberUIMap(str + "hpRegene")->Draw();
@@ -1007,10 +1029,24 @@ void C_Armory::CreateGearExplanationUI()
 		m_gearStatusIconDrowFlg[E_StatusUI::atk] = true;
 		m_pUIManager->GetNumberUIMap(str + "atk")->Draw();
 		stc++;
+	}else if(gearStatus.atk < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "atk", gearStatus.atk, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::atk] = true;
+		m_pUIManager->GetNumberUIMap(str + "atk")->Draw();
+		stc++;
 	}
 	//Def
 	if (gearStatus.def > 0) {
 		m_pUIManager->CreateGearStatusUI(str+"def",gearStatus.def, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::def], { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::def] = true;
+		m_pUIManager->GetNumberUIMap(str + "def")->Draw();
+		stc++;
+	}else if(gearStatus.def < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "def", gearStatus.def, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::def] = true;
 		m_pUIManager->GetNumberUIMap(str + "def")->Draw();
@@ -1023,10 +1059,24 @@ void C_Armory::CreateGearExplanationUI()
 		m_gearStatusIconDrowFlg[E_StatusUI::sukillHaste] = true;
 		m_pUIManager->GetNumberUIMap(str + "skillHaste")->Draw();
 		stc++;
-	}
+	}else if(gearStatus.skillHaste < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "skillHaste", gearStatus.skillHaste, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::sukillHaste] = true;
+		m_pUIManager->GetNumberUIMap(str + "skillHaste")->Draw();
+		stc++;
+	}	
 	//Increased ASP
 	if (gearStatus.increasedASP > 0) {
 		m_pUIManager->CreateGearStatusUI(str+"increasedASP",gearStatus.increasedASP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::increasedASP], { 0, 0, 0, 1 }, 2.0f, false, true);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::increasedASP] = true;
+		m_pUIManager->GetNumberUIMap(str + "increasedASP")->Draw();
+		stc++;
+	}else if(gearStatus.increasedASP < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "increasedASP", gearStatus.increasedASP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::increasedASP] = true;
 		m_pUIManager->GetNumberUIMap(str + "increasedASP")->Draw();
@@ -1039,10 +1089,24 @@ void C_Armory::CreateGearExplanationUI()
 		m_gearStatusIconDrowFlg[E_StatusUI::crtRate] = true;
 		m_pUIManager->GetNumberUIMap(str + "crtRate")->Draw();
 		stc++;
+	}else if(gearStatus.crtRate < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "crtRate", gearStatus.crtRate, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::crtRate] = true;
+		m_pUIManager->GetNumberUIMap(str + "crtRate")->Draw();
+		stc++;
 	}
 	//Life Steal
 	if (gearStatus.lifStl > 0) {
 		m_pUIManager->CreateGearStatusUI(str+"lifStl",gearStatus.lifStl, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::lifStl], { 0, 0, 0, 1 }, 2.0f, false, true);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::lifStl] = true;
+		m_pUIManager->GetNumberUIMap(str + "lifStl")->Draw();
+		stc++;
+	}else if(gearStatus.lifStl < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "lifStl", gearStatus.lifStl, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::lifStl] = true;
 		m_pUIManager->GetNumberUIMap(str + "lifStl")->Draw();
@@ -1056,9 +1120,24 @@ void C_Armory::CreateGearExplanationUI()
 		m_pUIManager->GetNumberUIMap(str + "msUP")->Draw();
 		stc++;
 	}
+	else if (gearStatus.msUP < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "msUP", gearStatus.msUP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::msUP] = true;
+		m_pUIManager->GetNumberUIMap(str + "msUP")->Draw();
+		stc++;
+	}
 	//スキルダメージ増加
 	if (gearStatus.skillDamageIncreaseP > 0) {
 		m_pUIManager->CreateGearStatusUI(str+"skillDamageIncreaseP",gearStatus.skillDamageIncreaseP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size, m_statusColor[E_StatusUI::skillDamageIncreaseP], { 0, 0, 0, 1 }, 2.0f, false, true);
+		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
+		m_gearStatusIconDrowFlg[E_StatusUI::skillDamageIncreaseP] = true;
+		m_pUIManager->GetNumberUIMap(str + "skillDamageIncreaseP")->Draw();
+		stc++;
+	}else if(gearStatus.skillDamageIncreaseP < 0)
+	{
+		m_pUIManager->CreateGearStatusUI(str + "skillDamageIncreaseP", gearStatus.skillDamageIncreaseP, m_gearExpIconStetusPos - Math::Vector2{ 0, stc * dif }, size,m_minusColor, { 0, 0, 0, 1 }, 2.0f, false, false);
 		m_gearStatusIconPos[stc] = m_gearExpIconStetusPos - Math::Vector2{ xdif, stc * dif };
 		m_gearStatusIconDrowFlg[E_StatusUI::skillDamageIncreaseP] = true;
 		m_pUIManager->GetNumberUIMap(str + "skillDamageIncreaseP")->Draw();
@@ -1084,7 +1163,7 @@ void C_Armory::ChangeGearExplanationBoxIndex()
 		}
 		for (int i = 1; i < m_GearNum; i++)
 		{
-			if (ButtonCheck(m_gearPos[i], { 64, 64 })) {
+			if (ButtonCheck(m_gearPos[i], { 64, 64 }) && m_mousePos.y <= m_scrollMaxTop + 32 && m_mousePos.y >= m_scrollMaxBottom - 32) {
 				m_gearExplanationBoxIndex = i;
 				return;
 			}
