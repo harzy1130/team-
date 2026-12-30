@@ -30,7 +30,7 @@ private:
 	const float BOTTLE_GRAVITY = 0.5;
 	const float BOTTLE_SPEED = 20.0f;
 
-	const float m_atkStatus = 20;
+	const float m_atkStatus = 11;
 	const float m_crtBonus = 100;
 	const float m_atkBonusP = 30;
 

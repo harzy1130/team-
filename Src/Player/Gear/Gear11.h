@@ -17,7 +17,7 @@ public:
 	int m_resetTimer;
 	int m_decreaseTimer;
 	const float m_maxGearCnt = 15;
-	const float m_atkStatus = 50;
+	const float m_atkStatus = 12;
 	static const int m_resetTimerMax = 60 * 3;
 	static const int m_decreaseTimerMax = 30;
 };

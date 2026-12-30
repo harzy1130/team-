@@ -23,7 +23,7 @@ public:
 	void RayUpdate();
 	void CauseRay(Math::Vector2 a_mousePos, float a_range, float a_thickness, float a_time, float a_speed);
 private:
-	const float m_bounusAtk = 20;
+	const float m_bounusAtk = 7;
 	const float m_bounusSkillDamageIncreaseP = 0;
 
 	std::vector<unique_ptr<C_Ray>>m_ray;
