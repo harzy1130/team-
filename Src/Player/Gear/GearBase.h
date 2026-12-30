@@ -1,6 +1,6 @@
 #pragma once
 #include"Constants/Constants.h"
-
+#include"Application/TextureLoader.h"
 
 class HitBase;
 class C_Sword;
@@ -14,16 +14,16 @@ public:
 	C_GearBase() {};
 	C_GearBase(std::string a_texturePath)
 	{
-		m_gearIconTex.Load(a_texturePath);
+		TEXTURE_LOADER.LoadTexture(m_gearIconTex, "", a_texturePath);
 	};
 	virtual ~C_GearBase() 
 	{
-		m_gearIconTex.Release();
 	};
 
 	virtual void Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager);
 	virtual void ResetStage() {};
 	virtual void DrawBackLayer() {};
+	virtual void DrawBackPlayer() {};
 	virtual void Draw() {};
 
 	virtual void OpeningActiveGear();
@@ -82,7 +82,7 @@ public:
 	virtual bool GetUseGearCnt()final { return m_bUseGearCnt; }
 	//呼び出し側での書き換えを防ぐため、constにキャストする必要がある
 	//const関数で返すと、呼び出し元でconstを付ける必要があるため、constを外して返す
-	virtual KdTexture* GetGearIconTex() const final { return const_cast<KdTexture*>(&m_gearIconTex); }
+	virtual KdTexture* GetGearIconTex() const final { return const_cast<KdTexture*>(m_gearIconTex); }
 protected:
 	// 位置を持つスキルは CastFrom、所有者だけの効果は OnceActiveGear を実装する。
 	virtual void CastFrom(const HitBase&, const Math::Vector2&) {}
@@ -115,7 +115,7 @@ protected:
 	bool m_bPassiveOnly = false;			//装備効果がパッシブのみの場合にTrueにして、アクティブのクールダウンを無効化する
 											
 	//装備アイコン
-	KdTexture m_gearIconTex;
+	KdTexture* m_gearIconTex;
 	//プレイヤーを参照するためのポインタ
 	C_PlayerBase* m_pPlayer = nullptr;
 	//UIマネージャを参照するためのポインタ

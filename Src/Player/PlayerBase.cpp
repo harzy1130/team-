@@ -67,6 +67,10 @@ void C_PlayerBase::Draw()
 {
 	if (!m_bAlive)return;
 	if (!m_bDrawFlg) goto DrawEnd;
+	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
+	{
+		if (m_pGear[i]) m_pGear[i]->DrawBackPlayer();
+	}
 	//if (m_damageInvincibleFrames > 0 && (m_damageInvincibleFrames / 4) % 2 == 0) return;
 	//ƒJƒƒ‰À•WC³
 	SHADER.m_spriteShader.SetMatrix(m_mat);
@@ -86,7 +90,7 @@ void C_PlayerBase::Draw()
 	}
 DrawEnd:;
 	//DrawAtk();
-	DrawHitBox();
+	//DrawHitBox();
 	//m_sword.Draw(m_pAtkTex);
 
 	//ƒMƒA‚Ì•`‰æ

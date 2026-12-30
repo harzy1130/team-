@@ -401,7 +401,7 @@ void C_Effect::EffectTest()
 void C_Effect::SetPoison(float a_time)
 {
 	m_bPoison = true; m_poisonTime = a_time; m_poisonMaxTime = a_time;
-	if(m_pUIManager == nullptr)return;
+	if(m_pUIManager == nullptr || m_pPlayer == nullptr)return;
 	m_pUIManager->AddPlayerStatusChip("Poison", m_poisonIconTex, &m_poisonMaxTime, &m_poisonTime);
 }
 

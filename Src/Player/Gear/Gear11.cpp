@@ -37,7 +37,7 @@ void C_Gear11::WhilePassiveGear()
 	float percent = m_gearCnt >= m_maxGearCnt ? 0.02 : 0.01;
 	float conqueror = playerBaseStatus.atk * percent;
 	m_bounusStatus.atk = conqueror * m_gearCnt;
-	if (m_gearCnt >= m_maxGearCnt)m_bounusStatus.lifStl = 5.0f;
+	if (m_gearCnt >= m_maxGearCnt)m_bounusStatus.lifStl = 10.0f;
 	else m_bounusStatus.lifStl = 0.0f;
 	return;
 }
@@ -47,7 +47,7 @@ float C_Gear11::OnBossHitGear(C_BossBase* a_pBoss)
 	if (m_passiveCD > 0)return 0.0f;
 	m_gearCnt++;
 	m_gearCnt = std::min((float)m_gearCnt, m_maxGearCnt);
-	m_passiveCD = m_passiveCDMax;
+	m_passiveCD = m_pPlayer->CalcSkillHaste(m_passiveCDMax);
 	m_resetTimer = m_resetTimerMax;
 	m_passiveTimerMax = m_resetTimerMax;
 	m_passiveTimer = m_passiveTimerMax;
@@ -60,7 +60,7 @@ float C_Gear11::OnEnemyHitGear(EnemyBase* a_pEnemy)
 	if (m_passiveCD > 0)return 0.0f;
 	m_gearCnt++;
 	m_gearCnt = std::min((float)m_gearCnt, m_maxGearCnt);
-	m_passiveCD = m_passiveCDMax;
+	m_passiveCD = m_pPlayer->CalcSkillHaste(m_passiveCDMax);
 	m_resetTimer = m_resetTimerMax;
 	m_passiveTimerMax = m_resetTimerMax;
 	m_passiveTimer = m_passiveTimerMax;

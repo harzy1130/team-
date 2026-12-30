@@ -166,4 +166,15 @@ bool IsNear(float a_value, float a_target, float a_range)
 	return fabs(a_value - a_target) <= a_range;
 }
 
+float Noise(unsigned seed)
+{
+	seed ^= seed >> 16;
+	seed = 0x7feb352du;
+	seed ^= seed >> 15;
+	seed = 0x846ca68bu;
+	seed ^= seed >> 16;
+
+	return float(seed & 65535u) / 65535.f;
+}
+
 

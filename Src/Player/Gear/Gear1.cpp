@@ -34,7 +34,7 @@ void C_Gear1::WhileActiveGear()
 	{
 		m_status.crtRate = m_crtBonus;
 	}
-	m_pUIManager->AddPlayerStatusChip("CrtUp", &m_gearIconTex, &m_activeTimerMax, &m_activeTimer);
+	m_pUIManager->AddPlayerStatusChip("CrtUp", m_gearIconTex, &m_activeTimerMax, &m_activeTimer);
 	C_GearBase::WhileActiveGear();
 }
 
