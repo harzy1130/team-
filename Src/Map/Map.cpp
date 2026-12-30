@@ -1,11 +1,20 @@
 #include"Map.h"
 #include"StringUtility.h"
 #include"IntParseResult.h"
+#include"Application/TextureLoader.h"
 
 void C_Map::Init(C_Camera* a_pCamera)
 {
 	m_pCamera = a_pCamera;
 	m_stageNum = StageNum::stageSelect;
+
+
+	std::string texPath = "Texture/grass.png";
+
+	if (!TEXTURE_LOADER.LoadTexture(m_pDecoTex, "", texPath))
+	{
+		assert(false && "Grass Texture load failed");
+	}
 	Load();
 	Create();
 }
@@ -51,10 +60,28 @@ void C_Map::Update()
 				);
 		}
 	}
+
+	// デコレーションの描画位置と行列を更新する。
+	for (auto& deco : m_decorations)
+	{
+		Math::Vector2 centerPos;
+		const float flipX = deco.flip ? -1.0f : 1.0f;
+		centerPos = { deco.pos.x, deco.pos.y - DECO_INFO[deco.type].sink + DECO_INFO[deco.type].rect.height * deco.scale / 2.0f };
+		deco.draw = (centerPos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
+
+		deco.mat = Math::Matrix::CreateScale((deco.scale * flipX) * m_pCamera->GetZoomSize(), deco.scale * m_pCamera->GetZoomSize(), 1.0f) *
+			Math::Matrix::CreateTranslation(deco.draw.x, deco.draw.y, 0.0f);
+	}
 }
 
 void C_Map::Draw()
 {
+	for (const auto& deco : m_decorations)
+	{
+		SHADER.m_spriteShader.SetMatrix(deco.mat);
+		SHADER.m_spriteShader.DrawTex(m_pDecoTex, DECO_INFO[deco.type].rect, 1.0f);
+	}
+
 	for (int h = 0; h < GetHeight(); h++)
 	{
 		for (int w = 0; w < GetWidth(); w++)
@@ -186,7 +213,7 @@ void C_Map::Load()
 			bool tempCollFlg;
 			if (tempData != MapChip::none &&
 				tempData != MapChip::topRightCorner &&
-				tempData != MapChip::topRightCorner &&
+				tempData != MapChip::topLeftCorner &&
 				tempData != MapChip::bottomLeftCorner &&
 				tempData != MapChip::bottomRightCorner &&
 				tempData != MapChip::gate1 &&
@@ -255,8 +282,16 @@ void C_Map::Create()
 	m_posList.clear();
 	m_matList.clear();
 	m_drawList.clear();
+	m_decorations.clear();
 	triggerPoint.clear();
 	spawnPoint.clear();
+
+	// デコレーションの生成に必要な総ウェイトを計算する。
+	int totalWeight = 0;
+	for (size_t i = 0;i < std::size(DECO_INFO);i++)
+	{
+		totalWeight += DECO_INFO[i].weight;
+	}
 
 	for (int h = 0; h < GetHeight(); h++)
 	{
@@ -283,6 +318,30 @@ void C_Map::Create()
 				spawnPoint.push_back(tempPos);
 			}
 
+			// デコレーションの生成
+			const bool inRange = (h - 2 >= 0 && w > 0 && w + 1 < GetWidth());
+			const int chip = GetData(h, w);
+			const bool isGround = chip == MapChip::topWall
+				|| chip == MapChip::topLeft
+				|| chip == MapChip::topRight;
+			if (inRange && !GetCollisionFlg(h - 1, w) && !GetCollisionFlg(h - 2, w) && isGround && GetData(h - 1, w) == (static_cast<int>(MapChip::none)))
+			{
+				if (rand() % 100 < DECO_SPAWN_RATE)
+				{
+					int type = SelectDecoType(totalWeight);
+					S_Decoration tempDeco;
+					tempDeco.type = type;
+					tempDeco.pos = { tempPos.x,tempPos.y + CHIP_RADIUS };
+					tempDeco.draw = tempDeco.pos;
+					tempDeco.scale = 0.8f + static_cast<float>(rand() % 40) / 100.0f;
+					const float Overhang = DECO_INFO[tempDeco.type].rect.width * tempDeco.scale / 2.0f - CHIP_RADIUS;
+					if (!GetCollisionFlg(h, w - 1))tempDeco.pos.x += Overhang;
+					if (!GetCollisionFlg(h, w + 1))tempDeco.pos.x -= Overhang;
+					tempDeco.flip = rand() % 2 == 0;
+					tempDeco.mat = Math::Matrix::Identity;
+					m_decorations.push_back(tempDeco);
+				}
+			}
 		}
 		m_posList.push_back(tempPosList);
 		m_drawList.push_back(tempPosList);
@@ -318,4 +377,19 @@ std::pair<int, int> C_Map::GetIndex(float x, float y)
 	index.second = std::floor((TOP_EDGE - y + CHIP_RADIUS) / CHIP_SIZE);
 
 	return index;
+}
+
+int C_Map::SelectDecoType(int a_totalWeight)
+{
+	// デコレーションの種類をランダムに選ぶ。
+	int r = rand() % a_totalWeight;
+
+	for (size_t i = 0;i < std::size(DECO_INFO);i++)
+	{
+		if (r < DECO_INFO[i].weight)
+		{
+			return i;
+		}
+		else r -= DECO_INFO[i].weight;
+	}
 }

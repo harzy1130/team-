@@ -80,6 +80,7 @@ struct S_RenderTarget
 //マップ定数====================================
 const int		  CHIP_SIZE = 64;
 const int		  CHIP_RADIUS = CHIP_SIZE / 2;
+const int		  DECO_SPAWN_RATE = 70;
 const std::string NEXT_ROW = "NEXT_ROW";
 
 struct S_ChipData
@@ -91,6 +92,28 @@ struct S_ChipData
 	bool collisionFlg;
 };
 
+struct S_Decoration
+{
+	int type;            // 草(低)、草(高)、木など
+	Math::Vector2 pos;   // 根元のワールド座標
+	Math::Vector2 draw;
+	Math::Matrix mat;   // 描画用行列
+	float scale;         // 大きさのばらつき
+	bool flip;           // 左右反転
+};
+
+struct S_DecorationInfo
+{
+	Math::Rectangle rect;
+	float sink; // 地面に沈む量
+	int weight; // 出やすさ
+};
+
+const S_DecorationInfo DECO_INFO[] =
+{
+	{ { 0, 0, 80,  64 }, 0.0f, 70 }, // 低い草
+	{ { 80, 0, 80, 64 }, 0.0f, 30 }, // 高い草
+};
 
 const enum MapChip
 {
