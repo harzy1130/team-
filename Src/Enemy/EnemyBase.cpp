@@ -153,6 +153,7 @@ float EnemyBase::TakeDamage( int damage, float attackFromX, bool m_bIsCritical, 
     if (m_bIsGearDamage) {
         dmg = m_pPlayer->SkillDmageCalc(damage);
     }
+	m_pPlayer->AddDealtDamage(dmg);
     SetHp(m_hp - std::min(dmg, m_hp));
     if (m_pUIManager != nullptr)
     {

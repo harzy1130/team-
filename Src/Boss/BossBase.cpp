@@ -193,11 +193,12 @@ void C_BossBase::Animation(float a_speed, bool a_loop)
 
 float C_BossBase::TakeDamage(int a_damage, bool a_bIsCritical, bool a_bIsGearDamage)
 {
-	if (!m_bAlive || a_damage <= 0)return 0;
+	if (!m_bAlive || a_damage <= 0|| m_pPlayer == nullptr)return 0;
 	float damage =a_damage;
 	if (a_bIsGearDamage) {
 		damage = m_pPlayer->SkillDmageCalc(a_damage);
 	}
+	m_pPlayer->AddDealtDamage(damage);
 	if (TryBlockIncomingHit())damage = 0;
 	SetHp(m_hp - std::min((int)damage, m_hp));
 	Math::Vector2 randomOffset = { static_cast<float>(rand() % 100 - 50), 0 };

@@ -175,6 +175,8 @@ bool C_PlayerBase::TryBlockHitWithGear()
 void C_PlayerBase::ResetGearStage()
 {
 	ReleaseBind();
+	ResetDealtDamage();
+	ResetHurtDamage();
 	for (int i = 0; i < PLAYER_GEAR_NUM; i++)
 	{
 		{
@@ -649,7 +651,7 @@ void C_PlayerBase::MoveUpdate()
 
 float C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibleTime, Math::Vector2 a_knockBackVec, float a_knockBackPower, bool a_trueDmg)
 {
-	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage > 0) || !std::isfinite(m_totalStatus.def) || m_bInvincible) return false;
+	if (!m_bAlive || m_Hp <= 0 || !std::isfinite(rawDamage) || !(rawDamage >= 0) || !std::isfinite(m_totalStatus.def) || m_bInvincible) return false;
     if (IsDashing())
     {
         // 既存の無敵やパリィを除き、1回の Dash につき一度だけ直接開始する。
@@ -685,24 +687,13 @@ float C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibl
 	{
 		damage = a_trueDmg ? rawDamage : DefCalc(rawDamage, std::max(0.0f, m_totalStatus.def), 0.0f);
 	}
-	m_Hp = std::max(0, m_Hp - (int)damage);
-	const int actualDamage = oldHp - m_Hp;
-	if (actualDamage > 0 && m_pUIManager != nullptr)
-	{
-		m_pUIManager->CreateEnemyDamageUI(
-			actualDamage,
-			m_pos + Math::Vector2(0.0f, 60.0f),
-			true,
-			false);
-	}
-	
 	if (EnemyBase* pEnemy = dynamic_cast<EnemyBase*>(a_pHit))
 	{
 		for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
 		{
 			if (m_pGear[i] != nullptr)
 			{
-				m_pGear[i]->OnHurtEnemyGear(pEnemy);
+				damage = m_pGear[i]->OnHurtEnemyGear(pEnemy, damage);
 			}
 		}
 	}
@@ -712,10 +703,22 @@ float C_PlayerBase::TakeDamage(float rawDamage, HitBase* a_pHit, int a_invincibl
 		{
 			if (m_pGear[i] != nullptr)
 			{
-				m_pGear[i]->OnHurtBossGear(pBoss);
+				damage = m_pGear[i]->OnHurtBossGear(pBoss, damage);
 			}
 		}
 	}
+	damage = std::max(0.0f, damage);
+	m_Hp = std::max(0, m_Hp - (int)damage);
+	const int actualDamage = oldHp - m_Hp;
+	if (actualDamage >= 0 && m_pUIManager != nullptr)
+	{
+		m_pUIManager->CreateEnemyDamageUI(
+			actualDamage,
+			m_pos + Math::Vector2(0.0f, 60.0f),
+			true,
+			false);
+	}
+	
 	if (m_Hp == 0)
 	{
 		ReleaseBind();

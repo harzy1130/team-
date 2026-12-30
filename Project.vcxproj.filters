@@ -447,6 +447,15 @@
     <ClInclude Include="Src\Player\Gear\Gear30.h">
       <Filter>Src\Player\Gear</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Player\Gear\Gear23.h">
+      <Filter>Src\Player\Gear</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\projectile\Fly.h">
+      <Filter>Src\projectile</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Player\Gear\Gear27.h">
+      <Filter>Src\Player\Gear</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Player\Gear\Gear8.h">
       <Filter>Src\Player\Gear</Filter>
     </ClInclude>
@@ -762,6 +771,15 @@
       <Filter>Src\Particle</Filter>
     </ClCompile>
     <ClCompile Include="Src\Player\Gear\Gear30.cpp">
+      <Filter>Src\Player\Gear</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Player\Gear\Gear23.cpp">
+      <Filter>Src\Player\Gear</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\projectile\Fly.cpp">
+      <Filter>Src\projectile</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Player\Gear\Gear27.cpp">
       <Filter>Src\Player\Gear</Filter>
     </ClCompile>
     <ClCompile Include="Src\Player\Gear\Gear8.cpp">

@@ -87,14 +87,14 @@ void C_GearBase::EndActiveGear()
 	}
 }
 
-float C_GearBase::OnHurtEnemyGear(EnemyBase* a_pEnemy)
+float C_GearBase::OnHurtEnemyGear(EnemyBase* a_pEnemy,float a_damage)
 {
-	return 0.0f;
+	return a_damage;
 }
 
-float C_GearBase::OnHurtBossGear(C_BossBase* a_pBoss)
+float C_GearBase::OnHurtBossGear(C_BossBase* a_pBoss,float a_damage)
 {
-	return 0.0f;
+	return a_damage;
 }
 
 bool C_GearBase::PassiveTiming()

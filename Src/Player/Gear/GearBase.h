@@ -41,8 +41,8 @@ public:
 	virtual void OnAttackGear(C_PlayerBase* a_pPlayer, C_Sword& sword) {};
 
 	//UŒ‚‚³‚ê‚½i–hŒäj
-	virtual float OnHurtEnemyGear(EnemyBase* a_pEnemy);
-	virtual float OnHurtBossGear(C_BossBase* a_pBoss);
+	virtual float OnHurtEnemyGear(EnemyBase* a_pEnemy, float a_damage);
+	virtual float OnHurtBossGear(C_BossBase* a_pBoss, float a_damage);
 
 
 	virtual bool PassiveTiming();

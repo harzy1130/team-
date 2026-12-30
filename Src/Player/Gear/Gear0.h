@@ -17,8 +17,8 @@ public:
 	float OnBossHitGear(C_BossBase* a_pBoss)override { return 0.0f; };
 	float OnEnemyHitGear(EnemyBase* a_pEnemy)override { return 0.0f; };
 
-	float OnHurtEnemyGear(EnemyBase* a_pEnemy)override { return 0.0f; };
-	float OnHurtBossGear(C_BossBase* a_pBoss)override { return 0.0f; };
+	float OnHurtEnemyGear(EnemyBase* a_pEnemy, float a_damage)override { return a_damage; };
+	float OnHurtBossGear(C_BossBase* a_pBoss, float a_damage)override { return a_damage; };
 
 private:
 

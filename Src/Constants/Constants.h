@@ -553,6 +553,7 @@ struct S_Portal
 	bool isActive;
 };
 
+//AoE’è”========================================
 enum AoEType
 {
 	Circle,
@@ -566,4 +567,13 @@ struct S_AoEData
 	AoEType type;
 	Math::Vector2 size;
 	float timer;
+};
+
+//Projectile’è”=================================
+
+const enum FlyResult
+{
+	End,
+	Hit,
+	None,
 };

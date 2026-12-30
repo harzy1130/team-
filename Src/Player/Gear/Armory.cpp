@@ -470,6 +470,9 @@ void C_Armory::ReflectGear()
 		case C_Gear22::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear22>());
 			break;
+		case C_Gear23::Number:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear23>());
+			break;
 		case C_Gear24::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear24>());
 			break;
@@ -478,6 +481,9 @@ void C_Armory::ReflectGear()
 			break;
 		case C_Gear26::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear26>());
+			break;
+		case C_Gear27::Number:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear27>());
 			break;
 		case C_Gear29::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear29>());
@@ -949,6 +955,9 @@ void C_Armory::CreateGearExplanationUI()
 	case C_Gear22::Number:
 		m_pGearExplanationIcon = std::make_unique<C_Gear22>();
 		break;
+	case C_Gear23::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear23>();
+		break;
 	case  C_Gear24::Number:
 		m_pGearExplanationIcon = std::make_unique<C_Gear24>();
 		break;
@@ -957,6 +966,9 @@ void C_Armory::CreateGearExplanationUI()
 		break;
 	case C_Gear26::Number:
 		m_pGearExplanationIcon = std::make_unique<C_Gear26>();
+		break;
+	case C_Gear27::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear27>();
 		break;
 	case C_Gear29::Number:
 		m_pGearExplanationIcon = std::make_unique<C_Gear29>();

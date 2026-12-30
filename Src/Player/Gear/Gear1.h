@@ -19,9 +19,6 @@ public:
 
 	float OnBossHitGear(C_BossBase* a_pBoss)override;
 	float OnEnemyHitGear(EnemyBase* a_pEnemy)override;
-	
-	float OnHurtEnemyGear(EnemyBase* a_pEnemy)override;
-	float OnHurtBossGear(C_BossBase* a_pBoss)override;
 
 private:
 	const float m_atkStatus = 15;

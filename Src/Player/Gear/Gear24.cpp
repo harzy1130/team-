@@ -80,7 +80,7 @@ void C_Gear24::OncePassiveGear()
 
 			C_Effect* effect = &pBoss->GetEffect();
 			if(m_bWhileActive)effect->SetPoison(5);
-			EmitRayParticle(m_needleHeadPos, pBoss->GetPos(), 60);
+			EmitRayParticle(m_needleHeadPos, pBoss->GetPos(), 30);
 			m_pUIManager->AddPlayerStatusChip("Gear24PassiveCD", m_gearIconTex, &m_calcPassiveCDMax, &m_passiveCD);
 		}
 		else if (EnemyBase* pEnemy = dynamic_cast<EnemyBase*>(m_pTarget))
@@ -89,7 +89,7 @@ void C_Gear24::OncePassiveGear()
 
 			C_Effect* effect = &pEnemy->GetEffect();
 			if(m_bWhileActive)effect->SetPoison(5);
-			EmitRayParticle(m_needleHeadPos, pEnemy->GetPos(), 60);
+			EmitRayParticle(m_needleHeadPos, pEnemy->GetPos(), 30);
 			m_pUIManager->AddPlayerStatusChip("Gear24PassiveCD", m_gearIconTex, &m_calcPassiveCDMax, &m_passiveCD);
 		}
 	}
