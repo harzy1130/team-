@@ -21,12 +21,12 @@ void C_Gear25::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	m_pEffect = a_pPlayer->GetEffect();
 
 	m_status.msUP = m_msBonus;
-	m_status.atk = 100;
+	m_status.atk = 15;
 }
 
 void C_Gear25::OnceActiveGear()
 {
-	m_pEffect->SetAtkUp(m_activeTimerMax / 60, 75);
+	m_pEffect->SetAtkUp(m_activeTimerMax / 60, 50);
 	m_pEffect->SetDefDown(m_activeTimerMax / 60, 100);
 }
 

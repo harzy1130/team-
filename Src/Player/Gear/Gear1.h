@@ -24,9 +24,9 @@ public:
 	float OnHurtBossGear(C_BossBase* a_pBoss)override;
 
 private:
-	const float m_atkStatus = 20;
-	const float m_crtBonus = 100;
-	const float m_atkBonusP = 30;
+	const float m_atkStatus = 15;
+	const float m_crtBonus = 70;
+	const float m_atkBonusP = 12;
 
 	const float m_onHitDmg = 10;
 

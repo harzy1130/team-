@@ -11,7 +11,7 @@ void C_Gear7::Init(C_PlayerBase* a_pPlayer, C_UIManager* a_pUIManager)
 	//装備のステータスを設定
 	m_status.lifStl = 30;
 	m_status.crtRate = 25;
-	m_status.atk = 30;
+	m_status.atk = 10;
 	m_status.msUP = 50;
 }
 

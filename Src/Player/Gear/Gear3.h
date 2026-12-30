@@ -24,9 +24,9 @@ public:
 
 private:
 	void CastFrom(const HitBase& caster, const Math::Vector2& target) override;
-	const float m_atkStatus = 20;
-	const float m_crtBonus = 100;
-	const float m_atkBonusP = 30;
+	const float m_atkStatus = 15;
+	const float m_crtBonus = 70;
+	const float m_atkBonusP = 12;
 
 	const float m_onHitDmg = 10;
 	const float m_onHurtDmg = 8;
