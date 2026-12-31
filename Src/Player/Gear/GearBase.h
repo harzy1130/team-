@@ -44,6 +44,9 @@ public:
 	virtual float OnHurtEnemyGear(EnemyBase* a_pEnemy, float a_damage);
 	virtual float OnHurtBossGear(C_BossBase* a_pBoss, float a_damage);
 
+	//スキルダメージを与えた時
+	virtual void OnSkillDamageGear(HitBase* hit, float a_damage) {};
+
 
 	virtual bool PassiveTiming();
 

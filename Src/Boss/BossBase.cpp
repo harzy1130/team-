@@ -197,6 +197,7 @@ float C_BossBase::TakeDamage(int a_damage, bool a_bIsCritical, bool a_bIsGearDam
 	float damage =a_damage;
 	if (a_bIsGearDamage) {
 		damage = m_pPlayer->SkillDmageCalc(a_damage);
+		m_pPlayer->OnSkillDamageGear(this, damage);
 	}
 	m_pPlayer->AddDealtDamage(damage);
 	if (TryBlockIncomingHit())damage = 0;
