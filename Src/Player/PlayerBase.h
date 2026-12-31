@@ -41,6 +41,7 @@ public:
 	virtual void GearUpdate();
 	virtual void GearOnHitBoss(C_BossBase* a_pBoss);
 	virtual void GearOnHitEnemy(EnemyBase* a_pEnemy);
+	virtual void OnSkillDamageGear(HitBase* hit, float a_damage);
 	//ギアによるヒットブロック
 	bool TryBlockHitWithGear();
 	void ResetGearStage();

@@ -163,6 +163,12 @@ float EnemyBase::TakeDamage( int damage, float attackFromX, bool m_bIsCritical, 
 
     if (!m_bAlive) return static_cast<float>(dmg);
 
+    //装備のスキルダメージを与えた時の処理
+    if (m_bIsGearDamage)
+    {
+        m_pPlayer->OnSkillDamageGear(this, static_cast<float>(dmg));
+    }
+
     // 現段階では連続してダメージを受けられるよう、無敵時間の付与だけを無効にする。
     // if (a_bInvincible) m_invincibleFrames = 30;
     (void)a_bInvincible;
