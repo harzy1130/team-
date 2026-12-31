@@ -73,7 +73,7 @@ void C_Gear24::OncePassiveGear()
 		Math::Vector2 diff = targetPos - needlePos;
 		float angle = ToDegrees(atan2f(diff.y, diff.x));
 		m_needleHeadPos = needlePos + Math::Vector2(cosf(ToRadians(angle)), sinf(ToRadians(angle))) * 15;
-		float dmg = m_rayDamage + m_pPlayer->GetTotalStatus().skillDamageIncreaseP * 0.1;
+		float dmg = m_rayDamage + m_pPlayer->GetTotalStatus().skillDamageIncreaseP * 0.1f;
 		if (C_BossBase* pBoss = dynamic_cast<C_BossBase*>(m_pTarget))
 		{
 			pBoss->TakeDamage(dmg, false, true);
