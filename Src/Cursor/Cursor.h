@@ -34,3 +34,4 @@ private:
 
 };
 
+#define CURSOR C_Cursor::GetInstance()

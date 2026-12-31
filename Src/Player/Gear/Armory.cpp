@@ -485,6 +485,9 @@ void C_Armory::ReflectGear()
 		case C_Gear27::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear27>());
 			break;
+		case C_Gear28::Number:
+			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear28>());
+			break;
 		case C_Gear29::Number:
 			m_pPlayer->SetPlayerGear(i, std::make_unique<C_Gear29>());
 			break;
@@ -986,6 +989,9 @@ void C_Armory::CreateGearExplanationUI()
 		break;
 	case C_Gear27::Number:
 		m_pGearExplanationIcon = std::make_unique<C_Gear27>();
+		break;
+	case C_Gear28::Number:
+		m_pGearExplanationIcon = std::make_unique<C_Gear28>();
 		break;
 	case C_Gear29::Number:
 		m_pGearExplanationIcon = std::make_unique<C_Gear29>();

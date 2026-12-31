@@ -577,3 +577,9 @@ const enum FlyResult
 	Hit,
 	None,
 };
+const enum FlyState
+{
+	Idle,
+	Attack,
+	Fly,
+};
