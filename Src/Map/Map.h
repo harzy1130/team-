@@ -16,7 +16,6 @@ public:
 	void Load();
 	void Create();
 
-	void SetTexture(KdTexture* a_pTex) { m_pTex = a_pTex; }
 	void SetStageNum(int a_stageNum) { m_stageNum = a_stageNum; }
 
 	Math::Vector2 GetPosition(int h, int w);
@@ -38,14 +37,14 @@ public:
 
 private:
 
-	KdTexture* m_pTex;
+	KdTexture* m_pTex = nullptr;
 	KdTexture* m_pDecoTex = nullptr;
 
 	std::vector<std::vector<Math::Vector2>> m_posList;
-	std::vector<std::vector<Math::Vector2>> m_drawList;
-	std::vector<std::vector<Math::Matrix>> m_matList;
 	std::vector<std::vector<bool>> m_collusionFlgList;
 	std::vector<std::vector<int>>  m_dataList;
+	// マップチップの情報を保持する配列
+	std::vector<S_ChipData> m_chipList;
 	// デコレーションの情報を保持する配列
 	std::vector<S_Decoration> m_decorations;
 

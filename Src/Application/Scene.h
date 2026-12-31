@@ -23,7 +23,6 @@ private:
 	KdTexture m_playerTex;
 	KdTexture m_player1Tex;
 	KdTexture m_playerAtkTex;
-	KdTexture m_chipTex;
 	KdTexture m_backTex;
 	KdTexture m_blackTex;
 	KdTexture m_skillIconTex;
