@@ -1,6 +1,7 @@
 #include "Pch.h"
 #include "HitBase.h"
 #include"hit.h"
+#include "Camera/CameraInfo.h"
 
 namespace
 {
@@ -29,7 +30,7 @@ namespace
 void HitBase::DrawHitBox()
 {
 	float zoom = 1.0f;
-	if (m_pCamera)zoom = m_pCamera->GetZoomSize();
+	zoom = CAMERA_INFO.GetZoomSize();
     Math::Color color = { 1.0, 1.0, 0, 1.0 };
 	//キャラクタの中心点
     SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
@@ -114,9 +115,9 @@ Math::Matrix HitBase::CalcDrawMatrix()
 	gap *= { x, y };
 	if (m_pCamera != nullptr)
 	{
-		m_draw = (m_pos - m_pCamera->GetPos()) * m_pCamera->GetZoomSize();
-		gap *= m_pCamera->GetZoomSize();
-		scale *= m_pCamera->GetZoomSize();
+		m_draw = CAMERA_INFO.ToDrawPos(m_pos);
+		gap *= CAMERA_INFO.GetZoomSize();
+		scale *= CAMERA_INFO.GetZoomSize();
 	}
 	sMat = Math::Matrix::CreateScale(scale.x, scale.y, 1);
 	rMat = Math::Matrix::CreateRotationZ(DirectX::XMConvertToRadians(m_angle));
@@ -322,7 +323,7 @@ RECT HitBase::GetFutureRect(Math::Vector2 a_move) const
 void HitBase::SelectCameraTarget()
 {
 	if (m_pCamera == nullptr)return;
-	m_pCamera->SelectTarget(&m_pos);
+	CAMERA_INFO.SelectTarget(&m_pos);
 }
 
 // 現在位置で相手と矩形が重なるかを調べる。辺が接するだけの場合は false を返す。

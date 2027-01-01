@@ -16,6 +16,7 @@ public:
 	bool PassiveTiming()override;
 	void WhilePassiveGear()override;
 	
+	void ResetStage()override{ m_gearCnt = 0; }
 private:
 
 

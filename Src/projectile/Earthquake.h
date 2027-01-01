@@ -25,7 +25,7 @@ public:
 private:
 	bool HitBoxUpdate();
 	void EmitParticle(Math::Vector2 a_pos);
-	KdTexture m_earthEdgeTex;
+	KdTexture* m_earthEdgeTex;
 	std::vector <unique_ptr<C_EarthEdgeParticle>> m_earthEdgeParticles;
 
 	
