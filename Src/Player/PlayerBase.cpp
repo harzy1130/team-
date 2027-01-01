@@ -130,6 +130,7 @@ void C_PlayerBase::GearUpdate()
 		if (i < 2) gear->WhileActiveGear();
 		gear->WhilePassiveGear();
 		gear->UpdateCD();
+		gear->Update();
 	}
 }
 
@@ -282,7 +283,15 @@ float C_PlayerBase::DmageCalc(bool a_isCritical)
 //スキルダメージ計算
 float C_PlayerBase::SkillDmageCalc(float a_damage)
 {
-	return a_damage * (m_totalStatus.skillDamageIncreaseP / 100.0f + 1);
+	if (m_totalStatus.skillDamageIncreaseP >= 0) {
+		return a_damage * (m_totalStatus.skillDamageIncreaseP / 100.0f + 1);
+	}
+	else if (m_totalStatus.skillDamageIncreaseP < 0)
+	{
+		return a_damage * (1 - fabs(m_totalStatus.skillDamageIncreaseP) / 100.0f);
+	}
+	return a_damage;
+
 }
 
 
@@ -593,12 +602,12 @@ void C_PlayerBase::StatusUpdate()
 	m_baseStatus.lifStl = Clamp(m_baseStatus.lifStl, 100, 0);
 	m_baseStatus.atk = Clamp(m_baseStatus.atk, 999, 1);
 	m_baseStatus.def = Clamp(m_baseStatus.def, 999, 0);
-	m_baseStatus.skillHaste = Clamp(m_baseStatus.skillHaste, 999, -999);
+	m_baseStatus.skillHaste = Clamp(m_baseStatus.skillHaste, 999, 0);
 	m_baseStatus.increasedASP = Clamp(m_baseStatus.increasedASP, 999, -50);
 	m_baseStatus.crtRate = Clamp(m_baseStatus.crtRate, 100, 0);
 	m_baseStatus.lifStl = Clamp(m_baseStatus.lifStl, 999, 0);
 	m_baseStatus.msUP = Clamp(m_baseStatus.msUP, 999, -50);
-	m_baseStatus.skillDamageIncreaseP = Clamp(m_baseStatus.skillDamageIncreaseP, 999, -999);
+	m_baseStatus.skillDamageIncreaseP = Clamp(m_baseStatus.skillDamageIncreaseP, 999, -50);
 
 	//装備のステータスを加算
 	m_totalStatus = m_baseStatus + m_gearBonusStatus;
@@ -607,12 +616,12 @@ void C_PlayerBase::StatusUpdate()
 	m_totalStatus.lifStl = Clamp(m_totalStatus.lifStl, 100, 0);
 	m_totalStatus.atk = Clamp(m_totalStatus.atk, 999, 1);
 	m_totalStatus.def = Clamp(m_totalStatus.def, 999, 0);
-	m_totalStatus.skillHaste = Clamp(m_totalStatus.skillHaste, 999, -999);
+	m_totalStatus.skillHaste = Clamp(m_totalStatus.skillHaste, 999, 0);
 	m_totalStatus.increasedASP = Clamp(m_totalStatus.increasedASP, 999, -50);
 	m_totalStatus.crtRate = Clamp(m_totalStatus.crtRate, 100, 0);
 	m_totalStatus.lifStl = Clamp(m_totalStatus.lifStl, 999, 0);
 	m_totalStatus.msUP = Clamp(m_totalStatus.msUP, 999, -50);
-	m_totalStatus.skillDamageIncreaseP = Clamp(m_totalStatus.skillDamageIncreaseP, 999, -999);
+	m_totalStatus.skillDamageIncreaseP = Clamp(m_totalStatus.skillDamageIncreaseP, 999, -50);
 	
 	//HPリジェネ
 	HPRegeneCalc();

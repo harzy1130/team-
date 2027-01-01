@@ -468,6 +468,12 @@
     <ClInclude Include="Src\Camera\CameraInfo.h">
       <Filter>Src\Camera</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Player\Gear\Gear33.h">
+      <Filter>Src\Player\Gear</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Player\Gear\GearManager.h">
+      <Filter>Src\Player\Gear</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Pch.cpp">
@@ -802,6 +808,12 @@
     </ClCompile>
     <ClCompile Include="Src\Camera\CameraInfo.cpp">
       <Filter>Src\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Player\Gear\Gear33.cpp">
+      <Filter>Src\Player\Gear</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Player\Gear\GearManager.cpp">
+      <Filter>Src\Player\Gear</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
