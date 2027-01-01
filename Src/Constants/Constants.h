@@ -89,7 +89,6 @@ struct S_ChipData
 	Math::Vector2 pos;
 	Math::Vector2 draw;
 	int data;
-	bool collisionFlg;
 };
 
 struct S_Decoration

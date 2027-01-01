@@ -9,9 +9,14 @@ void C_Map::Init(C_Camera* a_pCamera)
 	m_stageNum = StageNum::stageSelect;
 
 
-	std::string texPath = "Texture/grass.png";
+	std::string chipTexPath = "Texture/MapChip.png";
+	std::string grassTexPath = "Texture/grass.png";
 
-	if (!TEXTURE_LOADER.LoadTexture(m_pDecoTex, "", texPath))
+	if (!TEXTURE_LOADER.LoadTexture(m_pTex, "", chipTexPath))
+	{
+		assert(false && "Chip Texture load failed");
+	}
+	if (!TEXTURE_LOADER.LoadTexture(m_pDecoTex, "", grassTexPath))
 	{
 		assert(false && "Grass Texture load failed");
 	}
@@ -25,40 +30,37 @@ void C_Map::Update()
 	const float zoom = m_pCamera->GetZoomSize();
 	const float halfSize = CHIP_SIZE * 0.5f;
 
-	for (int h = 0; h < GetHeight(); h++)
+	for (auto& chip : m_chipList)
 	{
-		for (int w = 0; w < GetWidth(); w++)
-		{
-			const auto pos = m_posList[h][w];
+		const auto pos = chip.pos;
 
-			// 拡大後の各辺をピクセル境界にそろえる。
-			const float left =
-				std::round((pos.x - halfSize - cameraPos.x) * zoom);
-			const float right =
-				std::round((pos.x + halfSize - cameraPos.x) * zoom);
-			const float top =
-				std::round((pos.y + halfSize - cameraPos.y) * zoom);
-			const float bottom =
-				std::round((pos.y - halfSize - cameraPos.y) * zoom);
+		// 拡大後の各辺をピクセル境界にそろえる。
+		const float left =
+			std::round((pos.x - halfSize - cameraPos.x) * zoom);
+		const float right =
+			std::round((pos.x + halfSize - cameraPos.x) * zoom);
+		const float top =
+			std::round((pos.y + halfSize - cameraPos.y) * zoom);
+		const float bottom =
+			std::round((pos.y - halfSize - cameraPos.y) * zoom);
 
-			// そろえた境界から描画位置とサイズを求める。
-			m_drawList[h][w] = Math::Vector2(
-				(left + right) * 0.5f,
-				(top + bottom) * 0.5f
+		// そろえた境界から描画位置とサイズを求める。
+		chip.draw = Math::Vector2(
+			(left + right) * 0.5f,
+			(top + bottom) * 0.5f
+		);
+
+		chip.mat =
+			Math::Matrix::CreateScale(
+				(right - left) / CHIP_SIZE,
+				(top - bottom) / CHIP_SIZE,
+				1.0f
+			) *
+			Math::Matrix::CreateTranslation(
+				chip.draw.x,
+				chip.draw.y,
+				0.0f
 			);
-
-			m_matList[h][w] =
-				Math::Matrix::CreateScale(
-					(right - left) / CHIP_SIZE,
-					(top - bottom) / CHIP_SIZE,
-					1.0f
-				) *
-				Math::Matrix::CreateTranslation(
-					m_drawList[h][w].x,
-					m_drawList[h][w].y,
-					0.0f
-				);
-		}
 	}
 
 	// デコレーションの描画位置と行列を更新する。
@@ -82,104 +84,14 @@ void C_Map::Draw()
 		SHADER.m_spriteShader.DrawTex(m_pDecoTex, DECO_INFO[deco.type].rect, 1.0f);
 	}
 
-	for (int h = 0; h < GetHeight(); h++)
+
+	const float radius = CHIP_RADIUS * m_pCamera->GetZoomSize();
+	for (const auto& chip : m_chipList)
 	{
-		for (int w = 0; w < GetWidth(); w++)
-		{
-			if (m_drawList[h][w].x > RIGHT_EDGE + CHIP_RADIUS * m_pCamera->GetZoomSize() ||
-				m_drawList[h][w].x < LEFT_EDGE - CHIP_RADIUS * m_pCamera->GetZoomSize())continue;
-			if (m_drawList[h][w].y > TOP_EDGE + CHIP_RADIUS * m_pCamera->GetZoomSize() ||
-				m_drawList[h][w].y < BOTTOM_EDGE - CHIP_RADIUS * m_pCamera->GetZoomSize())continue;
-
-			SHADER.m_spriteShader.SetMatrix(m_matList[h][w]);//画像の行列をセット
-			switch (m_dataList[h][w])
-			{
-			case MapChip::dirt:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::topWall:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 2, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::stone:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 3, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::topLeft:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 4, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::topRight:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 5, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::bottomLeft:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 6, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::bottomRight:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 7, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::leftWall:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 8, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::rightWall:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 9, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::topLeftCorner:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 10, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::topRightCorner:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 11, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::bottomLeftCorner:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 12, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::bottomRightCorner:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 13, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::bottomWall:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(CHIP_SIZE * 14, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			case MapChip::transWall:
-				//松井信の透明
-				break;
-			case MapChip::gate1:
-			case MapChip::gate2:
-			case MapChip::gateTutorial:
-			case MapChip::exitGate:
-				// 敵の出現マーカーは描画しない。
-			case MapChip::enemySpawnPoint1:
-			case MapChip::enemySpawnPoint2:
-			case MapChip::enemySpawnPoint3:
-			case MapChip::enemySpawnPoint4:
-
-			case MapChip::boss1SpawnPoint:
-			case MapChip::boss2SpawnPoint:
-			case MapChip::boss3SpawnPoint:
-			case MapChip::boss4SpawnPoint:
-			case MapChip::boss5SpawnPoint:
-			case MapChip::boss6SpawnPoint:
-			case MapChip::boss7SpawnPoint:
-			case MapChip::boss8SpawnPoint:
-			case MapChip::boss9SpawnPoint:
-			case MapChip::boss10SpawnPoint:
-			case MapChip::boss11SpawnPoint:
-			case MapChip::boss12SpawnPoint:
-				break;
-			case MapChip::boss1TriggerPoint:
-			case MapChip::boss2TriggerPoint:
-			case MapChip::boss3TriggerPoint:
-			case MapChip::boss4TriggerPoint:
-			case MapChip::boss5TriggerPoint:
-			case MapChip::boss6TriggerPoint:
-			case MapChip::boss7TriggerPoint:
-			case MapChip::boss8TriggerPoint:
-			case MapChip::boss9TriggerPoint:
-			case MapChip::boss10TriggerPoint:
-			case MapChip::boss11TriggerPoint:
-			case MapChip::boss12TriggerPoint:
-				SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(0, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
-				break;
-			default:
-				break;
-			}
-		}
+		if (chip.draw.x + radius < LEFT_EDGE || chip.draw.x - radius > RIGHT_EDGE ||
+			chip.draw.y + radius < BOTTOM_EDGE || chip.draw.y - radius > TOP_EDGE)continue;
+		SHADER.m_spriteShader.SetMatrix(chip.mat);
+		SHADER.m_spriteShader.DrawTex(m_pTex, Math::Rectangle(chip.data * CHIP_SIZE, 0, CHIP_SIZE, CHIP_SIZE), 1.0f);
 	}
 }
 
@@ -209,6 +121,7 @@ void C_Map::Load()
 			if (tempString == "")tempString = '0';
 			int tempData = std::stoi(tempString);
 			tempList.push_back(tempData);
+
 
 			bool tempCollFlg;
 			if (tempData != MapChip::none &&
@@ -280,8 +193,7 @@ void C_Map::Create()
 {
 	++m_revision;
 	m_posList.clear();
-	m_matList.clear();
-	m_drawList.clear();
+	m_chipList.clear();
 	m_decorations.clear();
 	triggerPoint.clear();
 	spawnPoint.clear();
@@ -296,7 +208,6 @@ void C_Map::Create()
 	for (int h = 0; h < GetHeight(); h++)
 	{
 		std::vector<Math::Vector2> tempPosList;
-		std::vector<Math::Matrix> tempMatList;
 		for (int w = 0; w < GetWidth(); w++)
 		{
 			Math::Vector2 tempPos;
@@ -304,8 +215,6 @@ void C_Map::Create()
 			tempPos.y = TOP_EDGE - (CHIP_SIZE * h);
 
 			tempPosList.push_back(tempPos);
-			tempMatList.push_back(Math::Matrix::Identity);
-
 
 			if (static_cast<MapChip>(GetData(h, w)) >= MapChip::boss1TriggerPoint && static_cast<MapChip>(GetData(h, w)) <= MapChip::boss12TriggerPoint)
 			{
@@ -316,6 +225,17 @@ void C_Map::Create()
 			{
 				S_BossPos tempPos = { static_cast<MapChip>(GetData(h, w)), h, w };
 				spawnPoint.push_back(tempPos);
+			}
+
+			// マップチップの描画用データを作成する。
+			if (GetData(h, w) >= MapChip::dirt && GetData(h, w) <= MapChip::bottomWall)
+			{
+				S_ChipData tempChip;
+				tempChip.mat = Math::Matrix::Identity;
+				tempChip.pos = tempPos;
+				tempChip.draw = tempPos;
+				tempChip.data = GetData(h, w);
+				m_chipList.push_back(tempChip);
 			}
 
 			// デコレーションの生成
@@ -344,20 +264,18 @@ void C_Map::Create()
 			}
 		}
 		m_posList.push_back(tempPosList);
-		m_drawList.push_back(tempPosList);
-		m_matList.push_back(tempMatList);
 	}
 }
 
 bool C_Map::GetCollisionFlg(int h, int w)
 {
-	if (h >= GetHeight() || w >= GetWidth())return true;
+	if (h < 0 || w < 0 || h >= GetHeight() || w >= GetWidth())return true;
 	return m_collusionFlgList[h][w];
 }
 
 Math::Vector2 C_Map::GetPosition(int h, int w)
 {
-	if (h >= GetHeight() || w >= GetWidth())return Math::Vector2{ 0,0 };
+	if (h < 0 || w < 0 || h >= GetHeight() || w >= GetWidth())return Math::Vector2{ 0,0 };
 	return { m_posList[h][w].x ,m_posList[h][w].y };
 }
 

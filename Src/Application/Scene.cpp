@@ -150,13 +150,11 @@ void Scene::Init()
 	m_game.Init(&m_map, &m_player, &m_bossManager, &m_ui, &m_camera, &m_backgroundManager, &m_enemies, &m_event);
 	std::string path = "Texture/";
 	m_backTex.Load(path + "back1.png");
-	m_chipTex.Load(path + "MapChip.png");
 	m_playerTex.Load(path + "Chara.png");
 	m_player1Tex.Load(path + "Player1.png");
 	m_playerAtkTex.Load(path + "atk1.png");
 	m_blackTex.Load(path + "black.png");
 	m_skillIconTex.Load(path + "SkillIcon.png");
-	m_map.SetTexture(&m_chipTex);
 	m_player.SetTex(&m_player1Tex);
 	m_player.SetAtkTex(&m_playerAtkTex);
 	//m_player.SetSkillIconTex(&m_skillIconTex);
@@ -184,7 +182,6 @@ void Scene::Release()
     m_slowMotion.Reset();
     m_slowMotionTestKeyWasDown = false;
 	m_backTex.Release();
-	m_chipTex.Release();
 	m_playerTex.Release();
 	m_player1Tex.Release();
 	m_playerAtkTex.Release();

@@ -16,7 +16,7 @@ namespace
 bool C_EnemyDustParticles::PreloadTexture()
 {
     auto& texture = DustTexture();
-    return texture.GetInfo().Width > 0 || texture.Load("Texture/smoke.png");
+	return texture.GetInfo().Width > 0 || texture.Load("Src/Particle/Texture/smoke.png");
 }
 
 float C_EnemyDustParticles::Random(float minimum, float maximum)
