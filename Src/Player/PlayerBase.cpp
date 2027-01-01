@@ -495,12 +495,14 @@ void C_PlayerBase::UpdateAtk()
 		
 	}
 	if (!m_bAtk)return;
+	m_animationPattern = 1;
 	m_atkAnimCount = (4 - m_AttackDelay / AtkSpeedCalc() * 4) * 2.0f;
 	if (m_atkAnimCount >= 4)
 	{
 		m_atkAnimCount = 0;
 		m_bAtk = false;
-		m_moveMode = E_MoveMode::run;
+		m_animationPattern = 0;
+		m_moveMode = E_MoveMode::stand;
 		m_pScene->SetSlowMotion(false);
 	}
 }

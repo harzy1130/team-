@@ -4,12 +4,13 @@
 #include "Boss/BossBase.h"
 #include "Enemy/EnemyBase.h"
 #include"UI/UIManager.h"
+#include "Application/TextureLoader.h"
 #include"Particle/ParticleManager.h"
 
 void C_Earthquake::Init(C_Camera* a_pCamera, HitBase* a_pColler, C_Hit* a_pHit, Math::Vector2 a_startPos, const float a_maxRange, int a_lifeTime, float a_speed, float a_damage)
 {
 	std::string path = "Src/Projectile/Texture/";
-	m_earthEdgeTex.Load(path + "EarthEdge.png");
+	TEXTURE_LOADER.LoadTexture(m_earthEdgeTex, "EarthEdge", path + "EarthEdge.png");
 	m_pos = a_startPos;
 	m_move = { 0,0 };
 	m_draw = { 0,0 };
@@ -137,7 +138,7 @@ bool C_Earthquake::HitBoxUpdate()
 void C_Earthquake::EmitParticle(Math::Vector2 a_pos)
 {
 	unique_ptr<C_EarthEdgeParticle> particle = std::make_unique<C_EarthEdgeParticle>();
-	particle->Init(&m_earthEdgeTex, m_pCamera, a_pos, GetSign(m_speed));
+	particle->Init(m_earthEdgeTex, m_pCamera, a_pos, GetSign(m_speed));
 	float dir = 45.0f;
 	if (GetSign(m_speed) == -1)dir = 135.0f;
 	PARTICLE.UpdateEmitterRequest(ParticleType::earthquakeRock, m_handle, true, { a_pos.x,a_pos.y + 30.0f }, { 0,0 }, dir);
