@@ -130,6 +130,8 @@ private:
 	bool m_bGearOpen[m_GearNum];
 	bool m_bMouseLongPressGear[m_GearNum];
 	KdTexture m_gearTex[m_GearNum];
+	KdTexture* m_pGearNameTex[m_GearNum];
+	KdTexture* m_pGearEffectExplanationTex[m_GearNum];
 	KdTexture m_gearNullTex;
 	KdTexture m_gearRockTex;
 
@@ -177,6 +179,7 @@ private:
 	Math::Vector2 m_gearExpIconPos = { m_gearDescriptionPos.x - 180, m_gearDescriptionPos.y - 20 };
 	Math::Vector2 m_gearExpIconStetusPos = { m_gearDescriptionPos.x , m_gearDescriptionPos.y + 26 };
 	Math::Vector2 m_gearExpIconStetusBackPos = { m_gearDescriptionPos.x - 48 , m_gearDescriptionPos.y - 25 };
+	Math::Vector2 m_gearEffectExplanation = { m_gearDescriptionPos.x, m_gearDescriptionPos.y };
 	std::unique_ptr<C_GearBase> m_pGearExplanationIcon;
 	//ギアステータスUIのアイコン位置
 	Math::Vector2 m_gearStatusIconPos[m_GearStatusNum];
