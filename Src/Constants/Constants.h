@@ -17,6 +17,11 @@ struct S_TextureInfo
 //GameStateíËêî=================================
 const float SCENETRANS_TIME = 60.0f;
 const float LOAD_TIME = 60.0f;
+const float TRANS_MIN_SCALE = 1.0f;
+const float TRANS_MAX_SCALE = 10.0f;
+const float TRANS_MAX_ANGLE = 100.0f;
+const float TRANS_ZOOM_SIZE = 3.0f;
+const float TRANS_ZOOM_TIME = 25.0f;
 const float tileHeight = 16.0f;
 const float tileWidth = 16.0f;
 
@@ -32,7 +37,8 @@ const enum TransInfo
 {
 	NotTrans = 0,
 	Close = 1,
-	Open = 2
+	Wait = 2,
+	Open = 3
 };
 
 struct S_StageProgress
@@ -68,9 +74,7 @@ struct S_RenderTarget
 	float x;
 	float y;
 	float scale;
-	float scalePow;
 	float angle;
-	float anglePow;
 	Math::Matrix sMat;
 	Math::Matrix rMat;
 	Math::Matrix tMat;

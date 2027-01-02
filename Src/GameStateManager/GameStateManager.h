@@ -5,7 +5,6 @@
 #include"Boss/BossManager.h"
 #include"Map/BackgroundManager.h"
 #include"UI/UIManager.h"
-#include "Camera/Camera.h"
 #include "Enemy/EnemyManager.h"
 #include <algorithm>
 
@@ -14,7 +13,6 @@ class C_PlayerBase;
 class C_BossManager;
 class C_UIManager;
 class C_BackgroundManager;
-class C_Camera;
 class EnemyManager;
 class Event;
 
@@ -24,7 +22,7 @@ public:
 	C_GameStateManager();
 	~C_GameStateManager() {};
 
-	void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_Camera* a_pCamera, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent);
+	void Init(C_Map* a_pMap, C_PlayerBase* a_pPlayer, C_BossManager* a_pBossManager, C_UIManager* a_pUIManager, C_BackgroundManager* a_pBack, EnemyManager* a_pEnemy, Event* a_pEvent);
 	void Update();
 	void Draw();
 	void SceneTransDraw();
@@ -48,6 +46,7 @@ public:
 
 	//提出時消す*****************************************************
 	void GetStageGUI();
+	void ResetSceneTrans();
 	void TestAddBoss();
 	//提出時消す*****************************************************
 private:
@@ -55,14 +54,12 @@ private:
 	C_PlayerBase* m_pPlayer;
 	C_BossManager* m_pBossManager;
 	C_UIManager* m_pUIManager;
-	C_Camera* m_pCamera;
 	C_BackgroundManager* m_pBack;
 	EnemyManager* m_pEnemy;
 	Event* m_pEvent = nullptr;
 
 	KdTexture m_renderTex;   //レンダーターゲット用
 	S_RenderTarget m_ren;    //座標や行列計算に使う
-	Math::Vector2 m_spiralPos;
 
 	std::map<StageNum, S_StageProgress> m_stageInfo;
 
@@ -74,15 +71,21 @@ private:
 	bool isSceneCamera = false;
 
 	KdTexture* m_pBlackTex;
+	//確定した移動先
 	StageNum m_nextStage{};
+	//現在の演出段階
 	TransInfo m_transState = TransInfo::NotTrans;
 	int m_gameState;
 	float m_alpha = 0.0f;
+	//演出のカウント
 	float m_sceneTransCnt = 0;
+	//暗転中のカウント
 	float m_loadCnt = 0;
-	bool m_bTransScene = false;
 
 	void SceneTransEffect();
+
+	void ChangeStage(StageNum a_stage);
+	void StartSceneTrans(StageNum a_stage);
 
 	void SpawnBoss();
 	void SpawnBossTrigger();
@@ -91,7 +94,6 @@ private:
 
 	void UpdateSceneTrans();
 	void UpdateState();
-	void PlaceTutorialPlayer();
 	void PlaceOnGroundPlayer();
 	bool EnterFromTitle(int stage);
 	void DynamicDraw2D();
