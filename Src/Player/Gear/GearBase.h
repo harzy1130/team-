@@ -32,6 +32,9 @@ public:
 	virtual void WhileActiveGear();
 	virtual void EndActiveGear();
 
+	//装備のアクティブ効果を持つ装備が、他の装備のアクティブ効果を所有しているかどうかを判定する
+	virtual bool OwnsActivation(const C_GearBase* a_pGear){ return a_pGear == this; }
+
 	//攻撃HIT時
 	virtual float OnBossHitGear(C_BossBase* a_pBoss);
 	virtual float OnEnemyHitGear(EnemyBase* a_pEnemy);

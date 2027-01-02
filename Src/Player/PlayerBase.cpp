@@ -119,8 +119,8 @@ void C_PlayerBase::Release()
 void C_PlayerBase::GearUpdate()
 {
 	// Q・E の発動を先に確定し、分身の着地・消滅フレームがスロット順に依存しないようにする。
-	if (m_bCanGearActive || m_pGear[0].get() == m_pAnotherGear)if (m_pGear[0] && (KEY.GetKeyPress('Q'))) m_pGear[0]->OpeningActiveGear();
-	if (m_bCanGearActive || m_pGear[1].get() == m_pAnotherGear)if (m_pGear[1] && (KEY.GetKeyPress('E'))) m_pGear[1]->OpeningActiveGear();
+	if (m_pGear[0] && (m_bCanGearActive || m_pGear[0]->OwnsActivation(m_pAnotherGear)) && KEY.GetKeyPress('Q')) m_pGear[0]->OpeningActiveGear();
+	if (m_pGear[1] && (m_bCanGearActive || m_pGear[1]->OwnsActivation(m_pAnotherGear)) && KEY.GetKeyPress('E')) m_pGear[1]->OpeningActiveGear();
 
 	for (int i = 0; i < PLAYER_GEAR_NUM; ++i)
 	{

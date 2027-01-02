@@ -5,6 +5,7 @@
 #include"UI/UIManager.h"
 #include"Pch.h"
 #include"Application/keyinput.h"
+#include "Application/TextureLoader.h"
 
 void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_pUIManager)
 {
@@ -13,6 +14,8 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 	m_pUIManager = a_pUIManager;
 	m_tmpTex.CreateRenderTarget(1280, 720, DXGI_FORMAT_R8G8B8A8_UNORM);
 	std::string path= "Src/Player/Gear/ArmoryTexture/";
+	std::string pathGearExp= "Src/Player/Gear/ArmoryTexture/EffectExplanationTexture/";
+	std::string pathGearName= "Src/Player/Gear/ArmoryTexture/gearName/";
 	m_ArmoryBackTex.Load(path + "amm.png");
 	m_gearNullTex.Load(path + "gearNull.png");
 	m_gearRockTex.Load(path + "gearRock.png");
@@ -44,6 +47,9 @@ void C_Armory::Init(C_PlayerBase* a_pPlayer, C_Cursor* a_pCursor,C_UIManager* a_
 		m_bGearOpen[i] = true;
 		m_bMouseLongPressGear[i] = false;
 		m_gearTex[i].Load(path + "gear" + std::to_string(i) + ".png");
+		//m_gearEffectExplanationTex[i].Load(pathGearExp + "explanation" + std::to_string(i) + ".png");
+		TEXTURE_LOADER.LoadTexture(m_pGearEffectExplanationTex[i],"", pathGearExp + "explanation" + std::to_string(i) + ".png");
+		TEXTURE_LOADER.LoadTexture(m_pGearNameTex[i],"", pathGearName + "gearName" + std::to_string(i) + ".png");
 		m_gearPos[i] = { (float)(105 + j * 85), (float)(210 - w * 70) }; // 位置設定
 		m_gearPosBase[i] = m_gearPos[i];
 		j++;
@@ -262,7 +268,7 @@ void C_Armory::Draw()
 	//SHADER.m_spriteShader.DrawBox(m_gearExpIconStetusBackPos.x, m_gearExpIconStetusBackPos.y, 65, 70, &color, true);
 	DrawTexFromTex(&m_gearExpIconStetusBackTex, { m_gearExpIconStetusBackPos.x, m_gearExpIconStetusBackPos.y }, { 1.0, 0.85 }, 0, color);
 	//ギア名の描画
-	DrawTexFromTex(&m_gearNameTestTex, { m_gearNamePos.x, m_gearNamePos.y }, 1.0, 0, color);
+	DrawTexFromTex(m_pGearNameTex[m_gearExplanationBoxIndex], { m_gearNamePos.x, m_gearNamePos.y }, 1.0, 0, color);
 	//ギア説明UIのアイコン描画
 	size = { 1.8, 1.8 };
 	DrawTexFromTex(&m_gearTex[m_gearExplanationBoxIndex], { m_gearExpIconPos.x, m_gearExpIconPos.y }, size, 0, color);
@@ -279,6 +285,10 @@ void C_Armory::Draw()
 		}
 	}
 	CreateGearExplanationUI();
+	//ギア説明UIの効果説明
+	//SHADER.m_spriteShader.SetMatrix(Math::Matrix::Identity);
+	//SHADER.m_spriteShader.DrawBox(m_gearEffectExplanation.x+129, m_gearEffectExplanation.y, 110, 90, &color, true);
+	DrawTexFromTex(m_pGearEffectExplanationTex[m_gearExplanationBoxIndex], { m_gearEffectExplanation.x+129, m_gearEffectExplanation.y }, 1.0, 0, color);
 
 	//スクロールバーの描画
 	DrawTexFromTex(&m_scrollBarTex, { m_scrollBarPos.x, m_scrollBarPos.y }, 1.0, 0, { 1, 1, 1, 1 });

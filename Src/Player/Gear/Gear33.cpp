@@ -38,40 +38,36 @@ void C_Gear33::Draw()
 
 void C_Gear33::Update()
 {
-	if (!m_pCopyGear) {
-		if (m_pPlayer->GetGear(0)->get()->GetGearNumber() != 33)
-		{
-			m_pCopyGear.reset();
-			m_pCopyGear = nullptr;
-			m_pCopyGear = m_gearManager.CreateGear(m_pPlayer->GetGear(0)->get()->GetGearNumber());
-			m_pCopyGear->Init(m_pPlayer, m_pUIManager);
-		}
-		if (m_pPlayer->GetGear(1)->get()->GetGearNumber() != 33)
-		{
-			m_pCopyGear.reset();
-			m_pCopyGear = nullptr;
-			m_pCopyGear = m_gearManager.CreateGear(m_pPlayer->GetGear(1)->get()->GetGearNumber());
-			m_pCopyGear->Init(m_pPlayer, m_pUIManager);
-		}
+	
+	if (m_pPlayer->GetGear(0)->get()->GetGearNumber() != 33&& m_pPlayer->GetGear(0)->get()->GetGearNumber() != m_copyGearNumber)
+	{
+		m_pCopyGear.reset();
+		m_pCopyGear = nullptr;
+		m_pCopyGear = m_gearManager.CreateGear(m_pPlayer->GetGear(0)->get()->GetGearNumber());
+		m_pCopyGear->Init(m_pPlayer, m_pUIManager);
+		m_copyGearNumber = m_pPlayer->GetGear(0)->get()->GetGearNumber();
 	}
+	if (m_pPlayer->GetGear(1)->get()->GetGearNumber() != 33&& m_pPlayer->GetGear(1)->get()->GetGearNumber() != m_copyGearNumber)
+	{
+		m_pCopyGear.reset();
+		m_pCopyGear = nullptr;
+		m_pCopyGear = m_gearManager.CreateGear(m_pPlayer->GetGear(1)->get()->GetGearNumber());
+		m_pCopyGear->Init(m_pPlayer, m_pUIManager);
+		m_copyGearNumber = m_pPlayer->GetGear(1)->get()->GetGearNumber();
+	}
+		
 	if (m_pCopyGear)
 	{
 		//アクティブ
-		//virtual float GetActiveCD()final { return m_activeCD; }
-		//virtual float GetActiveCDMax()final { return m_activeCDMax; }
-		//virtual float GetCalcActiveCDMax()final;
-		//virtual float GetActiveTimer()final { return m_activeTimer; }
-		//virtual float GetActiveTimerMax()final { return m_activeTimerMax; }
-		//virtual bool GetWhileActive()final { return m_bWhileActive; }
-		//virtual bool GetHaveActiveCD()final { return m_bHaveActiveCD; }
-		//virtual bool GetWaitActiveTimer()final { return m_bWaitActiveTimer; }
+		m_pCopyGear->UpdateCD();
+		m_pCopyGear->Update();
+		m_activeCD = m_pCopyGear->GetActiveCD();
+		m_activeCDMax = m_pCopyGear->GetActiveCDMax();
 		m_activeTimerMax = m_pCopyGear->GetActiveTimerMax();
 		m_activeTimer = m_pCopyGear->GetActiveTimer();
 		m_bWaitActiveTimer = m_pCopyGear->GetWaitActiveTimer();
 		m_bHaveActiveCD = m_pCopyGear->GetHaveActiveCD();
 		m_bWhileActive = m_pCopyGear->GetWhileActive();
-		m_pCopyGear->UpdateCD();
-		m_pCopyGear->Update();
 	}
 }
 
@@ -98,7 +94,6 @@ void C_Gear33::WhileActiveGear()
 	{
 		m_pCopyGear->WhileActiveGear();
 	}
-	C_GearBase::WhileActiveGear();
 }
 
 void C_Gear33::EndActiveGear()
@@ -107,5 +102,4 @@ void C_Gear33::EndActiveGear()
 	{
 		m_pCopyGear->EndActiveGear();
 	}
-	C_GearBase::EndActiveGear();
 }
